@@ -16,6 +16,12 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.18.1 · 22 de diciembre de 2026 · Teclado y ratón
+
+- La pestaña Teclado y ratón muestra ambos periféricos. Al seleccionar una acción, la ilustración se amplía y aparece la asignación actual.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/0a6fbf6) · 55/55 pruebas EditMode · WebGL compilado. Se revisaron ambas vistas y la cancelación con Esc en el navegador.
+
 ### 0.18.0 · 22 de diciembre de 2026 · Mando Xbox interactivo
 
 - En Controles y opciones → Mando, selecciona una acción del jugador y pulsa el botón físico o haz clic en la ilustración. Los botones ocupados se intercambian. Menú o Esc cancela la selección.
