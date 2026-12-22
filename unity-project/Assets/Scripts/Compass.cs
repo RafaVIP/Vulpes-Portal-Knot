@@ -4,23 +4,29 @@ using UnityEngine.InputSystem;
 public partial class KnotGame
 {
     static readonly string[] tips={
-        "Dispara a dos superficies para unirlas. Un impacto directo hiere a un enemigo.",
+        "Gira y golpea con la cola a todos los enemigos cercanos.",
         "Impúlsate en la dirección elegida. Repetirlo en menos de 2 s desgasta el hilo.",
         "Devuelve proyectiles y protege a la pareja durante 1,4 s.",
-        "Viaja al apoyo más lejano a tu alcance y deja un portal para tu compañero.",
-        "Rueda hacia delante y golpea a los enemigos que encuentres.",
+        "Abre un portal frontal y lanza un láser que atraviesa enemigos.",
+        "Desenvaina una espada de bambú y corta hacia delante.",
         "Cae en picado, ralentiza enemigos y rebota al tocar el suelo.",
         "Frena enemigos, disipa la bruma y refleja ataques cercanos.",
-        "Atrae a tu compañero. En solitario te impulsa hacia arriba.",
-        "Deslízate a gran velocidad en la dirección de tu mirada.",
+        "Bebe de la jarra sin alcohol y gira golpeando a todos a tu alrededor.",
+        "Lanza un bloque de hielo en la dirección elegida.",
         "Ralentiza enemigos y despeja la bruma durante 4 s.",
         "Salta hacia atrás y refleja ataques durante el rebote.",
-        "Sumérgete en picado con tu pareja y despeja la bruma."
+        "Lanza un muñeco de nieve y congela el mapa durante 1 segundo."
     };
     static readonly int[] unlock={1,3,6,8};
     Texture2D sigils;
     void Sigil(Rect r,int hero,int k)
     {
+        if(k==0 || k==3) {
+            int column=k==0?hero:hero==2?3:hero;
+            float y=k==0 || hero==2?.5f:0;
+            GUI.DrawTextureWithTexCoords(r,spells,new Rect(column*.25f,y,.25f,.5f));
+            return;
+        }
         if(!sigils) sigils=Resources.Load<Texture2D>("Sigils");
         GUI.DrawTextureWithTexCoords(r,sigils,new Rect(k*.25f,(3-hero)*.25f,.25f,.25f));
     }
@@ -30,13 +36,19 @@ public partial class KnotGame
         for(int k=0;k<4;k++) {
             var r=new Rect(x-98+k*52,y-20,40,40);
             bool hot=r.Contains(Event.current.mousePosition);
-            if(hot || usingPad && Controller.look.sqrMagnitude>.36f && Vector2.Dot(Controller.look.normalized,new Vector2(compass[k].x,-compass[k].y))>.7f) hover=k;
+            if(hot || PointedSkill()==k) hover=k;
+            if(GUI.Button(r,GUIContent.none,GUIStyle.none)) Preview(k);
+            if(Previewing && previewSlot==k) hot=true;
             Box(r,hot?Gold:accents[portrait],1,20);
             Box(new Rect(r.x+2,r.y+2,36,36),hot?"68446A":InkBlue,1,18);
             Sigil(new Rect(r.x+5,r.y+5,30,30),portrait,k);
         }
+        if(Previewing) {
+            TextAt(new Rect(x-170,y+21,340,23),names[portrait,previewSlot],14,Gold,true,true);
+            return;
+        }
         if(hover<0) {
-            TextAt(new Rect(x-170,y+22,340,22),usingPad?"Stick derecho   Ver habilidad":"Pasa el cursor sobre una habilidad",12,Lilac,true);
+            TextAt(new Rect(x-170,y+22,340,22),usingPad?"Stick derecho + Cruz   Probar habilidad":"Pasa el cursor para leer   ·   Clic para probar",12,Lilac,true);
             return;
         }
         Box(new Rect(x-161,y-123,322,97),InkBlue,.98f,15);
@@ -67,6 +79,7 @@ public partial class KnotGame
             else Sigil(new Rect(q.x-15,q.y-15,30,30),hero,k);
             var badge=new Rect(q.x+8,q.y+8,20,20);
             Box(badge,tint,1,10);
+            if(!sigils) sigils=Resources.Load<Texture2D>("Sigils");
             if(usingPad) GUI.DrawTextureWithTexCoords(badge,sigils,new Rect(k*.25f,0,.25f,.25f));
             else TextAt(badge,(i==0?"1234":"HJKL")[k].ToString(),12,InkBlue,true);
         }

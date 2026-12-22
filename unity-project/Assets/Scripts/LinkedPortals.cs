@@ -59,12 +59,12 @@ public partial class KnotGame
         var start=bodies[i].position;
         int id=Trace(start,dir,out var point);
         s.rayFrom=start; s.rayTo=point; s.rayLife=.16f;
-        s.cooldown[i*4]=.19f;
+        s.portalDelay=.19f;
         s.flash[i]=.09f;
         if(id==NoTarget) return;
         if(id<0) {
             Wound(s.foes[-2-id],1);
-            s.cooldown[i*4]=.35f;
+            s.portalDelay=.35f;
             return;
         }
         int j=s.nextLink,other=1-j;

@@ -4,7 +4,7 @@ public partial class KnotGame
 {
     SpriteRenderer boss,orb,shield,rail;
     Vector2 RailPosition => new Vector2(Mathf.Sin(s.railTime)*2,2.7f);
-    Vector2 Source => new Vector2(exit,finishHeight+3.85f+Mathf.Sin(s.time)*.35f);
+    Vector2 Source => new Vector2(exit,finishHeight+3.85f+Mathf.Sin(s.weatherTime)*.35f);
     bool Combat => s.bonus==0 && !s.campaignComplete && s.levelId==10 &&
         s.phase!=0 && s.phase!=3 && s.phase!=5 && s.stun<=0;
     void SetPieces()

@@ -36,7 +36,7 @@ public partial class KnotGame
     {
         s=next; chart=paused=flight=false; destination=null;
         // A held menu confirmation must be released before it can cast.
-        down[0]=down[1]=63; move[0]=move[1]=Vector2.zero;
+        down[0]=down[1]=127; move[0]=move[1]=Vector2.zero;
         Time.timeScale=1;
         boss=orb=rail=shield=mist=null;
         if(world) { world.SetActive(false); Destroy(world); }
@@ -76,7 +76,7 @@ public partial class KnotGame
         }
         thread.enabled=!solo;
         if(!solo) Physics2D.IgnoreCollision(bodies[0].GetComponent<Collider2D>(),bodies[1].GetComponent<Collider2D>());
-        SetPieces(); MakeLinks(); SpawnMonsters(); PlantShards();
+        SetPieces(); MakeLinks(); MakeCombatArt(); SpawnMonsters(); PlantShards();
         lastSnap=-10; hurt=0;
     }
     bool Full => s.nodes==Rules.Mask(s.levelId);
@@ -99,8 +99,8 @@ public partial class KnotGame
     {
         Ambience();
         if(!playing) return;
-        if(online && !host) MoveSurfaces();
-        Spikes(false); DrawEncounter(); DrawMonsters(); DrawShards(); RenderEffects(); DrawLinks(); Swirl(); AnimateScenery();
+        if(online && !host && !Blizzard) MoveSurfaces();
+        Spikes(false); DrawEncounter(); DrawMonsters(); DrawShards(); RenderEffects(); DrawLinks(); AnimateScenery(); DrawCombatArt(); Swirl();
         bool pause=lost||saving||s.campaignComplete||s.transition!=0;
         for(int i=0;i<party;i++) {
             bodies[i].simulated=!pause;

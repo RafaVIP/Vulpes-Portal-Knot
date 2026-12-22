@@ -24,6 +24,9 @@ public class GameState
     public float[] offset=new float[2];
     public int nextLink,transition,victim;
     public float rayLife,elapsed,injury,fadeIn;
+    public CombatArt[] arts=CombatArt.Empty();
+    public Vector2 icePos,iceDir;
+    public float iceLife,portalDelay,weatherTime;
     public Vector2 portal;
     public Vector2 bolt,boltVelocity;
     public bool returning;
@@ -51,6 +54,8 @@ public class SavePoint
     {
         snapshot = state.Copy();
         snapshot.tick = 0;
+        snapshot.arts=CombatArt.Empty();
+        snapshot.iceLife=snapshot.portalDelay=0;
         snapshot.floorId=new int[2]; snapshot.offset=new float[2];
         snapshot.nextLink=snapshot.transition=0;
         snapshot.fadeIn=snapshot.injury=snapshot.rayLife=snapshot.elapsed=0;
@@ -73,6 +78,7 @@ public class SavePoint
                 s.phase < 0 || s.phase > 6 || s.roster < 0 || s.roster > 5 || s.nodes < 0 || s.nodes > Rules.Mask(s.levelId) ||
                 s.bonus != 0 || !(s.integrity > 0 && s.integrity <= 100)) return null;
             if(s.foes!=null && Array.Exists(s.foes,f=>f==null)) return null;
+            s.arts=CombatArt.Empty(); s.iceLife=s.portalDelay=0;
             s.floorId=new int[2]; s.offset=new float[2]; s.nextLink=s.transition=0;
             if(s.flash?.Length!=2) s.flash=new float[2];
             foreach (var pos in s.position) if (!(pos.sqrMagnitude < 40000)) return null;

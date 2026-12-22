@@ -157,7 +157,7 @@ public partial class KnotGame
                 bool armored=t.kind==Species.Beetle && f.cycle!=Recover && f.cycle!=Stagger &&
                     Mathf.Sign(p.x-f.pos.x)==Mathf.Sign(f.target.x-f.pos.x);
                 if(f.cycle!=Stagger && Vector2.Distance(p,f.pos)<.99f &&
-                    (stomp || (s.flash[i]>0 && (!armored || s.slam)))) {
+                    (stomp || (s.flash[i]>0 && s.arts[Hero(i)].left<=0 && (!armored || s.slam)))) {
                     Wound(f,stomp?2:1);
                     if(stomp) bodies[i].linearVelocity=new Vector2(bodies[i].linearVelocity.x,9);
                     break;
@@ -194,7 +194,7 @@ public partial class KnotGame
             t.body.sprite=enemies[(int)t.kind,pose];
             t.body.transform.position=f.pos;
             t.body.flipX=f.cycle==Patrol?Mathf.Cos(s.foeTime*1.8f+j)>0:f.target.x>f.start.x;
-            t.body.color=warning?Color.Lerp(Color.white,Color.red,.45f+.32f*Mathf.Sin(s.time*23)):
+            t.body.color=warning?Color.Lerp(Color.white,Color.red,.45f+.32f*Mathf.Sin(s.weatherTime*23)):
                 f.cycle==Stagger?Color.cyan:Color.white;
             t.bar.enabled=f.hp==2;
             t.bar.transform.position=f.pos+Vector2.up*.9f;

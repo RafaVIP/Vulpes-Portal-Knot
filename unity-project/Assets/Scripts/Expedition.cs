@@ -36,8 +36,8 @@ public partial class KnotGame
         for(int i=0;i<relics.Length;i++) {
             var jewel=relics[i];
             jewel.enabled=(s.shards&(1<<i))==0;
-            jewel.transform.position=anchors[5+i*6]+Vector2.up*(.48f+.14f*Mathf.Sin(3*s.time+i));
-            jewel.transform.rotation=Quaternion.Euler(0,0,30*Mathf.Cos(2*s.time+i));
+            jewel.transform.position=anchors[5+i*6]+Vector2.up*(.48f+.14f*Mathf.Sin(3*s.weatherTime+i));
+            jewel.transform.rotation=Quaternion.Euler(0,0,30*Mathf.Cos(2*s.weatherTime+i));
         }
     }
     void CollectShards()

@@ -117,6 +117,10 @@ public partial class KnotGame
             return;
         }
         if(!playing && !waiting) {
+            if(pad.Tap(South) && PointedSkill()>=0) {
+                Preview(PointedSkill());
+                return;
+            }
             if(practice && !choosing && pad.Tap(L1|R1))
                 page=(page-1+(pad.Tap(L1)?9:1))%10+1;
             if(PickingPair && pad.Tap(L1|R1)) {

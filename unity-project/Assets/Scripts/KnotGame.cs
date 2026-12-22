@@ -26,7 +26,7 @@ public partial class KnotGame : MonoBehaviour
         transform.position=new Vector3(0,0,-10);
         Time.fixedDeltaTime=1f/60;
         Physics2D.gravity=Vector2.down*tuning.gravity;
-        InitArt(); RiftArt(); LoadMonsters();
+        InitArt(); RiftArt(); InitCombatArt(); LoadMonsters();
         CreateLedges();
         InitInterface();
         LoadPoses();
@@ -74,7 +74,7 @@ public partial class KnotGame : MonoBehaviour
         Navigate();
         if(!playing) return;
         if(wasPaused && !paused) {
-            down[0]=down[1]=63; return;
+            down[0]=down[1]=127; return;
         }
         if(s.transition!=0) { move[0]=move[1]=Vector2.zero; edges[0]=edges[1]=0; return; }
         if(!lost && (!paused || chart) && (Keyboard.current?.mKey.wasPressedThisFrame==true || pad.Tap(Select))) ToggleChart();
@@ -99,17 +99,18 @@ public partial class KnotGame : MonoBehaviour
             if(p.connected) {
                 mask|=((p.held&East)!=0?1:0)|((p.held&North)!=0?2:0)|((p.held&West)!=0?4:0)|
                     ((p.held&South)!=0?8:0)|((p.held&R1)!=0?16:0)|((p.held&L1)!=0?32:0);
-                if(fox && (p.held&R2)!=0) mask|=1;
+                if(fox && (p.held&R2)!=0) mask|=64;
                 if(p.jump && !flight && !paused) edges[i]|=16;
             }
             Vector2 aim=axis;
             if(p.look.sqrMagnitude>.05f) aim=p.look;
-            if(fox && mouseAim && !usingPad && Mouse.current!=null && (!online || i==0)) {
+            if((fox || Hero(player)==2) && mouseAim && !usingPad && Mouse.current!=null && (!online || i==0)) {
                 var pointer=Mouse.current.position.ReadValue();
                 aim=(Vector2)view.ScreenToWorldPoint(pointer)-bodies[player].position;
-                if(Mouse.current.leftButton.isPressed && !(pointer.y>Screen.height*.72f && pointer.x>Screen.width*.78f) && !paused) mask|=1;
+                if(fox && Mouse.current.leftButton.isPressed && !(pointer.y>Screen.height*.72f && pointer.x>Screen.width*.78f) && !paused) mask|=64;
             }
             aimInput[i]=aim.sqrMagnitude>.04f?aim.normalized:Vector2.zero;
+            if(fox && k!=null && k[i==0?Key.Q:Key.T].isPressed) mask|=64;
             if(paused) { move[i]=Vector2.zero; edges[i]=0; down[i]=mask; continue; }
             move[i]=Vector2.ClampMagnitude(axis,1);
             edges[i]|=mask & ~down[i]; down[i]=mask;

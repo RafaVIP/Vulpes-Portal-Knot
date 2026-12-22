@@ -25,9 +25,9 @@ public partial class KnotGame
     static readonly string[] accents={"DAB5FF","FFAEC2","88EDFF"};
     static readonly string[] roles={"Zorro interdimensional","Guardiana del bambú","Viajero de escarcha"};
     static readonly string[,] names={
-        {"Portales gemelos","Snap de inercia","Portal espejo","Doble umbral"},
-        {"Rueda","Slam ancla","Pulso de bambú","Resonancia"},
-        {"Panza-Jet","Estela gélida","Rebote","Buceo"}
+        {"Coletazo astral","Snap de inercia","Portal espejo","Láser dimensional"},
+        {"Espada de bambú","Slam ancla","Pulso de bambú","Torbellino floral"},
+        {"Bloque de hielo","Estela gélida","Rebote","Muñeco de nieve"}
     };
     void InitInterface()
     {
@@ -81,7 +81,7 @@ public partial class KnotGame
     }
     void SelectHero(int hero)
     {
-        portrait=hero; switched=Time.unscaledTime; Tone(1.2f+hero*.2f);
+        previewSlot=-1; portrait=hero; switched=Time.unscaledTime; Tone(1.2f+hero*.2f);
     }
     readonly Texture2D[] duo=new Texture2D[3];
     // Shoulder contact point measured from the back edge of each transparent sprite.
@@ -112,8 +112,9 @@ public partial class KnotGame
         GUI.matrix=m; GUI.color=Color.white;
         float h=size*(.785f-.06f*Mathf.Exp(-10*(t-switched)));
         float foot=y+size*.39f;
+        if(Previewing) Demonstrate(x,foot,h);
         if(PickingPair) {
-            DrawPair(x,foot+2,h*1.05f);
+            if(!Previewing) DrawPair(x,foot+2,h*1.05f);
             Box(new Rect(x-149,foot,298,57),InkBlue,.93f,22);
             Jewel(x,foot+27,7,Gold);
             for(int i=0;i<2;i++) {
@@ -123,7 +124,7 @@ public partial class KnotGame
                 TextAt(new Rect(cx-69,foot+29,138,21),roles[hero],11,accents[hero],true);
             }
         } else {
-            GUI.DrawTexture(new Rect(x-h/2,y-h/2+Mathf.Sin(t*2)*3,h,h),cast[portrait].texture,ScaleMode.ScaleToFit);
+            if(!Previewing) GUI.DrawTexture(new Rect(x-h/2,y-h/2+Mathf.Sin(t*2)*3,h,h),cast[portrait].texture,ScaleMode.ScaleToFit);
             Box(new Rect(x-121,foot,242,57),InkBlue,.88f,22);
             TextAt(new Rect(x-110,foot,220,34),heroes[portrait],26,Gold,true,true);
             TextAt(new Rect(x-112,foot+29,224,22),roles[portrait],12,accents[portrait],true);
@@ -236,7 +237,7 @@ public partial class KnotGame
             TextAt(new Rect(x+111,line,91,25),p1[i],13,Lilac,true);
             TextAt(new Rect(x+206,line,91,25),p2[i],13,"9DE8E0",true);
         }
-        TextAt(new Rect(x,y+145,302,32),usingPad?"Stick derecho   Apuntar     /     Select   Mapa":"Ratón   Apuntar     /     Clic   Disparar     /     M   Mapa",12,Gold,true);
+        TextAt(new Rect(x,y+145,302,32),usingPad?"Stick derecho   Apuntar     /     Select   Mapa":"Ratón   Apuntar     /     Clic o Q / T   Portal     /     M   Mapa",12,Gold,true);
         if(!playing && Button(new Rect(x,y+180,302,34),"Reaparecer en arcos desde N3     "+(arches?"Sí":"No"))) arches=!arches;
     }
     void OnGUI()
@@ -245,7 +246,7 @@ public partial class KnotGame
         uiWidth=Screen.width/scale; uiHeight=Screen.height/scale;
         GUI.matrix=Matrix4x4.Scale(Vector3.one*scale);
         BeginNavigation();
-        if(playing) { Hud(); if(!paused && !lost) Feedback(); } else Menu();
+        if(playing) { SnowOverlay(); Hud(); if(!paused && !lost) Feedback(); } else Menu();
         PadFocus();
     }
 }

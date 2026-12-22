@@ -10,7 +10,9 @@ public partial class KnotGame
         s.injury=Mathf.Max(0,s.injury-dt);
         s.fadeIn=Mathf.Max(0,s.fadeIn-dt);
         s.rayLife=Mathf.Max(0,s.rayLife-dt);
-        s.time+=dt; Effects(dt); MoveSurfaces();
+        s.time+=dt; Effects(dt);
+        s.portalDelay=Mathf.Max(0,s.portalDelay-dt);
+        if(!Blizzard) { s.weatherTime+=dt; MoveSurfaces(); }
         if(solo) Travel();
         for(int k=0;k<8;k++) s.cooldown[k]=Mathf.Max(0,s.cooldown[k]-dt);
         int crouching=0;
@@ -21,6 +23,7 @@ public partial class KnotGame
             if(Hero(i)==0) {
                 if(f.aim.sqrMagnitude>.04f) s.sight=f.aim.normalized;
                 else if(s.sight.sqrMagnitude<.1f) s.sight=Vector2.right*facing[i];
+                if((f.pressed&64)!=0 && s.portalDelay<=0) Shoot(i,s.sight);
             }
             if(f.move.y<-.5f) crouching++;
             var v=rb.linearVelocity;
@@ -50,6 +53,7 @@ public partial class KnotGame
             for(int j=0;j<Slots;j++) {
                 int k=i*4+j;
                 if((f.pressed&(1<<j))==0 || s.cooldown[k]>0) continue;
+                if((j==0 || j==3) && s.arts[Hero(i)].left>0) continue;
                 s.cooldown[k]=tuning.cooldown[j];
                 Activate(i,j,f,ref v);
             }
@@ -60,10 +64,11 @@ public partial class KnotGame
                 if((solo || !NeedsChord || Vector2.Distance(pos,bodies[1-i].position)>=6) && Vector2.Distance(pos,targets[m])<1.2f && (s.nodes&(1<<m))==0) {
                     s.nodes|=1<<m; s.integrity=Mathf.Min(100,s.integrity+20);
                 }
-            if(!flight && mist && s.clearMist<=0 && Mathf.Abs(pos.x-exit+1.8f)<.5f && pos.y<finishHeight+2) s.integrity-=dt*tuning.abrasion;
+            if(!Blizzard && !flight && mist && s.clearMist<=0 && Mathf.Abs(pos.x-exit+1.8f)<.5f && pos.y<finishHeight+2) s.integrity-=dt*tuning.abrasion;
         }
         Traverse();
-        Encounter(dt); Spikes(true);
+        if(!Blizzard) { Encounter(dt); Spikes(true); }
+        CombatStep(dt);
         float length=Vector2.Distance(s.position[0],s.position[1]);
         float abyss=s.levelId==5?-21:-3;
         bool fail=solo ? !flight && (s.position[0].y<abyss || s.integrity<=0) :

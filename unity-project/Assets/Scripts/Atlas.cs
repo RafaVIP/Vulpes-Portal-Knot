@@ -183,8 +183,8 @@ public partial class KnotGame
         for(int j=0;j<Count(Rules.Mask(s.levelId));j++) {
             var n=nodes[j];
             n.enabled=glows[j].enabled=(s.nodes&(1<<j))==0;
-            n.transform.position=targets[j]+Vector2.up*(.14f*Mathf.Sin(2.4f*s.time+j));
-            n.transform.rotation=Quaternion.Euler(0,0,45+8*Mathf.Sin(s.time*2));
+            n.transform.position=targets[j]+Vector2.up*(.14f*Mathf.Sin(2.4f*s.weatherTime+j));
+            n.transform.rotation=Quaternion.Euler(0,0,45+8*Mathf.Sin(s.weatherTime*2));
         }
     }
 }

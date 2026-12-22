@@ -108,7 +108,7 @@ public partial class KnotGame
     }
     void Terrain(int i,ref Vector2 v,Vector2 pos,RaycastHit2D hit,InputFrame frame,float dt)
     {
-        if(flight || s.bonus>0) return;
+        if(Blizzard || flight || s.bonus>0) return;
         if(s.levelId==9 && Mathf.Abs(pos.x)<1.25f && pos.y>.6f && pos.y<34)
             v.y=Mathf.MoveTowards(v.y,6.5f,38*dt);
         if(s.levelId==10 && pos.x>exit-19 && pos.y>1) v.y+=dt*13;
@@ -119,7 +119,7 @@ public partial class KnotGame
             switch(s.levelId) {
                 case 2: v.x+=floor.origin.y>2?-2.8f:2.8f; break;
                 case 3: if(s.freeze<=0) { v.y=13.5f; Tone(.73f); } break;
-                case 9: case 10: case 4: case 8: bodies[i].position+=floor.delta; break;
+                case 9: case 10: case 4: case 8: if(!Blizzard) bodies[i].position+=floor.delta; break;
                 case 7: if((frame.held&16)!=0) { v.y=14; Tone(1.4f); } break;
             }
             break;

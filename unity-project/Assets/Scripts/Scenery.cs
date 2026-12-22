@@ -49,7 +49,7 @@ public partial class KnotGame
     void AnimateScenery()
     {
         int n=s.levelId;
-        float time=s.time;
+        float time=s.weatherTime;
         var cam=transform.position;
         float w=view.orthographicSize*view.aspect*2+1,h=view.orthographicSize*2+1;
         for(int i=0;i<motes.Length;i++) {

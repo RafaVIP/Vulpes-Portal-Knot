@@ -48,8 +48,8 @@ public partial class KnotGame
     {
         foreach(var r in rifts) {
             r.core.enabled=r.frame.enabled;
-            r.core.transform.localRotation=Quaternion.Euler(0,0,-114*s.time);
-            r.core.transform.localScale=Vector3.one*(.96f+.04f*Mathf.Sin(4*s.time));
+            r.core.transform.localRotation=Quaternion.Euler(0,0,-114*s.weatherTime);
+            r.core.transform.localScale=Vector3.one*(.96f+.04f*Mathf.Sin(4*s.weatherTime));
         }
     }
     static readonly string[] energy={"F969FF","FFD466","FF722E","74F8FF","BA92FF"};
@@ -63,7 +63,7 @@ public partial class KnotGame
         var dir=f.target-f.start;
         if(fire && t.kind==Species.Eye) {
             t.aim.enabled=true;
-            t.aim.sprite=bolts[(int)(s.time*30)%4];
+            t.aim.sprite=bolts[(int)(s.weatherTime*30)%4];
             t.aim.transform.position=(f.start+f.target)*.5f;
             t.aim.transform.localScale=new Vector3(dir.magnitude/8,1.08f,1);
             t.aim.transform.rotation=Quaternion.Euler(0,0,Mathf.Atan2(dir.y,dir.x)*Mathf.Rad2Deg);
@@ -88,16 +88,16 @@ public partial class KnotGame
             Vector2 p=Vector2.Lerp(f.start,f.target,v);
             if(t.kind==Species.Wolf) p.y+=8*v*(1-v);
             if(t.kind==Species.Lantern) p=Shot(f,v);
-            float size=warn?.11f+.045f*Mathf.Sin(s.time*15-i):.55f*(1-z);
+            float size=warn?.11f+.045f*Mathf.Sin(s.weatherTime*15-i):.55f*(1-z);
             if(fire && t.kind==Species.Eye || impact) {
-                float a=i*2.4f+s.time*4;
+                float a=i*2.4f+s.weatherTime*4;
                 p=(impact?f.target:f.pos)+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(impact?age*3:.6f);
                 size=.17f;
             } else if(fire && t.kind==Species.Beetle) p.y-=.45f;
             part.sprite=warn || t.kind==Species.Wolf?crystal:ember;
             part.transform.position=p;
             part.transform.localScale=Vector3.one*size;
-            part.transform.rotation=Quaternion.Euler(0,0,45+i*90+s.time*180);
+            part.transform.rotation=Quaternion.Euler(0,0,45+i*90+s.weatherTime*180);
             part.color=warn?Ink("FFC680"):color;
         }
     }
