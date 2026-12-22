@@ -8,6 +8,13 @@ Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.10.0 · 22 de diciembre de 2026 · Guía de controles y muñeco de nieve
+
+- Controles y opciones comparte los gráficos de teclado y mando con la pausa. Muestra la selección de Solitario o Dúo y permite ajustar el salto y la asignación de mandos.
+- El muñeco de nieve del pingüino tiene una cara blanca con sonrisa «:v» en el icono, la demostración y el ataque.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/33a730b) · 36/36 pruebas EditMode · WebGL compilado. Se comprobaron ambos modos en el menú, el cambio de dispositivo, el salto de P1 y la congelación en exploración. Se usó un mando simulado. No se probó en línea.
+
 ### 0.9.0 · 22 de diciembre de 2026 · Selección de dúo
 
 - Al cambiar entre Dúo y Solitario, la ilustración, los retratos y las habilidades muestran la selección de cada modo. En Dúo, pulsa el nombre de P1 o P2 y después un retrato. Con mando, usa LB/RB y X/Y.
