@@ -60,7 +60,7 @@ public partial class KnotGame
         Box(new Rect(0,0,uiWidth,uiHeight),"0B081A",.76f);
         Box(new Rect(34,36,uiWidth-68,uiHeight-72),"18132E",.98f,18);
         TextAt(new Rect(62,53,uiWidth-240,36),titles[s.levelId-1],24,Cream,false,true);
-        if(Button(new Rect(uiWidth-169,55,110,33),usingPad?"Select  Cerrar":"M   Cerrar")) { ToggleChart(); return; }
+        if(Button(new Rect(uiWidth-169,55,110,33),usingPad?"Vista  Cerrar":"M   Cerrar")) { ToggleChart(); return; }
         int alive=0;
         if(s.bonus<=0) foreach(var f in s.foes) if(f.hp>0) alive++;
         TextAt(new Rect(62,93,210,24),"NODOS   "+Count(s.nodes)+" / "+Count(Rules.Mask(s.levelId)),13,Gold);
@@ -97,7 +97,7 @@ public partial class KnotGame
         }
         Mark(new Vector2(exit,finishHeight),"99F590",13,8);
         for(int j=0;j<party;j++) Mark(s.position[j],j==0?"FFFFFF":"C677FF",10,6);
-        TextAt(new Rect(55,uiHeight-104,uiWidth-110,45),solo && usingPad?"Stick   Elegir isla     /     Cruz   Viajar     /     Select   Cerrar":solo?"Selecciona una plataforma para viajar   ·   V para volar":
+        TextAt(new Rect(55,uiHeight-104,uiWidth-110,45),solo && usingPad?"Stick   Elegir isla     /     A   Viajar     /     Vista   Cerrar":solo?"Selecciona una plataforma para viajar   ·   V para volar":
             online?"La partida en línea sigue activa":"P1 blanco    ·    P2 violeta    ·    Los fragmentos curan y dan escudo",14,Cream,true);
     }
 }

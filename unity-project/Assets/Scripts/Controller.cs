@@ -13,9 +13,13 @@ public partial class KnotGame
     {
         public int held,pressed;
         public Vector2 stick,look;
-        public bool jump,active,connected;
-        bool up;
+        public bool active,connected;
+
+#if UNITY_WEBGL && !UNITY_EDITOR
         readonly float[] axes=new float[4];
+#else
+        static readonly Gamepad[] seats=new Gamepad[2];
+#endif
         public bool Tap(int bit)=>(pressed&bit)!=0;
         public void Poll(int i)
         {
@@ -31,9 +35,17 @@ public partial class KnotGame
                 look=new Vector2(axes[2],-axes[3]);
             }
 #else
-            connected=i<Gamepad.all.Count;
+            if(i==0) {
+                for(int j=0;j<2;j++) if(seats[j]!=null && !seats[j].added) seats[j]=null;
+                foreach(var device in Gamepad.all) {
+                    if(device==seats[0] || device==seats[1]) continue;
+                    if(seats[0]==null) seats[0]=device;
+                    else if(seats[1]==null) seats[1]=device;
+                }
+            }
+            connected=seats[i]!=null;
             if(connected) {
-                var g=Gamepad.all[i];
+                var g=seats[i];
                 stick=g.leftStick.ReadValue(); look=g.rightStick.ReadValue();
                 mask=(g.buttonSouth.isPressed?South:0)|(g.buttonEast.isPressed?East:0)|
                     (g.buttonWest.isPressed?West:0)|(g.buttonNorth.isPressed?North:0)|
@@ -47,12 +59,30 @@ public partial class KnotGame
             if(stick.sqrMagnitude<.05f) stick=Vector2.zero;
             if(look.sqrMagnitude<.06f) look=Vector2.zero;
             pressed=mask&~held; held=mask;
-            jump=!up && stick.y>.68f;
-            up=jump || up && stick.y>.36f;
-            active=pressed!=0 || jump || (stick!=Vector2.zero && (stick-old).sqrMagnitude>.006f)
+            active=pressed!=0 || (stick!=Vector2.zero && (stick-old).sqrMagnitude>.006f)
                 || (look!=Vector2.zero && (look-last).sqrMagnitude>.006f);
         }
     }
+    // Bits 0..3 are abilities, 4 jump, 5 interact and 6 the fox portal.
+    public static int XboxActions(int held,bool jumpOnA,bool fox)
+    {
+        int[] layout=jumpOnA?jumpA:jumpRB;
+        int actions=0;
+        for(int j=0;j<layout.Length;j++)
+            if((held&layout[j])!=0) actions|=1<<j;
+        return fox && (held&R2)!=0 ? actions|64 : actions;
+    }
+    static readonly int[] jumpA={East,North,West,R1,South,L1};
+    static readonly int[] jumpRB={South,East,North,West,R1,L1};
+    static readonly string[] xboxNames={"B","Y","X","RB","A","LB"};
+    static readonly string[] alternateNames={"A","B","Y","X","RB","LB"};
+    readonly bool[] useA={true,true};
+    bool swapPads;
+    string XboxButton(int player,int slot)
+    {
+        return (useA[player]?xboxNames:alternateNames)[slot];
+    }
+    int PadIndex(int player) => solo || online ? (pads[0].connected?0:1) : swapPads?1-player:player;
     readonly Pad[] pads={new(),new()};
     readonly Vector2[] aimInput=new Vector2[2];
     bool usingPad,submit,mouseAim;
@@ -155,6 +185,6 @@ public partial class KnotGame
         GUI.DrawTexture(new Rect(r.x-3,r.y-3,r.width+6,r.height+6),Texture2D.whiteTexture,
             ScaleMode.StretchToFill,true,0,Ink("71FFFF"),2,10);
         if(!playing) TextAt(new Rect(uiWidth*.5f-210,uiHeight-27,420,22),
-            practice && !choosing?"L1 / R1   Nivel     ·     Cuadrado / Triángulo   Personaje":multiplayer?"Cuadrado / Triángulo   Letra "+roomChars[codeDigit]+"    R2   Añadir    L2   Borrar":PickingPair?"L1 / R1   Jugador     ·     Cuadrado / Triángulo   Personaje":"Cruz   Aceptar     ·     Círculo   Volver",12,Cream,true);
+            practice && !choosing?"LB / RB   Nivel     ·     X / Y   Personaje":multiplayer?"X / Y   Letra "+roomChars[codeDigit]+"    RT   Añadir    LT   Borrar":PickingPair?"LB / RB   Jugador     ·     X / Y   Personaje":"A   Aceptar     ·     B   Volver",12,Cream,true);
     }
 }

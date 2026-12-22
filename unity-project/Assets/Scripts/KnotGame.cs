@@ -18,6 +18,8 @@ public partial class KnotGame : MonoBehaviour
     };
     void Awake()
     {
+        for(int i=0;i<2;i++) useA[i]=PlayerPrefs.GetInt("xbox.jumpA."+i,1)!=0;
+        swapPads=PlayerPrefs.GetInt("xbox.swap",0)!=0;
         DontDestroyOnLoad(gameObject);
         view=gameObject.AddComponent<Camera>();
         view.orthographic=true; view.orthographicSize=6;
@@ -92,19 +94,14 @@ public partial class KnotGame : MonoBehaviour
             if(solo && k!=null) {
                 axis+=new Vector2(k.dKey.ReadValue()-k.aKey.ReadValue(),k.wKey.ReadValue()-k.sKey.ReadValue());
             }
-            var p=pads[i];
+            var p=pads[PadIndex(i)];
             if(p.stick.sqrMagnitude>tuning.deadZone*tuning.deadZone) axis=p.stick;
             int player=online && !host?1:i;
             bool fox=Hero(player)==0;
-            if(p.connected) {
-                mask|=((p.held&East)!=0?1:0)|((p.held&North)!=0?2:0)|((p.held&West)!=0?4:0)|
-                    ((p.held&South)!=0?8:0)|((p.held&R1)!=0?16:0)|((p.held&L1)!=0?32:0);
-                if(fox && (p.held&R2)!=0) mask|=64;
-                if(p.jump && !flight && !paused) edges[i]|=16;
-            }
+            if(p.connected && (!online || i==0)) mask|=XboxActions(p.held,useA[solo || online?0:i],fox);
             Vector2 aim=axis;
             if(p.look.sqrMagnitude>.05f) aim=p.look;
-            if((fox || Hero(player)==2) && mouseAim && !usingPad && Mouse.current!=null && (!online || i==0)) {
+            if((fox || Hero(player)==2) && mouseAim && !usingPad && p.look==Vector2.zero && Mouse.current!=null && (!online || i==0)) {
                 var pointer=Mouse.current.position.ReadValue();
                 aim=(Vector2)view.ScreenToWorldPoint(pointer)-bodies[player].position;
                 if(fox && Mouse.current.leftButton.isPressed && !(pointer.y>Screen.height*.72f && pointer.x>Screen.width*.78f) && !paused) mask|=64;

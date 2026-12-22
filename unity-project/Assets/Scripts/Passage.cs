@@ -81,9 +81,9 @@ public partial class KnotGame
             return solo?"Entra en el santuario para terminar":"Entrad juntos al santuario";
         string hint=Hint();
         if(!usingPad) return hint;
-        return hint.Replace("Intro / G","L1").Replace("Vulpes 1","Vulpes Círculo")
-            .Replace("Panda 2","Panda Triángulo").Replace("Pingüino 2","Pingüino Triángulo")
-            .Replace("Espejo 3","Espejo Cuadrado").Replace("V   ","L2   ")
-            .Replace("Tab   ","L1   ").Replace("Esc   ","Start   ");
+        return hint.Replace("Intro / G","LB").Replace("Vulpes 1","Vulpes "+XboxButton(solo || online || Hero(0)==0?0:1,0))
+            .Replace("Panda 2","Panda "+XboxButton(solo || online || Hero(0)==1?0:1,1)).Replace("Pingüino 2","Pingüino "+XboxButton(solo || online || Hero(0)==2?0:1,1))
+            .Replace("Espejo 3","Espejo "+XboxButton(solo || online || Hero(0)==0?0:1,2)).Replace("V   ","LT   ")
+            .Replace("Tab   ","LB   ").Replace("Esc   ","Menú   ");
     }
 }

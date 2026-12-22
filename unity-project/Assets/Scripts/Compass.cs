@@ -58,7 +58,7 @@ public partial class KnotGame
             return;
         }
         if(hover<0) {
-            TextAt(new Rect(x-170,y+22,340,22),usingPad?"Stick derecho + Cruz   Probar habilidad":"Pasa el cursor para leer   ·   Clic para probar",12,Lilac,true);
+            TextAt(new Rect(x-170,y+22,340,22),usingPad?"Stick derecho + A   Probar habilidad":"Pasa el cursor para leer   ·   Clic para probar",12,Lilac,true);
             return;
         }
         Box(new Rect(x-161,y-123,322,97),InkBlue,.98f,15);
@@ -90,7 +90,7 @@ public partial class KnotGame
             var badge=new Rect(q.x+8,q.y+8,20,20);
             Box(badge,tint,1,10);
             if(!sigils) sigils=Resources.Load<Texture2D>("Sigils");
-            if(usingPad) GUI.DrawTextureWithTexCoords(badge,sigils,new Rect(k*.25f,0,.25f,.25f));
+            if(pads[PadIndex(i)].connected && (!online || i==(host?0:1))) TextAt(badge,XboxButton(online?0:i,k),11,InkBlue,true);
             else TextAt(badge,(i==0?"1234":"HJKL")[k].ToString(),12,InkBlue,true);
         }
     }
@@ -127,7 +127,7 @@ public partial class KnotGame
             Box(new Rect(p.x-5,p.y-5,10,10),InkBlue,1,5);
             Box(new Rect(p.x-3.5f,p.y-3.5f,7,7),c,1,4);
         }
-        TextAt(new Rect(4,0,68,16),usingPad?"SELECT":"M   MAPA",10,Gold);
+        TextAt(new Rect(4,0,68,16),usingPad?"VISTA":"M   MAPA",10,Gold);
         GUI.EndGroup();
         if(GUI.Button(r,GUIContent.none,GUIStyle.none)) ToggleChart();
     }

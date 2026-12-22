@@ -1,0 +1,40 @@
+﻿<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vulpes · Prueba de mando Xbox</title>
+<style>
+body{background:#120f23;color:#fff4e2;font:17px system-ui;max-width:780px;margin:6vh auto;padding:18px}a,h2{color:#ffda97}article{padding:22px;background:#251f40;border-radius:18px;margin:20px 0}section{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}span{padding:12px 3px;text-align:center;border-radius:9px;background:#383153}span.on{background:#9ae8fe;color:#120f23}pre{white-space:pre-wrap;color:#c7f7ff}small{color:#dac2ff}
+</style>
+<a href="/">Volver al juego</a><h1>Prueba de mando Xbox</h1>
+<p>Conecta el mando por USB, haz clic en esta ventana y pulsa A. Prueba los botones y gira ambos sticks. Los controles activos se iluminan.</p>
+<small>Perfil inicial · A salta · B, Y, X y RB activan las habilidades 1 a 4 · LB interactúa · RT dispara el portal.</small>
+<main></main>
+<script>
+const names=['A','B','X','Y','LB','RB','LT','RT','Vista','Menú','LS','RS','↑','↓','←','→'];
+const main=document.querySelector('main');
+let previous;
+function refresh(){
+ const pads=Array.from(navigator.getGamepads()).filter(p=>p&&p.connected);
+ const key=JSON.stringify(pads.map(p=>[p.index,p.id,p.mapping]));
+ if(previous!==key){
+  previous=key;
+  main.textContent=pads.length?'':'Esperando una pulsación del mando…';
+  for(const p of pads){
+   const card=document.createElement('article');
+   card.innerHTML='<h2></h2><p></p><section></section><pre></pre>';
+   card.querySelector('h2').textContent=p.id;
+   card.querySelector('p').textContent=p.mapping==='standard'?'Mapeo estándar detectado':'Mapeo sin identificar. Los nombres pueden variar.';
+   for(const name of names)card.querySelector('section').append(document.createElement('span'));
+   main.append(card);
+  }
+ }
+ pads.forEach((p,i)=>{
+  const card=main.children[i];
+  card.querySelectorAll('span').forEach((el,j)=>{
+   const b=p.buttons[j];
+   el.classList.toggle('on',!!b&&(b.pressed||b.value>=.5));
+   el.textContent=names[j]+(b&&(j===6||j===7)?' '+Math.round(b.value*100)+'%':'');
+  });
+  card.querySelector('pre').textContent='Izquierdo X/Y   '+p.axes.slice(0,2).map(v=>v.toFixed(2)).join('  ')+'\nDerecho   X/Y   '+p.axes.slice(2,4).map(v=>v.toFixed(2)).join('  ');
+ });
+}
+if(navigator.getGamepads)setInterval(refresh,50);else main.textContent='Este navegador no admite mandos.';
+</script></html>

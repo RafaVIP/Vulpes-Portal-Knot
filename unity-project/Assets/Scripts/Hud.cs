@@ -38,7 +38,7 @@ public partial class KnotGame
             Box(new Rect(mid-115,46,2.3f*Mathf.Clamp(s.integrity,0,100),6),color,1,3);
         }
         if(online) TextAt(new Rect(uiWidth-238,20,120,34),code,15,Gold,true);
-        if(!paused && Button(new Rect(uiWidth-111,18,92,34),usingPad?"Start   II":online?"Menú":"II    Pausa")) TogglePause();
+        if(!paused && Button(new Rect(uiWidth-111,18,92,34),usingPad?"Menú   II":online?"Menú":"II    Pausa")) TogglePause();
         float bottom=uiHeight-18;
         for(int i=0;i<party;i++) Wheel(i);
         if(!paused && !lost) Radar();
@@ -57,7 +57,7 @@ public partial class KnotGame
             AudioButton(mid-151,y+342);
             if(!saving && Button(new Rect(mid-32,y+342,183,30),"Salir sin guardar")) Lobby();
             if(practice && Button(new Rect(mid-151,y+290,302,37),"Cambiar de mapa")) { Lobby(); practice=true; }
-            TextAt(new Rect(mid-160,y+380,320,44),info.Length>0?info:online?"La partida en línea sigue activa.":usingPad?"Start   ·   Volver al juego":"Esc   ·   Volver al juego",12,Lilac,true);
+            TextAt(new Rect(mid-160,y+380,320,44),info.Length>0?info:online?"La partida en línea sigue activa.":usingPad?"Menú   ·   Volver al juego":"Esc   ·   Volver al juego",12,Lilac,true);
         }
     }
 }

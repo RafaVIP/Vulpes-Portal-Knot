@@ -10,7 +10,7 @@ public partial class KnotGame
     void SoloControls()
     {
         var kb=Keyboard.current;
-        var pad=pads[0];
+        var pad=pads[PadIndex(0)];
         if(kb?.tabKey.wasPressedThisFrame==true || pad.Tap(L1)) {
             SelectHero((portrait+1)%3);
             s.slam=false;

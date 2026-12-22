@@ -164,7 +164,7 @@ public partial class KnotGame
             if(Button(new Rect(x,y+217,w,35),"Volver")) choosing=false;
         } else if(controls) {
             Bindings(x,y);
-            if(Button(new Rect(x,y+228,w,34),"Volver")) controls=false;
+            if(Button(new Rect(x,y+228,w,34),"Volver")) controls=showXbox=false;
         } else if(multiplayer) OnlineMenu(x,y);
         else if(practice) {
             TextAt(new Rect(x,y,w,24),"EXPLORACIÓN   /   SIN GUARDADO",12,Lilac,true);
@@ -186,7 +186,7 @@ public partial class KnotGame
             }
             if(Button(new Rect(x,y,147,39),"Partida en línea")) { multiplayer=true; picker=0; SelectHero(Rules.Hero(selection,0)); }
             if(Button(new Rect(x+155,y,147,39),"Explorar mapas")) practice=true;
-            if(Button(new Rect(x,y+48,w,36),"Controles y opciones")) controls=true;
+            if(Button(new Rect(x,y+48,w,36),"Controles y opciones")) { controls=true; showXbox=usingPad; }
             TextAt(new Rect(x,y+92,w,35),info.Length>0?info:"Explora en solitario desde Explorar mapas",12,Gold,true);
         }
         AudioButton(20,uiHeight-45);
@@ -222,22 +222,31 @@ public partial class KnotGame
         }
         TextAt(new Rect(x,y+243,302,42),info,13,Gold,true);
     }
+    bool showXbox;
     void Bindings(float x,float y)
     {
-        TextAt(new Rect(x,y,302,25),"CONTROLES",13,Gold,true);
-        string[] rows={"Movimiento","Saltar","Habilidades","Altar"};
-        string[] p1={"Flechas","Espacio","1  2  3  4","Intro"},p2={"WASD","F","H J K L","G"};
-        if(usingPad) {
-            p1=new[]{"Stick izq.","Arriba / R1","Botones","L1"};
-            p2=new[]{"Cruceta","Stick izq.","RT dispara","Start pausa"};
+        if(playing ? !usingPad : !showXbox) {
+            TextAt(new Rect(x,y,302,24),"TECLADO     ·     P1   /   P2",13,Gold,true);
+            TextAt(new Rect(x,y+26,302,82),"Mover   Flechas / WASD      Saltar   Espacio / F\nHabilidades   1 2 3 4 / H J K L      Altar   Intro / G\nPortal   Clic o Q / T       Mapa   M",13,Cream,true);
+            if(!playing && Button(new Rect(x,y+115,302,35),"Configurar Xbox")) showXbox=true;
+        } else {
+            int n=(pads[0].connected?1:0)+(pads[1].connected?1:0);
+            TextAt(new Rect(x,y,302,23),n==0?"XBOX   ·   Pulsa un botón para conectar":"XBOX   ·   "+n+" mando"+(n==1?"":"s")+" conectado"+(n==1?"":"s"),13,Gold,true);
+            for(int i=0;i<2;i++) {
+                string label="P"+(i+1)+"   Salto "+XboxButton(i,4)+"    ·    Hab. 1–4   "+string.Join(" ",(useA[i]?xboxNames:alternateNames),0,4);
+                var r=new Rect(x,y+25+i*31,302,28);
+                if(playing) TextAt(r,label,13,Cream,true);
+                else if(Button(r,label)) {
+                    useA[i]=!useA[i]; PlayerPrefs.SetInt("xbox.jumpA."+i,useA[i]?1:0); PlayerPrefs.Save();
+                }
+            }
+            TextAt(new Rect(x,y+86,302,43),"Stick izq. / cruceta   Mover     LB   Altar\nStick der.   Apuntar     RT   Portal     Vista   Mapa",12,Lilac,true);
+            if(!playing && Button(new Rect(x,y+133,206,32),"Mando 1: "+(swapPads?"P2":"P1")+"    Mando 2: "+(swapPads?"P1":"P2"))) {
+                swapPads=!swapPads; PlayerPrefs.SetInt("xbox.swap",swapPads?1:0); PlayerPrefs.Save();
+            }
+            if(!playing && Button(new Rect(x+212,y+133,90,32),"Teclado")) showXbox=false;
+            if(playing) TextAt(new Rect(x,y+132,302,28),solo?"LB   Personaje     LT   Vuelo":"Botones en orden de habilidad 1 a 4",12,Gold,true);
         }
-        for(int i=0;i<4;i++) {
-            float line=y+32+28*i;
-            TextAt(new Rect(x,line,110,25),rows[i],13);
-            TextAt(new Rect(x+111,line,91,25),p1[i],13,Lilac,true);
-            TextAt(new Rect(x+206,line,91,25),p2[i],13,"9DE8E0",true);
-        }
-        TextAt(new Rect(x,y+145,302,32),usingPad?"Stick derecho   Apuntar     /     Select   Mapa":"Ratón   Apuntar     /     Clic o Q / T   Portal     /     M   Mapa",12,Gold,true);
         if(!playing && Button(new Rect(x,y+180,302,34),"Reaparecer en arcos desde N3     "+(arches?"Sí":"No"))) arches=!arches;
     }
     void OnGUI()

@@ -3,6 +3,16 @@ using UnityEngine;
 
 public class RulesTests
 {
+    [TestCase(true,16,1,4,2,32,8)]
+    [TestCase(false,1,2,8,4,32,16)]
+    public void XboxBindings(bool jumpA,int a,int b,int x,int y,int lb,int rb) {
+        var actions=new[]{a,b,x,y,lb,rb};
+        for(int i=0;i<actions.Length;i++)
+            Assert.AreEqual(actions[i],KnotGame.XboxActions(1<<i,jumpA,false));
+        Assert.AreEqual(0,KnotGame.XboxActions(0xffc0,jumpA,false));
+        Assert.AreEqual(64|a|x,KnotGame.XboxActions(128|1|4,jumpA,true));
+    }
+
     [Test] public void PlayerAssignments() {
         for(int a=0;a<3;a++) for(int b=0;b<3;b++) {
             if(a==b) continue;

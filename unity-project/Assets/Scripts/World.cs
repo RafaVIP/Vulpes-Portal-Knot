@@ -89,7 +89,7 @@ public partial class KnotGame
             for(int j=0;j<pack.Length;j++)
                 if(s.foes[j].cycle==Warning) return monsters[(int)pack[j].kind]+"  ·  "+advice[(int)pack[j].kind];
         if(Slots>=2 && s.phase==0 && s.bonus<=0 && s.time<7 && (Hero(0)==0 || !solo && Hero(1)==0))
-            return usingPad?"Stick derecho   Apunta   /   Triángulo o RT   Portal":"Ratón   Apunta   /   "+(Hero(0)==0?"2":"J")+" o clic   Dispara dos portales";
+            return usingPad?"Stick derecho   Apunta   /   RT   Portal":"Ratón   Apunta   /   "+(Hero(0)==0?"2":"J")+" o clic   Dispara dos portales";
         if(solo && s.bonus<=0) return s.time<5 && !flight?lessons[s.levelId-1]:"V   "+(flight?"Caminar":"Volar")+"     /     Tab   Cambiar personaje     /     Esc   Mapas";
         if(s.campaignComplete) return "¡Vínculo restaurado!   ·   Campaña completa";
         if(s.bonus>0) return $"Sprint   {s.bonus:0.0} s   ·   Alcanzad el portal";
