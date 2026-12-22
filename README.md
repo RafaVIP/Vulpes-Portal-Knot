@@ -16,6 +16,13 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.19.0 · 22 de diciembre de 2026 · Teclado y ratón interactivos
+
+- Al elegir una acción, la imagen ampliada resalta en dorado el control asignado y en verde el que está bajo el cursor. Haz clic en una tecla o botón para guardar el cambio. R4 y R5 representan los botones laterales. Esc cancela.
+- Para asignar el clic izquierdo, selecciona el botón izquierdo dibujado en el ratón.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/74457cb) · 57/57 pruebas EditMode · WebGL compilado. En el navegador se cambió la habilidad 2 de la tecla 2 a E, después al botón derecho y finalmente se restauró con la imagen.
+
 ### 0.18.1 · 22 de diciembre de 2026 · Teclado y ratón
 
 - La pestaña Teclado y ratón muestra ambos periféricos. Al seleccionar una acción, la ilustración se amplía y aparece la asignación actual.
