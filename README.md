@@ -8,6 +8,14 @@ Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.7.0 · 22 de diciembre de 2026 · Dash y dificultad
+
+- Pingüino camina a 6,3 m/s. Estela Gélida desplaza 3 m en 0,2 s a 15 m/s y recarga en 1,2 s. Las fichas usan corazones y barras continuas.
+- Los enemigos tienen de 1 a 4 puntos de vida según el nivel, con un punto extra para arietes y lobos. La velocidad aumenta un 5 % de la base por nivel. Desde N6 los impactos quitan dos corazones.
+- Hay una cura por cada diez enemigos iniciales completos. N1–4 tienen cero, N5–8 una y N9–10 dos.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/09f20a3) · 34/34 pruebas EditMode · WebGL compilado. Se verificaron las fichas, el dash y dos curas para 22 enemigos en N10. No se probó la campaña completa ni el modo en línea.
+
 ### 0.6.0 · 22 de diciembre de 2026 · Estadísticas de personajes
 
 - El botón Estadísticas compara salud, velocidad, daño básico, impulso de salto y alcance con barras de diez segmentos.
