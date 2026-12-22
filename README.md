@@ -8,6 +8,12 @@ Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.11.1 · 22 de diciembre de 2026 · Postura de Vulpes
+
+- Vulpes se agacha al activar Portal espejo con la misma pose de la vista previa. Al terminar el escudo recupera la animación habitual. La colisión sigue igual.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/9091ae2) · 36/36 pruebas EditMode · WebGL compilado. Se verificó la postura durante el rebote y al terminar la cúpula en N3 en solitario. No se probó en dúo ni en línea.
+
 ### 0.11.0 · 22 de diciembre de 2026 · Portal espejo
 
 - La tercera habilidad de Vulpes despliega una cúpula hexagonal. El proyectil cambia de naranja a turquesa, deja una estela de vuelta y destella al impactar. La vista previa muestra el disparo de un farol y el rebote.
