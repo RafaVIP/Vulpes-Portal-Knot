@@ -6,7 +6,7 @@ public partial class KnotGame
     static void Tilt(float x,float y,float w,float h,float angle,string color)
     {
         var old=GUI.matrix;
-        GUIUtility.RotateAroundPivot(angle,new Vector2(x,y));
+        RotateHud(angle,new Vector2(x,y));
         Box(new Rect(x-w/2,y-h/2,w,h),color,1,h/2);
         GUI.matrix=old;
     }
@@ -175,7 +175,7 @@ public partial class KnotGame
         TextAt(new Rect(x+21,y+73,490,30),GuidePad?"MANDO   /   XBOX":"TECLADO   /   RATÓN",14,Gold,true,true);
         if(GuidePad) {
             var old=GUI.matrix;
-            GUIUtility.ScaleAroundPivot(Vector2.one*.86f,new Vector2(x+268,y+144));
+            GUI.matrix=AroundHudPoint(old,new Vector2(x+268,y+144),0,.86f);
             PadArt(x+268,y+144);
             GUI.matrix=old;
         } else KeyArt(x+33,y+134);

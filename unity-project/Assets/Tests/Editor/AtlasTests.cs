@@ -3,6 +3,29 @@ using UnityEngine;
 
 public class AtlasTests
 {
+    [TestCase(960,600)]
+    [TestCase(1909,1079)]
+    [TestCase(1920,1080)]
+    [TestCase(2560,1440)]
+    [TestCase(800,450)]
+    public void ScaledHudKeepsBottleHeartsAndNodesCentered(int width,int height)
+    {
+        float scale=Mathf.Min(width/960f,height/560f);
+        var screen=Matrix4x4.Scale(Vector3.one*scale);
+        var bottle=new Vector2(98,height/scale-160);
+        var rotated=KnotGame.AroundHudPoint(screen,bottle,32);
+        void Check(Matrix4x4 parent,Vector2 point,float angle) {
+            var m=KnotGame.AroundHudPoint(parent,point,angle);
+            Assert.Less(Vector3.Distance(parent.MultiplyPoint3x4(point),m.MultiplyPoint3x4(point)),.001f);
+        }
+        Check(screen,bottle,32);
+        Check(rotated,bottle+Vector2.up*4.6f,45);
+        Check(screen,new Vector2(207,height/scale-37),45);
+        Check(screen,new Vector2(148,28),45);
+        var tip=rotated.MultiplyPoint3x4(bottle+Vector2.up*10);
+        Assert.Less(Vector3.Distance(tip,screen.MultiplyPoint3x4(bottle)+Quaternion.Euler(0,0,32)*Vector3.up*10*scale),.001f);
+    }
+
     [Test] public void BestiaryProgression() {
         for(int k=0;k<5;k++) Assert.AreEqual(448,Resources.Load<Texture2D>("Enemy"+k).width);
         for(int n=1;n<=10;n++) {

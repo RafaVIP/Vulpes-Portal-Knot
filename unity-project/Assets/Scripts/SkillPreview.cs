@@ -23,7 +23,7 @@ public partial class KnotGame
     static void Stamp(Sprite sprite,float x,float y,float w,float h,float angle=0,bool flip=false)
     {
         var old=GUI.matrix;
-        if(angle!=0) GUIUtility.RotateAroundPivot(angle,new Vector2(x,y));
+        if(angle!=0) RotateHud(angle,new Vector2(x,y));
         var r=sprite.rect; var t=sprite.texture;
         var uv=new Rect((flip?r.xMax:r.x)/t.width,r.y/t.height,(flip?-r.width:r.width)/t.width,r.height/t.height);
         GUI.DrawTextureWithTexCoords(new Rect(x-w*.5f,y-h*.5f,w,h),t,uv);
@@ -89,7 +89,7 @@ public partial class KnotGame
     static void Bottle(Vector2 centre,float h,float angle)
     {
         var matrix=GUI.matrix;
-        GUIUtility.RotateAroundPivot(angle,centre);
+        RotateHud(angle,centre);
         void Glass(float x,float y,float w,float height,string color) =>
             Box(new Rect(centre.x+h*x,centre.y+h*y,h*w,h*height),color,1,h*.05f);
         Glass(-.09f,-.49f,.18f,.16f,"E89F53");

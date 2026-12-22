@@ -55,10 +55,20 @@ public partial class KnotGame
         var c=Ink(color); c.a=opacity;
         GUI.DrawTexture(r,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,c,0,radius);
     }
+    // Apply local transforms before the screen scale, including nested icon details.
+    public static Matrix4x4 AroundHudPoint(Matrix4x4 parent,Vector2 pivot,float angle,float scale=1)
+    {
+        var local=Matrix4x4.TRS(pivot,Quaternion.Euler(0,0,angle),new Vector3(scale,scale,1));
+        return parent*local*Matrix4x4.Translate(-pivot);
+    }
+    static void RotateHud(float angle,Vector2 pivot)
+    {
+        GUI.matrix=AroundHudPoint(GUI.matrix,pivot,angle);
+    }
     static void Jewel(float x,float y,float size,string color)
     {
         var m=GUI.matrix;
-        GUIUtility.RotateAroundPivot(45,new Vector2(x,y));
+        RotateHud(45,new Vector2(x,y));
         Box(new Rect(x-size/2,y-size/2,size,size),color);
         GUI.matrix=m;
     }
@@ -114,7 +124,7 @@ public partial class KnotGame
         GUI.color=new Color(.86f,.53f,1,.78f);
         GUI.DrawTexture(ring,halo.texture);
         var m=GUI.matrix;
-        GUIUtility.RotateAroundPivot(t*3,new Vector2(x,y));
+        RotateHud(t*3,new Vector2(x,y));
         GUI.color=new Color(1,1,1,.72f);
         GUI.DrawTexture(ring,orbit);
         GUI.matrix=m; GUI.color=Color.white;
