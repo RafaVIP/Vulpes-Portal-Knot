@@ -5,7 +5,8 @@ public class RulesTests
 {
     [Test]
     public void BerserkerProtectsOnlyPandaForFiveSeconds() {
-        var state=new GameState{rageLeft=GameState.RageDuration+GameState.NoseRub,shield=true};
+        var state=new GameState{shield=true};
+        state.StartRage();
         for(int i=0;i<30;i++) {
             Assert.IsFalse(state.Enraged(1));
             state.TickRage(.02f);
@@ -26,6 +27,46 @@ public class RulesTests
         Assert.AreEqual(2,state.AttackDamage(1,2));
         state.shield=false;
         Assert.IsTrue(state.TakeHit(1));
+    }
+
+    [Test]
+    public void PandaKillsStackWithoutRepeatingWindup() {
+        var state=new GameState();
+        state.StartRage();
+        state.TickRage(GameState.NoseRub);
+        for(int n=0;n<3;n++) {
+            var foe=new Foe{hp=4};
+            Assert.IsTrue(state.DamageFoe(foe,4,1));
+            Assert.IsFalse(state.DamageFoe(foe,4,1));
+            Assert.IsFalse(state.WindingUp);
+            Assert.IsTrue(state.Enraged(1));
+        }
+        Assert.AreEqual(11f,state.rageLeft);
+        Assert.Greater(state.bonusNotice,0);
+        var copy=state.Copy();
+        copy.TickRage(10.5f);
+        Assert.AreEqual(.5f,copy.rageLeft);
+        Assert.AreEqual(0,copy.bonusNotice);
+        copy.TickRage(.5f);
+        Assert.IsFalse(copy.Enraged(1));
+    }
+
+    [Test]
+    public void OnlyPandaFinishingHitsDuringRageAddTime() {
+        var state=new GameState();
+        state.StartRage();
+        state.DamageFoe(new Foe{hp=1},1,1);
+        Assert.Zero(state.rageLeft);
+        state.TickRage(GameState.NoseRub+1);
+        var foe=new Foe{hp=2};
+        state.DamageFoe(foe,1,1);
+        state.DamageFoe(foe,1,0);
+        state.DamageFoe(new Foe{hp=1},1,2);
+        Assert.AreEqual(4f,state.rageLeft,.0001f);
+        Assert.Zero(state.bonusNotice);
+        state.TickRage(4);
+        state.DamageFoe(new Foe{hp=1},1,1);
+        Assert.Zero(state.rageLeft);
     }
 
     [Test]

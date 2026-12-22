@@ -11,7 +11,7 @@ public partial class KnotGame
         "Desenvaina una espada de bambú y corta hacia delante.",
         "Cae en picado, ralentiza enemigos y rebota al tocar el suelo.",
         "Gira y golpea a todos los enemigos a tu alrededor.",
-        "5 s de furia: +50 % de velocidad, daño doble e inmunidad a golpes. Recarga de 10 s.",
+        "5 s de furia y +2 s por baja propia. +50 % de velocidad, daño doble e inmunidad a golpes.",
         "Lanza un bloque de hielo en la dirección elegida.",
         $"Dash de 3 m cada {HeroStats.DashCooldown:0.0} s. Cruza sin hacer ni recibir daño. Ralentiza y disipa bruma.",
         "Actívalo en el aire para saltar otra vez y volar 1 s. Dirige con el movimiento. Recarga de 4 s.",
@@ -84,6 +84,12 @@ public partial class KnotGame
         var p=new Vector2(i==0?WheelInset:uiWidth-WheelInset,uiHeight-WheelOffset);
         string tint=s.Enraged(hero)?"FF596A":accents[hero];
         if(s.Enraged(hero)) {
+            if(s.bonusNotice>0) {
+                float top=p.y-163+12*s.bonusNotice/GameState.BonusNotice;
+                var badge=new Rect(p.x-34,top,68,28);
+                Box(badge,"FFCF77",1,14);
+                TextAt(badge,$"+{GameState.RageBonus:0} s",17,InkBlue,true,true);
+            }
             Box(new Rect(p.x-76,p.y-119,152,28),"8C1536",.96f,14);
             TextAt(new Rect(p.x-76,p.y-119,152,28),$"BERSERKER  {Mathf.Ceil(s.rageLeft*10)/10:0.0} s",13,Cream,true);
         }

@@ -5,7 +5,7 @@ using System;
 [Serializable]
 public class Foe
 {
-    public int hp, cycle;
+    public int hp, cycle, reflectedBy;
     public float timer,impactAt;
     public Vector2 pos, target, start;
     public bool reflected;
@@ -86,9 +86,9 @@ public partial class KnotGame
         }
     }
     static void Enter(Foe f,int action,float seconds) { f.cycle=action; f.timer=seconds; }
-    void Wound(Foe f,int amount)
+    void Wound(Foe f,int amount,int attacker)
     {
-        f.hp=Mathf.Max(0,f.hp-amount);
+        if(!s.DamageFoe(f,amount,attacker)) return;
         Enter(f,Stagger,1);
         if(f.hp==0) { s.integrity=Mathf.Min(100,s.integrity+4); Tone(1.7f); }
         else Tone(.75f);
@@ -169,7 +169,7 @@ public partial class KnotGame
                 if(t.kind==Species.Bat || t.kind==Species.Beetle) f.pos=Vector2.Lerp(f.start,f.target,u);
                 if(t.kind==Species.Wolf) f.pos=Vector2.Lerp(f.start,f.target,u)+Vector2.up*(8*u*(1-u));
                 if(f.timer<=0) {
-                    if(f.reflected) { Wound(f,2); f.impactAt=s.time; continue; }
+                    if(f.reflected) { Wound(f,2,f.reflectedBy); f.impactAt=s.time; continue; }
                     Enter(f,Recover,1.8f-.08f*s.levelId);
                 }
             } else {
@@ -185,7 +185,7 @@ public partial class KnotGame
                     Mathf.Sign(p.x-f.pos.x)==Mathf.Sign(f.target.x-f.pos.x);
                 if(f.cycle!=Stagger && Vector2.Distance(p,f.pos)<.99f &&
                     (stomp || (s.flash[i]>0 && s.arts[Hero(i)].left<=0 && (!armored || s.slam)))) {
-                    Wound(f,s.AttackDamage(Hero(i),stomp?2:1));
+                    Wound(f,s.AttackDamage(Hero(i),stomp?2:1),Hero(i));
                     if(stomp) bodies[i].linearVelocity=new Vector2(bodies[i].linearVelocity.x,9);
                     break;
                 }
@@ -202,8 +202,8 @@ public partial class KnotGame
                 };
                 if(s.reflect>0 && distance<1.45f) {
                     if(t.kind==Species.Lantern) {
-                        f.start=Shot(f,u); f.target=f.pos; f.timer=duration; f.reflected=true; Tone(1.46f);
-                    } else Wound(f,1);
+                        f.start=Shot(f,u); f.target=f.pos; f.timer=duration; f.reflected=true; f.reflectedBy=Hero(i); Tone(1.46f);
+                    } else Wound(f,1,Hero(i));
                     break;
                 }
                 BlockContact(i,f.pos);

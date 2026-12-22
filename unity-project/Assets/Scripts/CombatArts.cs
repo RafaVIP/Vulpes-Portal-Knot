@@ -156,7 +156,7 @@ public partial class KnotGame
                     (h==0 || Vector2.Dot(a.dir,delta)>-.12f);
                 if(!hit) continue;
                 a.hit|=1<<j;
-                Wound(f,s.AttackDamage(h,a.special?2:HeroStats.For(h).damage));
+                Wound(f,s.AttackDamage(h,a.special?2:HeroStats.For(h).damage),h);
             }
         }
         if(s.iceLife<=0 || Blizzard) return;
@@ -166,7 +166,7 @@ public partial class KnotGame
         for(int j=0;j<pack.Length;j++) {
             var f=s.foes[j];
             if(f.hp<=0 || SegmentDistance(f.pos,old,s.icePos)>.83f) continue;
-            Wound(f,HeroStats.For(2).damage); s.iceLife=0; Tone(.76f); break;
+            Wound(f,HeroStats.For(2).damage,2); s.iceLife=0; Tone(.76f); break;
         }
     }
     static int CombatPose(int h,bool special,float age)

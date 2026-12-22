@@ -60,7 +60,7 @@ public partial class KnotGame
         s.flash[i]=.09f;
         if(id==NoTarget) return;
         if(id<0) {
-            Wound(s.foes[-2-id],1);
+            Wound(s.foes[-2-id],1,Hero(i));
             return;
         }
         int j=s.nextLink,other=1-j;

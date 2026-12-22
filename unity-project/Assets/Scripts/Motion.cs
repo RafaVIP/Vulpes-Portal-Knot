@@ -96,7 +96,7 @@ public partial class KnotGame
             lift=(skin.sprite.bounds.size.y-1)*height*.5f+(frame==0?.09f:0);
         }
         if(hero==1 && (s.WindingUp || s.Enraged(hero) && pose<0)) {
-            skin.sprite=rageFrames[RageFrame(GameState.RageDuration+GameState.NoseRub-s.rageLeft)];
+            skin.sprite=rageFrames[RageFrame(GameState.NoseRub-s.rubLeft)];
             height=1.83f; lift=-.04f;
         }
         art.localScale=Vector3.one*height;

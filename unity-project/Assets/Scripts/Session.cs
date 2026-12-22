@@ -69,15 +69,39 @@ public class GameState
         if(Mathf.Abs(wingLeft-HeroStats.GlideSeconds)<.0001f) wingLeft=HeroStats.GlideSeconds;
         if(wingLeft<.0001f) wingLeft=0;
     }
-    public float rageLeft;
-    public bool WindingUp => rageLeft>RageDuration;
+    public const float RageBonus=2f, BonusNotice=.88f;
+    public float rageLeft,rubLeft,bonusNotice;
+    public bool WindingUp => rubLeft>0;
+    public void StartRage()
+    {
+        rubLeft=NoseRub;
+        rageLeft=bonusNotice=0;
+    }
+    public void ClearRage() => rubLeft=rageLeft=bonusNotice=0;
+    public bool DamageFoe(Foe foe,int amount,int attacker)
+    {
+        if(foe.hp<=0 || amount<=0) return false;
+        foe.hp=Mathf.Max(0,foe.hp-amount);
+        if(foe.hp==0 && Enraged(attacker)) {
+            rageLeft+=RageBonus;
+            bonusNotice=BonusNotice;
+        }
+        return true;
+    }
     public bool Enraged(int hero) => hero==1 && rageLeft>0 && !WindingUp;
     public float SpeedFactor(int hero) => HeroStats.For(hero).speedFactor*(Enraged(hero)?1.5f:1);
     public int AttackDamage(int hero,int amount) => Enraged(hero)?amount*2:amount;
     public void TickRage(float dt)
     {
+        bonusNotice=Mathf.Max(0,bonusNotice-dt);
+        if(WindingUp) {
+            rubLeft-=dt;
+            if(rubLeft>.0001f) return;
+            dt=Mathf.Max(0,-rubLeft);
+            rubLeft=0;
+            rageLeft=RageDuration;
+        }
         rageLeft=Mathf.Max(0,rageLeft-dt);
-        if(Mathf.Abs(rageLeft-RageDuration)<.0001f) rageLeft=RageDuration;
         if(rageLeft<.0001f) rageLeft=0;
     }
     // Indexed by hero, independent of roster order and player slot.
@@ -159,7 +183,8 @@ public class SavePoint
     {
         snapshot = state.Copy();
         snapshot.tick = 0;
-        snapshot.wingLeft=snapshot.rageLeft=0;
+        snapshot.ClearRage();
+        snapshot.wingLeft=0;
         snapshot.arts=CombatArt.Empty();
         snapshot.iceLife=snapshot.portalDelay=snapshot.portalProtection=0;
         snapshot.floorId=new int[2]; snapshot.offset=new float[2];
@@ -188,7 +213,7 @@ public class SavePoint
             if(s.wounds.Length!=3) return null;
             for(int h=0;h<3;h++) if(s.wounds[h]<0 || s.Hearts(h)<=0) return null;
             if(s.foes!=null && Array.Exists(s.foes,f=>f==null)) return null;
-            s.wingLeft=s.rageLeft=0; s.arts=CombatArt.Empty(); s.iceLife=s.portalDelay=s.portalProtection=0;
+            s.ClearRage(); s.wingLeft=0; s.arts=CombatArt.Empty(); s.iceLife=s.portalDelay=s.portalProtection=0;
             s.floorId=new int[2]; s.offset=new float[2]; s.nextLink=s.transition=0;
             if(s.flash?.Length!=2) s.flash=new float[2];
             foreach (var pos in s.position) if (!(pos.sqrMagnitude < 40000)) return null;

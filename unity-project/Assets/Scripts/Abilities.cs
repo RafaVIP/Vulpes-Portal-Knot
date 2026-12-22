@@ -9,7 +9,7 @@ public partial class KnotGame
         int hero=Hero(i);
         var direction=input.aim.sqrMagnitude>.1f ? input.aim.normalized : new Vector2(facing[i],0);
         if(hero==1 && slot==3) {
-            s.rageLeft=GameState.NoseRub+GameState.RageDuration;
+            s.StartRage();
             Tone(.64f);
             return;
         }
