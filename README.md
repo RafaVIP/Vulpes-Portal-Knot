@@ -16,6 +16,13 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.17.0 · 22 de diciembre de 2026 · Controles personalizables y HUD en pantalla completa
+
+- En Controles y opciones → Teclado y ratón, pulsa una acción y elige una tecla o un botón del ratón. Esc cancela. Las asignaciones ocupadas se intercambian y las preferencias se guardan por navegador. Se pueden restaurar sin modificar Xbox.
+- Se corrigió el centro de giro de los iconos al escalar la interfaz. En Ruinas del Umbral Móvil se comprobaron la botella, los corazones y los nodos en pantalla completa a 1920 × 1080.
+
+[HUD](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/19221fe) · [Controles](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/b85924d) · 52/52 pruebas EditMode · WebGL compilado. Se probaron la tecla E y el botón derecho del ratón, la persistencia tras recargar y la restauración en el menú local.
+
 ### 0.16.2 · 22 de diciembre de 2026 · Publicación WebGL
 
 - La build web se publica en una rama independiente. El empaquetado descomprime los archivos de Unity, identifica los recursos por contenido y excluye los registros y las pruebas.
