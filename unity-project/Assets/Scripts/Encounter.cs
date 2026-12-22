@@ -89,6 +89,7 @@ public partial class KnotGame
         }
         s.bolt+=s.boltVelocity*dt*(s.freeze>0?.15f:1);
         for(int i=0;i<party;i++) {
+            if(IceDashing(i)) continue;
             if(Vector2.Distance(s.position[i],s.bolt)>(s.reflect>0?2.2f:.66f)) continue;
             if(s.reflect>0) {
                 if(s.phase==6 && (s.mirror<=0 || !solo && Vector2.Distance(s.position[0],s.position[1])<8)) {

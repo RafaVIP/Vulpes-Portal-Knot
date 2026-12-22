@@ -31,7 +31,7 @@ public partial class KnotGame
     static readonly string[,] names={
         {"Coletazo astral","Portales gemelos","Portal espejo","Láser dimensional"},
         {"Espada de bambú","Slam ancla","Torbellino floral","Berserker"},
-        {"Bloque de hielo","Estela gélida","Rebote","Muñeco de nieve"}
+        {"Bloque de hielo","Estela gélida","Salto alado","Muñeco de nieve"}
     };
     void InitInterface()
     {

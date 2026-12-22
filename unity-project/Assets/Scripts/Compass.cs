@@ -13,8 +13,8 @@ public partial class KnotGame
         "Gira y golpea a todos los enemigos a tu alrededor.",
         "5 s de furia: +50 % de velocidad, daño doble e inmunidad a golpes. Recarga de 10 s.",
         "Lanza un bloque de hielo en la dirección elegida.",
-        $"Dash de 3 m cada {HeroStats.DashCooldown:0.0} s. Ralentiza enemigos y despeja la bruma durante 4 s.",
-        "Salta hacia atrás y refleja ataques durante el rebote.",
+        $"Dash de 3 m cada {HeroStats.DashCooldown:0.0} s. Cruza sin hacer ni recibir daño. Ralentiza y disipa bruma.",
+        "Actívalo en el aire para saltar otra vez y volar 1 s. Dirige con el movimiento. Recarga de 4 s.",
         "Lanza un muñeco de nieve y congela el mapa durante 1 segundo."
     };
     static readonly int[] unlock={1,3,6,8};
@@ -36,6 +36,10 @@ public partial class KnotGame
             GUI.color=Ink("FF554B");
             GUI.DrawTextureWithTexCoords(r,rageFrames[3].texture,new Rect(.64f,.215f,.285f,.28f));
             GUI.color=old;
+            return;
+        }
+        if(hero==2 && k==2) {
+            Stamp(poses[2,7],r.center.x,r.center.y,r.width,r.height);
             return;
         }
         if(hero==2 && k==3) { GUI.DrawTexture(r,snowMascot.texture); return; }

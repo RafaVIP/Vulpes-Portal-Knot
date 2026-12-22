@@ -4,7 +4,7 @@ public partial class KnotGame
 {
     bool HitPlayer(int player,float protection,int damage=1)
     {
-        if(s.Enraged(Hero(player)) || flight || s.time<hurt[player] || s.flash[player]>0) return false;
+        if(IceDashing(player) || s.Enraged(Hero(player)) || flight || s.time<hurt[player] || s.flash[player]>0) return false;
         hurt[player]=s.time+protection;
         if(!s.TakeHit(Hero(player),damage)) return true;
         s.victim=player;

@@ -4,7 +4,7 @@ public partial class KnotGame
 {
     int previewSlot=-1,previewMenu;
     float previewStart;
-    float PreviewDuration=>portrait==1 && previewSlot==3?GameState.NoseRub+GameState.RageDuration:portrait==1 && previewSlot==2?specialTime[1]:portrait==0 && previewSlot==2?2.15f:portrait==0 && previewSlot==1?4.2f:previewSlot==3?specialTime[portrait]:previewSlot==0?.94f:1.24f;
+    float PreviewDuration=>portrait==2 && previewSlot==2?2.1f:portrait==1 && previewSlot==3?GameState.NoseRub+GameState.RageDuration:portrait==1 && previewSlot==2?specialTime[1]:portrait==0 && previewSlot==2?2.15f:portrait==0 && previewSlot==1?4.2f:previewSlot==3?specialTime[portrait]:previewSlot==0?.94f:1.24f;
     bool Previewing=>previewSlot>=0 && MenuId==previewMenu && Time.unscaledTime-previewStart<PreviewDuration;
     void Preview(int k)
     {
@@ -112,6 +112,18 @@ public partial class KnotGame
         GUI.color=tint;
         Stamp(halo,centre,y,size*1.55f,size*1.55f);
         GUI.color=old;
+        if(hero==2 && k==2) {
+            float t=Mathf.Clamp01((age-.72f)/HeroStats.GlideSeconds);
+            float rise=age<.5f?.22f*Mathf.Sin(age*4):age<.72f?.2f+.27f*(age-.5f)/.22f:
+                .47f*(1-Mathf.SmoothStep(0,1,(age-1.72f)/.38f));
+            float w=size*.78f;
+            float px=centre+dir*size*(t-.5f)*.43f;
+            float py=foot-w*.5f-size*rise;
+            if(t>0 && t<1) for(int j=1;j<=5;j++)
+                Jewel(px-dir*w*(.33f+j*.067f),py+w*(.13f+.06f*Mathf.Sin(age*13+j)),9-j,"8AEEFF");
+            Stamp(poses[2,t>0 && t<1?WingPose(1-t):age<1.72f?6:7],px,py,w,w,0,flip);
+            return;
+        }
         if(hero==2 && k==1) { PreviewSlide(centre,foot,size,dir,u); return; }
         if(hero==0 && k==2) { MirrorPreview(centre,foot,size,dir,age); return; }
         if(hero==0 && k==1) {

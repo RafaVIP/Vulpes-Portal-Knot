@@ -53,6 +53,7 @@ public partial class KnotGame
         }
     }
 
+    static int WingPose(float t) => Mathf.Sin(26*t)>0?6:7;
     void AnimatePlayer(int i)
     {
         var hero=Hero(i);
@@ -80,6 +81,7 @@ public partial class KnotGame
         bool sliding=hero==2 && elapsed>=0 && elapsed<HeroStats.DashSeconds+.1f &&
             (Mathf.Abs(run-HeroStats.DashSpeed)<.1f || elapsed>=HeroStats.DashSeconds-.001f && !inAir);
         if(hero==1 && s.slam && speed.y<0) pose=8;
+        if(hero==2 && s.Gliding(i)) pose=WingPose(s.wingLeft);
         if(MirrorActive(i)) pose=MirrorPose;
         skin.sprite=pose<0?cast[hero]:poses[hero,pose];
         float height=pose<0?1.73f:1.89f;

@@ -165,8 +165,31 @@ public class RulesTests
     [Test] public void OnlyPenguinDashHasHalfSecondOverride() {
         Assert.AreEqual(.5f,HeroStats.SkillCooldown(2,1,1.2f));
         Assert.AreEqual(1.2f,HeroStats.SkillCooldown(1,1,1.2f));
-        Assert.AreEqual(2f,HeroStats.SkillCooldown(2,2,2f));
+        Assert.AreEqual(4f,HeroStats.SkillCooldown(2,2,2f));
         Assert.AreEqual(GameState.RageCooldown,HeroStats.SkillCooldown(1,3,4f));
+    }
+
+    [Test] public void OneSecondOfFlightAfterSecondJump() {
+        var state=new GameState{wingOwner=1,wingLeft=HeroStats.WingJump+HeroStats.GlideSeconds};
+        for(int i=0;i<10;i++) { Assert.IsFalse(state.Gliding(1)); state.TickWings(.02f); }
+        for(int i=0;i<50;i++) {
+            Assert.IsFalse(state.Gliding(0));
+            Assert.IsTrue(state.Gliding(1));
+            state.TickWings(.02f);
+        }
+        Assert.IsFalse(state.Gliding(1));
+    }
+
+    [Test] public void CoastRequiresMatchingInput() {
+        float left=HeroStats.CoastSeconds;
+        float first=HeroStats.Coast(ref left,1,.02f);
+        Assert.Greater(first,HeroStats.Coast(ref left,1,.02f));
+        Assert.AreEqual(0,HeroStats.Coast(ref left,-1,.02f));
+        Assert.AreEqual(0,left);
+        left=-HeroStats.CoastSeconds;
+        Assert.Less(HeroStats.Coast(ref left,-1,.02f),0);
+        Assert.AreEqual(0,HeroStats.Coast(ref left,0,.02f));
+        Assert.AreEqual(0,left);
     }
 
     [Test] public void PenguinWalkAndDash() {

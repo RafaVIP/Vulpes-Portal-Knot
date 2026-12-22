@@ -8,7 +8,8 @@ public partial class KnotGame
     readonly Rigidbody2D[] bodies=new Rigidbody2D[2];
     readonly SpriteRenderer[] skins=new SpriteRenderer[2], nodes=new SpriteRenderer[4];
     readonly Vector2[] targets=new Vector2[4];
-    readonly float[] iceBurst=new float[2];
+    readonly float[] iceBurst=new float[2], coast=new float[2];
+    bool IceDashing(int i) => iceBurst[i]!=0 && Hero(i)==2;
     readonly float[] grace=new float[2], jump=new float[2], dash=new float[2], facing={1,-1};
     GameObject world;
     Sprite square;
@@ -61,7 +62,7 @@ public partial class KnotGame
         thread=Shape("Hilo",default,1,.1f,"BC79FF",4);
         for(int i=0;i<party;i++) {
             left[i]=i==1;
-            iceBurst[i]=grace[i]=jump[i]=dash[i]=edges[i]=0;
+            coast[i]=iceBurst[i]=grace[i]=jump[i]=dash[i]=edges[i]=0;
             var root=new GameObject("P"+(i+1));
             root.transform.SetParent(world.transform);
             root.transform.position=s.position[i];

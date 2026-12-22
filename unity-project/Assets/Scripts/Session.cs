@@ -20,8 +20,19 @@ public readonly struct HeroStats
     public readonly int hearts, damage;
     public readonly float speedFactor, jumpFactor, reach;
     public const float DashSpeed=15f, DashSeconds=.2f, DashCooldown=.5f;
+    public const float WingJump=.2f, GlideSeconds=1f, GlideCooldown=4f;
+    public const float CoastSeconds=.16f;
+    // Signed remaining coast time. Releasing or reversing cancels it permanently.
+    public static float Coast(ref float remaining,float axis,float dt)
+    {
+        if(remaining*axis<=0 || Mathf.Abs(axis)<.1f) { remaining=0; return 0; }
+        float extra=axis*4.5f*Mathf.Abs(remaining)/CoastSeconds;
+        remaining=Mathf.MoveTowards(remaining,0,dt);
+        return extra;
+    }
     public static float SkillCooldown(int hero,int slot,float standard) => (hero,slot) switch {
         (2,1)=>DashCooldown,
+        (2,2)=>GlideCooldown,
         (1,3)=>GameState.RageCooldown,
         _=>standard
     };
@@ -49,6 +60,15 @@ public class GameState
 {
 
     public const float RageDuration=5f, NoseRub=.6f, RageCooldown=10f;
+    public float wingLeft;
+    public int wingOwner;
+    public bool Gliding(int player) => player==wingOwner && wingLeft>0 && wingLeft<=HeroStats.GlideSeconds;
+    public void TickWings(float dt)
+    {
+        wingLeft=Mathf.Max(0,wingLeft-dt);
+        if(Mathf.Abs(wingLeft-HeroStats.GlideSeconds)<.0001f) wingLeft=HeroStats.GlideSeconds;
+        if(wingLeft<.0001f) wingLeft=0;
+    }
     public float rageLeft;
     public bool WindingUp => rageLeft>RageDuration;
     public bool Enraged(int hero) => hero==1 && rageLeft>0 && !WindingUp;
@@ -124,7 +144,7 @@ public class SavePoint
     {
         snapshot = state.Copy();
         snapshot.tick = 0;
-        snapshot.rageLeft=0;
+        snapshot.wingLeft=snapshot.rageLeft=0;
         snapshot.arts=CombatArt.Empty();
         snapshot.iceLife=snapshot.portalDelay=0;
         snapshot.floorId=new int[2]; snapshot.offset=new float[2];
@@ -153,7 +173,7 @@ public class SavePoint
             if(s.wounds.Length!=3) return null;
             for(int h=0;h<3;h++) if(s.wounds[h]<0 || s.Hearts(h)<=0) return null;
             if(s.foes!=null && Array.Exists(s.foes,f=>f==null)) return null;
-            s.rageLeft=0; s.arts=CombatArt.Empty(); s.iceLife=s.portalDelay=0;
+            s.wingLeft=s.rageLeft=0; s.arts=CombatArt.Empty(); s.iceLife=s.portalDelay=0;
             s.floorId=new int[2]; s.offset=new float[2]; s.nextLink=s.transition=0;
             if(s.flash?.Length!=2) s.flash=new float[2];
             foreach (var pos in s.position) if (!(pos.sqrMagnitude < 40000)) return null;

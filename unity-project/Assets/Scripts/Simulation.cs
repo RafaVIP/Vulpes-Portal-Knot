@@ -14,7 +14,7 @@ public partial class KnotGame
         s.portalDelay=Rules.TickPortal(s.portalDelay,dt);
         if(!Blizzard) { s.weatherTime+=dt; MoveSurfaces(); }
         if(FreeExplore) Travel();
-        for(int k=0;k<8;k++) s.cooldown[k]=Mathf.Max(0,s.cooldown[k]-dt);
+        for(int k=0;k<8;k++) s.cooldown[k]=s.cooldown[k]<=dt+.00001f?0:s.cooldown[k]-dt;
         int crouching=0;
         for(int i=0;i<party;i++) {
             var rb=bodies[i];
@@ -30,6 +30,7 @@ public partial class KnotGame
             var v=rb.linearVelocity;
             var ground=Physics2D.Raycast(pos,Vector2.down,.59f,1<<Ground);
             bool grounded=ground;
+            if(s.wingOwner==i && (Hero(i)!=2 || flight || grounded && v.y<=0)) s.wingLeft=0;
             if(grounded && s.slam && Hero(i)==1 && s.velocity[i].y<0) {
                 s.slam=false; v.y=7; s.reflect=.4f;
             }
@@ -38,9 +39,13 @@ public partial class KnotGame
             if(Mathf.Abs(f.move.x)>.1f) facing[i]=Mathf.Sign(f.move.x);
             if((dash[i]-=dt)<=.00001f || Hero(i)!=2 && iceBurst[i]!=0) {
                 bool endedBurst=iceBurst[i]!=0;
+                if(endedBurst) coast[i]=Mathf.Sign(iceBurst[i])*HeroStats.CoastSeconds;
+                if(Hero(i)!=2 || flight) coast[i]=0;
                 iceBurst[i]=0;
                 float desired=f.move.x*tuning.speed*s.SpeedFactor(Hero(i));
-                v.x=s.levelId==5 && grounded && !endedBurst?Mathf.MoveTowards(v.x,desired,(Mathf.Abs(desired)<.1f?4:16)*dt):desired;
+                bool coasting=coast[i]!=0;
+                desired+=HeroStats.Coast(ref coast[i],f.move.x,dt);
+                v.x=s.levelId==5 && grounded && !coasting?Mathf.MoveTowards(v.x,desired,(Mathf.Abs(desired)<.1f?4:16)*dt):desired;
             }
             Terrain(i,ref v,pos,ground,f,dt);
             if(grace[i]>0 && jump[i]>0 && v.y<=.2f) {
@@ -56,11 +61,18 @@ public partial class KnotGame
                 int k=i*4+j;
                 bool portal=Hero(i)==0 && j==1;
                 if((f.pressed&(1<<j))==0 || (portal?s.portalDelay:s.cooldown[k])>0) continue;
+                if(Hero(i)==2 && j==2 && (grounded || flight)) continue;
                 bool panda=Hero(i)==1;
                 if(panda && (s.WindingUp || j==3 && s.rageLeft>0)) continue;
                 if((j==0 || j==3 || panda && j==2) && s.arts[Hero(i)].left>0) continue;
                 if(!portal) s.cooldown[k]=HeroStats.SkillCooldown(Hero(i),j,tuning.cooldown[j]);
                 Activate(i,j,f,ref v);
+            }
+            if(s.Gliding(i)) {
+                var drift=Vector2.ClampMagnitude(f.move,1)*tuning.speed*stats.speedFactor;
+                // Counter the gravity applied by the next physics step.
+                v.y=drift.y-Physics2D.gravity.y*rb.gravityScale*dt;
+                if(coast[i]==0) v.x=drift.x;
             }
             if(iceBurst[i]!=0) v.x=iceBurst[i];
             if(flight) v=f.move*9;

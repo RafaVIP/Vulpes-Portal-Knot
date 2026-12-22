@@ -13,6 +13,14 @@ public partial class KnotGame
             Tone(.64f);
             return;
         }
+        if(hero==2 && slot==2) {
+            s.wingOwner=i;
+            s.wingLeft=HeroStats.WingJump+HeroStats.GlideSeconds;
+            jump[i]=grace[i]=0;
+            v.y=tuning.jump*HeroStats.For(hero).jumpFactor;
+            Tone(1.78f);
+            return;
+        }
         s.flash[i]=.36f;
         Tone(.8f+.22f*slot+.08f*hero);
         if(slot==0 || slot==(hero==1?2:3)) {
@@ -36,14 +44,11 @@ public partial class KnotGame
 
 
             case 9: // Estela
-                s.freeze=2; s.clearMist=4; s.flash[i]=1;
+                s.freeze=2; s.clearMist=4; s.flash[i]=HeroStats.DashSeconds;
                 v.x=HeroStats.DashVelocity(input.move.x,facing[i]);
+                coast[i]=0;
                 iceBurst[i]=v.x;
                 dash[i]=HeroStats.DashSeconds;
-                break;
-            case 10: // Rebote
-                iceBurst[i]=0;
-                v=new Vector2(-facing[i]*9,tuning.jump); dash[i]=.28f; s.reflect=.8f;
                 break;
 
         }
@@ -52,13 +57,14 @@ public partial class KnotGame
     void Effects(float dt)
     {
         bool charging=s.WindingUp;
+        s.TickWings(dt);
         s.TickRage(dt);
         if(charging && s.Enraged(1)) Tone(1.92f);
         s.mirror=Mathf.Max(0,s.mirror-dt);
         s.reflect=Mathf.Max(0,s.reflect-dt);
         s.clearMist=Mathf.Max(0,s.clearMist-dt);
         if(s.phase!=3 && s.phase!=4) s.echo=Mathf.Max(0,s.echo-dt);
-        for(int i=0;i<party;i++) s.flash[i]=Mathf.Max(0,s.flash[i]-dt);
+        for(int i=0;i<party;i++) s.flash[i]=s.flash[i]<=dt+.00001f?0:s.flash[i]-dt;
     }
     void RenderEffects()
     {

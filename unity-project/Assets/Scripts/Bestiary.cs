@@ -97,7 +97,8 @@ public partial class KnotGame
     {
         if(!HitPlayer(i,1.15f,damage)) return;
         bodies[i].linearVelocity=new Vector2(side*3.6f,4);
-        iceBurst[i]=0;
+        if(s.wingOwner==i) s.wingLeft=0;
+        coast[i]=iceBurst[i]=0;
         dash[i]=.15f;
         Tone(.44f);
     }
@@ -176,6 +177,8 @@ public partial class KnotGame
                 if(f.timer<=0) Enter(f,Patrol,1.9f-.12f*s.levelId);
             }
             for(int i=0;i<party && f.hp>0;i++) {
+                // Estela is an evade. Skip contact damage, stomps, reflection and pushback.
+                if(IceDashing(i)) continue;
                 var p=bodies[i].position;
                 bool stomp=bodies[i].linearVelocity.y< -1.5f && p.y>f.pos.y+.18f;
                 bool armored=t.kind==Species.Beetle && f.cycle!=Recover && f.cycle!=Stagger &&
