@@ -88,12 +88,9 @@ public partial class KnotGame
         if(f.hp==0) { s.integrity=Mathf.Min(100,s.integrity+4); Tone(1.7f); }
         else Tone(.75f);
     }
-    void Damage(int i,float amount,float side)
+    void Damage(int i,float side)
     {
-        if(flight || s.time<hurt || s.flash[i]>0) return;
-        if(s.shield) s.shield=false;
-        else { s.integrity-=amount; Injure(i); }
-        hurt=s.time+1.15f;
+        if(!HitPlayer(i,1.15f)) return;
         bodies[i].linearVelocity=new Vector2(side*3.6f,4);
         dash[i]=.15f;
         Tone(.44f);
@@ -177,7 +174,7 @@ public partial class KnotGame
                     break;
                 }
                 if(distance<(t.kind==Species.Eye?.52f:.71f))
-                    Damage(i,6+1.25f*s.levelId,Mathf.Sign(p.x-f.start.x));
+                    Damage(i,Mathf.Sign(p.x-f.start.x));
             }
         }
     }

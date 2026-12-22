@@ -8,6 +8,21 @@ public partial class KnotGame
         if(!online) Time.timeScale=paused?0:1;
         edges[0]=edges[1]=0;
     }
+    void DrawHearts(int player)
+    {
+        int hero=Hero(player), max=GameState.MaxHearts(hero);
+        float center=player==0?104:uiWidth-104, y=uiHeight-198;
+        Box(new Rect(center-max*11-6,y-13,max*22+12,27),InkBlue,.9f,13);
+        for(int j=0;j<max;j++) {
+            float x=center+(j-(max-1)*.5f)*22;
+            bool full=j<s.Hearts(hero);
+            string color=full?"FF5471":"634866";
+            Jewel(x,y+1,11,color);
+            Box(new Rect(x-9,y-7,10,10),color,1,5);
+            Box(new Rect(x-1,y-7,10,10),color,1,5);
+            if(full) Box(new Rect(x-6,y-5,3,2),"FFCED4",1,1);
+        }
+    }
     void Hud()
     {
         float mid=uiWidth*.5f;
@@ -22,10 +37,10 @@ public partial class KnotGame
         }
         TextAt(new Rect(83+total*16,45,114,22),$"{Count(s.nodes)} / {total}  NODOS",10,Gold);
         if(solo) {
-            Box(new Rect(mid-134,16,268,48),InkBlue,.9f,16);
-            TextAt(new Rect(mid-127,18,254,26),flight?"VUELO LIBRE":$"VIDA   {s.integrity:0}%"+(s.shield?"   + Escudo":""),13,Gold,true);
-            Box(new Rect(mid-115,46,230,7),"483457",1,3);
-            Box(new Rect(mid-115,46,2.3f*Mathf.Clamp(s.integrity,0,100),7),s.integrity>30?"75ECCC":"FF5980",1,3);
+            if(flight || s.shield) {
+                Box(new Rect(mid-75,16,150,32),InkBlue,.9f,14);
+                TextAt(new Rect(mid-75,16,150,32),flight?"VUELO LIBRE":"Escudo",13,Gold,true);
+            }
         } else {
             float separation=Vector2.Distance(s.position[0],s.position[1]);
             bool alert=separation>=tuning.warning;
@@ -38,9 +53,16 @@ public partial class KnotGame
             Box(new Rect(mid-115,46,2.3f*Mathf.Clamp(s.integrity,0,100),6),color,1,3);
         }
         if(online) TextAt(new Rect(uiWidth-238,20,120,34),code,15,Gold,true);
-        if(!paused && Button(new Rect(uiWidth-111,18,92,34),usingPad?"Menú   II":online?"Menú":"II    Pausa")) TogglePause();
+        if(!paused && !lost) {
+            var pause=new Rect(uiWidth-52,16,32,32);
+            Box(pause,InkBlue,.88f,16);
+            string tint=pause.Contains(Event.current.mousePosition)?Gold:Cream;
+            Box(new Rect(pause.x+10,pause.y+9,4,14),tint,1,1);
+            Box(new Rect(pause.x+18,pause.y+9,4,14),tint,1,1);
+            if(GUI.Button(pause,GUIContent.none,GUIStyle.none)) TogglePause();
+        }
         float bottom=uiHeight-18;
-        for(int i=0;i<party;i++) Wheel(i);
+        for(int i=0;i<party;i++) { Wheel(i); DrawHearts(i); }
         if(!paused && !lost) Radar();
         Box(new Rect(mid-252,bottom-44,504,44),InkBlue,.84f,16);
         TextAt(new Rect(mid-241,bottom-44,482,44),info.Length>0?info:DeviceHint(),13,Cream,true);

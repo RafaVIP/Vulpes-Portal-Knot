@@ -18,6 +18,17 @@ public struct InputFrame
 [Serializable]
 public class GameState
 {
+    // Indexed by hero, independent of roster order and player slot.
+    public int[] wounds=new int[3];
+    public static int MaxHearts(int hero) => hero==1?5:3;
+    public int Hearts(int hero) => MaxHearts(hero)-wounds[hero];
+    public bool TakeHit(int hero)
+    {
+        if(shield) { shield=false; return false; }
+        if(Hearts(hero)<=0) return false;
+        wounds[hero]++;
+        return true;
+    }
     public float[] flash=new float[2];
     public Vector2 sight,rayFrom,rayTo;
     public int[] floorId=new int[2];
@@ -77,6 +88,10 @@ public class SavePoint
                 s.position?.Length != 2 || s.velocity?.Length != 2 || s.cooldown?.Length != 8 ||
                 s.phase < 0 || s.phase > 6 || s.roster < 0 || s.roster > 5 || s.nodes < 0 || s.nodes > Rules.Mask(s.levelId) ||
                 s.bonus != 0 || !(s.integrity > 0 && s.integrity <= 100)) return null;
+            // Saves from before individual health have no wounds.
+            if(s.wounds==null) s.wounds=new int[3];
+            if(s.wounds.Length!=3) return null;
+            for(int h=0;h<3;h++) if(s.wounds[h]<0 || s.Hearts(h)<=0) return null;
             if(s.foes!=null && Array.Exists(s.foes,f=>f==null)) return null;
             s.arts=CombatArt.Empty(); s.iceLife=s.portalDelay=0;
             s.floorId=new int[2]; s.offset=new float[2]; s.nextLink=s.transition=0;

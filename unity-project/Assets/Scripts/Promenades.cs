@@ -101,7 +101,7 @@ public partial class KnotGame
             for(int i=0;i<party;i++) {
                 Vector2 d=s.position[i]-(Vector2)foot;
                 if(Mathf.Abs(d.x)<.91f && d.y>=0 && d.y<h+.46f)
-                    Damage(i,7+s.levelId,Mathf.Sign(d.x));
+                    Damage(i,Mathf.Sign(d.x));
             }
         }
     }

@@ -12,7 +12,8 @@ public partial class KnotGame
     GameObject world;
     Sprite square;
     SpriteRenderer thread, gate, mist;
-    float exit, hurt;
+    float exit;
+    readonly float[] hurt=new float[2];
     string loaded="";
     const int Ground=8;
     static int Count(int bits) { int n=0; for(;bits>0;bits>>=1) n+=bits&1; return n; }
@@ -77,7 +78,7 @@ public partial class KnotGame
         thread.enabled=!solo;
         if(!solo) Physics2D.IgnoreCollision(bodies[0].GetComponent<Collider2D>(),bodies[1].GetComponent<Collider2D>());
         SetPieces(); MakeLinks(); MakeCombatArt(); SpawnMonsters(); PlantShards();
-        hurt=0;
+        hurt[0]=hurt[1]=0;
     }
     bool Full => s.nodes==Rules.Mask(s.levelId);
     bool Together(float x) => At(new Vector2(x,.6f));

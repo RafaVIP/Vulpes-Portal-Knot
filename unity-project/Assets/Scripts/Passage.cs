@@ -2,12 +2,15 @@ using UnityEngine;
 
 public partial class KnotGame
 {
-    void Injure(int player)
+    bool HitPlayer(int player,float protection)
     {
-        if(flight) return;
+        if(flight || s.time<hurt[player] || s.flash[player]>0) return false;
+        hurt[player]=s.time+protection;
+        if(!s.TakeHit(Hero(player))) return true;
         s.victim=player;
         s.injury=.42f;
         Tone(.53f);
+        return true;
     }
     void BeginTransition(int mode)
     {

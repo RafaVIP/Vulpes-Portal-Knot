@@ -13,6 +13,33 @@ public class RulesTests
         Assert.AreEqual(64|a|x,KnotGame.XboxActions(128|1|4,jumpA,true));
     }
 
+    [TestCase(0,3)]
+    [TestCase(1,5)]
+    [TestCase(2,3)]
+    public void IndividualHearts(int hero,int total) {
+        var state=new GameState{shield=true};
+        Assert.IsFalse(state.TakeHit(hero));
+        Assert.IsFalse(state.shield);
+        for(int n=total;n>0;n--) {
+            Assert.AreEqual(n,state.Hearts(hero));
+            Assert.IsTrue(state.TakeHit(hero));
+        }
+        Assert.AreEqual(0,state.Hearts(hero));
+        Assert.IsFalse(state.TakeHit(hero));
+        int other=(hero+1)%3;
+        Assert.AreEqual(GameState.MaxHearts(other),state.Hearts(other));
+        Assert.AreEqual(100,state.integrity);
+    }
+    [Test] public void HeartSaveRoundTrip() {
+        var state=new GameState();
+        state.TakeHit(1);
+        var save=new SavePoint(state);
+        state.TakeHit(1);
+        Assert.AreEqual(4,SavePoint.Read(JsonUtility.ToJson(save)).snapshot.Hearts(1));
+        save.snapshot.wounds=new int[1];
+        Assert.IsNull(SavePoint.Read(JsonUtility.ToJson(save)));
+    }
+
     [Test] public void PlayerAssignments() {
         for(int a=0;a<3;a++) for(int b=0;b<3;b++) {
             if(a==b) continue;

@@ -32,7 +32,6 @@ public partial class KnotGame
             if(grounded && s.slam && Hero(i)==1 && s.velocity[i].y<0) {
                 s.slam=false; v.y=7; s.reflect=.4f;
             }
-            else if(!flight && grounded && s.velocity[i].y<=-10 && s.flash[i]<=0) { s.integrity-=8; Injure(i); }
             grace[i]=grounded?tuning.grace:grace[i]-dt;
             jump[i]=(f.pressed&16)!=0?tuning.buffer:jump[i]-dt;
             if(Mathf.Abs(f.move.x)>.1f) facing[i]=Mathf.Sign(f.move.x);
@@ -70,14 +69,18 @@ public partial class KnotGame
         if(!Blizzard && !flight && mist && s.clearMist<=0 && s.portalDelay<=0)
             for(int i=0;i<party;i++) {
                 var pos=s.position[i];
-                if(Mathf.Abs(pos.x-exit+1.8f)<.5f && pos.y<finishHeight+2) s.integrity-=dt*tuning.abrasion;
+                if(Mathf.Abs(pos.x-exit+1.8f)<.5f && pos.y<finishHeight+2) {
+                    if(solo) HitPlayer(i,1.15f);
+                    else s.integrity-=dt*tuning.abrasion;
+                }
             }
         if(!Blizzard) { Encounter(dt); Spikes(true); }
         CombatStep(dt);
         float length=Vector2.Distance(s.position[0],s.position[1]);
         float abyss=s.levelId==5?-21:-3;
-        bool fail=solo ? !flight && (s.position[0].y<abyss || s.integrity<=0) :
-            Rules.OverLimit(length,tuning.radius,s.portalDelay) || s.integrity<=0 || s.position[0].y<abyss || s.position[1].y<abyss;
+        bool defeated=s.Hearts(Hero(0))<=0 || (!solo && s.Hearts(Hero(1))<=0);
+        bool fail=defeated || (solo ? !flight && s.position[0].y<abyss :
+            Rules.OverLimit(length,tuning.radius,s.portalDelay) || s.integrity<=0 || s.position[0].y<abyss || s.position[1].y<abyss);
 
         if(s.bonus>0) {
             s.bonus-=dt;
@@ -89,12 +92,12 @@ public partial class KnotGame
             return;
         }
         if(fail) { BeginTransition(-1); return; }
-        if(!solo && Together(0) && s.time>hurt+1) s.integrity=Mathf.Min(100,s.integrity+tuning.recovery*dt);
+        if(!solo && Together(0) && s.time>Mathf.Max(hurt[0],hurt[1])+1) s.integrity=Mathf.Min(100,s.integrity+tuning.recovery*dt);
         CollectShards();
         if(s.arches && s.levelId>=3 && s.phase==0)
         for(int j=0;j<Count(Rules.Mask(s.levelId));j++) {
             if((s.rests&(1<<j))!=0 || !At(targets[j])) continue;
-            s.rests|=1<<j; s.integrity=100;
+            s.rests|=1<<j; s.integrity=100; System.Array.Clear(s.wounds,0,3);
             s.checkpoint=true; safe=new SavePoint(s);
             safe.snapshot.foes=null;
             safe.snapshot.position=new[]{targets[j]+Vector2.left*.5f,targets[j]+Vector2.right*.5f};
@@ -106,7 +109,7 @@ public partial class KnotGame
         }
         if(solo && !flight && At(new Vector2(exit,finishHeight+.5f))) { BeginTransition(1); return; }
         if(solo || !Full || !At(new Vector2(exit,finishHeight+.5f)) || s.phase!=0) return;
-        if(s.levelId==10) { s.phase=1; s.roster=0; hurt=s.time+3; return; }
+        if(s.levelId==10) { s.phase=1; s.roster=0; hurt[0]=hurt[1]=s.time+3; return; }
         BeginTransition(1);
     }
 
