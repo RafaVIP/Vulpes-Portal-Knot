@@ -34,7 +34,9 @@ public partial class KnotGame
     }
     void Build(GameState next)
     {
-        s=next; chart=paused=flight=false;
+        s=next; chart=paused=flight=false; destination=null;
+        // A held menu confirmation must be released before it can cast.
+        down[0]=down[1]=63; move[0]=move[1]=Vector2.zero;
         Time.timeScale=1;
         boss=orb=rail=shield=mist=null;
         if(world) { world.SetActive(false); Destroy(world); }
@@ -74,7 +76,7 @@ public partial class KnotGame
         }
         thread.enabled=!solo;
         if(!solo) Physics2D.IgnoreCollision(bodies[0].GetComponent<Collider2D>(),bodies[1].GetComponent<Collider2D>());
-        SetPieces(); SpawnMonsters(); PlantShards();
+        SetPieces(); MakeLinks(); SpawnMonsters(); PlantShards();
         lastSnap=-10; hurt=0;
     }
     bool Full => s.nodes==Rules.Mask(s.levelId);
@@ -84,6 +86,8 @@ public partial class KnotGame
         if(!flight && s.phase==0 && s.bonus<=0)
             for(int j=0;j<pack.Length;j++)
                 if(s.foes[j].cycle==Warning) return monsters[(int)pack[j].kind]+"  ·  "+advice[(int)pack[j].kind];
+        if(s.phase==0 && s.bonus<=0 && s.time<7 && (Hero(0)==0 || !solo && Hero(1)==0))
+            return usingPad?"Stick derecho   Apunta     /     RT   Dispara dos portales":"Ratón   Apunta   /   Clic   Coloca dos portales y cruza uno";
         if(solo && s.bonus<=0) return s.time<5 && !flight?lessons[s.levelId-1]:"V   "+(flight?"Caminar":"Volar")+"     /     Tab   Cambiar personaje     /     Esc   Mapas";
         if(s.campaignComplete) return "¡Vínculo restaurado!   ·   Campaña completa";
         if(s.bonus>0) return $"Sprint   {s.bonus:0.0} s   ·   Alcanzad el portal";
@@ -96,8 +100,8 @@ public partial class KnotGame
         Ambience();
         if(!playing) return;
         if(online && !host) MoveSurfaces();
-        Spikes(false); DrawEncounter(); DrawMonsters(); DrawShards(); RenderEffects(); Swirl(); AnimateScenery();
-        bool pause=lost||saving||s.campaignComplete;
+        Spikes(false); DrawEncounter(); DrawMonsters(); DrawShards(); RenderEffects(); DrawLinks(); Swirl(); AnimateScenery();
+        bool pause=lost||saving||s.campaignComplete||s.transition!=0;
         for(int i=0;i<party;i++) {
             bodies[i].simulated=!pause;
         }
@@ -111,6 +115,7 @@ public partial class KnotGame
         PulseNodes();
         gate.color=Ink(solo||Full||s.bonus>0?"5FE7AD":"893B68");
         transform.position=Vector3.Lerp(transform.position,new Vector3(mid.x,mid.y+1,-10),1-Mathf.Exp(-9*Time.deltaTime));
+        Present();
         view.orthographicSize=Mathf.Max(4.45f,(d.magnitude*.5f+4)/view.aspect,Mathf.Abs(d.y)*.5f+3);
     }
 }

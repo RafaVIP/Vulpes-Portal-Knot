@@ -92,7 +92,7 @@ public partial class KnotGame
     {
         if(flight || s.time<hurt || s.flash[i]>0) return;
         if(s.shield) s.shield=false;
-        else s.integrity-=amount;
+        else { s.integrity-=amount; Injure(i); }
         hurt=s.time+1.15f;
         bodies[i].linearVelocity=new Vector2(side*3.6f,4);
         dash[i]=.15f;

@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 public partial class KnotGame
 {
     static readonly string[] tips={
-        "Salta a una plataforma cercana en la dirección que apuntes.",
+        "Dispara a dos superficies para unirlas. Un impacto directo hiere a un enemigo.",
         "Impúlsate en la dirección elegida. Repetirlo en menos de 2 s desgasta el hilo.",
         "Devuelve proyectiles y protege a la pareja durante 1,4 s.",
         "Viaja al apoyo más lejano a tu alcance y deja un portal para tu compañero.",
@@ -30,13 +30,13 @@ public partial class KnotGame
         for(int k=0;k<4;k++) {
             var r=new Rect(x-98+k*52,y-20,40,40);
             bool hot=r.Contains(Event.current.mousePosition);
-            if(hot) hover=k;
+            if(hot || usingPad && Controller.look.sqrMagnitude>.36f && Vector2.Dot(Controller.look.normalized,new Vector2(compass[k].x,-compass[k].y))>.7f) hover=k;
             Box(r,hot?Gold:accents[portrait],1,20);
             Box(new Rect(r.x+2,r.y+2,36,36),hot?"68446A":InkBlue,1,18);
             Sigil(new Rect(r.x+5,r.y+5,30,30),portrait,k);
         }
         if(hover<0) {
-            TextAt(new Rect(x-170,y+22,340,22),"Pasa el cursor sobre una habilidad",12,Lilac,true);
+            TextAt(new Rect(x-170,y+22,340,22),usingPad?"Stick derecho   Ver habilidad":"Pasa el cursor sobre una habilidad",12,Lilac,true);
             return;
         }
         Box(new Rect(x-161,y-123,322,97),InkBlue,.98f,15);
@@ -67,7 +67,7 @@ public partial class KnotGame
             else Sigil(new Rect(q.x-15,q.y-15,30,30),hero,k);
             var badge=new Rect(q.x+8,q.y+8,20,20);
             Box(badge,tint,1,10);
-            if(Gamepad.all.Count>i) GUI.DrawTextureWithTexCoords(badge,sigils,new Rect(k*.25f,0,.25f,.25f));
+            if(usingPad) GUI.DrawTextureWithTexCoords(badge,sigils,new Rect(k*.25f,0,.25f,.25f));
             else TextAt(badge,(i==0?"1234":"HJKL")[k].ToString(),12,InkBlue,true);
         }
     }
@@ -96,8 +96,15 @@ public partial class KnotGame
             foreach(var spike in traps) Dot(spike.transform.position,"F28455",2);
         }
         Dot(gate.transform.position,"3BFFDF",6);
-        for(int i=0;i<party;i++) Dot(s.position[i],i==0?"FFFFFF":"CC92FF",5);
-        TextAt(new Rect(4,0,68,16),"M   MAPA",10,Gold);
+        for(int i=0;i<party;i++) {
+            var p=Point(s.position[i]);
+            float radius=6+Mathf.Sin(s.time*5);
+            string c=i==0?"FFFFFF":"D197FF";
+            Box(new Rect(p.x-radius,p.y-radius,2*radius,2*radius),c,.42f,radius);
+            Box(new Rect(p.x-5,p.y-5,10,10),InkBlue,1,5);
+            Box(new Rect(p.x-3.5f,p.y-3.5f,7,7),c,1,4);
+        }
+        TextAt(new Rect(4,0,68,16),usingPad?"SELECT":"M   MAPA",10,Gold);
         GUI.EndGroup();
         if(GUI.Button(r,GUIContent.none,GUIStyle.none)) ToggleChart();
     }

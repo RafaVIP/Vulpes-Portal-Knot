@@ -25,7 +25,7 @@ public partial class KnotGame
     static readonly string[] accents={"DAB5FF","FFAEC2","88EDFF"};
     static readonly string[] roles={"Zorro interdimensional","Guardiana del bambú","Viajero de escarcha"};
     static readonly string[,] names={
-        {"Portal corto","Snap de inercia","Portal espejo","Doble umbral"},
+        {"Portales gemelos","Snap de inercia","Portal espejo","Doble umbral"},
         {"Rueda","Slam ancla","Pulso de bambú","Resonancia"},
         {"Panza-Jet","Estela gélida","Rebote","Buceo"}
     };
@@ -76,7 +76,7 @@ public partial class KnotGame
             Jewel(draw.xMax-19,draw.center.y,6,"945337");
         }
         TextAt(draw,text,primary?16:13,primary?"351932":Cream,true);
-        if(!GUI.Button(r,GUIContent.none,GUIStyle.none)) return false;
+        if(!Accept(r) && !GUI.Button(r,GUIContent.none,GUIStyle.none)) return false;
         Tone(1.18f); GUI.FocusControl(null); return true;
     }
     void SelectHero(int hero)
@@ -134,7 +134,7 @@ public partial class KnotGame
             Box(r,hot?Gold:"796886",1,24);
             Box(new Rect(r.x+2,r.y+2,44,44),InkBlue,1,22);
             GUI.DrawTexture(new Rect(r.x+5,r.y+4,38,39),cast[i].texture,ScaleMode.ScaleToFit);
-            if(GUI.Button(r,GUIContent.none,GUIStyle.none)) Assign(i);
+            if(Accept(r) || GUI.Button(r,GUIContent.none,GUIStyle.none)) Assign(i);
             int id=PickingPair?(Rules.Hero(selection,0)==i?1:Rules.Hero(selection,1)==i?2:0):portrait==i?1:0;
             if(id>0) {
                 var badge=new Rect(r.x+9,r.y-11,30,17);
@@ -226,13 +226,17 @@ public partial class KnotGame
         TextAt(new Rect(x,y,302,25),"CONTROLES",13,Gold,true);
         string[] rows={"Movimiento","Saltar","Habilidades","Altar"};
         string[] p1={"Flechas","Espacio","1  2  3  4","Intro"},p2={"WASD","F","H J K L","G"};
+        if(usingPad) {
+            p1=new[]{"Stick izq.","Arriba / R1","Botones","L1"};
+            p2=new[]{"Cruceta","Stick izq.","RT dispara","Start pausa"};
+        }
         for(int i=0;i<4;i++) {
             float line=y+32+28*i;
             TextAt(new Rect(x,line,110,25),rows[i],13);
             TextAt(new Rect(x+111,line,91,25),p1[i],13,Lilac,true);
             TextAt(new Rect(x+206,line,91,25),p2[i],13,"9DE8E0",true);
         }
-        TextAt(new Rect(x,y+145,302,32),"Mando    ·    R1 salta    /    L1 activa el altar",12,Gold,true);
+        TextAt(new Rect(x,y+145,302,32),usingPad?"Stick derecho   Apuntar     /     Select   Mapa":"Ratón   Apuntar     /     Clic   Disparar     /     M   Mapa",12,Gold,true);
         if(!playing && Button(new Rect(x,y+180,302,34),"Reaparecer en arcos desde N3     "+(arches?"Sí":"No"))) arches=!arches;
     }
     void OnGUI()
@@ -240,6 +244,8 @@ public partial class KnotGame
         float scale=Mathf.Min(Screen.width/960f,Screen.height/560f);
         uiWidth=Screen.width/scale; uiHeight=Screen.height/scale;
         GUI.matrix=Matrix4x4.Scale(Vector3.one*scale);
-        if(playing) Hud(); else Menu();
+        BeginNavigation();
+        if(playing) { Hud(); if(!paused && !lost) Feedback(); } else Menu();
+        PadFocus();
     }
 }

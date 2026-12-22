@@ -81,12 +81,13 @@ public partial class KnotGame : IPlayerInputSource, IGameStateReceiver
             if (host) {
                 if (h.type!="input" || pending.Count>=60) return;
                 var input=JsonUtility.FromJson<Message<InputFrame>>(json).payload;
-                if (input.playerId!=2 || input.tick!=h.tick || !(input.move.sqrMagnitude<=1.01f)) return;
+                if (input.playerId!=2 || input.tick!=h.tick || !(input.move.sqrMagnitude<=1.01f) || !(input.aim.sqrMagnitude<=1.01f)) return;
                 pending.Enqueue(input);
             } else {
                 if(h.type!="state") return;
                 var frame=JsonUtility.FromJson<Message<GameState>>(json).payload;
                 if(frame==null || frame.position?.Length!=2 || frame.velocity?.Length!=2 || frame.flash?.Length!=2 || frame.cooldown?.Length!=8 ||
+                    frame.floorId?.Length!=2 || frame.offset?.Length!=2 || frame.nextLink<0 || frame.nextLink>1 ||
                     frame.roster<0 || frame.roster>5 || frame.phase<0 || frame.phase>6 || frame.levelId<1 || frame.levelId>10 ||
                     frame.foes?.Length!=EnemyCount(frame.levelId) || System.Array.Exists(frame.foes,f=>f==null) ||
                     frame.nodes<0 || frame.nodes>Rules.Mask(frame.levelId)) return;

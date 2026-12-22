@@ -23,7 +23,9 @@ public partial class KnotGame
         TextAt(new Rect(83+total*16,45,114,22),$"{Count(s.nodes)} / {total}  NODOS",10,Gold);
         if(solo) {
             Box(new Rect(mid-134,16,268,48),InkBlue,.9f,16);
-            TextAt(new Rect(mid-127,17,254,46),flight?"VUELO LIBRE":"EXPLORACIÓN EN SOLITARIO",13,Gold,true);
+            TextAt(new Rect(mid-127,18,254,26),flight?"VUELO LIBRE":$"VIDA   {s.integrity:0}%"+(s.shield?"   + Escudo":""),13,Gold,true);
+            Box(new Rect(mid-115,46,230,7),"483457",1,3);
+            Box(new Rect(mid-115,46,2.3f*Mathf.Clamp(s.integrity,0,100),7),s.integrity>30?"75ECCC":"FF5980",1,3);
         } else {
             float separation=Vector2.Distance(s.position[0],s.position[1]);
             bool alert=separation>=tuning.warning;
@@ -31,15 +33,15 @@ public partial class KnotGame
             Box(new Rect(mid-134,16,268,48),InkBlue,.9f,16);
             TextAt(new Rect(mid-116,20,232,22),$"HILO    {s.integrity:0}%     ·     {separation:0.0} / {tuning.radius:0} m"+(s.shield?"   + Escudo":""),12,alert?color:Cream,true);
             Box(new Rect(mid-115,46,230,6),"483457",1,3);
-            Box(new Rect(mid-115,46,2.3f*s.integrity,6),color,1,3);
+            Box(new Rect(mid-115,46,2.3f*Mathf.Clamp(s.integrity,0,100),6),color,1,3);
         }
         if(online) TextAt(new Rect(uiWidth-238,20,120,34),code,15,Gold,true);
-        if(!paused && Button(new Rect(uiWidth-111,18,92,34),online?"Menú":"II    Pausa")) TogglePause();
+        if(!paused && Button(new Rect(uiWidth-111,18,92,34),usingPad?"Start   II":online?"Menú":"II    Pausa")) TogglePause();
         float bottom=uiHeight-18;
         for(int i=0;i<party;i++) Wheel(i);
         if(!paused && !lost) Radar();
         Box(new Rect(mid-252,bottom-44,504,44),InkBlue,.84f,16);
-        TextAt(new Rect(mid-241,bottom-44,482,44),info.Length>0?info:Hint(),13,Cream,true);
+        TextAt(new Rect(mid-241,bottom-44,482,44),info.Length>0?info:DeviceHint(),13,Cream,true);
 
         if(chart && !lost) { DrawChart(); return; }
         if(paused || lost) {
@@ -53,7 +55,7 @@ public partial class KnotGame
             AudioButton(mid-151,y+342);
             if(!saving && Button(new Rect(mid-32,y+342,183,30),"Salir sin guardar")) Lobby();
             if(practice && Button(new Rect(mid-151,y+290,302,37),"Cambiar de mapa")) { Lobby(); practice=true; }
-            TextAt(new Rect(mid-160,y+380,320,44),info.Length>0?info:online?"La partida en línea sigue activa.":"Esc   ·   Volver al juego",12,Lilac,true);
+            TextAt(new Rect(mid-160,y+380,320,44),info.Length>0?info:online?"La partida en línea sigue activa.":usingPad?"Start   ·   Volver al juego":"Esc   ·   Volver al juego",12,Lilac,true);
         }
     }
 }

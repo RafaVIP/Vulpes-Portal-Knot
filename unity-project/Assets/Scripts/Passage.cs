@@ -1,0 +1,89 @@
+using UnityEngine;
+
+public partial class KnotGame
+{
+    void Injure(int player)
+    {
+        if(flight) return;
+        s.victim=player;
+        s.injury=.42f;
+        Tone(.53f);
+    }
+    void BeginTransition(int mode)
+    {
+        s.transition=mode;
+        s.elapsed=0;
+        Tone(mode<0?.38f:1.85f);
+        for(int i=0;i<party;i++) bodies[i].simulated=false;
+    }
+    void AdvanceTransition(float dt)
+    {
+        s.elapsed+=dt;
+        if(s.elapsed<(s.transition<0?1.25f:2.15f)) return;
+        GameState next;
+        if(s.transition<0) next=s.bonus>0 && exterior!=null?exterior:safe.snapshot.Copy();
+        else {
+            next=new GameState{levelId=s.levelId%10+1,roster=s.roster,arches=s.arches,rewards=s.rewards,shield=s.shield};
+            if(practice) page=next.levelId;
+            safe=new SavePoint(next);
+        }
+        next.fadeIn=.48f;
+        Build(next);
+    }
+    void Present()
+    {
+        float strike=s.injury/.42f;
+        if(strike>0 && !paused && s.transition==0)
+            transform.position+=new Vector3(Mathf.Sin(s.time*93),Mathf.Cos(s.time*78),0)*(.075f*strike);
+        for(int i=0;i<party;i++) {
+            var skin=skins[i];
+            skin.color=Color.Lerp(Color.white,new Color(1,.08f,.17f),s.victim==i?strike:0);
+            if(s.transition==0) continue;
+            float progress=Mathf.SmoothStep(0,1,s.elapsed/(s.transition<0?.69f:.94f));
+            var tr=skin.transform;
+            if(s.transition>0) {
+                tr.position=Vector3.Lerp(tr.position,gate.transform.position,progress);
+                tr.Rotate(0,0,progress*300);
+                tr.localScale*=1-progress;
+            } else {
+                tr.localPosition+=Vector3.up*(.6f*Mathf.Sin(progress*Mathf.PI)-progress*.8f);
+                tr.Rotate(0,0,progress*85);
+                skin.color=Color.Lerp(Color.white,Ink("F75E71"),progress);
+            }
+        }
+        if(s.transition!=0) {
+            thread.enabled=false;
+            if(s.transition>0) gate.transform.localScale=Vector3.one*(3+1.2f*Mathf.Sin(Mathf.Clamp01(s.elapsed)*Mathf.PI));
+        }
+    }
+    void Feedback()
+    {
+        if(s.injury>0 && s.transition==0)
+            Box(new Rect(0,0,uiWidth,uiHeight),"FF123A",s.injury*.45f);
+        if(s.fadeIn>0) Box(new Rect(0,0,uiWidth,uiHeight),"070616",s.fadeIn/.48f);
+        if(s.transition==0 && !s.campaignComplete) return;
+        bool death=s.transition<0;
+        float t=s.campaignComplete?1.5f:s.elapsed;
+        float shade=Mathf.SmoothStep(0,1,(t-(death?0:.45f))/(death?.72f:1.05f));
+        if(s.campaignComplete) shade=.8f;
+        Box(new Rect(0,0,uiWidth,uiHeight),"08051A",shade);
+        if(t<(death?.35f:.62f)) return;
+        float y=uiHeight*.5f+18*(1-shade);
+        string title=death?(solo?"Has caído":"Vínculo roto"):s.campaignComplete?"Vínculo restaurado":"Nivel completado";
+        var col=death?"FF8D9C":Gold;
+        TextAt(new Rect(0,y-58,uiWidth,70),title,43,col,true,true);
+        TextAt(new Rect(0,y+14,uiWidth,38),death?(s.checkpoint?"Regresando al arco":"Regresando al inicio"):titles[s.levelId-1],17,Cream,true);
+        for(int i=-1;i<=1;i++) Jewel(uiWidth/2+i*24,y+67,i==0?11:5,col);
+    }
+    string DeviceHint()
+    {
+        if(s.phase==0 && s.bonus<=0 && (solo || Full) && !flight && Vector2.Distance(s.position[0],new Vector2(exit,finishHeight))<4)
+            return solo?"Entra en el santuario para terminar":"Entrad juntos al santuario";
+        string hint=Hint();
+        if(!usingPad) return hint;
+        return hint.Replace("Intro / G","L1").Replace("Vulpes 1","Vulpes Círculo")
+            .Replace("Panda 2","Panda Triángulo").Replace("Pingüino 2","Pingüino Triángulo")
+            .Replace("Espejo 3","Espejo Cuadrado").Replace("V   ","L2   ")
+            .Replace("Tab   ","L1   ").Replace("Esc   ","Start   ");
+    }
+}

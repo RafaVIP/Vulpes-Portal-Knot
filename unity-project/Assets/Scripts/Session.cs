@@ -19,6 +19,11 @@ public struct InputFrame
 public class GameState
 {
     public float[] flash=new float[2];
+    public Vector2 sight,rayFrom,rayTo;
+    public int[] floorId=new int[2];
+    public float[] offset=new float[2];
+    public int nextLink,transition,victim;
+    public float rayLife,elapsed,injury,fadeIn;
     public Vector2 portal;
     public Vector2 bolt,boltVelocity;
     public bool returning;
@@ -46,6 +51,9 @@ public class SavePoint
     {
         snapshot = state.Copy();
         snapshot.tick = 0;
+        snapshot.floorId=new int[2]; snapshot.offset=new float[2];
+        snapshot.nextLink=snapshot.transition=0;
+        snapshot.fadeIn=snapshot.injury=snapshot.rayLife=snapshot.elapsed=0;
         snapshot.mirror=snapshot.projectileLife=snapshot.stun=0; snapshot.returning=false;
         snapshot.flash=new float[2];
         snapshot.reflect=snapshot.clearMist=snapshot.echo=snapshot.freeze=0;
@@ -65,6 +73,7 @@ public class SavePoint
                 s.phase < 0 || s.phase > 6 || s.roster < 0 || s.roster > 5 || s.nodes < 0 || s.nodes > Rules.Mask(s.levelId) ||
                 s.bonus != 0 || !(s.integrity > 0 && s.integrity <= 100)) return null;
             if(s.foes!=null && Array.Exists(s.foes,f=>f==null)) return null;
+            s.floorId=new int[2]; s.offset=new float[2]; s.nextLink=s.transition=0;
             if(s.flash?.Length!=2) s.flash=new float[2];
             foreach (var pos in s.position) if (!(pos.sqrMagnitude < 40000)) return null;
             return save;

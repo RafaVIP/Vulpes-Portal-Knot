@@ -87,7 +87,7 @@ public partial class KnotGame
             s.projectileLife=0;
             if(s.flash[i]<=0 && s.time>hurt) {
                 if(s.shield) s.shield=false;
-                else s.integrity-=boss?14:6;
+                else { s.integrity-=boss?14:6; Injure(i); }
                 hurt=s.time+1;
             }
             break;

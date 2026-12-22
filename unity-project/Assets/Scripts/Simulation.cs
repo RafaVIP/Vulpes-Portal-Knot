@@ -6,6 +6,10 @@ public partial class KnotGame
     void Simulate()
     {
         float dt=Time.fixedDeltaTime;
+        if(s.transition!=0) { AdvanceTransition(dt); return; }
+        s.injury=Mathf.Max(0,s.injury-dt);
+        s.fadeIn=Mathf.Max(0,s.fadeIn-dt);
+        s.rayLife=Mathf.Max(0,s.rayLife-dt);
         s.time+=dt; Effects(dt); MoveSurfaces();
         if(solo) Travel();
         for(int k=0;k<8;k++) s.cooldown[k]=Mathf.Max(0,s.cooldown[k]-dt);
@@ -14,6 +18,10 @@ public partial class KnotGame
             var rb=bodies[i];
             Vector2 pos=s.position[i]=rb.position;
             TryRead(i+1,s.tick,out var f);
+            if(Hero(i)==0) {
+                if(f.aim.sqrMagnitude>.04f) s.sight=f.aim.normalized;
+                else if(s.sight.sqrMagnitude<.1f) s.sight=Vector2.right*facing[i];
+            }
             if(f.move.y<-.5f) crouching++;
             var v=rb.linearVelocity;
             var ground=Physics2D.Raycast(pos,Vector2.down,.59f,1<<Ground);
@@ -21,7 +29,7 @@ public partial class KnotGame
             if(grounded && s.slam && Hero(i)==1 && s.velocity[i].y<0) {
                 s.slam=false; v.y=7; s.reflect=.4f;
             }
-            else if(grounded && s.velocity[i].y<=-10 && s.flash[i]<=0) s.integrity-=8;
+            else if(!flight && grounded && s.velocity[i].y<=-10 && s.flash[i]<=0) { s.integrity-=8; Injure(i); }
             grace[i]=grounded?tuning.grace:grace[i]-dt;
             jump[i]=(f.pressed&16)!=0?tuning.buffer:jump[i]-dt;
             if(Mathf.Abs(f.move.x)>.1f) facing[i]=Mathf.Sign(f.move.x);
@@ -52,24 +60,26 @@ public partial class KnotGame
                 if((solo || !NeedsChord || Vector2.Distance(pos,bodies[1-i].position)>=6) && Vector2.Distance(pos,targets[m])<1.2f && (s.nodes&(1<<m))==0) {
                     s.nodes|=1<<m; s.integrity=Mathf.Min(100,s.integrity+20);
                 }
-            if(mist && s.clearMist<=0 && Mathf.Abs(pos.x-exit+1.8f)<.5f && pos.y<finishHeight+2) s.integrity-=dt*tuning.abrasion;
+            if(!flight && mist && s.clearMist<=0 && Mathf.Abs(pos.x-exit+1.8f)<.5f && pos.y<finishHeight+2) s.integrity-=dt*tuning.abrasion;
         }
+        Traverse();
         Encounter(dt); Spikes(true);
         float length=Vector2.Distance(s.position[0],s.position[1]);
         float abyss=s.levelId==5?-21:-3;
-        bool fail=solo ? !flight && s.position[0].y<abyss :
+        bool fail=solo ? !flight && (s.position[0].y<abyss || s.integrity<=0) :
             length>tuning.radius || s.integrity<=0 || s.position[0].y<abyss || s.position[1].y<abyss;
-        if(solo) s.integrity=100;
+
         if(s.bonus>0) {
             s.bonus-=dt;
-            if(fail || s.bonus<=0 || At(new Vector2(exit,finishHeight+.5f))) {
-                if(!fail && s.bonus>0) { exterior.rewards|=1<<s.levelId; exterior.shield=true; }
+            if(fail) { BeginTransition(-1); return; }
+            if(s.bonus<=0 || At(new Vector2(exit,finishHeight+.5f))) {
+                if(s.bonus>0) { exterior.rewards|=1<<s.levelId; exterior.shield=true; }
                 Build(exterior);
             }
             return;
         }
-        if(fail) { Build(safe.snapshot.Copy()); return; }
-        if(Together(0)) s.integrity=Mathf.Min(100,s.integrity+tuning.recovery*dt);
+        if(fail) { BeginTransition(-1); return; }
+        if(!solo && Together(0) && s.time>hurt+1) s.integrity=Mathf.Min(100,s.integrity+tuning.recovery*dt);
         CollectShards();
         if(s.arches && s.levelId>=3 && s.phase==0)
         for(int j=0;j<Count(Rules.Mask(s.levelId));j++) {
@@ -82,13 +92,12 @@ public partial class KnotGame
         if((s.levelId==4 || s.levelId==7) && At(targets[0]) && crouching==party && (s.rewards&(1<<s.levelId))==0) {
             exterior=s.Copy(); var sprint=s.Copy();
             sprint.position=new[]{new Vector2(-1,1),new Vector2(1,1)};
-            sprint.velocity=new Vector2[2]; sprint.bonus=s.levelId==4?35:45; Build(sprint); return;
+            sprint.velocity=new Vector2[2]; sprint.bonus=s.levelId==4?35:45; sprint.floorId=new int[2]; Build(sprint); return;
         }
-        if(solo) return;
-        if(!Full || !At(new Vector2(exit,finishHeight+.5f)) || s.phase!=0) return;
+        if(solo && !flight && At(new Vector2(exit,finishHeight+.5f))) { BeginTransition(1); return; }
+        if(solo || !Full || !At(new Vector2(exit,finishHeight+.5f)) || s.phase!=0) return;
         if(s.levelId==10) { s.phase=1; s.roster=0; hurt=s.time+3; return; }
-        var next=new GameState{levelId=s.levelId+1,roster=s.roster,arches=s.arches,rewards=s.rewards,shield=s.shield};
-        safe=new SavePoint(next); Build(next);
+        BeginTransition(1);
     }
 
     void BossHit(int hero,int slot)

@@ -49,12 +49,12 @@ public partial class KnotGame
         Tone(.8f+.22f*slot+.08f*hero);
         switch(hero*4+slot) {
             case 0: // Portal corto
-                Portal(i,direction,false);
-                if(s.attached) v=new Vector2(2*Mathf.Cos(s.railTime),0);
+                if(s.phase>0) Portal(i,direction,false);
+                else Shoot(i,s.sight);
                 break;
             case 1: // Snap
                 dash[i]=.23f; v=direction*Mathf.Max(13,v.magnitude);
-                if(s.time-lastSnap<2) s.integrity-=4;
+                if(!flight && s.time-lastSnap<2) { s.integrity-=4; Injure(i); }
                 lastSnap=s.time;
                 break;
             case 2: // Espejo

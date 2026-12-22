@@ -61,14 +61,23 @@ public partial class KnotGame : MonoBehaviour
     }
     void Update()
     {
-        if(Keyboard.current?.escapeKey.wasPressedThisFrame==true) {
+        DetectDevice();
+        bool wasPaused=paused;
+        var pad=Controller;
+        if(Keyboard.current?.escapeKey.wasPressedThisFrame==true || pad.Tap(StartKey) && playing ||
+            pad.Tap(East) && (paused || !playing)) {
             if(chart) ToggleChart();
             else if(playing && !lost) TogglePause();
             else if(choosing) choosing=false;
             else if(!playing && !waiting) controls=practice=multiplayer=false;
         }
+        Navigate();
         if(!playing) return;
-        if(!lost && (!paused || chart) && Keyboard.current?.mKey.wasPressedThisFrame==true) ToggleChart();
+        if(wasPaused && !paused) {
+            down[0]=down[1]=63; return;
+        }
+        if(s.transition!=0) { move[0]=move[1]=Vector2.zero; edges[0]=edges[1]=0; return; }
+        if(!lost && (!paused || chart) && (Keyboard.current?.mKey.wasPressedThisFrame==true || pad.Tap(Select))) ToggleChart();
         if(solo && !paused) SoloControls();
         if(online && !saving && !lost && Time.unscaledTime-lastPacket>2) NetworkError("Sin conexión");
         for(int i=0;i<party;i++) {
@@ -83,12 +92,24 @@ public partial class KnotGame : MonoBehaviour
             if(solo && k!=null) {
                 axis+=new Vector2(k.dKey.ReadValue()-k.aKey.ReadValue(),k.wKey.ReadValue()-k.sKey.ReadValue());
             }
-            if(Gamepad.all.Count>i) {
-                var p=Gamepad.all[i];
-                if(p.leftStick.ReadValue().magnitude>tuning.deadZone) axis=p.leftStick.ReadValue();
-                mask|=(p.buttonEast.isPressed?1:0)|(p.buttonNorth.isPressed?2:0)|(p.buttonWest.isPressed?4:0)|
-                    (p.buttonSouth.isPressed?8:0)|(p.rightShoulder.isPressed?16:0)|(p.leftShoulder.isPressed?32:0);
+            var p=pads[i];
+            if(p.stick.sqrMagnitude>tuning.deadZone*tuning.deadZone) axis=p.stick;
+            int player=online && !host?1:i;
+            bool fox=Hero(player)==0;
+            if(p.connected) {
+                mask|=((p.held&East)!=0?1:0)|((p.held&North)!=0?2:0)|((p.held&West)!=0?4:0)|
+                    ((p.held&South)!=0?8:0)|((p.held&R1)!=0?16:0)|((p.held&L1)!=0?32:0);
+                if(fox && (p.held&R2)!=0) mask|=1;
+                if(p.jump && !flight && !paused) edges[i]|=16;
             }
+            Vector2 aim=axis;
+            if(p.look.sqrMagnitude>.05f) aim=p.look;
+            if(fox && mouseAim && !usingPad && Mouse.current!=null && (!online || i==0)) {
+                var pointer=Mouse.current.position.ReadValue();
+                aim=(Vector2)view.ScreenToWorldPoint(pointer)-bodies[player].position;
+                if(Mouse.current.leftButton.isPressed && !(pointer.y>Screen.height*.72f && pointer.x>Screen.width*.78f) && !paused) mask|=1;
+            }
+            aimInput[i]=aim.sqrMagnitude>.04f?aim.normalized:Vector2.zero;
             if(paused) { move[i]=Vector2.zero; edges[i]=0; down[i]=mask; continue; }
             move[i]=Vector2.ClampMagnitude(axis,1);
             edges[i]|=mask & ~down[i]; down[i]=mask;
@@ -96,7 +117,7 @@ public partial class KnotGame : MonoBehaviour
     }
     InputFrame Read(int i,int id,uint tick)
     {
-        var result=new InputFrame{tick=tick,playerId=id,move=move[i],aim=move[i],pressed=edges[i],held=down[i]};
+        var result=new InputFrame{tick=tick,playerId=id,move=move[i],aim=aimInput[i],pressed=edges[i],held=down[i]};
         edges[i]=0; return result;
     }
     void FixedUpdate()
