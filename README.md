@@ -8,6 +8,13 @@ Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.4.0 · 22 de diciembre de 2026 · Objetivo y portal de salida
+
+- El nombre y los rombos de progreso aparecen arriba a la izquierda sobre un fondo translúcido. Un aviso de cinco segundos explica el objetivo al entrar al nivel.
+- La salida exige todos los nodos en solitario y en pareja. Los marcadores y el resplandor reflejan su estado. Las rutas de bonificación conservan su salida propia.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/e834882) · 21/21 pruebas EditMode · WebGL compilado. En exploración individual se verificó el bloqueo con 0/2 y 1/2 y el paso al nivel 2 con 2/2. No se probó en línea.
+
 ### 0.3.1 · 22 de diciembre de 2026 · Esquinas de la interfaz
 
 - Se retiró la barra inferior de instrucciones. Los retratos y las habilidades bajaron a las esquinas. Los corazones y el escudo ocupan los extremos del espacio que dejó la barra.
