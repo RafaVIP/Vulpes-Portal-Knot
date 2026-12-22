@@ -4,9 +4,23 @@ Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en
 
 [Guía de instalación y desarrollo](./gu_a_de_onboarding_vulpes_portal_knot.md) · [Diseño del juego](./docs/game/master-spec.txt) · [Historial de main](https://github.com/RafaVIP/Vulpes-Portal-Knot/commits/main/)
 
+## Publicación en GitHub Pages
+
+El [sitio del juego](https://rafavip.github.io/Vulpes-Portal-Knot/) requiere que Settings → Pages publique desde la rama `gh-pages` y la carpeta `/(root)`. El sitio sirve solitario y dúo local. Las salas en línea necesitan un servidor de señalización accesible mediante HTTPS.
+
+En cada copia autorizada, activa la publicación con `git config --local vulpes.publishPages true`. Ejecuta `./scripts/unity-cli.sh webgl` en Bash. Una compilación exitosa prepara el sitio y publica los cambios en `gh-pages` sin modificar el índice de trabajo. Una build idéntica no repite el commit. La publicación incluye los cambios locales compilados aunque no estén en `main`.
+
+Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --check`. Para reintentar una publicación usa `bash scripts/publish-webgl.sh`. Para desactivar el envío automático usa `git config --local vulpes.publishPages false`. Las compilaciones manuales desde el editor no ejecutan el script.
+
 ## Historial de versiones
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
+
+### 0.16.2 · 22 de diciembre de 2026 · Publicación WebGL
+
+- La build web se publica en una rama independiente. El empaquetado descomprime los archivos de Unity, identifica los recursos por contenido y excluye los registros y las pruebas.
+
+[Automatización](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/0950581) · 46/46 pruebas EditMode · WebGL compilado. Se comprobó que repetir la misma build evita un segundo commit en la rama de publicación.
 
 ### 0.16.1 · 22 de diciembre de 2026 · Animación del Botellazo
 
