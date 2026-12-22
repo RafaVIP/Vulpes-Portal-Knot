@@ -1,6 +1,6 @@
 # Primera pasada · Unity 6000.7.1f1 WebGL
 
-.ready habilita coordinación. Todo pendiente. — indica inicio inmediato. Cerrar cada fila con evidencia reproducible en handoffs/ por ID. Las series se cierran por elemento. B remite a [decisiones abiertas](blockers.md).
+.ready habilita coordinación. Todo pendiente. — indica inicio inmediato. Cerrar cada fila con evidencia reproducible en handoffs/ por ID. Las series se cierran por elemento. B remite a [decisiones de A0](blockers.md).
 
 | ID | Depende de | Entrega verificable |
 |---|---|---|
@@ -10,8 +10,8 @@
 | A2.4 | A2.1 | Crear Assets/StreamingAssets/net-config.json y verificar lectura de signalingBaseUrl. |
 | A2.5 | A2.2,A2.4 | Preparar Assets/Editor/BuildScript.cs con método estático documentado para A6. Validar lista de escenas y configuración sin generar build final. |
 | A1.1 | — | Documentar controles y tabla de parámetros para B3. |
-| A1.2 | — | Resolver matriz de parejas y habilidades por nivel de B2. |
-| A1.3 | — | Definir casos de retorno, fallo y continuación de B4. |
+| A1.2 | — | Verificar matriz de parejas y habilidades por nivel de B2. |
+| A1.3 | — | Probar en diseño los casos de retorno, fallo y continuación de B4. |
 | A1.4.N | — | Una ficha por N1–N10 con rutas, nodos, ritmo y prueba de salida según §§6–8. Revisar N5/N10 con A1.2. |
 | A2.6 | A2.3,A1.1 | Implementar GameSettings y fuentes locales remapeables P1/P2 con buffer, mira, inversión y zona muerta. Probar entradas simultáneas. |
 | A3.1 | — | Escribir casos de prueba del hilo, portales y fallo según §§2 y 5. Revisar v1 con A2. |
@@ -26,11 +26,11 @@
 | A4.2 | A4.1,A2.2,A2.6 | Conectar opciones, selector de fallo y lobby local/remoto. Probar remapeo y glifos. |
 | A4.3 | A4.1,A3.2 | Integrar prefabs 2D, HUD, hilo y alertas audibles sincronizadas con tensión. |
 | A4.4 | A4.3,A3.6 | Probar CoopCamera2D elástica, parallax y transiciones de paleta y audio al bonus. |
-| A5.1 | — | Preparar ejemplos HTTP por rol y aclarar B1 y B5 con A0. |
+| A5.1 | — | Preparar ejemplos HTTP por rol y preparar prueba B1 y validar B5. |
 | A5.2 | A2.4 | Implementar cliente HTTP y verificar salas, answer, trickle, límites y cancelación con respuestas simuladas. |
 | A5.3 | A5.2,A2.3,A2.2 | Conectar Assets/Plugins/WebGL/WebRtcBridge.jslib y LobbyController. Verificar input/state y fin de polling al abrir canal con dobles. |
-| A5.4 | A5.3,A3.5,B1,B4 | Probar save/resume con mismo código y renegociación sin ICE anterior. |
-| A0.1 | A2.3,A3.1,A5.1,B5 | Congelar v1 bajo lock antes del cierre global de A3 y A5. |
+| A5.4 | A5.3,A3.5,A5.1 | Ejecutar B1 en navegador con A6 tras A6.3. Exigir mismo código y progreso sin ICE anterior para cerrar. |
+| A0.1 | A2.3,A3.1,A5.1 | Congelar v1 bajo lock (B1 experimental hasta A5.4) antes del cierre global de A3 y A5. |
 | A6.1 | — | Preparar matriz EditMode, PlayMode y navegador con resultados esperados locales y P2P. |
 | A6.2 | A6.1,A2.3 | Ejecutar tests de contratos y repetir por entrega con regresiones de gameplay y escenas. |
 | A6.3 | A2.5,A5.3,A4.2 | Generar build de prueba y comprobar dos pestañas, LAN, trickle y apertura del canal. |
