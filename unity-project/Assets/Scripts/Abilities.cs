@@ -34,9 +34,13 @@ public partial class KnotGame
 
 
             case 9: // Estela
-                s.freeze=2; s.clearMist=4; s.flash[i]=1; v.x*=1.35f;
+                s.freeze=2; s.clearMist=4; s.flash[i]=1;
+                v.x=HeroStats.DashVelocity(input.move.x,facing[i]);
+                iceBurst[i]=v.x;
+                dash[i]=HeroStats.DashSeconds;
                 break;
             case 10: // Rebote
+                iceBurst[i]=0;
                 v=new Vector2(-facing[i]*9,tuning.jump); dash[i]=.28f; s.reflect=.8f;
                 break;
 

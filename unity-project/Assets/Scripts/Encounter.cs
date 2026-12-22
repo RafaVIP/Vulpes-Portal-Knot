@@ -85,7 +85,7 @@ public partial class KnotGame
                 }
                 s.returning=true; s.projectileLife=3; return; }
             s.projectileLife=0;
-            HitPlayer(i,1);
+            HitPlayer(i,1,EnemyDamage(s.levelId));
             break;
         }
     }

@@ -13,7 +13,7 @@ public partial class KnotGame
         "Frena enemigos, disipa la bruma y refleja ataques cercanos.",
         "Bebe de la jarra sin alcohol y gira golpeando a todos a tu alrededor.",
         "Lanza un bloque de hielo en la dirección elegida.",
-        "Ralentiza enemigos y despeja la bruma durante 4 s.",
+        "Dash de 3 m. Ralentiza enemigos y despeja la bruma durante 4 s.",
         "Salta hacia atrás y refleja ataques durante el rebote.",
         "Lanza un muñeco de nieve y congela el mapa durante 1 segundo."
     };

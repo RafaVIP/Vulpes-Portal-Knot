@@ -150,20 +150,16 @@ public partial class KnotGame
     {
         TextAt(new Rect(x,y,126,20),label,13,Cream);
         TextAt(new Rect(x+128,y,94,20),value,13,tint,true);
-        float fill=Mathf.Clamp01(amount/maximum)*10;
-        for(int j=0;j<10;j++) {
-            var track=new Rect(x+22*j,y+24,19,6);
-            Box(track,"46395D",1,3);
-            float width=19*Mathf.Clamp01(fill-j);
-            if(width>0) Box(new Rect(track.x,track.y,width,6),tint,1,Mathf.Min(3,width/2));
-        }
+        float width=216*Mathf.Clamp01(amount/maximum);
+        Box(new Rect(x,y+23,216,7),"46395D",1,3.5f);
+        if(width>0) Box(new Rect(x,y+23,width,7),tint,1,Mathf.Min(3.5f,width/2));
     }
     void CompareHeroes()
     {
         float mid=uiWidth/2,top=(uiHeight-536)/2;
         Box(new Rect(0,0,uiWidth,uiHeight),InkBlue,.91f);
         TextAt(new Rect(mid-240,top,480,46),"Estadísticas",32,Gold,true,true);
-        TextAt(new Rect(mid-370,top+45,740,22),"Cada barra compara al personaje con el mejor valor de la fila.",13,Lilac,true);
+        TextAt(new Rect(mid-370,top+45,740,22),"Escalas comunes por fila   ·   La barra completa indica el valor máximo entre los tres.",13,Lilac,true);
         for(int i=0;i<3;i++) {
             var stats=HeroStats.For(i);
             float cx=mid+(i-1)*286, y=top+82, x=cx-108;
@@ -174,11 +170,17 @@ public partial class KnotGame
             TextAt(new Rect(cx-123,y+91,246,29),heroes[i],23,tint,true,true);
             TextAt(new Rect(cx-124,y+119,248,21),roles[i],12,Lilac,true);
             float speed=tuning.speed*stats.speedFactor, jump=tuning.jump*stats.jumpFactor;
-            StatLine(x,y+150,"Salud",stats.hearts+" corazones",stats.hearts,HeroStats.For(1).hearts,tint);
-            StatLine(x,y+194,"Velocidad",speed.ToString("0.0")+" m/s",speed,tuning.speed*HeroStats.For(0).speedFactor,tint);
-            StatLine(x,y+238,"Daño básico",stats.damage+" por golpe",stats.damage,HeroStats.For(1).damage,tint);
-            StatLine(x,y+282,"Impulso de salto",jump.ToString("0.0")+" m/s",jump,tuning.jump*HeroStats.For(2).jumpFactor,tint);
-            StatLine(x,y+326,"Alcance básico",stats.reach.ToString("0.00")+" m",stats.reach,HeroStats.For(2).reach,tint);
+            TextAt(new Rect(x,y+147,100,21),"Salud",13,Cream);
+            for(int n=0;n<stats.hearts;n++)
+                GUI.DrawTexture(new Rect(x+196-21*n,y+147,20,20),heart.texture);
+            StatLine(x,y+177,"Marcha",speed.ToString("0.0")+" m/s",speed,tuning.speed*HeroStats.For(0).speedFactor,tint);
+            StatLine(x,y+218,"Daño básico",stats.damage+" por golpe",stats.damage,HeroStats.For(1).damage,tint);
+            StatLine(x,y+259,"Impulso de salto",jump.ToString("0.0")+" m/s",jump,tuning.jump*HeroStats.For(2).jumpFactor,tint);
+            StatLine(x,y+300,"Alcance básico",stats.reach.ToString("0.00")+" m",stats.reach,HeroStats.For(2).reach,tint);
+            string trait=i==0?"Portales  ·  Un cruce por pareja":i==1?"Torbellino  ·  Ataque en área":
+                $"Dash  ·  {HeroStats.DashSpeed:0} m/s durante {HeroStats.DashSeconds:0.0} s";
+            Box(new Rect(x-5,y+343,226,27),InkBlue,.7f,12);
+            TextAt(new Rect(x-5,y+343,226,27),trait,12,tint,true);
         }
         if(Button(new Rect(mid-94,top+484,188,39),"Volver",true)) comparing=false;
     }

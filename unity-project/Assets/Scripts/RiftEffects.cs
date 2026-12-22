@@ -56,7 +56,7 @@ public partial class KnotGame
     void AttackFX(Threat t,Foe f)
     {
         bool warn=f.cycle==Warning, fire=f.cycle==Strike;
-        float u=1-Mathf.Clamp01(f.timer/durations[(int)t.kind]);
+        float u=1-Mathf.Clamp01(f.timer/StrikeDuration(t.kind));
         float age=1.8f-.08f*s.levelId-f.timer;
         bool impact=f.cycle==Recover && age<.35f;
         var color=Ink(f.reflected?"65FFFF":energy[(int)t.kind]);

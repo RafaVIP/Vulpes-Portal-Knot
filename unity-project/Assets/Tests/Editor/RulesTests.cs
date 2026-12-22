@@ -98,7 +98,7 @@ public class RulesTests
 
     [TestCase(0,3,7.2f,1,10.5f,2.05f)]
     [TestCase(1,5,6f,2,10f,2.45f)]
-    [TestCase(2,3,6.6f,1,11f,12.22f)]
+    [TestCase(2,3,6.3f,1,11f,12.22f)]
     public void HeroProfile(int hero,int hearts,float speed,int damage,float jump,float reach) {
         var stats=HeroStats.For(hero);
         Assert.AreEqual(hearts,GameState.MaxHearts(hero));
@@ -106,6 +106,41 @@ public class RulesTests
         Assert.AreEqual(damage,stats.damage);
         Assert.AreEqual(jump,10*stats.jumpFactor,.001f);
         Assert.AreEqual(reach,stats.reach,.001f);
+    }
+
+    [Test] public void PenguinWalkAndDash() {
+        float walk=HeroStats.For(2).speedFactor;
+        Assert.That(walk,Is.InRange(1f,1.06f));
+        Assert.Greater(HeroStats.DashSpeed,2*6*HeroStats.For(0).speedFactor);
+        Assert.AreEqual(15,HeroStats.DashVelocity(1,-1));
+        Assert.AreEqual(-15,HeroStats.DashVelocity(0,-1));
+        Assert.AreEqual(3,HeroStats.DashSpeed*HeroStats.DashSeconds,.001f);
+    }
+
+    [Test] public void EnemyProgressionAndHeartBudget() {
+        int[] hearts={0,0,0,0,1,1,1,1,2,2};
+        for(int n=1;n<=10;n++) {
+            Assert.AreEqual(hearts[n-1],KnotGame.HeartCount(KnotGame.EnemyCount(n)));
+            Assert.AreEqual(n>=6?2:1,KnotGame.EnemyDamage(n));
+            if(n>1) Assert.Greater(KnotGame.EnemySpeed(n),KnotGame.EnemySpeed(n-1));
+            for(int type=0;type<5;type++) {
+                int hp=KnotGame.EnemyHealth(n,type);
+                Assert.AreEqual(1+(n-1)/3+(type==1 || type==3?1:0),hp);
+                Assert.LessOrEqual(Mathf.CeilToInt(hp/(float)HeroStats.For(1).damage),3);
+            }
+        }
+        Assert.AreEqual(1,KnotGame.HeartCount(10));
+        Assert.AreEqual(1,KnotGame.HeartCount(19));
+        Assert.AreEqual(2,KnotGame.HeartCount(20));
+    }
+
+    [Test] public void HeavyHitRespectsShieldAndZeroHealth() {
+        var state=new GameState{shield=true};
+        Assert.IsFalse(state.TakeHit(0,2));
+        state.TakeHit(0,2);
+        Assert.AreEqual(1,state.Hearts(0));
+        state.TakeHit(0,2);
+        Assert.AreEqual(0,state.Hearts(0));
     }
 
     [Test] public void PlayerAssignments() {

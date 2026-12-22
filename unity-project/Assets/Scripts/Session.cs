@@ -19,6 +19,9 @@ public readonly struct HeroStats
 {
     public readonly int hearts, damage;
     public readonly float speedFactor, jumpFactor, reach;
+    public const float DashSpeed=15f, DashSeconds=.2f;
+    public static float DashVelocity(float horizontal,float facing) =>
+        DashSpeed*Mathf.Sign(Mathf.Abs(horizontal)>.1f?horizontal:facing);
     public const float IceSpeed=13f, IceLifetime=.94f;
     HeroStats(int hearts,int damage,float speedFactor,float jumpFactor,float reach)
     {
@@ -31,7 +34,7 @@ public readonly struct HeroStats
     public static HeroStats For(int hero) => hero switch {
         0 => new HeroStats(3,1,1.2f,1.05f,2.05f),
         1 => new HeroStats(5,2,1f,1f,2.45f),
-        2 => new HeroStats(3,1,1.1f,1.1f,IceSpeed*IceLifetime),
+        2 => new HeroStats(3,1,1.05f,1.1f,IceSpeed*IceLifetime),
         _ => throw new ArgumentOutOfRangeException(nameof(hero))
     };
 }
@@ -43,11 +46,11 @@ public class GameState
     public int[] wounds=new int[3];
     public static int MaxHearts(int hero) => HeroStats.For(hero).hearts;
     public int Hearts(int hero) => MaxHearts(hero)-wounds[hero];
-    public bool TakeHit(int hero)
+    public bool TakeHit(int hero,int damage=1)
     {
         if(shield) { shield=false; return false; }
         if(Hearts(hero)<=0) return false;
-        wounds[hero]++;
+        wounds[hero]=Mathf.Min(MaxHearts(hero),wounds[hero]+damage);
         return true;
     }
     public float[] flash=new float[2];

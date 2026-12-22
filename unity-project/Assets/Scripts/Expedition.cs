@@ -24,11 +24,14 @@ public partial class KnotGame
         chart=!chart; mapIndex=0;
         TogglePause();
     }
+    public static int HeartCount(int enemies) => enemies/10;
+    int HeartAnchor(int i) => (i+1)*(surfaces.Count-1)/(relics.Length+1);
     void PlantShards()
     {
-        relics=new SpriteRenderer[s.bonus>0?0:(surfaces.Count-1)/6];
+        relics=new SpriteRenderer[s.bonus>0?0:HeartCount(EnemyCount(s.levelId))];
+        if(s.bonus<=0) s.shards&=(1<<relics.Length)-1;
         for(int i=0;i<relics.Length;i++) {
-            var jewel=relics[i]=Shape("Corazón",anchors[5+i*6],.79f,.79f,"FFFFFF",4);
+            var jewel=relics[i]=Shape("Corazón",anchors[HeartAnchor(i)],.79f,.79f,"FFFFFF",4);
             jewel.sprite=heart;
         }
     }
@@ -41,7 +44,7 @@ public partial class KnotGame
         }
     }
     Vector2 HeartPosition(int index) =>
-        anchors[5+index*6]+Vector2.up*(.25f+.1f*Mathf.Sin(3*s.weatherTime+index));
+        anchors[HeartAnchor(index)]+Vector2.up*(.25f+.1f*Mathf.Sin(3*s.weatherTime+index));
     void CollectShards()
     {
         for(int i=0;i<relics.Length;i++) {

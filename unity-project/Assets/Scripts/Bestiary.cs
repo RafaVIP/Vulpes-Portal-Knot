@@ -33,6 +33,11 @@ public partial class KnotGame
     };
     static readonly string[] decks={"000","10101","2021102","012210120","33013023130",
         "4201420421124","030201324024012","41042301432410124","24301243120431420312","4132403241032412034102"};
+    public static int EnemyHealth(int level,int type) =>
+        1+(level-1)/3+(type==(int)Species.Beetle || type==(int)Species.Wolf?1:0);
+    public static int EnemyDamage(int level) => level>=6?2:1;
+    public static float EnemySpeed(int level) => 1f+.05f*(level-1);
+    float StrikeDuration(Species kind) => durations[(int)kind]/EnemySpeed(s.levelId);
     public static int EnemyCount(int n)=>nests[n-1].Length;
     public static int Nest(int n,int i)=>nests[n-1][i];
     public static int EnemyType(int n,int i)=>decks[n-1][i]-'0';
@@ -77,7 +82,7 @@ public partial class KnotGame
             t.shot=Shape("Fuego",home,.52f,.52f,"FF773D",6);
             for(int k=0;k<t.trail.Length;k++) t.trail[k]=Shape("Estela",home,1,1,"FFFFFF",5);
             t.bar=Shape("Defensa",home,.7f,.065f,"FAD38A",6);
-            if(create) s.foes[j]=new Foe{pos=home,hp=t.kind==Species.Beetle || t.kind==Species.Wolf?2:1,timer=1+j%4*.37f};
+            if(create) s.foes[j]=new Foe{pos=home,hp=EnemyHealth(s.levelId,(int)t.kind),timer=1+j%4*.37f};
         }
     }
     static void Enter(Foe f,int action,float seconds) { f.cycle=action; f.timer=seconds; }
@@ -88,10 +93,11 @@ public partial class KnotGame
         if(f.hp==0) { s.integrity=Mathf.Min(100,s.integrity+4); Tone(1.7f); }
         else Tone(.75f);
     }
-    void Damage(int i,float side)
+    void Damage(int i,float side,int damage=1)
     {
-        if(!HitPlayer(i,1.15f)) return;
+        if(!HitPlayer(i,1.15f,damage)) return;
         bodies[i].linearVelocity=new Vector2(side*3.6f,4);
+        iceBurst[i]=0;
         dash[i]=.15f;
         Tone(.44f);
     }
@@ -123,7 +129,7 @@ public partial class KnotGame
         body.position=s.position[i]=body.position+Vector2.right*push;
         var v=body.linearVelocity;
         if(v.x*side<0) body.linearVelocity=new Vector2(0,v.y);
-        Damage(i,side);
+        Damage(i,side,EnemyDamage(s.levelId));
         s.velocity[i]=body.linearVelocity;
     }
     void Fight(float dt)
@@ -140,10 +146,10 @@ public partial class KnotGame
             if(range>17) { f.pos=home; Enter(f,Patrol,.8f); continue; }
             float step=s.freeze>0?dt*.22f:dt;
             f.timer-=step;
-            float duration=durations[(int)t.kind];
+            float duration=StrikeDuration(t.kind);
             if(f.cycle==Patrol) {
-                f.pos=home+new Vector2(.7f*Mathf.Sin(s.foeTime*1.8f+j),
-                    t.kind==Species.Beetle || t.kind==Species.Wolf?0:.35f*Mathf.Sin(s.foeTime*3+j));
+                f.pos=home+new Vector2(.7f*Mathf.Sin(s.foeTime*EnemySpeed(s.levelId)*1.8f+j),
+                    t.kind==Species.Beetle || t.kind==Species.Wolf?0:.35f*Mathf.Sin(s.foeTime*EnemySpeed(s.levelId)*3+j));
                 if(f.timer<=0 && range<7 && active<1+(s.levelId>=4?1:0)+(s.levelId>=8?1:0) &&
                     !flight && (t.kind!=Species.Beetle || Mathf.Abs(home.y-target.y)<1.3f)) {
                     f.start=f.pos;
@@ -166,7 +172,7 @@ public partial class KnotGame
                     Enter(f,Recover,1.8f-.08f*s.levelId);
                 }
             } else {
-                if(f.timer<.6f) f.pos=Vector2.MoveTowards(f.pos,home,16*step);
+                if(f.timer<.6f) f.pos=Vector2.MoveTowards(f.pos,home,16*EnemySpeed(s.levelId)*step);
                 if(f.timer<=0) Enter(f,Patrol,1.9f-.12f*s.levelId);
             }
             for(int i=0;i<party && f.hp>0;i++) {
@@ -199,7 +205,7 @@ public partial class KnotGame
                 }
                 BlockContact(i,f.pos);
                 if(distance<(t.kind==Species.Eye?.52f:.71f))
-                    Damage(i,Mathf.Sign(p.x-f.start.x));
+                    Damage(i,Mathf.Sign(p.x-f.start.x),EnemyDamage(s.levelId));
             }
         }
     }
@@ -215,10 +221,12 @@ public partial class KnotGame
             int pose=f.cycle switch {Patrol=>((int)(s.foeTime*6)+j)%2,Warning=>1,Strike=>2,_=>3};
             t.body.sprite=enemies[(int)t.kind,pose];
             t.body.transform.position=f.pos;
-            t.body.flipX=f.cycle==Patrol?Mathf.Cos(s.foeTime*1.8f+j)>0:f.target.x>f.start.x;
+            t.body.flipX=f.cycle==Patrol?Mathf.Cos(s.foeTime*EnemySpeed(s.levelId)*1.8f+j)>0:f.target.x>f.start.x;
             t.body.color=warning?Color.Lerp(Color.white,Color.red,.45f+.32f*Mathf.Sin(s.weatherTime*23)):
                 f.cycle==Stagger?Color.cyan:Color.white;
-            t.bar.enabled=f.hp==2;
+            int maxHp=EnemyHealth(s.levelId,(int)t.kind);
+            t.bar.enabled=maxHp>1;
+            t.bar.transform.localScale=new Vector3(.85f*Mathf.Clamp01((float)f.hp/maxHp),.065f,1);
             t.bar.transform.position=f.pos+Vector2.up*.9f;
             AttackFX(t,f);
         }

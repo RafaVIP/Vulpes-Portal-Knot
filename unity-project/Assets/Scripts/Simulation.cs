@@ -36,9 +36,11 @@ public partial class KnotGame
             grace[i]=grounded?tuning.grace:grace[i]-dt;
             jump[i]=(f.pressed&16)!=0?tuning.buffer:jump[i]-dt;
             if(Mathf.Abs(f.move.x)>.1f) facing[i]=Mathf.Sign(f.move.x);
-            if((dash[i]-=dt)<=0) {
+            if((dash[i]-=dt)<=.00001f || Hero(i)!=2 && iceBurst[i]!=0) {
+                bool endedBurst=iceBurst[i]!=0;
+                iceBurst[i]=0;
                 float desired=f.move.x*tuning.speed*stats.speedFactor;
-                v.x=s.levelId==5 && grounded?Mathf.MoveTowards(v.x,desired,(Mathf.Abs(desired)<.1f?4:16)*dt):desired;
+                v.x=s.levelId==5 && grounded && !endedBurst?Mathf.MoveTowards(v.x,desired,(Mathf.Abs(desired)<.1f?4:16)*dt):desired;
             }
             Terrain(i,ref v,pos,ground,f,dt);
             if(grace[i]>0 && jump[i]>0 && v.y<=.2f) {
@@ -58,6 +60,7 @@ public partial class KnotGame
                 if(!portal) s.cooldown[k]=tuning.cooldown[j];
                 Activate(i,j,f,ref v);
             }
+            if(iceBurst[i]!=0) v.x=iceBurst[i];
             if(flight) v=f.move*9;
             s.velocity[i]=rb.linearVelocity=v;
             if(s.bonus>0) continue;
