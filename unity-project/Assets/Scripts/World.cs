@@ -35,6 +35,7 @@ public partial class KnotGame
     }
     void Build(GameState next)
     {
+        if(s==null || s.levelId!=next.levelId) objectiveStart=Time.time;
         s=next; chart=paused=flight=false; destination=null;
         // A held menu confirmation must be released before it can cast.
         down[0]=down[1]=127; move[0]=move[1]=Vector2.zero;
@@ -80,7 +81,7 @@ public partial class KnotGame
         SetPieces(); MakeLinks(); MakeCombatArt(); SpawnMonsters(); PlantShards();
         hurt[0]=hurt[1]=0;
     }
-    bool Full => s.nodes==Rules.Mask(s.levelId);
+    bool Full => Rules.ExitOpen(s);
     bool Together(float x) => At(new Vector2(x,.6f));
     string Hint()
     {
@@ -116,7 +117,8 @@ public partial class KnotGame
         thread.transform.localScale=new Vector3(d.magnitude,.12f/(1+tension),1);
         thread.color=Ink(s.portalDelay>0?"70F8FF":tension>=2 && Mathf.Sin(Time.time*20)>0?"FF3857":"C771FF");
         PulseNodes();
-        gate.color=Ink(solo||Full||s.bonus>0?"5FE7AD":"893B68");
+        gate.enabled=Full;
+        gate.color=Ink("5FE7AD");
         transform.position=Vector3.Lerp(transform.position,new Vector3(mid.x,mid.y+1,-10),1-Mathf.Exp(-9*Time.deltaTime));
         Present();
         view.orthographicSize=Mathf.Max(4.45f,(d.magnitude*.5f+4)/view.aspect,Mathf.Abs(d.y)*.5f+3);

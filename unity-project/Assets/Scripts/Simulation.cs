@@ -107,8 +107,8 @@ public partial class KnotGame
             sprint.position=new[]{new Vector2(-1,1),new Vector2(1,1)};
             sprint.velocity=new Vector2[2]; sprint.bonus=s.levelId==4?35:45; sprint.floorId=new int[2]; Build(sprint); return;
         }
-        if(solo && !flight && At(new Vector2(exit,finishHeight+.5f))) { BeginTransition(1); return; }
-        if(solo || !Full || !At(new Vector2(exit,finishHeight+.5f)) || s.phase!=0) return;
+        if(!Full || flight || s.phase!=0 || !At(new Vector2(exit,finishHeight+.5f))) return;
+        if(solo) { BeginTransition(1); return; }
         if(s.levelId==10) { s.phase=1; s.roster=0; hurt[0]=hurt[1]=s.time+3; return; }
         BeginTransition(1);
     }

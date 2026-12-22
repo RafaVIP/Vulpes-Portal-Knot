@@ -82,7 +82,7 @@ public partial class KnotGame
             scenery[j].rotation=Quaternion.Euler(0,0,lean);
         }
         gateLight.transform.localScale=Vector3.one*(3.7f+.7f*Mathf.Sin(time*2.5f));
-        gateLight.enabled=Full || solo || s.bonus>0;
+        gateLight.enabled=Full;
         for(int i=0;i<party;i++) AnimatePlayer(i);
     }
 }

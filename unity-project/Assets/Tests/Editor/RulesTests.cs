@@ -40,6 +40,23 @@ public class RulesTests
         Assert.IsNull(SavePoint.Read(JsonUtility.ToJson(save)));
     }
 
+    [Test] public void ExitRequiresEveryNodeOnEveryRoute() {
+        for(int level=1;level<=10;level++) {
+            var state=new GameState{levelId=level};
+            int all=Rules.Mask(level);
+            for(int mask=0;mask<=all;mask++) {
+                state.nodes=mask;
+                Assert.AreEqual(mask==all,Rules.ExitOpen(state),$"Level {level}, nodes {mask}");
+            }
+        }
+    }
+    [Test] public void SprintExitRemainsIndependentOfMainRoute() {
+        var state=new GameState{levelId=4,bonus=35};
+        Assert.IsTrue(Rules.ExitOpen(state));
+        state.bonus=0;
+        Assert.IsFalse(Rules.ExitOpen(state));
+    }
+
     [Test] public void PlayerAssignments() {
         for(int a=0;a<3;a++) for(int b=0;b<3;b++) {
             if(a==b) continue;

@@ -47,6 +47,7 @@ public partial class KnotGame : MonoBehaviour
     }
     void Play(GameState start)
     {
+        objectiveStart=Time.time;
         info=""; playing=true; safe=new SavePoint(start);
         SceneManager.LoadScene("02_Game");
         Build(start.Copy());

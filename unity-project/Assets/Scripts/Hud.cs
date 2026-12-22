@@ -41,18 +41,33 @@ public partial class KnotGame
             if(full) Box(new Rect(x-6,y-5,3,2),"FFCED4",1,1);
         }
     }
+    float objectiveStart;
+    void ObjectiveNotice(float mid)
+    {
+        float age=Time.time-objectiveStart;
+        if(paused || lost || Full || s.transition!=0 || s.phase!=0 || age>=5) return;
+        float opacity=Mathf.SmoothStep(0,1,Mathf.Min(age*4,(5-age)*2));
+        var original=GUI.color;
+        GUI.color=new Color(1,1,1,opacity);
+        float y=(solo && !flight?24:77)-6*(1-opacity);
+        Box(new Rect(mid-190,y,380,60),InkBlue,.84f,20);
+        TextAt(new Rect(mid-185,y+5,370,25),"Encuentra todos los nodos",19,Gold,true,true);
+        TextAt(new Rect(mid-185,y+29,370,23),"Solo así se abrirá el portal para completar el nivel.",13,Cream,true);
+        GUI.color=original;
+    }
     void Hud()
     {
         float mid=uiWidth*.5f;
-        float labelX=uiWidth-(solo?108:HealthInset+88), labelY=uiHeight-(solo?35:84);
-        Box(new Rect(labelX-94,labelY-22,188,44),InkBlue,.78f,22);
-        TextAt(new Rect(labelX-88,labelY-20,176,23),$"{s.levelId:00}   {titles[s.levelId-1]}",14,Cream,true,true);
         int total=Count(Rules.Mask(s.levelId));
+        float width=141+total*11;
+        Box(new Rect(14,14,width,28),InkBlue,.57f,14);
+        TextAt(new Rect(24,14,118,28),titles[s.levelId-1],12,Cream,true,true);
         for(int i=0;i<total;i++) {
-            float x=labelX+(i-(total-1)*.5f)*15;
-            Jewel(x,labelY+10,7,Gold);
-            if((s.nodes&(1<<i))==0) Jewel(x,labelY+10,4,InkBlue);
+            float x=148+i*11;
+            Jewel(x,28,6,Gold);
+            if((s.nodes&(1<<i))==0) Jewel(x,28,3.5f,InkBlue);
         }
+        ObjectiveNotice(mid);
         if(solo) {
             if(flight) {
                 Box(new Rect(mid-75,16,150,32),InkBlue,.9f,14);

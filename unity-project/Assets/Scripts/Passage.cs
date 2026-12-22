@@ -80,7 +80,7 @@ public partial class KnotGame
     }
     string DeviceHint()
     {
-        if(s.phase==0 && s.bonus<=0 && (solo || Full) && !flight && Vector2.Distance(s.position[0],new Vector2(exit,finishHeight))<4)
+        if(s.phase==0 && s.bonus<=0 && Full && !flight && Vector2.Distance(s.position[0],new Vector2(exit,finishHeight))<4)
             return solo?"Entra en el santuario para terminar":"Entrad juntos al santuario";
         string hint=Hint();
         if(!usingPad) return hint;

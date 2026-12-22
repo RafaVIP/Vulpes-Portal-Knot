@@ -123,7 +123,7 @@ public partial class KnotGame
             for(int j=0;j<Count(Rules.Mask(s.levelId));j++) if((s.nodes&(1<<j))==0) Dot(targets[j],Gold,5);
             foreach(var spike in traps) Dot(spike.transform.position,"F28455",2);
         }
-        Dot(gate.transform.position,"3BFFDF",6);
+        Dot(gate.transform.position,Full?"3BFFDF":"97899C",6);
         for(int i=0;i<party;i++) {
             var p=center+Vector2.ClampMagnitude(Point(s.position[i])-center,inner-7);
             float pulse=6+Mathf.Sin(s.time*5);

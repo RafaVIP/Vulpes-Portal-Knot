@@ -95,7 +95,7 @@ public partial class KnotGame
             for(int j=0;j<Count(Rules.Mask(s.levelId));j++)
                 if((s.nodes&(1<<j))==0) Mark(targets[j],Gold,11,5);
         }
-        Mark(new Vector2(exit,finishHeight),"99F590",13,8);
+        Mark(new Vector2(exit,finishHeight),Full?"99F590":"97899C",13,8);
         for(int j=0;j<party;j++) Mark(s.position[j],j==0?"FFFFFF":"C677FF",10,6);
         TextAt(new Rect(55,uiHeight-104,uiWidth-110,45),solo && usingPad?"Stick   Elegir isla     /     A   Viajar     /     Vista   Cerrar":solo?"Selecciona una plataforma para viajar   ·   V para volar":
             online?"La partida en línea sigue activa":"P1 blanco    ·    P2 violeta    ·    Los fragmentos curan y dan escudo",14,Cream,true);
