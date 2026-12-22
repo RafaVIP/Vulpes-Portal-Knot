@@ -155,14 +155,31 @@ public class GameState
     public float clearMist, reflect, echo;
     public bool attached;
     public float bottleEnd,bottleSide;
-    public Vector2 bottleOrigin,bottleImpact;
-    public bool bottleHit;
+    public const float BottleContact=.32f, BottleDuration=.78f;
+    public Vector2 bottleImpact;
+    public bool bottleHit,bottlePending;
+    public int bottleOwner;
+    public float BottleAge => BottleDuration-(bottleEnd-time);
+
+    public void DrawBottle(int owner,float side)
+    {
+        bottleEnd=time+BottleDuration;
+        bottleSide=side;
+        bottleOwner=owner;
+        bottlePending=true;
+        bottleHit=false;
+    }
+
+    public bool TickBottle(Vector2 origin)
+    {
+        if(!bottlePending || BottleAge+.00001f<BottleContact) return false;
+        bottlePending=false;
+        BottleStrike(origin,bottleSide);
+        return true;
+    }
 
     public void BottleStrike(Vector2 origin,float side)
     {
-        bottleEnd=time+.46f;
-        bottleOrigin=origin;
-        bottleSide=side;
         bottleImpact=origin+Vector2.right*side*1.35f;
         Foe victim=null;
         float nearest=1.6f*1.6f;
@@ -221,6 +238,7 @@ public class SavePoint
         snapshot.flash=new float[2];
         snapshot.reflect=snapshot.clearMist=snapshot.echo=snapshot.freeze=0;
         snapshot.bottleEnd=0;
+        snapshot.bottlePending=snapshot.bottleHit=false;
         snapshot.attached=false;
         snapshot.votes = 0;
         snapshot.velocity = new Vector2[2];

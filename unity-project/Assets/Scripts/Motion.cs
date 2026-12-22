@@ -15,8 +15,27 @@ public partial class KnotGame
     readonly Sprite[] rageFrames=new Sprite[4];
     static Color RageTint(float time) => new Color(1,.23f+.09f*Mathf.Sin(time*15),.26f);
     static int RageFrame(float age) => age<.12f?0:age<.24f?1:age<.35f?0:age<.46f?1:age<GameState.NoseRub?2:3;
+    readonly Sprite[] bottleFrames=new Sprite[4];
+    // Weight shifts from the back foot to the front foot as the arm extends.
+    Sprite BottlePose(float age,bool hit,out float offset,out float tilt)
+    {
+        float follow=age-GameState.BottleContact;
+        int frame=age<.12f?0:age<.25f?1:follow<0?2:hit?-1:follow<.08f?2:follow<.30f?3:0;
+        offset=.19f*Mathf.SmoothStep(0,1,(age-.2f)/.12f)*(1-Mathf.SmoothStep(0,1,follow/.36f));
+        tilt=frame==1?8*Mathf.Sin((age-.12f)*24):frame==2?Mathf.Lerp(12,-6,(age-.25f)/.12f):0;
+        if(frame<0) return poses[1,follow<.13f?7:8];
+        return bottleFrames[frame];
+    }
     void LoadPoses()
     {
+        var bottle=Resources.Load<Texture2D>("PandaBottle");
+        int cellWidth=bottle.width/2;
+        for(int j=0;j<4;j++) {
+            // The two rows have different foot baselines. Exclude the centre seam.
+            int trim=Mathf.RoundToInt(cellWidth*(j<2?.054f:.084f));
+            var rect=new Rect(j%2*cellWidth+3,(1-j/2)*cellWidth+trim,cellWidth-6,cellWidth-trim-4);
+            bottleFrames[j]=Sprite.Create(bottle,rect,Vector2.one*.5f,cellWidth,0,SpriteMeshType.FullRect);
+        }
         var rage=Resources.Load<Texture2D>("PandaRage");
         int cellSize=rage.width/2;
         for(int j=0;j<4;j++)
@@ -98,8 +117,17 @@ public partial class KnotGame
             skin.sprite=rageFrames[RageFrame(GameState.NoseRub-s.rubLeft)];
             height=1.83f; lift=-.04f;
         }
+        float shift=0;
+        if(hero==1 && s.bottleEnd>s.time && s.bottleOwner==i && !s.WindingUp && s.arts[1].left<=0) {
+            skin.sprite=BottlePose(s.BottleAge,s.bottleHit,out shift,out tilt);
+            skin.flipX=s.bottleSide<0;
+            height=2.05f;
+            shift*=height*s.bottleSide;
+            tilt*=s.bottleSide;
+            lift=(skin.sprite.bounds.size.y-1)*height*.5f;
+        }
         art.localScale=Vector3.one*height;
-        art.localPosition=new Vector3(0,height*.5f-.52f+lift,0);
+        art.localPosition=new Vector3(shift,height*.5f-.52f+lift,0);
         art.localRotation=Quaternion.Euler(0,0,tilt);
         if(s.flash[i]>0 && s.time-lastTrail[i]>.045f && (burst || inAir || s.echo>0)) {
             int j=cursor[i]++%4;

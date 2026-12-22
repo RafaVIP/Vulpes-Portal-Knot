@@ -22,9 +22,8 @@ public partial class KnotGame
             return;
         }
         if(hero==1 && slot==1) {
-            s.BottleStrike(bodies[i].position,facing[i]);
-            Tone(s.bottleHit?1.94f:.82f);
-            BossHit(hero,slot);
+            s.DrawBottle(i,facing[i]);
+            Tone(.83f);
             return;
         }
         s.flash[i]=.36f;

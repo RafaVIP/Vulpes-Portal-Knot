@@ -61,8 +61,8 @@ public partial class KnotGame
                 if((f.pressed&(1<<j))==0 || (portal?s.portalDelay:s.cooldown[k])>0) continue;
                 if(Hero(i)==2 && j==2 && (grounded || flight)) continue;
                 bool panda=Hero(i)==1;
-                if(panda && (s.WindingUp || j==3 && s.rageLeft>0)) continue;
-                if((j==0 || j==3 || panda && j==2) && s.arts[Hero(i)].left>0) continue;
+                if(panda && (s.WindingUp || s.bottlePending || j==3 && s.rageLeft>0)) continue;
+                if((j==0 || j==3 || panda && (j==1 || j==2)) && s.arts[Hero(i)].left>0) continue;
                 if(!portal) s.cooldown[k]=HeroStats.SkillCooldown(Hero(i),j,tuning.cooldown[j]);
                 Activate(i,j,f,ref v);
             }
@@ -80,6 +80,16 @@ public partial class KnotGame
                 if((solo || !NeedsChord || Vector2.Distance(pos,bodies[1-i].position)>=6) && Vector2.Distance(pos,targets[m])<1.2f && (s.nodes&(1<<m))==0) {
                     s.nodes|=1<<m; s.integrity=Mathf.Min(100,s.integrity+20);
                 }
+        }
+        if(s.bottlePending) {
+            int owner=s.bottleOwner;
+            if(owner>=party || Hero(owner)!=1) {
+                s.bottlePending=false;
+                s.bottleEnd=0;
+            } else if(s.TickBottle(bodies[owner].position)) {
+                Tone(s.bottleHit?1.94f:.62f);
+                BossHit(1,1);
+            }
         }
         Traverse();
         if(!Blizzard && !flight && mist && s.clearMist<=0 && s.portalProtection<=0)

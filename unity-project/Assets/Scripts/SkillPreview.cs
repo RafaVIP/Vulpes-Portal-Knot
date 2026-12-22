@@ -4,7 +4,7 @@ public partial class KnotGame
 {
     int previewSlot=-1,previewMenu;
     float previewStart;
-    float PreviewDuration=>portrait==2 && previewSlot==2?2.1f:portrait==1 && previewSlot==3?GameState.NoseRub+GameState.RageDuration:portrait==1 && previewSlot==2?specialTime[1]:portrait==0 && previewSlot==2?2.15f:portrait==0 && previewSlot==1?3.2f:previewSlot==3?specialTime[portrait]:previewSlot==0?.94f:1.24f;
+    float PreviewDuration=>portrait==1 && previewSlot==1?2.8f:portrait==2 && previewSlot==2?2.1f:portrait==1 && previewSlot==3?GameState.NoseRub+GameState.RageDuration:portrait==1 && previewSlot==2?specialTime[1]:portrait==0 && previewSlot==2?2.15f:portrait==0 && previewSlot==1?3.2f:previewSlot==3?specialTime[portrait]:previewSlot==0?.94f:1.24f;
     bool Previewing=>previewSlot>=0 && MenuId==previewMenu && Time.unscaledTime-previewStart<PreviewDuration;
     void Preview(int k)
     {
@@ -102,17 +102,11 @@ public partial class KnotGame
         Jewel(centre.x,centre.y+h*.165f,h*.14f,"B33153");
         GUI.matrix=matrix;
     }
-    static void BottleSwing(Vector2 from,Vector2 to,float side,float size,float age,bool hit)
+    static void ShatterBottle(Vector2 to,float size,float age)
     {
-        float u=Mathf.SmoothStep(0,1,age/.15f);
-        if(u<1 || !hit) {
-            var start=from+new Vector2(side*.28f,-.36f)*size;
-            var point=Vector2.Lerp(start,to,u);
-            point.y-=Mathf.Sin(u*Mathf.PI)*size*.16f;
-            Bottle(point,size*.46f*(hit?1:Mathf.Clamp01((.46f-age)/.2f)),side*(140+135*u));
-            return;
-        }
-        float t=Mathf.Clamp01((age-.15f)/.31f);
+        float t=(age-GameState.BottleContact)/.36f;
+        if(t<0 || t>=1) return;
+        if(t<.4f) Jewel(to.x,to.y,size*.22f*(1-t/.4f),"FFF4BC");
         for(int j=0;j<9;j++) {
             float angle=j*Mathf.PI*2/9;
             var p=to+size*(new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(.06f+t*.43f)+Vector2.up*t*t*.27f);
@@ -126,9 +120,8 @@ public partial class KnotGame
             return new Vector2(p.x*uiWidth,(1-p.y)*uiHeight);
         }
         float unit=uiHeight/(2*view.orthographicSize);
-        if(s.bottleEnd>s.time)
-            BottleSwing(ScreenPoint(s.bottleOrigin),ScreenPoint(s.bottleImpact),
-                s.bottleSide,unit*1.6f,.46f-(s.bottleEnd-s.time),s.bottleHit);
+        if(s.bottleHit && s.bottleEnd>s.time)
+            ShatterBottle(ScreenPoint(s.bottleImpact),unit*1.6f,s.BottleAge);
         if(s.foes==null) return;
         foreach(var f in s.foes) {
             if(f.hp<=0 || !f.Stunned(s.time)) continue;
@@ -179,8 +172,18 @@ public partial class KnotGame
             return;
         }
         if(hero==1 && k==1) {
-            Stamp(poses[1,age<.42f?8:0],centre,y,size,size,0,flip);
-            if(age<.92f) BottleSwing(new Vector2(centre,y),new Vector2(centre+dir*size*.54f,y),dir,size,age*.5f,true);
+            bool hit=age<1.4f;
+            float elapsed=(hit?age:age-1.4f)*.6f;
+            float w=size*.84f;
+            var sprite=BottlePose(elapsed,hit,out float offset,out float tilt);
+            float h=w*sprite.bounds.size.y;
+            var point=new Vector2(centre+dir*w*.62f,foot-w*.47f);
+            if(hit) {
+                bool stunned=elapsed>=GameState.BottleContact;
+                Stamp(enemies[2,stunned?3:0],point.x,point.y,w*.39f,w*.39f,stunned?12:0);
+            }
+            Stamp(sprite,centre+dir*w*offset,foot-h*.5f,w*sprite.bounds.size.x,h,-dir*tilt,flip);
+            if(hit) ShatterBottle(point,w,elapsed);
             return;
         }
         if(hero==2 && k==1) { PreviewSlide(centre,foot,size,dir,u); return; }

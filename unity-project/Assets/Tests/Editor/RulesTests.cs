@@ -23,6 +23,28 @@ public class RulesTests
     }
 
     [Test]
+    public void BottleChecksRangeOnceAtImpact() {
+        var enemy=new Foe{hp=3,pos=Vector2.right};
+        var state=new GameState{foes=new[]{enemy}};
+        state.DrawBottle(0,1);
+        state.time=GameState.BottleContact-.02f;
+        Assert.False(state.TickBottle(Vector2.zero));
+        Assert.Zero(enemy.stunnedUntil);
+        enemy.pos=Vector2.right*3;
+        state.time=GameState.BottleContact;
+        Assert.True(state.TickBottle(Vector2.zero));
+        Assert.False(state.bottleHit);
+        Assert.False(state.TickBottle(Vector2.right*2));
+        Assert.Zero(enemy.stunnedUntil);
+        state.time=4;
+        state.DrawBottle(0,-1);
+        state.time+=GameState.BottleContact;
+        Assert.True(state.TickBottle(Vector2.right*4));
+        Assert.True(state.bottleHit);
+        Assert.AreEqual(state.time+1,enemy.stunnedUntil);
+    }
+
+    [Test]
     public void BottleMissesOutOfReachAndAbove() {
         var state=new GameState{foes=new[]{new Foe{hp=2,pos=Vector2.right*1.7f},
             new Foe{hp=1,pos=Vector2.up*1.2f}}};
