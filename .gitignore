@@ -1,2 +1,9 @@
 # Metadatos de KDE/Dolphin: no son contenido del proyecto
 .directory
+
+# Artefactos de compilación y binarios pesados (no se suben al repositorio)
+builds/
+unity-project/Temp/
+unity-project/Logs/
+unity-project/Library/
+unity-project/UserSettings/
