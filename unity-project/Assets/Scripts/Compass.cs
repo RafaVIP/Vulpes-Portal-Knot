@@ -1,0 +1,104 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public partial class KnotGame
+{
+    static readonly string[] tips={
+        "Salta a una plataforma cercana en la dirección que apuntes.",
+        "Impúlsate en la dirección elegida. Repetirlo en menos de 2 s desgasta el hilo.",
+        "Devuelve proyectiles y protege a la pareja durante 1,4 s.",
+        "Viaja al apoyo más lejano a tu alcance y deja un portal para tu compañero.",
+        "Rueda hacia delante y golpea a los enemigos que encuentres.",
+        "Cae en picado, ralentiza enemigos y rebota al tocar el suelo.",
+        "Frena enemigos, disipa la bruma y refleja ataques cercanos.",
+        "Atrae a tu compañero. En solitario te impulsa hacia arriba.",
+        "Deslízate a gran velocidad en la dirección de tu mirada.",
+        "Ralentiza enemigos y despeja la bruma durante 4 s.",
+        "Salta hacia atrás y refleja ataques durante el rebote.",
+        "Sumérgete en picado con tu pareja y despeja la bruma."
+    };
+    static readonly int[] unlock={1,3,6,8};
+    Texture2D sigils;
+    void Sigil(Rect r,int hero,int k)
+    {
+        if(!sigils) sigils=Resources.Load<Texture2D>("Sigils");
+        GUI.DrawTextureWithTexCoords(r,sigils,new Rect(k*.25f,(3-hero)*.25f,.25f,.25f));
+    }
+    void Guide(float x,float y)
+    {
+        int hover=-1;
+        for(int k=0;k<4;k++) {
+            var r=new Rect(x-98+k*52,y-20,40,40);
+            bool hot=r.Contains(Event.current.mousePosition);
+            if(hot) hover=k;
+            Box(r,hot?Gold:accents[portrait],1,20);
+            Box(new Rect(r.x+2,r.y+2,36,36),hot?"68446A":InkBlue,1,18);
+            Sigil(new Rect(r.x+5,r.y+5,30,30),portrait,k);
+        }
+        if(hover<0) {
+            TextAt(new Rect(x-170,y+22,340,22),"Pasa el cursor sobre una habilidad",12,Lilac,true);
+            return;
+        }
+        Box(new Rect(x-161,y-123,322,97),InkBlue,.98f,15);
+        TextAt(new Rect(x-150,y-119,300,34),names[portrait,hover]+"   ·   N"+unlock[hover],18,Gold,true,true);
+        TextAt(new Rect(x-143,y-85,286,49),tips[portrait*4+hover],13,Cream,true);
+    }
+    static readonly Vector2[] compass={Vector2.right,Vector2.down,Vector2.left,Vector2.up};
+    void Wheel(int i)
+    {
+        int hero=Hero(i);
+        var p=new Vector2(i==0?104:uiWidth-104,uiHeight-107);
+        string tint=accents[hero];
+        Box(new Rect(p.x-63,p.y-63,126,126),InkBlue,.65f,63);
+        GUI.DrawTexture(new Rect(p.x-61,p.y-61,122,122),orbit);
+        Box(new Rect(p.x-36,p.y-36,72,72),tint,1,36);
+        Box(new Rect(p.x-34,p.y-34,68,68),InkBlue,1,34);
+        float left=hero==0?.49f:hero==1?.39f:.28f;
+        GUI.DrawTextureWithTexCoords(new Rect(p.x-27,p.y-28,54,51),cast[hero].texture,new Rect(left,.55f,.46f,.45f));
+        Box(new Rect(p.x-15,p.y+18,30,16),tint,1,8);
+        TextAt(new Rect(p.x-15,p.y+18,30,16),"P"+(i+1),11,InkBlue,true);
+        for(int k=0;k<4;k++) {
+            Vector2 q=p+compass[k]*60;
+            if(k>=Slots) { Jewel(q.x,q.y,8,"9987A9"); continue; }
+            float cd=s.cooldown[4*i+k];
+            Box(new Rect(q.x-22,q.y-22,44,44),cd>0?"796487":Gold,1,22);
+            Box(new Rect(q.x-20,q.y-20,40,40),InkBlue,1,20);
+            if(cd>0) TextAt(new Rect(q.x-20,q.y-18,40,33),cd.ToString("0.0"),13,tint,true);
+            else Sigil(new Rect(q.x-15,q.y-15,30,30),hero,k);
+            var badge=new Rect(q.x+8,q.y+8,20,20);
+            Box(badge,tint,1,10);
+            if(Gamepad.all.Count>i) GUI.DrawTextureWithTexCoords(badge,sigils,new Rect(k*.25f,0,.25f,.25f));
+            else TextAt(badge,(i==0?"1234":"HJKL")[k].ToString(),12,InkBlue,true);
+        }
+    }
+    void Radar()
+    {
+        var r=new Rect(uiWidth-202,61,182,102);
+        Box(r,"AC91BB",.9f,11);
+        Box(new Rect(r.x+1,r.y+1,180,100),InkBlue,.95f,10);
+        GUI.BeginGroup(new Rect(r.x+4,r.y+4,174,94));
+        Vector2 focus=transform.position;
+        Vector2 Point(Vector2 v)=>new Vector2(87,47)+Vector2.Scale(v-focus,new Vector2(4,-4));
+        void Dot(Vector2 v,string color,float size) {
+            var p=Point(v);
+            Jewel(p.x,p.y,size+2,InkBlue); Jewel(p.x,p.y,size,color);
+        }
+        foreach(var f in surfaces) {
+            var p=Point(f.root.position);
+            float w=f.width*4;
+            if(p.x+w/2<0 || p.x-w/2>174 || p.y<0 || p.y>94) continue;
+            GUI.DrawTexture(new Rect(p.x-w/2,p.y-1,w,Mathf.Min(8,w*.36f)),f.tile.sprite.texture);
+            Box(new Rect(p.x-w/2,p.y,w,1.5f),palettes[s.levelId-1],f.solid.enabled?1:.25f);
+        }
+        if(s.bonus<=0) {
+            foreach(var f in s.foes) if(f.hp>0) Dot(f.pos,"FF658A",3);
+            for(int j=0;j<Count(Rules.Mask(s.levelId));j++) if((s.nodes&(1<<j))==0) Dot(targets[j],Gold,5);
+            foreach(var spike in traps) Dot(spike.transform.position,"F28455",2);
+        }
+        Dot(gate.transform.position,"3BFFDF",6);
+        for(int i=0;i<party;i++) Dot(s.position[i],i==0?"FFFFFF":"CC92FF",5);
+        TextAt(new Rect(4,0,68,16),"M   MAPA",10,Gold);
+        GUI.EndGroup();
+        if(GUI.Button(r,GUIContent.none,GUIStyle.none)) ToggleChart();
+    }
+}

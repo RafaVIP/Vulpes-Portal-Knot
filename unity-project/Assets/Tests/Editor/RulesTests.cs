@@ -3,6 +3,16 @@ using UnityEngine;
 
 public class RulesTests
 {
+    [Test] public void PlayerAssignments() {
+        for(int a=0;a<3;a++) for(int b=0;b<3;b++) {
+            if(a==b) continue;
+            int r=Rules.Pair(a,b);
+            Assert.AreEqual(a,Rules.Hero(r,0));
+            Assert.AreEqual(b,Rules.Hero(r,1));
+            var point=new SavePoint(new GameState{roster=r});
+            Assert.AreEqual(r,SavePoint.Read(JsonUtility.ToJson(point)).snapshot.roster);
+        }
+    }
     [Test] public void Thresholds()
     {
         var t=ScriptableObject.CreateInstance<Tuning>();

@@ -4,7 +4,19 @@ using UnityEngine.InputSystem;
 public partial class KnotGame
 {
     bool multiplayer, practice, paused, controls;
-    int page=1, portrait;
+    int page=1, portrait, selection, picker;
+    bool choosing;
+    bool PickingPair => choosing || (multiplayer && !waiting);
+    void ChoosePair() {
+        choosing=true; picker=0; SelectHero(Rules.Hero(selection,0));
+    }
+    void Assign(int hero) {
+        SelectHero(hero);
+        if(!PickingPair) return;
+        int other=Rules.Hero(selection,1-picker);
+        if(other==hero) other=Rules.Hero(selection,picker);
+        selection=picker==0?Rules.Pair(hero,other):Rules.Pair(other,hero);
+    }
     float uiWidth, uiHeight, switched;
     Font display;
     Texture2D veil, orbit;
@@ -70,8 +82,8 @@ public partial class KnotGame
     }
     void Gallery()
     {
-        float x=uiWidth*.716f, y=uiHeight/2-45, t=Time.unscaledTime;
-        float size=Mathf.Min(uiWidth*.425f,uiHeight*.68f);
+        float x=uiWidth*.716f, y=uiHeight/2-79, t=Time.unscaledTime;
+        float size=Mathf.Min(uiWidth*.425f,uiHeight*.60f);
         var ring=new Rect(x-size/2,y-size/2,size,size);
         GUI.color=new Color(.86f,.53f,1,.78f);
         GUI.DrawTexture(ring,halo.texture);
@@ -87,13 +99,20 @@ public partial class KnotGame
         TextAt(new Rect(x-110,foot,220,34),heroes[portrait],26,Gold,true,true);
         TextAt(new Rect(x-112,foot+29,224,22),roles[portrait],12,accents[portrait],true);
         for(int i=0;i<3;i++) {
-            var r=new Rect(x-82+i*58,foot+65,48,48);
+            var r=new Rect(x-82+i*58,foot+78,48,48);
             bool hot=portrait==i || r.Contains(Event.current.mousePosition);
             Box(r,hot?Gold:"796886",1,24);
             Box(new Rect(r.x+2,r.y+2,44,44),InkBlue,1,22);
             GUI.DrawTexture(new Rect(r.x+5,r.y+4,38,39),cast[i].texture,ScaleMode.ScaleToFit);
-            if(GUI.Button(r,GUIContent.none,GUIStyle.none)) SelectHero(i);
+            if(GUI.Button(r,GUIContent.none,GUIStyle.none)) Assign(i);
+            int id=PickingPair?(Rules.Hero(selection,0)==i?1:Rules.Hero(selection,1)==i?2:0):portrait==i?1:0;
+            if(id>0) {
+                var badge=new Rect(r.x+9,r.y-11,30,17);
+                Box(badge,id==1?Gold:"9AE8FE",1,8);
+                TextAt(badge,"P"+id,11,InkBlue,true);
+            }
         }
+        Guide(x,foot+155);
     }
     void Menu()
     {
@@ -105,7 +124,14 @@ public partial class KnotGame
         Box(new Rect(x+6,y+117,w-12,1),Gold,.5f);
         Jewel(x+w/2,y+117,11,Gold); Jewel(x+w/2,y+117,6,InkBlue);
         y+=139;
-        if(controls) {
+        if(choosing) {
+            TextAt(new Rect(x,y,w,35),"Elige tu pareja",24,Cream,true,true);
+            PickButtons(x,y+48);
+            TextAt(new Rect(x,y+101,w,45),"Selecciona P1 o P2 y pulsa un retrato. Al elegir el del otro jugador, intercambian personajes.",13,Lilac,true);
+            if(Button(new Rect(x,y+160,w,44),practice?"Explorar en pareja":"Comenzar aventura",true))
+                Play(new GameState{levelId=practice?page:1,arches=arches,roster=selection});
+            if(Button(new Rect(x,y+217,w,35),"Volver")) choosing=false;
+        } else if(controls) {
             Bindings(x,y);
             if(Button(new Rect(x,y+228,w,34),"Volver")) controls=false;
         } else if(multiplayer) OnlineMenu(x,y);
@@ -115,15 +141,13 @@ public partial class KnotGame
             if(Button(new Rect(x+w-42,y+38,42,45),">")) page=page%10+1;
             TextAt(new Rect(x+47,y+24,208,26),$"NIVEL  {page:00}",12,Gold,true);
             TextAt(new Rect(x+44,y+46,214,48),titles[page-1],19,Cream,true,true);
-            int roster=page==1?0:portrait==1?2:portrait==2?1:0;
-            TextAt(new Rect(x,y+103,w,36),heroes[Rules.Hero(roster,0)]+"   +   "+heroes[Rules.Hero(roster,1)],16,Lilac,true);
-            if(Button(new Rect(x,y+135,w,41),"Explorar nivel",true)) Play(new GameState{levelId=page,roster=roster});
+            if(Button(new Rect(x,y+135,w,41),"Explorar en pareja")) ChoosePair();
             if(Button(new Rect(x,y+184,w,37),"Explorar en solitario   ·   "+heroes[portrait])) StartSolo();
                     if(Button(new Rect(x,y+229,w,32),"Volver")) practice=false;
         } else {
             TextAt(new Rect(x,y,w,28),"Dos viajeros. Un solo hilo.",20,Lilac,true,true);
             y+=43;
-            if(Button(new Rect(x,y,w,47),"Jugar en pareja",true)) Play(new GameState{arches=arches});
+            if(Button(new Rect(x,y,w,47),"Jugar en pareja",true)) ChoosePair();
             y+=56;
             if(localSave!=null) {
                 if(Button(new Rect(x,y,w,36),"Continuar   ·   "+titles[localSave.snapshot.levelId-1])) Play(localSave.snapshot);
@@ -142,9 +166,16 @@ public partial class KnotGame
             muted=!muted; music.mute=chime.mute=muted;
         }
     }
+    void PickButtons(float x,float y)
+    {
+        for(int i=0;i<2;i++) if(Button(new Rect(x+155*i,y,147,38),"P"+(i+1)+"   "+heroes[Rules.Hero(selection,i)],picker==i)) {
+            picker=i; SelectHero(Rules.Hero(selection,i));
+        }
+    }
     void OnlineMenu(float x,float y)
     {
         if(!waiting) {
+            PickButtons(x,y+247);
             TextAt(new Rect(x,y,302,22),"Servidor",13,Gold);
             url=GUI.TextField(new Rect(x,y+23,302,27),url);
             TextAt(new Rect(x,y+56,302,22),"Código de sala",13,Gold);

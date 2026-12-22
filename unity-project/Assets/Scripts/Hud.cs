@@ -36,30 +36,11 @@ public partial class KnotGame
         if(online) TextAt(new Rect(uiWidth-238,20,120,34),code,15,Gold,true);
         if(!paused && Button(new Rect(uiWidth-111,18,92,34),online?"Menú":"II    Pausa")) TogglePause();
         float bottom=uiHeight-18;
-        for(int i=0;i<party;i++) {
-            int hero=Hero(i);
-            float x=i==0?18:uiWidth-207;
-            var tint=accents[hero];
-            int slots=Slots;
-            Box(new Rect(x,bottom-44-24*slots,189,44+24*slots),InkBlue,.9f,13);
-            float top=bottom-44-24*slots;
-            GUI.DrawTexture(new Rect(x+8,top+3,38,38),cast[hero].texture,ScaleMode.ScaleToFit);
-            TextAt(new Rect(x+51,top+4,124,34),"P"+(i+1)+"   "+heroes[hero],16,tint,false,true);
-            for(int k=0;k<slots;k++) {
-                float remain=s.cooldown[i*4+k];
-                float y=top+42+k*24;
-                Box(new Rect(x+12,y,24,19),remain>0?"8F819B":tint,1,5);
-                TextAt(new Rect(x+12,y,24,19),(i==0?"1234":"HJKL")[k].ToString(),12,InkBlue,true);
-                TextAt(new Rect(x+43,y,135,19),names[hero,k],12,remain>0?"C3B3CB":Cream);
-                if(remain>0) {
-                    TextAt(new Rect(x+151,y,34,19),remain.ToString("0.0"),11,Gold,true);
-                    Box(new Rect(x+43,y+19,127*(1-remain/tuning.cooldown[k]),2),tint);
-                }
-            }
-        }
+        for(int i=0;i<party;i++) Wheel(i);
+        if(!paused && !lost) Radar();
         Box(new Rect(mid-252,bottom-44,504,44),InkBlue,.84f,16);
         TextAt(new Rect(mid-241,bottom-44,482,44),info.Length>0?info:Hint(),13,Cream,true);
-        if(!paused && Button(new Rect(uiWidth-111,58,92,31),"M   Mapa")) ToggleChart();
+
         if(chart && !lost) { DrawChart(); return; }
         if(paused || lost) {
             Box(new Rect(0,0,uiWidth,uiHeight),"09061C",.66f);

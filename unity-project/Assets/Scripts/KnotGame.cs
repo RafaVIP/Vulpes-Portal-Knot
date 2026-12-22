@@ -26,7 +26,7 @@ public partial class KnotGame : MonoBehaviour
         transform.position=new Vector3(0,0,-10);
         Time.fixedDeltaTime=1f/60;
         Physics2D.gravity=Vector2.down*tuning.gravity;
-        InitArt(); LoadMonsters();
+        InitArt(); RiftArt(); LoadMonsters();
         CreateLedges();
         InitInterface();
         LoadPoses();
@@ -38,7 +38,7 @@ public partial class KnotGame : MonoBehaviour
         Time.timeScale=1;
         KnotClose();
         localSave=SavePoint.Read(PlayerPrefs.GetString("knot.v1"));
-        chart=solo=flight=paused=controls=multiplayer=false;
+        chart=choosing=solo=flight=paused=controls=multiplayer=false;
         practice=playing=online=waiting=saving=lost=false;
         if(world) Destroy(world);
         SceneManager.LoadScene("01_Lobby");
@@ -64,6 +64,7 @@ public partial class KnotGame : MonoBehaviour
         if(Keyboard.current?.escapeKey.wasPressedThisFrame==true) {
             if(chart) ToggleChart();
             else if(playing && !lost) TogglePause();
+            else if(choosing) choosing=false;
             else if(!playing && !waiting) controls=practice=multiplayer=false;
         }
         if(!playing) return;
@@ -85,8 +86,8 @@ public partial class KnotGame : MonoBehaviour
             if(Gamepad.all.Count>i) {
                 var p=Gamepad.all[i];
                 if(p.leftStick.ReadValue().magnitude>tuning.deadZone) axis=p.leftStick.ReadValue();
-                mask|=(p.buttonSouth.isPressed?1:0)|(p.buttonEast.isPressed?2:0)|(p.buttonNorth.isPressed?4:0)|
-                    (p.buttonWest.isPressed?8:0)|(p.rightShoulder.isPressed?16:0)|(p.leftShoulder.isPressed?32:0);
+                mask|=(p.buttonEast.isPressed?1:0)|(p.buttonNorth.isPressed?2:0)|(p.buttonWest.isPressed?4:0)|
+                    (p.buttonSouth.isPressed?8:0)|(p.rightShoulder.isPressed?16:0)|(p.leftShoulder.isPressed?32:0);
             }
             if(paused) { move[i]=Vector2.zero; edges[i]=0; down[i]=mask; continue; }
             move[i]=Vector2.ClampMagnitude(axis,1);

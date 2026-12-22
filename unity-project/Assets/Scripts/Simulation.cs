@@ -54,7 +54,7 @@ public partial class KnotGame
                 }
             if(mist && s.clearMist<=0 && Mathf.Abs(pos.x-exit+1.8f)<.5f && pos.y<finishHeight+2) s.integrity-=dt*tuning.abrasion;
         }
-        Encounter(dt);
+        Encounter(dt); Spikes(true);
         float length=Vector2.Distance(s.position[0],s.position[1]);
         float abyss=s.levelId==5?-21:-3;
         bool fail=solo ? !flight && s.position[0].y<abyss :

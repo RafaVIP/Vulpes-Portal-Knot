@@ -20,7 +20,7 @@ public partial class KnotGame
         "Bola de fuego · Salta o devuelve el proyectil","Salto glacial · Evita su trayectoria y contraataca","Rayo · Sal de la línea antes del destello"};
     // Platform numbers are one-based. A room may combine several threats at high levels.
     static readonly int[][] nests={
-        new[]{1,10,16},
+        new[]{1,10,13},
         new[]{1,3,7,13,20},
         new[]{1,5,9,14,20,25,29},
         new[]{1,5,9,13,19,22,24,28,34},
@@ -44,6 +44,7 @@ public partial class KnotGame
         public Species kind;
         public int index;
         public SpriteRenderer body,aim,shot,bar;
+        public SpriteRenderer[] trail=new SpriteRenderer[9];
     }
     Threat[] pack=Array.Empty<Threat>();
     void LoadMonsters()
@@ -74,7 +75,7 @@ public partial class KnotGame
             t.body=Shape(monsters[(int)t.kind],home,size,size,"FFFFFF",5);
             t.aim=Shape("Trayectoria",home,1,.055f,"FFCC80",4);
             t.shot=Shape("Fuego",home,.52f,.52f,"FF773D",6);
-            t.shot.sprite=crystal;
+            for(int k=0;k<t.trail.Length;k++) t.trail[k]=Shape("Estela",home,1,1,"FFFFFF",5);
             t.bar=Shape("Defensa",home,.7f,.065f,"FAD38A",6);
             if(create) s.foes[j]=new Foe{pos=home,hp=t.kind==Species.Beetle || t.kind==Species.Wolf?2:1,timer=1+j%4*.37f};
         }
@@ -187,8 +188,8 @@ public partial class KnotGame
             var t=pack[j]; var f=s.foes[j];
             t.body.enabled=f.hp>0;
             t.aim.enabled=t.shot.enabled=t.bar.enabled=false;
-            if(f.hp<=0) continue;
-            bool warning=f.cycle==Warning, attacking=f.cycle==Strike;
+            if(f.hp<=0) { foreach(var part in t.trail) part.enabled=false; continue; }
+            bool warning=f.cycle==Warning;
             int pose=f.cycle switch {Patrol=>((int)(s.foeTime*6)+j)%2,Warning=>1,Strike=>2,_=>3};
             t.body.sprite=enemies[(int)t.kind,pose];
             t.body.transform.position=f.pos;
@@ -197,19 +198,7 @@ public partial class KnotGame
                 f.cycle==Stagger?Color.cyan:Color.white;
             t.bar.enabled=f.hp==2;
             t.bar.transform.position=f.pos+Vector2.up*.9f;
-            if(warning || (attacking && t.kind==Species.Eye)) {
-                var d=f.target-f.start;
-                t.aim.enabled=true;
-                t.aim.transform.position=(f.target+f.start)*.5f;
-                t.aim.transform.rotation=Quaternion.Euler(0,0,Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg);
-                t.aim.transform.localScale=new Vector3(d.magnitude,warning?.035f:.24f,1);
-                t.aim.color=warning?new Color(1,.65f,.25f,.72f):new Color(1,.15f,.26f,.94f);
-            }
-            if(attacking && t.kind==Species.Lantern) {
-                t.shot.enabled=true; t.shot.color=f.reflected?Color.cyan:Ink("FF633D");
-                t.shot.transform.position=Shot(f,Mathf.Clamp01(1-f.timer/durations[2]));
-                t.shot.transform.rotation=Quaternion.Euler(0,0,s.time*300);
-            }
+            AttackFX(t,f);
         }
     }
 }

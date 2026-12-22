@@ -64,7 +64,7 @@ public partial class KnotGame : IPlayerInputSource, IGameStateReceiver
         code=id; online=true; waiting=false; info="";
         sent=received=0; previous=default; pending.Clear(); frames.Clear();
         lastPacket=Time.unscaledTime;
-        Play(restored?.snapshot ?? new GameState{arches=arches});
+        Play(restored?.snapshot ?? new GameState{arches=arches,roster=selection});
     }
     [Preserve] public void NetworkError(string error)
     {
@@ -87,7 +87,7 @@ public partial class KnotGame : IPlayerInputSource, IGameStateReceiver
                 if(h.type!="state") return;
                 var frame=JsonUtility.FromJson<Message<GameState>>(json).payload;
                 if(frame==null || frame.position?.Length!=2 || frame.velocity?.Length!=2 || frame.flash?.Length!=2 || frame.cooldown?.Length!=8 ||
-                    frame.phase<0 || frame.phase>6 || frame.levelId<1 || frame.levelId>10 ||
+                    frame.roster<0 || frame.roster>5 || frame.phase<0 || frame.phase>6 || frame.levelId<1 || frame.levelId>10 ||
                     frame.foes?.Length!=EnemyCount(frame.levelId) || System.Array.Exists(frame.foes,f=>f==null) ||
                     frame.nodes<0 || frame.nodes>Rules.Mask(frame.levelId)) return;
                 frames.Enqueue(frame);

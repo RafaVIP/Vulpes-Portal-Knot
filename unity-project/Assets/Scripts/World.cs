@@ -50,9 +50,9 @@ public partial class KnotGame
         if(!bonus && SceneManager.GetSceneByName("Sprint").isLoaded) SceneManager.UnloadSceneAsync("Sprint");
         world=new GameObject("Mapa");
         DontDestroyOnLoad(world);
-        PlaceMap();
+        rifts.Clear(); PlaceMap(); Vortex(gate);
         Landscape();
-        echo=Shape("Umbral",default,2,2,"FFA969",3); echo.sprite=arch;
+        echo=Shape("Umbral",default,2,2,"FFA969",3); echo.sprite=arch; Vortex(echo);
         thread=Shape("Hilo",default,1,.1f,"BC79FF",4);
         for(int i=0;i<party;i++) {
             left[i]=i==1;
@@ -96,7 +96,7 @@ public partial class KnotGame
         Ambience();
         if(!playing) return;
         if(online && !host) MoveSurfaces();
-        DrawEncounter(); DrawMonsters(); DrawShards(); RenderEffects(); AnimateScenery();
+        Spikes(false); DrawEncounter(); DrawMonsters(); DrawShards(); RenderEffects(); Swirl(); AnimateScenery();
         bool pause=lost||saving||s.campaignComplete;
         for(int i=0;i<party;i++) {
             bodies[i].simulated=!pause;
