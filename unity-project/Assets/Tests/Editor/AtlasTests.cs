@@ -34,6 +34,25 @@ public class AtlasTests
         Assert.That((float)art.width/art.height,Is.InRange(2.9f,3.1f));
     }
 
+    [TestCase(1f)]
+    [TestCase(1.92f)]
+    public void DesktopTargetsAreDistinctAndInsidePicture(float scale) {
+        var picture=new Rect(54,122,792*scale,264*scale);
+        var used=new System.Collections.Generic.List<Rect>();
+        foreach(int code in KnotGame.DefaultBindings()) {
+            var area=KnotGame.DesktopArea(code,picture);
+            Assert.Greater(area.width,15);
+            Assert.True(picture.Contains(area.center));
+            foreach(var other in used) Assert.False(other.Overlaps(area));
+            used.Add(area);
+        }
+        for(int i=1;i<=5;i++) {
+            var area=KnotGame.DesktopArea(-i,picture);
+            Assert.True(picture.Contains(area.center));
+            for(int j=1;j<i;j++) Assert.False(area.Overlaps(KnotGame.DesktopArea(-j,picture)));
+        }
+    }
+
     [Test] public void BestiaryProgression() {
         for(int k=0;k<5;k++) Assert.AreEqual(448,Resources.Load<Texture2D>("Enemy"+k).width);
         for(int n=1;n<=10;n++) {

@@ -18,7 +18,6 @@ public partial class KnotGame
     };
     int[] bindings=DefaultBindings();
     int capture=-1;
-    bool waitForRelease;
     string bindingNote="";
     public static int AssignBinding(int[] map,int action,int value)
     {
@@ -88,23 +87,82 @@ public partial class KnotGame
         int code=0;
         if(kb!=null) foreach(var key in kb.allKeys)
             if(key.wasPressedThisFrame) { code=(int)key.keyCode; break; }
-        if(waitForRelease) {
-            var left=Mouse.current?.leftButton;
-            waitForRelease=left!=null && (left.isPressed || left.wasPressedThisFrame);
-        } else {
-            for(int m=-1;m>=-5;m--) if(DesktopButton(m)?.wasPressedThisFrame==true) code=m;
-        }
-        if(code==0) return;
+        // Left clicks belong to the illustration. The left mouse button has its own target.
+        for(int m=-2;m>=-5;m--) if(DesktopButton(m)?.wasPressedThisFrame==true) code=m;
+        if(code!=0) CommitDesktop(code);
+    }
+    void CommitDesktop(int code)
+    {
+        if(code==(int)Key.Escape) { capture=-1; bindingNote=""; return; }
         int other=AssignBinding(bindings,capture,code);
         bindingNote=other>=0 && other!=capture?"Controles intercambiados y guardados.":"Control guardado.";
         capture=-1;
         SaveBindings();
     }
+    // Hit areas in the original illustration, independent of texture import resolution.
+    static readonly System.Collections.Generic.Dictionary<int,Rect> keyAreas=BuildKeyAreas();
+    static System.Collections.Generic.Dictionary<int,Rect> BuildKeyAreas()
+    {
+        var areas=new System.Collections.Generic.Dictionary<int,Rect>();
+        void Row(float y,int[] edges,params Key[] row) {
+            for(int i=0;i<row.Length;i++)
+                areas.Add((int)row[i],new Rect(edges[i],y,edges[i+1]-edges[i],94));
+        }
+        Row(53,new[]{161,290},Key.Escape);
+        Row(53,new[]{374,476,578,680,781},Key.F1,Key.F2,Key.F3,Key.F4);
+        Row(53,new[]{808,912,1015,1116,1218},Key.F5,Key.F6,Key.F7,Key.F8);
+        Row(53,new[]{1250,1353,1455,1556,1660},Key.F9,Key.F10,Key.F11,Key.F12);
+        Row(156,new[]{80,200,325,443,559,673,786,897,1008,1119,1228,1334,1441,1547,1752},
+            Key.Backquote,Key.Digit1,Key.Digit2,Key.Digit3,Key.Digit4,Key.Digit5,Key.Digit6,Key.Digit7,Key.Digit8,Key.Digit9,Key.Digit0,Key.Minus,Key.Equals,Key.Backspace);
+        Row(255,new[]{80,245,364,484,602,717,831,945,1055,1165,1274,1385,1491,1596,1752},
+            Key.Tab,Key.Q,Key.W,Key.E,Key.R,Key.T,Key.Y,Key.U,Key.I,Key.O,Key.P,Key.LeftBracket,Key.RightBracket,Key.Backslash);
+        Row(352,new[]{80,282,401,520,635,750,864,976,1086,1194,1302,1410,1516,1752},
+            Key.CapsLock,Key.A,Key.S,Key.D,Key.F,Key.G,Key.H,Key.J,Key.K,Key.L,Key.Semicolon,Key.Quote,Key.Enter);
+        Row(450,new[]{80,337,456,572,686,800,911,1021,1130,1239,1346,1450,1569,1668},
+            Key.LeftShift,Key.Z,Key.X,Key.C,Key.V,Key.B,Key.N,Key.M,Key.Comma,Key.Period,Key.Slash,Key.RightShift,Key.UpArrow);
+        Row(547,new[]{80,214,343,469,1128,1243},Key.LeftCtrl,Key.LeftMeta,Key.LeftAlt,Key.Space,Key.RightAlt);
+        Row(547,new[]{1356,1470,1569,1668,1766},Key.RightCtrl,Key.LeftArrow,Key.DownArrow,Key.RightArrow);
+        areas.Add(-1,new Rect(1836,62,124,227));
+        areas.Add(-2,new Rect(2022,62,116,227));
+        areas.Add(-3,new Rect(1960,82,62,147));
+        areas.Add(-4,new Rect(1830,345,88,83));
+        areas.Add(-5,new Rect(1830,442,88,83));
+        return areas;
+    }
+    public static Rect DesktopArea(int code,Rect picture)
+    {
+        if(!keyAreas.TryGetValue(code,out var r)) return default;
+        float w=picture.width/2172f,h=picture.height/724f;
+        return new Rect(picture.x+r.x*w+.5f,picture.y+r.y*h+.5f,r.width*w-1,r.height*h-1);
+    }
+    void DesktopPicture(Rect picture)
+    {
+        GUI.DrawTexture(picture,keyboardMouse);
+        int selected=bindings[capture];
+        foreach(int code in keyAreas.Keys) {
+            var r=DesktopArea(code,picture);
+            bool hover=r.Contains(Event.current.mousePosition);
+            bool assigned=selected==code;
+            if(code==-4 || code==-5) {
+                Box(r,InkBlue,.95f,6);
+                TextAt(r,"R"+(-code),12,Cream,true);
+            }
+            if(hover || assigned) {
+                string tint=assigned?Gold:Mint;
+                Box(r,tint,.29f,6);
+                GUI.DrawTexture(r,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,Ink(tint),2,6);
+            }
+            if(GUI.Button(r,GUIContent.none,GUIStyle.none)) {
+                CommitDesktop(code);
+                return;
+            }
+        }
+    }
     void EditBindings(float x,float y)
     {
         void Cell(int n,float a,float b) {
             if(Button(new Rect(a,b,116,30),capture==n?"...":KeyLabel(n))) {
-                capture=n; waitForRelease=true; bindingNote="";
+                capture=n; bindingNote="";
             }
         }
         for(int i=0;i<2;i++) {

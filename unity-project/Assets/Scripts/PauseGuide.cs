@@ -69,9 +69,9 @@ public partial class KnotGame
         if(capture>=0) {
             string action=capture<MapKey?"Jugador "+(1+capture/PlayerStride)+"   ·   "+actionLabels[capture%PlayerStride]:actionLabels[11+capture-MapKey];
             TextAt(new Rect(x,y+82,900,38),action+"   ·   "+KeyLabel(capture),18,Gold,true,true);
-            GUI.DrawTexture(new Rect(x+120,y+128,660,220),keyboardMouse,ScaleMode.ScaleToFit);
-            TextAt(new Rect(x,y+360,900,44),"Pulsa una tecla o un botón del ratón",22,Cream,true,true);
-            TextAt(new Rect(x,y+408,900,38),"Esc para cancelar",15,Lilac,true);
+            DesktopPicture(new Rect(x+54,y+122,792,264));
+            TextAt(new Rect(x,y+392,900,38),"Haz clic en la imagen o pulsa una tecla o botón del ratón",18,Cream,true,true);
+            TextAt(new Rect(x,y+433,900,35),"Dorado: asignación actual     ·     R4 y R5: botones laterales     ·     Esc para cancelar",14,Lilac,true);
             return;
         }
         if(Button(new Rect(x+734,y+14,138,36),"Volver",true)) { bindingNote=""; controls=false; return; }
