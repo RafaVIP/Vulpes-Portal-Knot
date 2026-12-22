@@ -1,0 +1,247 @@
+================================================================================
+DOCUMENTO TÉCNICO MAESTRO — DISEÑO DE JUEGO (GDD)
+VULPES & FRIENDS: RIFT KNOTS
+================================================================================
+Género: Plataformas de precisión, puzle cinético y acción cooperativa local (2P)
+Dimensión: 2D estricto (capas con parallax, sin 3D real)
+Motor: Unity 2D (URP 2D, Input System, Physics2D)
+================================================================================
+
+1. VISIÓN GENERAL Y PILARES DE DISEÑO
+--------------------------------------------------------------------------------
+Vulpes & Friends: Rift Knots evoluciona el prototipo original de Vulpes Portals
+hacia un juego estrictamente 2D cooperativo local en la misma pantalla.
+
+Referencias principales:
+- Fireboy & Watergirl: asimetría limpia de roles y acceso.
+- Bread & Fred: tensión física compartida mediante cuerda/vínculo.
+- Split Fiction: ritmo variado de escenarios y setpieces cooperativas.
+- Super Mario: escenarios amplios no lineales en 2D.
+- Celeste & Hollow Knight: plataformeo de precisión, verticalidad, pogo/rebotes
+  y atajos interconectados.
+- Crash Bandicoot: portales especiales de dimensión bonus con speedrun/timer.
+
+Pilares clave:
+- Co-op obligatorio y física compartida mediante el hilo morado.
+- Habilidades always-on de doble propósito (entorno/puzle + combate directo).
+- 2D estricto con profundidad visual por capas (parallax) y cámara 2D elástica.
+- Arquitectura modular en Unity 2D con Physics2D, Input System y escenas/niveles
+  desacoplados.
+
+
+2. NARRATIVA Y MECÁNICA CENTRAL: EL HILO MORADO
+--------------------------------------------------------------------------------
+En lugar de la leyenda tradicional del hilo rojo, el hilo morado es una cicatriz
+de fractura. Nació cuando los portales de Vulpes se abrieron más allá del límite
+físico: la grieta se cosió a sí misma atando la inercia y la memoria de quienes
+cruzan el umbral.
+
+El hilo no pertenece a un solo cuerpo; se re-anuda en los Altares de Re-anudo
+entre niveles o dentro de los mapas cuando el dúo intercambia al Panda por el
+Pingüino (o viceversa).
+
+Estados físicos y desgaste:
+- Holgado / Seguro: violeta grueso y estable.
+- Tenso: se adelgaza con chispas eléctricas moradas y alerta sonora.
+- Al límite: parpadeo rojo-violeta y advertencia de proximidad.
+- Ruptura: corte del vínculo y fallo del nivel.
+
+Reglas de ruptura y desgaste:
+- Ruptura letal por distancia: superar el radio máximo seguro corta el hilo y
+  provoca derrota inmediata. Obliga a acercarse continuamente.
+- Desgaste por fricción y entorno (NO por reloj global): fuera de los portales
+  especiales de speedrun, el hilo NO se agota por tiempo. Se desgasta por snaps
+  repetidos, choques bruscos, rozar bordes cortantes/cristales o brumas abrasivas.
+- Reparación: remansos seguros, santuarios de remiendo y fragmentos recolectables.
+
+Dificultad y Checkpoints:
+- Dificultad base: reinicio total del nivel si el hilo se rompe.
+- Opción configurable en menú: respawn a nivel de checkpoint, representado en el
+  mundo por un arco de piedra en forma de portal con inscripciones rúnicas.
+
+
+3. CONTROLES, ERGONOMÍA Y MENÚ DE OPCIONES
+--------------------------------------------------------------------------------
+Esquema base con detección automática de glifos y remapeo libre en Opciones:
+
+- Movimiento:
+  * Teclado: Flechas direccionales (P2 cuenta con preset alternativo editable).
+  * Mando: Joystick izquierdo.
+- Habilidad 1 (Disponible en N1): Tecla 1  /  Botón X (Cruz)
+- Habilidad 2 (Disponible en N3): Tecla 2  /  Botón ○ (Círculo)
+- Habilidad 3 (Disponible en N6): Tecla 3  /  Botón △ (Triángulo)
+- Habilidad 4 (Disponible en N8): Tecla 4  /  Botón □ (Cuadrado)
+- Apuntado de portal: Última dirección / tecla mantenida (teclado) o joystick
+  derecho / dirección (mando).
+
+Opciones clave del menú:
+- Selector de fallo: Reinicio total del nivel vs. Respawn en arco de piedra.
+- Remapeo independiente para P1 y P2.
+- Zona muerta de joysticks, inversión de ejes y tolerancia de entrada (buffer).
+- Regla de mira de portal: dirección de movimiento, apuntado libre o snap suave
+  a superficies receptivas.
+
+
+4. ROSTER DE PERSONAJES, PROGRESIÓN Y KIT DUAL (ENTORNO + COMBATE)
+--------------------------------------------------------------------------------
+Tres personajes jugables: Vulpes (Zorro Místico Interdimensional), Panda y
+Pingüino (comodín opcional que puede reemplazar a cualquier otro personaje
+entre niveles o en Altares de Re-anudo). Todas las habilidades están siempre
+activas (always-on) y se desbloquean en N1, N3, N6 y N8.
+
+4.1. VULPES (Zorro Místico) — Vector y Apertura
+- [1 / X · N1] Portal Corto:
+  * Entorno: cruza brechas y pega salidas en plataformas móviles o paredes rúnicas.
+  * Combate: traga proyectiles enemigos para cancelarlos o redirigirlos.
+- [2 / ○ · N3] Snap de Inercia:
+  * Entorno: conserva velocidad al salir y permite micro-ajustes en el aire.
+  * Combate: embestida de salida que aturde a enemigos pequeños en la trayectoria.
+- [3 / △ · N6] Portal Espejo:
+  * Entorno: reorienta haces e interruptores lejanos en ángulos precisos.
+  * Combate: devuelve ataques enemigos o de Messifer hacia otros enemigos o
+    puntos débiles.
+- [4 / □ · N8] Doble Umbral:
+  * Entorno: encadena rutas y sostiene ecos breves en salas de precisión.
+  * Combate: pinza de rift que atrapa en bucle corto o encadena dos devoluciones.
+
+4.2. PANDA — Masa, Ancla y Resonancia
+- [1 / X · N1] Rueda de Inercia:
+  * Entorno: empuja bloques pesados, baja pendientes y activa placas.
+  * Combate: ariete rodante que atropella enemigos rasantes y rompe escudos frágiles.
+- [2 / ○ · N3] Slam Ancla (Pisotón):
+  * Entorno: congela plataformas móviles y fija el suelo durante un instante.
+  * Combate: aplasta enemigos (efecto pogo), derriba escudos y libera onda corta.
+- [3 / △ · N6] Pulso de Bambú:
+  * Entorno: estabiliza portales inestables y apaga brasas temporales.
+  * Combate: parry/empuje de área que alinea murciélagos o proyectiles hacia el
+    portal del Zorro.
+- [4 / □ · N8] Resonancia de Cuerda:
+  * Entorno: convierte el hilo morado en péndulo de rescate o anclaje largo.
+  * Combate: latigazo de tensión que barre enemigos ligeros entre ambos jugadores.
+
+4.3. PINGÜINO (Comodín Intercambiable) — Deslizamiento y Sub-cero
+- [1 / X · N1] Panza-Jet (Belly Glide):
+  * Entorno: acelera en pendientes, cruza huecos bajos y arrastra el hilo como riel.
+  * Combate: slide de impacto que embiste enemigos a ras de suelo sin perder impulso.
+- [2 / ○ · N3] Estela Gélida:
+  * Entorno: solidifica charcos/brasas y reduce la fricción de salidas.
+  * Combate: ralentiza o congela brevemente enemigos terrestres y ataques bajos.
+- [3 / △ · N6] Rebote de Escarcha:
+  * Entorno: rebota en ángulo contra muros y bordes de portales móviles.
+  * Combate: escudo frontal de choque que devuelve impactos físicos al rebotar.
+- [4 / □ · N8] Buceo de Fractura:
+  * Entorno: corta corrientes en agua/niebla y tira del dúo hacia abajo.
+  * Combate: caída perforante contra enemigos aéreos o blindados.
+
+
+5. MAPAS 2D, PORTALES ANTI-ABUSO Y PORTALES ESPECIALES DE SPEEDRUN
+--------------------------------------------------------------------------------
+Los niveles son escenarios 2D amplios e interconectados con parallax en capas y
+cámara 2D elástica que sigue el punto medio del dúo con look-ahead hacia el hilo.
+
+Reglas anti-abuso de portales (anti-sequence break):
+- Alcance acotado al radio seguro del hilo morado.
+- Superficies receptivas (sin blind-sniping): los portales solo se anclan en
+  paredes, bloques y plataformas móviles marcadas con glifos.
+- Cerraduras por sector: es obligatorio activar Nodos de Fractura en distintas
+  ramas antes de abrir el Santuario de Salida.
+- Portales en movimiento: pegar un portal en una plataforma oscilante hereda su
+  posición y velocidad relativa, creando puzles de sincronización y ángulo.
+
+Portales de Dimensión Especial (estilo Crash Bandicoot):
+- Los cronómetros letales NO existen globalmente en el mapa principal; solo se
+  activan dentro de portales especiales de bonus.
+- Al entrar, el dúo accede a una dimensión 2D compacta con música acelerada para
+  completar un speedrun corto (25–60 s) y ganar premios:
+  * Escudo de Proyectil (+1 vida / parachoques capaz de absorber un impacto).
+  * Fragmentos de Rol y Núcleos de Hilo (resistencia a la fricción).
+- Penalización justa: si se acaba el tiempo o se rompe el hilo dentro de la
+  dimensión especial, expulsa al dúo de regreso al mapa exterior sin perder el
+  nivel principal.
+
+
+6. VARIACIÓN DE RITMO (PACE) Y PUZLES DE GEOMETRÍA
+--------------------------------------------------------------------------------
+- Pace lento / contemplativo: miradores, remansos que reparan la fricción del
+  hilo, Altares de Re-anudo y salas-puzle para leer ángulos y rieles.
+- Pace rápido / alta tensión: pasillos de fricción ambiental, persecuciones
+  cortas, dimensiones especiales con timer y ráfagas de combate.
+- Puzles de posición y ángulo: pedestales opuestos donde el hilo morado tenso
+  dibuja una diagonal exacta que activa cristales flotantes; triangulación de
+  haces y rebotes hacia portales en movimiento.
+
+Esquema del Nivel 4 — Ruinas del Umbral Móvil:
+
+                       [MIRADOR NORTE: Escudo de Proyectil]
+                                    ^
+                                    | (puente de hilo / rampa)
+[CAMPAMENTO / ALTAR] ---> [PLAZA DEL PÉNDULO] ---> [PASILLO FRICCIÓN] ---> [SANTUARIO DE SALIDA]
+  (Re-anudo P1/P2)         (Portal en riel móvil)   (Desgaste entorno)     (3 Nodos de Fractura)
+        |                           |                        |
+        v                           v                        v
+[REMANSO SUR: Pace lento]  [PORTAL ESPECIAL]        [CAVERNA DE ÁNGULOS]
+  (Repara hilo / lectura)   (Dimensión TIMER)        (Triangulación + Slam Ancla)
+
+
+7. CICLO COMPLETO DE LOS 10 NIVELES
+--------------------------------------------------------------------------------
+N1  | Umbral del Alba          | Hito: Ranura 1 (1/X)       | Pace: Lento-medio
+    | Mapa abierto compacto, 2 rutas, lectura del hilo y portales cortos.
+N2  | Terrazas de Relevo       | Hito: Intercambio libre    | Pace: Medio
+    | Ideal para Pingüino; atajos tipo Hollow Knight y primer Escudo de Proyectil.
+N3  | Cantera del Pisotón      | Hito: Ranura 2 (2/○)       | Pace: Lento-táctico
+    | Portales en plataformas móviles, pogo/Slam Ancla y primer Arco de Piedra.
+N4  | Ruinas del Umbral Móvil  | Hito: Consolidación        | Pace: Variable + Timer
+    | 3 Nodos de Fractura, Plaza del Péndulo, Caverna de Ángulos y Portal Especial.
+N5  | Valles de Escarcha       | Hito: Momentum y ángulos   | Pace: Rápido-medio
+    | Pendientes largas, belly glide, rebotes de escarcha y fricción helada.
+N6  | Observatorio Espejo      | Hito: Ranura 3 (3/△)       | Pace: Táctico
+    | Devolución de proyectiles con portal, parry de bambú y triangulación.
+N7  | Pozo del Pogo y el Riel  | Hito: Verticalidad precisa | Pace: Medio-rápido
+    | Salas estilo Celeste, rieles móviles y portales especiales de alto premio.
+N8  | Fractura en Movimiento   | Hito: Ranura 4 (4/□)       | Pace: Rápido + remansos
+    | Desbloqueo del kit completo con margen de práctica antes del cierre.
+N9  | Santuario del Hilo       | Hito: Maestría total       | Pace: Táctico-intenso
+    | Prueba integral de las 4 ranuras combinadas y fricción ambiental máxima.
+N10 | El Nudo del Abismo       | Hito: Jefe Messifer        | Pace: Ondas (lento/rápido)
+    | Arena abierta 2D con 4 torres receptivas, pinchos móviles y vórtice superior.
+
+
+8. JEFE FINAL: MESSIFER (NIVEL 10)
+--------------------------------------------------------------------------------
+Arena abierta 2D rodeada por 4 pilares receptivos de portal, plataformas con
+pinchos oscilantes y un vórtice superior que altera la gravedad. Incluye un
+Escudo de Proyectil previo a la arena.
+
+- Fase 1 — Guardia de Fractura (Pace medio-lento):
+  Invoca murciélagos desde portales del suelo y lanza orbes de fuego lentos.
+  Vulpes traga/refleja orbes hacia las torres; Panda aplasta murciélagos con
+  pisotón (2/○) y alinea proyectiles con Pulso de Bambú (3/△).
+- Fase 2 — Falla Sísmica (Pace rápido):
+  Pinchos alternos y ondas expansivas que empujan/separan a los jugadores para
+  forzar la ruptura del hilo. Requiere portales cortos, Estela Gélida y
+  Slam Ancla para congelar plataformas móviles con portales pegados.
+- Fase 3 — Colapso del Hilo (Pace variable):
+  El vórtice superior tira hacia arriba mientras el núcleo queda expuesto.
+  Triangulación del hilo entre pilares opuestos y devolución final por portal.
+
+
+9. ARQUITECTURA DE IMPLEMENTACIÓN EN UNITY 2D
+--------------------------------------------------------------------------------
+- Escenas y flujo:
+  * Boot / MainMenu (opciones de hilo, checkpoints y remapeo).
+  * Escenas de nivel (N1–N10) con Sub-escenas aditivas para Portales Especiales
+    de speedrun (evita recargar el mapa exterior ni perder estado).
+- Componentes clave:
+  * PurpleThreadController: LineRenderer/shader de tensión, cálculo de distancia,
+    fricción por entorno/colisiones y evento OnThreadSnapped.
+  * PortalSurfaceAnchor: marca paredes/plataformas móviles receptivas y propaga
+    transformación/velocidad relativa al portal anclado.
+  * AbilitySlotRouter (1-4 / X,○,△,□): despacho always-on con cooldown,
+    input buffer y desbloqueos por índice de nivel (N1, N3, N6, N8).
+  * CheckpointArch2D: arco de piedra con inscripciones; guarda estado si está
+    habilitado en GameSettings (default: reinicio completo de escena).
+  * CoopCamera2D: target group del dúo + look-ahead hacia el hilo + zoom
+    elástico y transiciones de paleta/audio al entrar a dimensiones bonus.
+  * Respawn / TimeScale hygiene: forzar Time.timeScale = 1f en pausas,
+    salidas y transiciones de escena.
