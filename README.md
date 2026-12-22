@@ -8,6 +8,12 @@ Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.12.0 · 22 de diciembre de 2026 · Deslizamiento de panza
+
+- En Estela gélida, Pingüino se lanza, desliza la panza por el suelo y se apoya en las aletas para levantarse. El movimiento conserva los 3 m en 0,2 s. La vista previa reproduce las cuatro poses a menor velocidad.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/5a17e1a) · 36/36 pruebas EditMode · WebGL compilado. Se comprobó la vista previa y el deslizamiento en ambas direcciones en exploración individual. No se probó en dúo ni en línea.
+
 ### 0.11.1 · 22 de diciembre de 2026 · Postura de Vulpes
 
 - Vulpes se agacha al activar Portal espejo con la misma pose de la vista previa. Al terminar el escudo recupera la animación habitual. La colisión sigue igual.
