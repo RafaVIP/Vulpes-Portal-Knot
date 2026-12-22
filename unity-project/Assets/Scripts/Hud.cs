@@ -8,7 +8,9 @@ public partial class KnotGame
         if(!online) Time.timeScale=paused?0:1;
         edges[0]=edges[1]=0;
     }
-    const float WheelOffset=185;
+    const float WheelOffset=100;
+    const float WheelInset=98;
+    const float HealthInset=196;
     static void ShieldIcon(float x,float y)
     {
         // Taper the base to a point and leave a bright rim around the face.
@@ -21,8 +23,9 @@ public partial class KnotGame
     void DrawHearts(int player)
     {
         int hero=Hero(player), max=GameState.MaxHearts(hero);
-        float center=player==0?104:uiWidth-104, y=uiHeight-WheelOffset+104;
         float half=max*11+(s.shield?11:0);
+        float center=player==0?HealthInset+half:uiWidth-HealthInset-half;
+        float y=uiHeight-38;
         Box(new Rect(center-half-6,y-13,half*2+12,27),InkBlue,.9f,13);
         if(s.shield) {
             ShieldIcon(center+half-11,y);
@@ -41,7 +44,7 @@ public partial class KnotGame
     void Hud()
     {
         float mid=uiWidth*.5f;
-        float labelX=uiWidth-108, labelY=uiHeight-35;
+        float labelX=uiWidth-(solo?108:HealthInset+88), labelY=uiHeight-(solo?35:84);
         Box(new Rect(labelX-94,labelY-22,188,44),InkBlue,.78f,22);
         TextAt(new Rect(labelX-88,labelY-20,176,23),$"{s.levelId:00}   {titles[s.levelId-1]}",14,Cream,true,true);
         int total=Count(Rules.Mask(s.levelId));
@@ -75,12 +78,8 @@ public partial class KnotGame
             Box(new Rect(pause.x+18,pause.y+9,4,14),tint,1,1);
             if(GUI.Button(pause,GUIContent.none,GUIStyle.none)) TogglePause();
         }
-        float bottom=uiHeight-18;
         for(int i=0;i<party;i++) { Wheel(i); DrawHearts(i); }
         if(!paused && !lost) Radar();
-        Box(new Rect(mid-252,bottom-44,504,44),InkBlue,.84f,16);
-        TextAt(new Rect(mid-241,bottom-44,482,44),info.Length>0?info:DeviceHint(),13,Cream,true);
-
         if(chart && !lost) { DrawChart(); return; }
         if(paused || lost) {
             Box(new Rect(0,0,uiWidth,uiHeight),"09061C",.66f);

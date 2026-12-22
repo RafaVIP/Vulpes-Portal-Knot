@@ -69,7 +69,7 @@ public partial class KnotGame
     void Wheel(int i)
     {
         int hero=Hero(i);
-        var p=new Vector2(i==0?104:uiWidth-104,uiHeight-WheelOffset);
+        var p=new Vector2(i==0?WheelInset:uiWidth-WheelInset,uiHeight-WheelOffset);
         string tint=accents[hero];
         Box(new Rect(p.x-63,p.y-63,126,126),InkBlue,.65f,63);
         GUI.DrawTexture(new Rect(p.x-61,p.y-61,122,122),orbit);
