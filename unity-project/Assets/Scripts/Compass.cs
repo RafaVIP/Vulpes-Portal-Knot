@@ -13,7 +13,7 @@ public partial class KnotGame
         "Gira y golpea a todos los enemigos a tu alrededor.",
         "5 s de furia: +50 % de velocidad, daño doble e inmunidad a golpes. Recarga de 10 s.",
         "Lanza un bloque de hielo en la dirección elegida.",
-        "Dash de 3 m. Ralentiza enemigos y despeja la bruma durante 4 s.",
+        $"Dash de 3 m cada {HeroStats.DashCooldown:0.0} s. Ralentiza enemigos y despeja la bruma durante 4 s.",
         "Salta hacia atrás y refleja ataques durante el rebote.",
         "Lanza un muñeco de nieve y congela el mapa durante 1 segundo."
     };

@@ -152,7 +152,7 @@ public class RulesTests
 
     [TestCase(0,3,7.2f,1,10.5f,2.05f)]
     [TestCase(1,5,6f,2,10f,2.45f)]
-    [TestCase(2,3,6.3f,1,11f,12.22f)]
+    [TestCase(2,3,3.15f,1,11f,12.22f)]
     public void HeroProfile(int hero,int hearts,float speed,int damage,float jump,float reach) {
         var stats=HeroStats.For(hero);
         Assert.AreEqual(hearts,GameState.MaxHearts(hero));
@@ -162,9 +162,16 @@ public class RulesTests
         Assert.AreEqual(reach,stats.reach,.001f);
     }
 
+    [Test] public void OnlyPenguinDashHasHalfSecondOverride() {
+        Assert.AreEqual(.5f,HeroStats.SkillCooldown(2,1,1.2f));
+        Assert.AreEqual(1.2f,HeroStats.SkillCooldown(1,1,1.2f));
+        Assert.AreEqual(2f,HeroStats.SkillCooldown(2,2,2f));
+        Assert.AreEqual(GameState.RageCooldown,HeroStats.SkillCooldown(1,3,4f));
+    }
+
     [Test] public void PenguinWalkAndDash() {
         float walk=HeroStats.For(2).speedFactor;
-        Assert.That(walk,Is.InRange(1f,1.06f));
+        Assert.AreEqual(1.05f/2,walk,.0001f);
         Assert.Greater(HeroStats.DashSpeed,2*6*HeroStats.For(0).speedFactor);
         Assert.AreEqual(15,HeroStats.DashVelocity(1,-1));
         Assert.AreEqual(-15,HeroStats.DashVelocity(0,-1));

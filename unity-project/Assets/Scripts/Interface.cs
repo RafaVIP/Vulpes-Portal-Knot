@@ -188,7 +188,7 @@ public partial class KnotGame
             TextAt(new Rect(x,y+147,100,21),"Salud",13,Cream);
             for(int n=0;n<stats.hearts;n++)
                 GUI.DrawTexture(new Rect(x+196-21*n,y+147,20,20),heart.texture);
-            StatLine(x,y+177,"Marcha",speed.ToString("0.0")+" m/s",speed,tuning.speed*HeroStats.For(0).speedFactor,tint);
+            StatLine(x,y+177,"Marcha",speed.ToString("0.0#")+" m/s",speed,tuning.speed*HeroStats.For(0).speedFactor,tint);
             StatLine(x,y+218,"Daño básico",stats.damage+" por golpe",stats.damage,HeroStats.For(1).damage,tint);
             StatLine(x,y+259,"Impulso de salto",jump.ToString("0.0")+" m/s",jump,tuning.jump*HeroStats.For(2).jumpFactor,tint);
             StatLine(x,y+300,"Alcance básico",stats.reach.ToString("0.00")+" m",stats.reach,HeroStats.For(2).reach,tint);

@@ -76,7 +76,7 @@ public partial class KnotGame
         } else stride[i]=0;
         bool burst=run>8 && s.flash[i]>0;
         // Cooldowns and velocity are also available on the remote client.
-        float elapsed=tuning.cooldown[1]-s.cooldown[i*4+1];
+        float elapsed=HeroStats.DashCooldown-s.cooldown[i*4+1];
         bool sliding=hero==2 && elapsed>=0 && elapsed<HeroStats.DashSeconds+.1f &&
             (Mathf.Abs(run-HeroStats.DashSpeed)<.1f || elapsed>=HeroStats.DashSeconds-.001f && !inAir);
         if(hero==1 && s.slam && speed.y<0) pose=8;

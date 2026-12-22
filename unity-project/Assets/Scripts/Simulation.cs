@@ -59,7 +59,7 @@ public partial class KnotGame
                 bool panda=Hero(i)==1;
                 if(panda && (s.WindingUp || j==3 && s.rageLeft>0)) continue;
                 if((j==0 || j==3 || panda && j==2) && s.arts[Hero(i)].left>0) continue;
-                if(!portal) s.cooldown[k]=panda && j==3?GameState.RageCooldown:tuning.cooldown[j];
+                if(!portal) s.cooldown[k]=HeroStats.SkillCooldown(Hero(i),j,tuning.cooldown[j]);
                 Activate(i,j,f,ref v);
             }
             if(iceBurst[i]!=0) v.x=iceBurst[i];

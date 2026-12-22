@@ -19,7 +19,12 @@ public readonly struct HeroStats
 {
     public readonly int hearts, damage;
     public readonly float speedFactor, jumpFactor, reach;
-    public const float DashSpeed=15f, DashSeconds=.2f;
+    public const float DashSpeed=15f, DashSeconds=.2f, DashCooldown=.5f;
+    public static float SkillCooldown(int hero,int slot,float standard) => (hero,slot) switch {
+        (2,1)=>DashCooldown,
+        (1,3)=>GameState.RageCooldown,
+        _=>standard
+    };
     public static float DashVelocity(float horizontal,float facing) =>
         DashSpeed*Mathf.Sign(Mathf.Abs(horizontal)>.1f?horizontal:facing);
     public const float IceSpeed=13f, IceLifetime=.94f;
@@ -34,7 +39,7 @@ public readonly struct HeroStats
     public static HeroStats For(int hero) => hero switch {
         0 => new HeroStats(3,1,1.2f,1.05f,2.05f),
         1 => new HeroStats(5,2,1f,1f,2.45f),
-        2 => new HeroStats(3,1,1.05f,1.1f,IceSpeed*IceLifetime),
+        2 => new HeroStats(3,1,.525f,1.1f,IceSpeed*IceLifetime),
         _ => throw new ArgumentOutOfRangeException(nameof(hero))
     };
 }
