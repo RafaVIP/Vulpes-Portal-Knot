@@ -2,6 +2,7 @@ using UnityEngine;
 
 public partial class KnotGame
 {
+    Threat bossReturn;
     SpriteRenderer boss,orb,shield,rail;
     Vector2 RailPosition => new Vector2(Mathf.Sin(s.railTime)*2,2.7f);
     Vector2 Source => new Vector2(exit,finishHeight+3.85f+Mathf.Sin(s.weatherTime)*.35f);
@@ -29,6 +30,8 @@ public partial class KnotGame
         if(s.levelId!=10) return;
         orb=Shape("Orbe",default,1.35f,1.35f,"FF6933",4);
         orb.sprite=halo;
+        bossReturn=new Threat{shot=orb,aim=Shape("Rebote",default,1,1,"FFFFFF",8)};
+        for(int k=0;k<bossReturn.trail.Length;k++) bossReturn.trail[k]=Shape("Estela espejo",default,1,1,"FFFFFF",7);
         for(int i=0;i<4;i++) Decorate("Pilar",new Vector2(exit-6+4*i,finishHeight),3.6f,shrine,-2);
         boss=Shape("Messifer",Source,3.6f,3.6f,"FFFFFF",2);
         boss.sprite=messifer;
@@ -39,6 +42,16 @@ public partial class KnotGame
         if(shield) shield.enabled=!s.collected;
         if(boss) { boss.enabled=!s.campaignComplete; boss.transform.position=Source; }
         if(orb) {
+            float age=3-s.stun;
+            if(s.returning && !s.campaignComplete && (Combat && s.projectileLife>0 || age<.4f)) {
+                float u=1-Vector2.Distance(s.bolt,Source)/Mathf.Max(.01f,Vector2.Distance(s.returnOrigin,Source));
+                DrawReturn(bossReturn,s.returnOrigin,Source,s.bolt,Mathf.Clamp01(u),age<.4f?age:-1);
+                return;
+            }
+            bossReturn.aim.enabled=false;
+            foreach(var part in bossReturn.trail) part.enabled=false;
+            orb.sprite=halo;
+            orb.transform.localScale=Vector3.one*1.35f;
             orb.enabled=Combat && s.projectileLife>0;
             orb.transform.position=s.bolt;
             orb.color=Ink(s.returning?"74FBE6":"FF7744");
@@ -49,7 +62,6 @@ public partial class KnotGame
         if(s.bonus>0) return;
         if(s.freeze>0) s.freeze-=dt;
         else if(s.phase!=3 && s.phase!=5) { s.railTime+=dt; s.foeTime+=dt; }
-        s.mirror=Mathf.Max(0,s.mirror-dt);
         s.stun=Mathf.Max(0,s.stun-dt);
         for(int i=0;i<party;i++) {
             if(shield && !s.collected && Vector2.Distance(s.position[i],shield.transform.position)<1)
@@ -83,7 +95,7 @@ public partial class KnotGame
                     s.projectileLife=0;
                     return;
                 }
-                s.returning=true; s.projectileLife=3; return; }
+                s.returnOrigin=s.bolt; Tone(1.46f); s.returning=true; s.projectileLife=3; return; }
             s.projectileLife=0;
             HitPlayer(i,1,EnemyDamage(s.levelId));
             break;

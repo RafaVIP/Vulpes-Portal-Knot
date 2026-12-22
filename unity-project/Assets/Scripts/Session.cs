@@ -70,7 +70,7 @@ public class GameState
     public Vector2 icePos,iceDir;
     public float iceLife,portalDelay,weatherTime;
     public Vector2 portal;
-    public Vector2 bolt,boltVelocity;
+    public Vector2 bolt,boltVelocity,returnOrigin;
     public bool returning;
     public float mirror,projectileLife,stun,foeTime;
     public float clearMist, reflect, echo;

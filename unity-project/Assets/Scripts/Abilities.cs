@@ -21,7 +21,7 @@ public partial class KnotGame
                 Shoot(i,s.sight);
                 break;
             case 2: // Espejo
-                s.reflect=1.4f; s.flash[i]=1.4f;
+                s.mirror=s.reflect=1.4f; s.flash[i]=1.4f;
                 break;
 
 
@@ -49,6 +49,7 @@ public partial class KnotGame
     }
     void Effects(float dt)
     {
+        s.mirror=Mathf.Max(0,s.mirror-dt);
         s.reflect=Mathf.Max(0,s.reflect-dt);
         s.clearMist=Mathf.Max(0,s.clearMist-dt);
         if(s.phase!=3 && s.phase!=4) s.echo=Mathf.Max(0,s.echo-dt);
@@ -58,7 +59,8 @@ public partial class KnotGame
     {
         for(int i=0;i<party;i++) {
             aura[i].transform.position=bodies[i].position;
-            aura[i].enabled=s.flash[i]>0;
+            DrawShell(i);
+            aura[i].enabled=s.flash[i]>0 && !shells[i].enabled;
         }
         echo.enabled=s.echo>0;
         echo.transform.position=s.attached?RailPosition+Vector2.up*.7f:s.portal;

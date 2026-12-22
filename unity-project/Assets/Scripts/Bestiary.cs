@@ -6,7 +6,7 @@ using System;
 public class Foe
 {
     public int hp, cycle;
-    public float timer;
+    public float timer,impactAt;
     public Vector2 pos, target, start;
     public bool reflected;
 }
@@ -104,7 +104,7 @@ public partial class KnotGame
     static Vector2 Shot(Foe f,float u)
     {
         var p=Vector2.Lerp(f.start,f.target,u);
-        return p+Vector2.up*(1.1f*4*u*(1-u));
+        return f.reflected?p:p+Vector2.up*(1.1f*4*u*(1-u));
     }
     static float SegmentDistance(Vector2 p,Vector2 a,Vector2 b)
     {
@@ -168,7 +168,7 @@ public partial class KnotGame
                 if(t.kind==Species.Bat || t.kind==Species.Beetle) f.pos=Vector2.Lerp(f.start,f.target,u);
                 if(t.kind==Species.Wolf) f.pos=Vector2.Lerp(f.start,f.target,u)+Vector2.up*(8*u*(1-u));
                 if(f.timer<=0) {
-                    if(f.reflected) { Wound(f,2); continue; }
+                    if(f.reflected) { Wound(f,2); f.impactAt=s.time; continue; }
                     Enter(f,Recover,1.8f-.08f*s.levelId);
                 }
             } else {
@@ -199,7 +199,7 @@ public partial class KnotGame
                 };
                 if(s.reflect>0 && distance<1.45f) {
                     if(t.kind==Species.Lantern) {
-                        f.start=Shot(f,u); f.target=f.pos; f.timer=duration; f.reflected=true;
+                        f.start=Shot(f,u); f.target=f.pos; f.timer=duration; f.reflected=true; Tone(1.46f);
                     } else Wound(f,1);
                     break;
                 }
@@ -216,7 +216,8 @@ public partial class KnotGame
             var t=pack[j]; var f=s.foes[j];
             t.body.enabled=f.hp>0;
             t.aim.enabled=t.shot.enabled=t.bar.enabled=false;
-            if(f.hp<=0) { foreach(var part in t.trail) part.enabled=false; continue; }
+            bool burst=f.impactAt>0 && s.time-f.impactAt<.4f;
+            if(f.hp<=0 && !burst) { foreach(var part in t.trail) part.enabled=false; continue; }
             bool warning=f.cycle==Warning;
             int pose=f.cycle switch {Patrol=>((int)(s.foeTime*6)+j)%2,Warning=>1,Strike=>2,_=>3};
             t.body.sprite=enemies[(int)t.kind,pose];
@@ -225,10 +226,13 @@ public partial class KnotGame
             t.body.color=warning?Color.Lerp(Color.white,Color.red,.45f+.32f*Mathf.Sin(s.weatherTime*23)):
                 f.cycle==Stagger?Color.cyan:Color.white;
             int maxHp=EnemyHealth(s.levelId,(int)t.kind);
-            t.bar.enabled=maxHp>1;
+            t.bar.enabled=f.hp>0 && maxHp>1;
             t.bar.transform.localScale=new Vector3(.85f*Mathf.Clamp01((float)f.hp/maxHp),.065f,1);
             t.bar.transform.position=f.pos+Vector2.up*.9f;
-            AttackFX(t,f);
+            if(burst || f.reflected && f.cycle==Strike) {
+                float u=1-Mathf.Clamp01(f.timer/StrikeDuration(t.kind));
+                DrawReturn(t,f.start,f.target,burst?f.target:Shot(f,u),u,burst?s.time-f.impactAt:-1);
+            } else AttackFX(t,f);
         }
     }
 }

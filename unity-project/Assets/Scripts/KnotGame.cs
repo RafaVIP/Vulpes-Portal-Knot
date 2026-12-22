@@ -28,7 +28,7 @@ public partial class KnotGame : MonoBehaviour
         transform.position=new Vector3(0,0,-10);
         Time.fixedDeltaTime=1f/60;
         Physics2D.gravity=Vector2.down*tuning.gravity;
-        InitArt(); RiftArt(); InitCombatArt(); LoadMonsters();
+        InitArt(); RiftArt(); MirrorArt(); InitCombatArt(); LoadMonsters();
         CreateLedges();
         InitInterface();
         LoadPoses();

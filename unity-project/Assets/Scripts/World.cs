@@ -74,6 +74,8 @@ public partial class KnotGame
             root.AddComponent<CapsuleCollider2D>().size=new Vector2(.74f,1);
             aura[i]=Shape("Pulso",default,3,3,i==0?"FFC271":"7EECFF",3);
             aura[i].sprite=halo;
+            shells[i]=Shape("Cúpula espejo",default,3,3,"FFFFFF",7);
+            shells[i].sprite=dome;
             skin.sprite=cast[Hero(i)];
             ResetMotion(i);
         }

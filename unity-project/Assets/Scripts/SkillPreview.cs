@@ -4,7 +4,7 @@ public partial class KnotGame
 {
     int previewSlot=-1,previewMenu;
     float previewStart;
-    float PreviewDuration=>portrait==0 && previewSlot==1?4.2f:previewSlot==3?specialTime[portrait]:previewSlot==0?.94f:1.24f;
+    float PreviewDuration=>portrait==0 && previewSlot==2?2.15f:portrait==0 && previewSlot==1?4.2f:previewSlot==3?specialTime[portrait]:previewSlot==0?.94f:1.24f;
     bool Previewing=>previewSlot>=0 && MenuId==previewMenu && Time.unscaledTime-previewStart<PreviewDuration;
     void Preview(int k)
     {
@@ -91,6 +91,7 @@ public partial class KnotGame
         GUI.color=tint;
         Stamp(halo,centre,y,size*1.55f,size*1.55f);
         GUI.color=old;
+        if(hero==0 && k==2) { MirrorPreview(centre,foot,size,dir,age); return; }
         if(hero==0 && k==1) {
             ShowLinkDemo(centre,foot,size,dir,age);
             return;
