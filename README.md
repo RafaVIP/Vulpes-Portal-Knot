@@ -1,12 +1,20 @@
 # Vulpes portal: Knot
 
-Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en Unity 6000.7.1f1 (WebGL). También permite explorar los mapas en solitario.
+Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en Unity 6000.7.1f1 (WebGL). Incluye campaña en solitario o en pareja y exploración libre.
 
 [Guía de instalación y desarrollo](./gu_a_de_onboarding_vulpes_portal_knot.md) · [Diseño del juego](./docs/game/master-spec.txt) · [Historial de main](https://github.com/RafaVIP/Vulpes-Portal-Knot/commits/main/)
 
 ## Historial de versiones
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
+
+### 0.8.0 · 22 de diciembre de 2026 · Campaña individual y guía visual
+
+- Desliza la barra del menú o usa izquierda y derecha sobre Jugar. Cada campaña tiene su propio guardado. En solitario, Tab o LB cambia de héroe, incluso durante el combate final.
+- Las habilidades se desbloquean en N1, N3, N6 y N8. El vuelo y los viajes desde el mapa quedan disponibles en la exploración individual.
+- Diez caras indican el peligro en la selección de mapas, durante la partida y en pausa. La guía de pausa muestra el teclado o el mando según la última entrada y respeta el perfil de salto de cada jugador.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/3b4aa0c) · 36/36 pruebas EditMode · WebGL compilado. Se verificaron el selector, el guardado y la reanudación individual, las caras y la guía de pausa con teclado y mando simulado. No se recorrió la campaña completa ni se probó el modo en línea o un mando físico.
 
 ### 0.7.0 · 22 de diciembre de 2026 · Dash y dificultad
 
