@@ -1,8 +1,51 @@
 # Vulpes portal: Knot
 
-Portal Vulpes — knot.
+Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en Unity 6000.7.1f1 (WebGL). También permite explorar los mapas en solitario.
 
-Repositorio local con Git (rama `main`).
+[Guía de instalación y desarrollo](./gu_a_de_onboarding_vulpes_portal_knot.md) · [Diseño del juego](./docs/game/master-spec.txt) · [Historial de main](https://github.com/RafaVIP/Vulpes-Portal-Knot/commits/main/)
+
+## Historial de versiones
+
+Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
+
+### 0.3.0 · 22 de diciembre de 2026 · Interfaz de partida
+
+- Los corazones aparecen debajo de las habilidades. El escudo compartido se muestra junto a los corazones mientras está activo.
+- Los retratos ya no llevan etiquetas P1 ni P2. En pareja, el primer jugador ocupa la izquierda y el segundo la derecha.
+- El nombre del nivel y los rombos de progreso se agrupan en la esquina inferior derecha.
+- El minimapa es circular, semitransparente y sin texto. Se puede abrir con un clic, con M o con el botón Vista.
+
+- Se incorporó el historial de versiones al README.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/d0b5d9e) · 19/19 pruebas EditMode · WebGL compilado. Se verificaron ambos modos locales, la apertura del minimapa y la aparición del escudo. No se probó la sesión en línea.
+
+### 0.2.0 · 22 de diciembre de 2026 · Salud por personaje
+
+- Vulpes y Pingüino tienen tres corazones y Panda tiene cinco. Cada golpe sin protección resta un corazón al personaje afectado.
+- Aterrizar desde una altura ya no causa daño. Caer al vacío sigue reiniciando el intento.
+- El botón de pausa se redujo a un icono.
+
+[Cambios en GitHub](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/8d622aa) · 19/19 pruebas EditMode · WebGL compilado.
+
+### 0.1.0 · 22 de diciembre de 2026 · Windows y mandos Xbox
+
+- Se habilitaron las pruebas y la compilación con Git Bash en Windows.
+- Se añadieron dos perfiles de botones, asignación de mandos por jugador y una [página de diagnóstico](./unity-project/Tests/xbox.html).
+
+[Cambios en GitHub](https://github.com/RafaVIP/Vulpes-Portal-Knot/compare/5458a75...7d55bb6) · Commits `07777c9` y `7d55bb6` · 15/15 pruebas EditMode · Prueba del mando simulado superada · WebGL compilado.
+
+### Desarrollo previo · 21 y 22 de diciembre de 2026
+
+El [historial hasta 5458a75](https://github.com/RafaVIP/Vulpes-Portal-Knot/commits/5458a75/) incluye la estructura del servidor, el prototipo cooperativo, diez rutas, personajes, habilidades, portales, controles y documentación. El registro local no permite reconstruir cómo se agruparon esos commits en pushes.
+
+## Cómo registrar el siguiente push
+
+1. Revisar `git status` y sincronizar la rama con `git pull --rebase` cuando corresponda.
+2. Para cambios del juego, ejecutar `./scripts/unity-cli.sh editmode` y compilar con `./scripts/unity-cli.sh webgl` desde el rol A6. Verificar el resultado de ambos pasos.
+3. Crear el commit de código. Antes del push, añadir arriba una entrada con versión, fecha, cambios, enlace al commit o comparación y resultados de validación. Indicar qué quedó sin probar.
+4. Incluir la actualización del README en el mismo push y comprobar que `HEAD` coincide con `origin/main`. Para cambios solo de documentación, indicar que la compilación no aplica.
+
+Incrementar el último número para correcciones, el segundo para nuevas funciones y el primero para cambios incompatibles. Evitar incluir compilaciones, cachés o registros de Unity en Git.
 
 ## Servidor de señalización (webserver)
 
