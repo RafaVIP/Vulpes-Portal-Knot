@@ -8,6 +8,13 @@ Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.16.0 · 22 de diciembre de 2026 · Botellazo de Panda
+
+- La segunda habilidad de Panda rompe una botella sobre el enemigo más cercano que tenga delante, hasta 1,6 m. Interrumpe su ataque y lo aturde 1 s sin quitarle vida. El enemigo sigue bloqueando el paso, pero durante ese segundo no daña por contacto.
+- La recarga dura 3 s incluso si falla. El menú incluye un icono de botella y una vista previa del golpe.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/1b8ee97) · 45/45 pruebas EditMode · WebGL compilado. Se verificó la vista previa en el navegador. El impacto y la duración se verificaron con pruebas automatizadas.
+
 ### 0.15.0 · 22 de diciembre de 2026 · Berserker encadenado
 
 - Cada enemigo que Panda elimina durante Berserker suma 2 s al tiempo restante. Las bonificaciones se acumulan y el HUD muestra «+2 s». La duración inicial sigue siendo de 5 s.
