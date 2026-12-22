@@ -29,6 +29,9 @@ if [[ "$MODE" == "webgl" ]]; then
     -buildTarget WebGL \
     -executeMethod BuildScript.BuildWebGL \
     -logFile "$BUILD_DIR/unity-webgl.log"
+  if [[ "$(git -C "$ROOT_DIR" config --local --bool vulpes.publishPages || true)" == true ]]; then
+    bash "$ROOT_DIR/scripts/publish-webgl.sh"
+  fi
 else
   "$UNITY_BIN" -batchmode -nographics \
     -projectPath "$PROJECT_PATH" \
