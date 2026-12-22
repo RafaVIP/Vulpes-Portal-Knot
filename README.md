@@ -8,6 +8,12 @@ Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.15.0 · 22 de diciembre de 2026 · Berserker encadenado
+
+- Cada enemigo que Panda elimina durante Berserker suma 2 s al tiempo restante. Las bonificaciones se acumulan y el HUD muestra «+2 s». La duración inicial sigue siendo de 5 s.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/eef15fe) · 43/43 pruebas EditMode · WebGL compilado. Se verificó la bonificación con la espada en exploración individual. Las pruebas cubren bajas consecutivas y del compañero. No se jugó en dúo ni en línea.
+
 ### 0.14.1 · 22 de diciembre de 2026 · Portales consecutivos
 
 - Vulpes puede colocar los dos portales seguidos. La recarga de 2 s empieza cuando se coloca el segundo. Cruzar renueva la protección del hilo sin reiniciar la recarga. Al abrir un par nuevo se retira la salida anterior.
