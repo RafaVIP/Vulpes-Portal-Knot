@@ -16,6 +16,13 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.18.0 · 22 de diciembre de 2026 · Mando Xbox interactivo
+
+- En Controles y opciones → Mando, selecciona una acción del jugador y pulsa el botón físico o haz clic en la ilustración. Los botones ocupados se intercambian. Menú o Esc cancela la selección.
+- Cada jugador conserva su distribución en el navegador. Se mantienen los perfiles de salto con A y RB. La pausa, los sticks, la cruceta y la navegación del menú siguen fijos.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/5ac963b) · 54/54 pruebas EditMode · WebGL compilado · Prueba simulada de Xbox WebGL superada. Se verificó en el menú el intercambio de B y X del primer jugador sin alterar al segundo. No se probó un mando físico.
+
 ### 0.17.0 · 22 de diciembre de 2026 · Controles personalizables y HUD en pantalla completa
 
 - En Controles y opciones → Teclado y ratón, pulsa una acción y elige una tecla o un botón del ratón. Esc cancela. Las asignaciones ocupadas se intercambian y las preferencias se guardan por navegador. Se pueden restaurar sin modificar Xbox.
