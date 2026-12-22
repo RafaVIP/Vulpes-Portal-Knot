@@ -8,6 +8,13 @@ Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.16.1 · 22 de diciembre de 2026 · Animación del Botellazo
+
+- Panda saca la botella del cinturón y la levanta. A los 0,32 s se comprueba el alcance. Si acierta, saltan fragmentos y empieza el segundo de aturdimiento. Si falla, baja el brazo y guarda la botella intacta.
+- La vista previa muestra primero un acierto y después un fallo.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/fd56f3e) · 46/46 pruebas EditMode · WebGL compilado. Se revisaron ambas variantes en el menú y se probó el alcance en el instante del golpe mediante una prueba automatizada.
+
 ### 0.16.0 · 22 de diciembre de 2026 · Botellazo de Panda
 
 - La segunda habilidad de Panda rompe una botella sobre el enemigo más cercano que tenga delante, hasta 1,6 m. Interrumpe su ataque y lo aturde 1 s sin quitarle vida. El enemigo sigue bloqueando el paso, pero durante ese segundo no daña por contacto.
