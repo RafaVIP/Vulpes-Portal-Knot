@@ -9,7 +9,7 @@ WebGL consulta los dos primeros mandos conectados mediante la API Gamepad del na
 | Moverse | Stick izquierdo o cruceta | Flechas / WASD |
 | Saltar | Impulso hacia arriba o R1 | Espacio / F |
 | Apuntar | Stick derecho | Ratón o dirección de movimiento |
-| Portales de Vulpes | RT | Clic o Q / T |
+| Portales de Vulpes | Triángulo o RT | 2 / J, clic o Q / T |
 | Habilidades en orden | Círculo, triángulo, cuadrado, cruz | 1–4 / H, J, K, L |
 | Confirmar en el altar | L1 | Intro / G |
 | Pausar o reanudar | Start | Esc |
@@ -29,11 +29,11 @@ La primera ranura se activa con círculo, 1 o H. La cuarta se activa con cruz, 4
 | Panda | Tajo frontal con una espada de bambú | Bebe de una jarra sin alcohol antes de girar y golpear a los enemigos cercanos |
 | Pingüino | Lanza un bloque de hielo al primer enemigo en su trayectoria | Lanza un muñeco de nieve que congela los peligros, enemigos y mecanismos durante un segundo sin detener a los jugadores |
 
-El láser y el torbellino pueden alcanzar a varios enemigos en un lanzamiento. Cada objetivo recibe el daño una sola vez por lanzamiento. Los portales gemelos conservan su control independiente.
+El láser y el torbellino pueden alcanzar a varios enemigos en un lanzamiento. Cada objetivo recibe el daño una sola vez por lanzamiento. Los portales gemelos ocupan la segunda ranura de Vulpes, disponible en campaña desde N3 y desde el inicio en exploración individual.
 
 ## Portales gemelos
 
-El orbe muestra la dirección del disparo. La marca roja indica un enemigo. Un impacto directo le resta un punto. En una superficie se alternan las bocas azul y naranja. Los disparos posteriores sustituyen la más antigua. Para cruzar, coloca una a distancia y otra bajo los pies. Puedes volver después de salir del área de recepción y entrar de nuevo. El salto es instantáneo y se cancela si rompería el hilo. Las plataformas móviles arrastran las bocas. El vuelo ignora el cruce.
+El orbe muestra la dirección del disparo. La marca roja indica un enemigo. Un impacto directo le resta un punto. En una superficie se alternan las bocas azul y naranja. Los disparos posteriores sustituyen la más antigua. Para cruzar, coloca una a distancia y otra bajo los pies. Puedes volver después de salir del área de recepción y entrar de nuevo. Cada disparo inicia dos segundos de recarga compartida entre todos los controles. Durante la recarga el hilo se ilumina en turquesa, se suspende el límite de 12 m y la bruma deja de desgastarlo. Los golpes y las caídas siguen siendo peligrosos. Cruzar no resta integridad ni reinicia la recarga. Reuníos antes de que termine la protección. Fuera de esa ventana se bloquea un cruce que rompería el hilo. Las plataformas móviles arrastran las bocas. El vuelo ignora el cruce.
 
 ## Vida y santuario
 

@@ -13,6 +13,17 @@ public class RulesTests
             Assert.AreEqual(r,SavePoint.Read(JsonUtility.ToJson(point)).snapshot.roster);
         }
     }
+    [Test] public void PortalProtectionLastsTwoSeconds()
+    {
+        float time=Rules.PortalCooldown;
+        for(int frame=0;frame<120;frame++) {
+            Assert.False(Rules.OverLimit(18,12,time));
+            time=Rules.TickPortal(time,1f/60);
+        }
+        Assert.Zero(time);
+        Assert.True(Rules.OverLimit(18,12,time));
+        Assert.False(Rules.OverLimit(12,12,time));
+    }
     [Test] public void Thresholds()
     {
         var t=ScriptableObject.CreateInstance<Tuning>();

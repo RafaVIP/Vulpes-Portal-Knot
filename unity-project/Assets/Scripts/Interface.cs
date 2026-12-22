@@ -25,7 +25,7 @@ public partial class KnotGame
     static readonly string[] accents={"DAB5FF","FFAEC2","88EDFF"};
     static readonly string[] roles={"Zorro interdimensional","Guardiana del bambú","Viajero de escarcha"};
     static readonly string[,] names={
-        {"Coletazo astral","Snap de inercia","Portal espejo","Láser dimensional"},
+        {"Coletazo astral","Portales gemelos","Portal espejo","Láser dimensional"},
         {"Espada de bambú","Slam ancla","Pulso de bambú","Torbellino floral"},
         {"Bloque de hielo","Estela gélida","Rebote","Muñeco de nieve"}
     };

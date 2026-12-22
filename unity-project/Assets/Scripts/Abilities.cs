@@ -17,10 +17,8 @@ public partial class KnotGame
         }
         switch(hero*4+slot) {
 
-            case 1: // Snap
-                dash[i]=.23f; v=direction*Mathf.Max(13,v.magnitude);
-                if(!flight && s.time-lastSnap<2) { s.integrity-=4; Injure(i); }
-                lastSnap=s.time;
+            case 1: // Portales gemelos
+                Shoot(i,s.sight);
                 break;
             case 2: // Espejo
                 s.reflect=1.4f; s.flash[i]=1.4f;

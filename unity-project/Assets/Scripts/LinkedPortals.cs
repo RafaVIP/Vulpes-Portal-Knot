@@ -59,12 +59,11 @@ public partial class KnotGame
         var start=bodies[i].position;
         int id=Trace(start,dir,out var point);
         s.rayFrom=start; s.rayTo=point; s.rayLife=.16f;
-        s.portalDelay=.19f;
+        s.portalDelay=Rules.PortalCooldown;
         s.flash[i]=.09f;
         if(id==NoTarget) return;
         if(id<0) {
             Wound(s.foes[-2-id],1);
-            s.portalDelay=.35f;
             return;
         }
         int j=s.nextLink,other=1-j;
@@ -85,7 +84,7 @@ public partial class KnotGame
             if(j<0) { inside[i]=false; continue; }
             if(inside[i] || flight) continue;
             var dest=Mouth(1-j)-Vector2.up*.44f;
-            if(!solo && Vector2.Distance(dest,bodies[1-i].position)>tuning.radius) continue;
+            if(!solo && Rules.OverLimit(Vector2.Distance(dest,bodies[1-i].position),tuning.radius,s.portalDelay)) continue;
             inside[i]=true;
             bodies[i].position=s.position[i]=dest;
             var velocity=bodies[i].linearVelocity;
@@ -102,7 +101,7 @@ public partial class KnotGame
             if(mouths[j].enabled) mouths[j].transform.position=Mouth(j);
         }
         int fox=Hero(0)==0?0:party==2 && Hero(1)==0?1:-1;
-        pointer.enabled=fox>=0 && !(s.arts[0].special && s.arts[0].left>0) && s.phase==0 && s.transition==0;
+        pointer.enabled=Slots>=2 && fox>=0 && !(s.arts[0].special && s.arts[0].left>0) && s.phase==0 && s.transition==0;
         reticle.enabled=false;
         if(pointer.enabled) {
             Vector2 p=bodies[fox].position;

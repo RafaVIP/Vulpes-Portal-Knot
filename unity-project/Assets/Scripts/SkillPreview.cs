@@ -4,7 +4,7 @@ public partial class KnotGame
 {
     int previewSlot=-1,previewMenu;
     float previewStart;
-    float PreviewDuration=>previewSlot==3?specialTime[portrait]:previewSlot==0?.94f:1.24f;
+    float PreviewDuration=>portrait==0 && previewSlot==1?4.2f:previewSlot==3?specialTime[portrait]:previewSlot==0?.94f:1.24f;
     bool Previewing=>previewSlot>=0 && MenuId==previewMenu && Time.unscaledTime-previewStart<PreviewDuration;
     void Preview(int k)
     {
@@ -28,6 +28,41 @@ public partial class KnotGame
         var uv=new Rect((flip?r.xMax:r.x)/t.width,r.y/t.height,(flip?-r.width:r.width)/t.width,r.height/t.height);
         GUI.DrawTextureWithTexCoords(new Rect(x-w*.5f,y-h*.5f,w,h),t,uv);
         GUI.matrix=old;
+    }
+    void ShowLinkDemo(float centre,float foot,float size,float dir,float age)
+    {
+        float near=centre-dir*size*.17f,far=centre+dir*size*.48f;
+        float start=centre+dir*size*.14f;
+        float y=foot-size*.29f;
+        bool crossing=age>=3.21f;
+        float travel=Mathf.SmoothStep(0,1,(age-2.62f)/.59f);
+        float x=crossing?far-dir*size*.23f*Mathf.SmoothStep(0,1,(age-3.21f)/.69f)
+            :Mathf.Lerp(start,near,travel);
+        float scale=Mathf.Clamp01(Mathf.Abs(age-3.21f)/.22f);
+        for(int j=0;j<2;j++) {
+            float t=age-.23f-j*Rules.PortalCooldown;
+            if(t<0) continue;
+            float dest=j==0?far:near;
+            string tint=j==0?"62FAFF":"FF9858";
+            float open=Mathf.SmoothStep(0,1,(t-.15f)/.24f);
+            GUI.color=Ink(tint);
+            if(t<.2f) {
+                float beam=(dest-start)*t/.2f;
+                Box(new Rect(start+Mathf.Min(0,beam),y-2,Mathf.Abs(beam),4),tint);
+                Stamp(halo,start+beam,y,46,46);
+            }
+            Stamp(arch,dest,y,size*.31f*open,size*.59f*open);
+            GUI.color=Color.white;
+            Stamp(whirl,dest,y,size*.21f*open,size*.4f*open,age*210);
+        }
+        bool left=age<1.88f?dir<0:dir>0;
+        int pose=age>2.61f && age<3.91f?(int)(age*12)%6:0;
+        Stamp(poses[0,pose],x,y,size*.54f*scale,size*.54f*scale,0,left);
+        if(age>.23f) {
+            float remaining=Rules.PortalCooldown-Mathf.Repeat(age-.23f,Rules.PortalCooldown);
+            Box(new Rect(centre-size*.28f,foot-size*.8f,size*.56f,25),InkBlue,.94f,9);
+            TextAt(new Rect(centre-size*.28f,foot-size*.8f,size*.56f,25),$"Recarga  {remaining:0.0} s",12,"80F8FF",true);
+        }
     }
     void Demonstrate(float x,float foot,float height)
     {
@@ -56,6 +91,10 @@ public partial class KnotGame
         GUI.color=tint;
         Stamp(halo,centre,y,size*1.55f,size*1.55f);
         GUI.color=old;
+        if(hero==0 && k==1) {
+            ShowLinkDemo(centre,foot,size,dir,age);
+            return;
+        }
         if(k==0 || k==3) {
             bool ultimate=k==3;
             int pose=CombatPose(hero,ultimate,ultimate?age:u*Swing);

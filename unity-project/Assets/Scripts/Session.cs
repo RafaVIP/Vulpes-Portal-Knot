@@ -89,6 +89,10 @@ public class SavePoint
 
 public static class Rules
 {
+    public const float PortalCooldown=2f;
+    public static float TickPortal(float remaining,float dt) => remaining<=dt+.00001f?0:remaining-dt;
+    public static bool OverLimit(float distance,float radius,float portalDelay)
+        => portalDelay<=0 && distance>radius;
     public static int Slots(int n) => n >= 8 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : 1;
     public static int Mask(int n) => n switch {4 or 6 or 7 or 8 => 7, 9 => 15, _ => 3};
     public static int Tension(float d, Tuning t) => d > t.radius ? 3 : d >= t.warning ? 2 : d >= t.tension ? 1 : 0;

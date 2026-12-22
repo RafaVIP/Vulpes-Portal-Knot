@@ -74,7 +74,7 @@ public partial class KnotGame
         }
         music.pitch=playing && s.bonus>0 ? 1.25f:1;
         if(!playing) return;
-        int tension=solo?0:Rules.Tension(Vector2.Distance(s.position[0],s.position[1]),tuning);
+        int tension=solo || s.portalDelay>0?0:Rules.Tension(Vector2.Distance(s.position[0],s.position[1]),tuning);
         if(s.nodes>oldNodes) Tone(1.5f);
         else if(tension>oldTension) Tone(.55f);
         oldNodes=s.nodes; oldTension=tension;

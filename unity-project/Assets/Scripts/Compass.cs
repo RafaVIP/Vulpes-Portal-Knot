@@ -5,7 +5,7 @@ public partial class KnotGame
 {
     static readonly string[] tips={
         "Gira y golpea con la cola a todos los enemigos cercanos.",
-        "Impúlsate en la dirección elegida. Repetirlo en menos de 2 s desgasta el hilo.",
+        "Dispara dos portales y entra en uno para salir por el otro. Hilo protegido durante la recarga de 2 s.",
         "Devuelve proyectiles y protege a la pareja durante 1,4 s.",
         "Concentra energía entre las patas y extiende los brazos para disparar un rayo de 12 m.",
         "Desenvaina una espada de bambú y corta hacia delante.",
@@ -21,6 +21,16 @@ public partial class KnotGame
     Texture2D sigils;
     void Sigil(Rect r,int hero,int k)
     {
+        if(hero==0 && k==1) {
+            for(int j=0;j<2;j++) {
+                float cx=r.x+r.width*(j==0?.27f:.73f);
+                GUI.color=Ink(j==0?"62FAFF":"FF9858");
+                Stamp(arch,cx,r.center.y,r.width*.42f,r.height*.85f,0);
+                GUI.color=Color.white;
+                Stamp(whirl,cx,r.center.y,r.width*.28f,r.height*.54f);
+            }
+            return;
+        }
         if(k==0 || k==3) {
             int column=k==0?hero:hero==2?3:hero;
             float y=k==0 || hero==2?.5f:0;
@@ -72,10 +82,10 @@ public partial class KnotGame
         for(int k=0;k<4;k++) {
             Vector2 q=p+compass[k]*60;
             if(k>=Slots) { Jewel(q.x,q.y,8,"9987A9"); continue; }
-            float cd=s.cooldown[4*i+k];
+            float cd=hero==0 && k==1?s.portalDelay:s.cooldown[4*i+k];
             Box(new Rect(q.x-22,q.y-22,44,44),cd>0?"796487":Gold,1,22);
             Box(new Rect(q.x-20,q.y-20,40,40),InkBlue,1,20);
-            if(cd>0) TextAt(new Rect(q.x-20,q.y-18,40,33),cd.ToString("0.0"),13,tint,true);
+            if(cd>0) TextAt(new Rect(q.x-20,q.y-18,40,33),(Mathf.Ceil(cd*10)/10).ToString("0.0"),13,tint,true);
             else Sigil(new Rect(q.x-15,q.y-15,30,30),hero,k);
             var badge=new Rect(q.x+8,q.y+8,20,20);
             Box(badge,tint,1,10);
