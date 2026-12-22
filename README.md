@@ -8,6 +8,13 @@ Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.3.1 · 22 de diciembre de 2026 · Esquinas de la interfaz
+
+- Se retiró la barra inferior de instrucciones. Los retratos y las habilidades bajaron a las esquinas. Los corazones y el escudo ocupan los extremos del espacio que dejó la barra.
+- En pareja, el nombre del nivel queda sobre la salud del segundo jugador.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/2a1ee70) · 19/19 pruebas EditMode · WebGL compilado. Se comprobó la distribución en pareja sin escudo activo.
+
 ### 0.3.0 · 22 de diciembre de 2026 · Interfaz de partida
 
 - Los corazones aparecen debajo de las habilidades. El escudo compartido se muestra junto a los corazones mientras está activo.
