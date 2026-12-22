@@ -4,6 +4,31 @@ using UnityEngine;
 public class RulesTests
 {
     [Test]
+    public void BerserkerProtectsOnlyPandaForFiveSeconds() {
+        var state=new GameState{rageLeft=GameState.RageDuration+GameState.NoseRub,shield=true};
+        for(int i=0;i<30;i++) {
+            Assert.IsFalse(state.Enraged(1));
+            state.TickRage(.02f);
+        }
+        Assert.AreEqual(1.5f,state.SpeedFactor(1));
+        Assert.AreEqual(4,state.AttackDamage(1,2));
+        Assert.IsFalse(state.Enraged(0));
+        Assert.IsFalse(state.Enraged(2));
+        Assert.AreEqual(0,new SavePoint(state).snapshot.rageLeft);
+        for(int i=0;i<250;i++) {
+            Assert.IsTrue(state.Enraged(1));
+            Assert.IsFalse(state.TakeHit(1,2));
+            state.TickRage(.02f);
+        }
+        Assert.IsTrue(state.shield);
+        Assert.IsFalse(state.Enraged(1));
+        Assert.AreEqual(1f,state.SpeedFactor(1));
+        Assert.AreEqual(2,state.AttackDamage(1,2));
+        state.shield=false;
+        Assert.IsTrue(state.TakeHit(1));
+    }
+
+    [Test]
     public void SoloBossNeedsBothHeroesButNoAltarVotes() {
         var state=new GameState{levelId=10,phase=1};
         Rules.BossHit(state,true,0,0);

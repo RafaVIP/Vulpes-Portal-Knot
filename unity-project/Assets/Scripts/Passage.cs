@@ -4,7 +4,7 @@ public partial class KnotGame
 {
     bool HitPlayer(int player,float protection,int damage=1)
     {
-        if(flight || s.time<hurt[player] || s.flash[player]>0) return false;
+        if(s.Enraged(Hero(player)) || flight || s.time<hurt[player] || s.flash[player]>0) return false;
         hurt[player]=s.time+protection;
         if(!s.TakeHit(Hero(player),damage)) return true;
         s.victim=player;
@@ -40,7 +40,7 @@ public partial class KnotGame
             transform.position+=new Vector3(Mathf.Sin(s.time*93),Mathf.Cos(s.time*78),0)*(.075f*strike);
         for(int i=0;i<party;i++) {
             var skin=skins[i];
-            skin.color=Color.Lerp(Color.white,new Color(1,.08f,.17f),s.victim==i?strike:0);
+            skin.color=s.Enraged(Hero(i))?RageTint(s.time):Color.Lerp(Color.white,new Color(1,.08f,.17f),s.victim==i?strike:0);
             if(s.transition==0) continue;
             float progress=Mathf.SmoothStep(0,1,s.elapsed/(s.transition<0?.69f:.94f));
             var tr=skin.transform;
@@ -51,7 +51,7 @@ public partial class KnotGame
             } else {
                 tr.localPosition+=Vector3.up*(.6f*Mathf.Sin(progress*Mathf.PI)-progress*.8f);
                 tr.Rotate(0,0,progress*85);
-                skin.color=Color.Lerp(Color.white,Ink("F75E71"),progress);
+                skin.color=s.Enraged(Hero(i))?RageTint(s.time):Color.Lerp(Color.white,Ink("F75E71"),progress);
             }
         }
         if(s.transition!=0) {

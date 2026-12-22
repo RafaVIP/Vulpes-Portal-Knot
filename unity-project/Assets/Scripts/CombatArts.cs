@@ -156,7 +156,7 @@ public partial class KnotGame
                     (h==0 || Vector2.Dot(a.dir,delta)>-.12f);
                 if(!hit) continue;
                 a.hit|=1<<j;
-                Wound(f,a.special?2:HeroStats.For(h).damage);
+                Wound(f,s.AttackDamage(h,a.special?2:HeroStats.For(h).damage));
             }
         }
         if(s.iceLife<=0 || Blizzard) return;

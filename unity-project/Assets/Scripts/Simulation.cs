@@ -39,7 +39,7 @@ public partial class KnotGame
             if((dash[i]-=dt)<=.00001f || Hero(i)!=2 && iceBurst[i]!=0) {
                 bool endedBurst=iceBurst[i]!=0;
                 iceBurst[i]=0;
-                float desired=f.move.x*tuning.speed*stats.speedFactor;
+                float desired=f.move.x*tuning.speed*s.SpeedFactor(Hero(i));
                 v.x=s.levelId==5 && grounded && !endedBurst?Mathf.MoveTowards(v.x,desired,(Mathf.Abs(desired)<.1f?4:16)*dt):desired;
             }
             Terrain(i,ref v,pos,ground,f,dt);
@@ -56,8 +56,10 @@ public partial class KnotGame
                 int k=i*4+j;
                 bool portal=Hero(i)==0 && j==1;
                 if((f.pressed&(1<<j))==0 || (portal?s.portalDelay:s.cooldown[k])>0) continue;
-                if((j==0 || j==3) && s.arts[Hero(i)].left>0) continue;
-                if(!portal) s.cooldown[k]=tuning.cooldown[j];
+                bool panda=Hero(i)==1;
+                if(panda && (s.WindingUp || j==3 && s.rageLeft>0)) continue;
+                if((j==0 || j==3 || panda && j==2) && s.arts[Hero(i)].left>0) continue;
+                if(!portal) s.cooldown[k]=panda && j==3?GameState.RageCooldown:tuning.cooldown[j];
                 Activate(i,j,f,ref v);
             }
             if(iceBurst[i]!=0) v.x=iceBurst[i];

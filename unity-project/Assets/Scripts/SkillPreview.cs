@@ -4,7 +4,7 @@ public partial class KnotGame
 {
     int previewSlot=-1,previewMenu;
     float previewStart;
-    float PreviewDuration=>portrait==0 && previewSlot==2?2.15f:portrait==0 && previewSlot==1?4.2f:previewSlot==3?specialTime[portrait]:previewSlot==0?.94f:1.24f;
+    float PreviewDuration=>portrait==1 && previewSlot==3?GameState.NoseRub+GameState.RageDuration:portrait==1 && previewSlot==2?specialTime[1]:portrait==0 && previewSlot==2?2.15f:portrait==0 && previewSlot==1?4.2f:previewSlot==3?specialTime[portrait]:previewSlot==0?.94f:1.24f;
     bool Previewing=>previewSlot>=0 && MenuId==previewMenu && Time.unscaledTime-previewStart<PreviewDuration;
     void Preview(int k)
     {
@@ -118,8 +118,19 @@ public partial class KnotGame
             ShowLinkDemo(centre,foot,size,dir,age);
             return;
         }
-        if(k==0 || k==3) {
-            bool ultimate=k==3;
+        if(hero==1 && k==3) {
+            int frame=RageFrame(age);
+            if(frame==3) {
+                GUI.color=Ink("FF263E");
+                Stamp(halo,centre,y,size*1.6f,size*1.6f);
+                GUI.color=RageTint(age);
+            }
+            Stamp(rageFrames[frame],centre,y,size,size,0,flip);
+            GUI.color=old;
+            return;
+        }
+        if(k==0 || k==(hero==1?2:3)) {
+            bool ultimate=k!=0;
             int pose=CombatPose(hero,ultimate,ultimate?age:u*Swing);
             bool spin=hero==1 && ultimate && age>.5f;
             float turn=Mathf.Cos((age-.5f)*20);

@@ -12,8 +12,16 @@ public partial class KnotGame
     readonly Sprite[] slideFrames=new Sprite[4];
     static int SlideFrame(float progress) => progress<.21f?0:progress<.57f?1:progress<1?2:3;
 
+    readonly Sprite[] rageFrames=new Sprite[4];
+    static Color RageTint(float time) => new Color(1,.23f+.09f*Mathf.Sin(time*15),.26f);
+    static int RageFrame(float age) => age<.12f?0:age<.24f?1:age<.35f?0:age<.46f?1:age<GameState.NoseRub?2:3;
     void LoadPoses()
     {
+        var rage=Resources.Load<Texture2D>("PandaRage");
+        int cellSize=rage.width/2;
+        for(int j=0;j<4;j++)
+            rageFrames[j]=Sprite.Create(rage,new Rect(j%2*cellSize,(1-j/2)*cellSize,cellSize,cellSize),
+                Vector2.one*.5f,cellSize,0,SpriteMeshType.FullRect);
         var sheet=Resources.Load<Texture2D>("PenguinSlide");
         int side=sheet.width/2;
         for(int j=0;j<4;j++) {
@@ -84,6 +92,10 @@ public partial class KnotGame
             skin.sprite=slideFrames[frame];
             height=2.32f;
             lift=(skin.sprite.bounds.size.y-1)*height*.5f+(frame==0?.09f:0);
+        }
+        if(hero==1 && (s.WindingUp || s.Enraged(hero) && pose<0)) {
+            skin.sprite=rageFrames[RageFrame(GameState.RageDuration+GameState.NoseRub-s.rageLeft)];
+            height=1.83f; lift=-.04f;
         }
         art.localScale=Vector3.one*height;
         art.localPosition=new Vector3(0,height*.5f-.52f+lift,0);

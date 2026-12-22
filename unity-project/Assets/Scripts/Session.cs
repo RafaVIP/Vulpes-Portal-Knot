@@ -42,12 +42,26 @@ public readonly struct HeroStats
 [Serializable]
 public class GameState
 {
+
+    public const float RageDuration=5f, NoseRub=.6f, RageCooldown=10f;
+    public float rageLeft;
+    public bool WindingUp => rageLeft>RageDuration;
+    public bool Enraged(int hero) => hero==1 && rageLeft>0 && !WindingUp;
+    public float SpeedFactor(int hero) => HeroStats.For(hero).speedFactor*(Enraged(hero)?1.5f:1);
+    public int AttackDamage(int hero,int amount) => Enraged(hero)?amount*2:amount;
+    public void TickRage(float dt)
+    {
+        rageLeft=Mathf.Max(0,rageLeft-dt);
+        if(Mathf.Abs(rageLeft-RageDuration)<.0001f) rageLeft=RageDuration;
+        if(rageLeft<.0001f) rageLeft=0;
+    }
     // Indexed by hero, independent of roster order and player slot.
     public int[] wounds=new int[3];
     public static int MaxHearts(int hero) => HeroStats.For(hero).hearts;
     public int Hearts(int hero) => MaxHearts(hero)-wounds[hero];
     public bool TakeHit(int hero,int damage=1)
     {
+        if(Enraged(hero)) return false;
         if(shield) { shield=false; return false; }
         if(Hearts(hero)<=0) return false;
         wounds[hero]=Mathf.Min(MaxHearts(hero),wounds[hero]+damage);
@@ -105,6 +119,7 @@ public class SavePoint
     {
         snapshot = state.Copy();
         snapshot.tick = 0;
+        snapshot.rageLeft=0;
         snapshot.arts=CombatArt.Empty();
         snapshot.iceLife=snapshot.portalDelay=0;
         snapshot.floorId=new int[2]; snapshot.offset=new float[2];
@@ -133,7 +148,7 @@ public class SavePoint
             if(s.wounds.Length!=3) return null;
             for(int h=0;h<3;h++) if(s.wounds[h]<0 || s.Hearts(h)<=0) return null;
             if(s.foes!=null && Array.Exists(s.foes,f=>f==null)) return null;
-            s.arts=CombatArt.Empty(); s.iceLife=s.portalDelay=0;
+            s.rageLeft=0; s.arts=CombatArt.Empty(); s.iceLife=s.portalDelay=0;
             s.floorId=new int[2]; s.offset=new float[2]; s.nextLink=s.transition=0;
             if(s.flash?.Length!=2) s.flash=new float[2];
             foreach (var pos in s.position) if (!(pos.sqrMagnitude < 40000)) return null;

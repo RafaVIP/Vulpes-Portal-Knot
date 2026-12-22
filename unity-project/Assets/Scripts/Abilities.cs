@@ -8,10 +8,15 @@ public partial class KnotGame
     {
         int hero=Hero(i);
         var direction=input.aim.sqrMagnitude>.1f ? input.aim.normalized : new Vector2(facing[i],0);
+        if(hero==1 && slot==3) {
+            s.rageLeft=GameState.NoseRub+GameState.RageDuration;
+            Tone(.64f);
+            return;
+        }
         s.flash[i]=.36f;
         Tone(.8f+.22f*slot+.08f*hero);
-        if(slot==0 || slot==3) {
-            CastArt(i,hero,slot==3,direction);
+        if(slot==0 || slot==(hero==1?2:3)) {
+            CastArt(i,hero,slot!=0,direction);
             BossHit(hero,slot);
             return;
         }
@@ -27,9 +32,6 @@ public partial class KnotGame
 
             case 5: // Slam
                 v.y=-14; s.freeze=2; s.slam=true;
-                break;
-            case 6: // Pulso
-                s.freeze=3; s.clearMist=3; s.reflect=1; s.flash[i]=1;
                 break;
 
 
@@ -49,6 +51,9 @@ public partial class KnotGame
     }
     void Effects(float dt)
     {
+        bool charging=s.WindingUp;
+        s.TickRage(dt);
+        if(charging && s.Enraged(1)) Tone(1.92f);
         s.mirror=Mathf.Max(0,s.mirror-dt);
         s.reflect=Mathf.Max(0,s.reflect-dt);
         s.clearMist=Mathf.Max(0,s.clearMist-dt);
@@ -60,7 +65,10 @@ public partial class KnotGame
         for(int i=0;i<party;i++) {
             aura[i].transform.position=bodies[i].position;
             DrawShell(i);
-            aura[i].enabled=s.flash[i]>0 && !shells[i].enabled;
+            bool rage=s.Enraged(Hero(i));
+            aura[i].enabled=rage || s.flash[i]>0 && !shells[i].enabled;
+            aura[i].color=rage?Ink("FF263E"):Ink(i==0?"FFC271":"7EECFF");
+            aura[i].transform.localScale=Vector3.one*(rage?3.7f+.3f*Mathf.Sin(s.time*16):3);
         }
         echo.enabled=s.echo>0;
         echo.transform.position=s.attached?RailPosition+Vector2.up*.7f:s.portal;

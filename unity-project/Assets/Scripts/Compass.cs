@@ -10,8 +10,8 @@ public partial class KnotGame
         "Concentra energía entre las patas y extiende los brazos para disparar un rayo de 12 m.",
         "Desenvaina una espada de bambú y corta hacia delante.",
         "Cae en picado, ralentiza enemigos y rebota al tocar el suelo.",
-        "Frena enemigos, disipa la bruma y refleja ataques cercanos.",
-        "Bebe de la jarra sin alcohol y gira golpeando a todos a tu alrededor.",
+        "Gira y golpea a todos los enemigos a tu alrededor.",
+        "5 s de furia: +50 % de velocidad, daño doble e inmunidad a golpes. Recarga de 10 s.",
         "Lanza un bloque de hielo en la dirección elegida.",
         "Dash de 3 m. Ralentiza enemigos y despeja la bruma durante 4 s.",
         "Salta hacia atrás y refleja ataques durante el rebote.",
@@ -31,8 +31,15 @@ public partial class KnotGame
             }
             return;
         }
+        if(hero==1 && k==3) {
+            var old=GUI.color;
+            GUI.color=Ink("FF554B");
+            GUI.DrawTextureWithTexCoords(r,rageFrames[3].texture,new Rect(.64f,.215f,.285f,.28f));
+            GUI.color=old;
+            return;
+        }
         if(hero==2 && k==3) { GUI.DrawTexture(r,snowMascot.texture); return; }
-        if(k==0 || k==3) {
+        if(k==0 || k==3 || hero==1 && k==2) {
             int column=hero;
             float y=k==0?.5f:0;
             GUI.DrawTextureWithTexCoords(r,spells,new Rect(column*.25f,y,.25f,.5f));
@@ -71,7 +78,11 @@ public partial class KnotGame
     {
         int hero=Hero(i);
         var p=new Vector2(i==0?WheelInset:uiWidth-WheelInset,uiHeight-WheelOffset);
-        string tint=accents[hero];
+        string tint=s.Enraged(hero)?"FF596A":accents[hero];
+        if(s.Enraged(hero)) {
+            Box(new Rect(p.x-76,p.y-119,152,28),"8C1536",.96f,14);
+            TextAt(new Rect(p.x-76,p.y-119,152,28),$"BERSERKER  {Mathf.Ceil(s.rageLeft*10)/10:0.0} s",13,Cream,true);
+        }
         Box(new Rect(p.x-63,p.y-63,126,126),InkBlue,.65f,63);
         GUI.DrawTexture(new Rect(p.x-61,p.y-61,122,122),orbit);
         Box(new Rect(p.x-36,p.y-36,72,72),tint,1,36);

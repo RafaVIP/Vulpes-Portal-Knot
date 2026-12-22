@@ -30,7 +30,7 @@ public partial class KnotGame
     static readonly string[] roles={"Zorro interdimensional","Guardiana del bambú","Viajero de escarcha"};
     static readonly string[,] names={
         {"Coletazo astral","Portales gemelos","Portal espejo","Láser dimensional"},
-        {"Espada de bambú","Slam ancla","Pulso de bambú","Torbellino floral"},
+        {"Espada de bambú","Slam ancla","Torbellino floral","Berserker"},
         {"Bloque de hielo","Estela gélida","Rebote","Muñeco de nieve"}
     };
     void InitInterface()
@@ -192,7 +192,7 @@ public partial class KnotGame
             StatLine(x,y+218,"Daño básico",stats.damage+" por golpe",stats.damage,HeroStats.For(1).damage,tint);
             StatLine(x,y+259,"Impulso de salto",jump.ToString("0.0")+" m/s",jump,tuning.jump*HeroStats.For(2).jumpFactor,tint);
             StatLine(x,y+300,"Alcance básico",stats.reach.ToString("0.00")+" m",stats.reach,HeroStats.For(2).reach,tint);
-            string trait=i==0?"Portales  ·  Un cruce por pareja":i==1?"Torbellino  ·  Ataque en área":
+            string trait=i==0?"Portales  ·  Un cruce por pareja":i==1?"Berserker  ·  5 s de furia":
                 $"Dash  ·  {HeroStats.DashSpeed:0} m/s durante {HeroStats.DashSeconds:0.0} s";
             Box(new Rect(x-5,y+343,226,27),InkBlue,.7f,12);
             TextAt(new Rect(x-5,y+343,226,27),trait,12,tint,true);
