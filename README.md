@@ -8,6 +8,12 @@ Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.13.1 · 22 de diciembre de 2026 · Movimiento de Pingüino
+
+- La marcha de Pingüino baja de 6,3 a 3,15 m/s. Estela gélida recarga en 0,5 s y conserva los 3 m en 0,2 s.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/3c49372) · 38/38 pruebas EditMode · WebGL compilado. Se verificaron la ficha y dos impulsos consecutivos en direcciones opuestas en exploración individual. No se probó la campaña completa, el dúo ni el modo en línea.
+
 ### 0.13.0 · 22 de diciembre de 2026 · Berserker de Panda
 
 - Torbellino floral sustituye a Pulso de bambú en N6. En N8, Panda se rasca la nariz durante 0,6 s y activa Berserker. Durante 5 s se vuelve roja, corre un 50 % más rápido, inflige daño doble y es inmune a golpes. Recarga de 10 s desde la activación.
