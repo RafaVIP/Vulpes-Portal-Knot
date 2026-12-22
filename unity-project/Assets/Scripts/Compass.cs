@@ -69,7 +69,7 @@ public partial class KnotGame
     void Wheel(int i)
     {
         int hero=Hero(i);
-        var p=new Vector2(i==0?104:uiWidth-104,uiHeight-107);
+        var p=new Vector2(i==0?104:uiWidth-104,uiHeight-WheelOffset);
         string tint=accents[hero];
         Box(new Rect(p.x-63,p.y-63,126,126),InkBlue,.65f,63);
         GUI.DrawTexture(new Rect(p.x-61,p.y-61,122,122),orbit);
@@ -77,8 +77,6 @@ public partial class KnotGame
         Box(new Rect(p.x-34,p.y-34,68,68),InkBlue,1,34);
         float left=hero==0?.49f:hero==1?.39f:.28f;
         GUI.DrawTextureWithTexCoords(new Rect(p.x-27,p.y-28,54,51),cast[hero].texture,new Rect(left,.55f,.46f,.45f));
-        Box(new Rect(p.x-15,p.y+18,30,16),tint,1,8);
-        TextAt(new Rect(p.x-15,p.y+18,30,16),"P"+(i+1),11,InkBlue,true);
         for(int k=0;k<4;k++) {
             Vector2 q=p+compass[k]*60;
             if(k>=Slots) { Jewel(q.x,q.y,8,"9987A9"); continue; }
@@ -96,22 +94,29 @@ public partial class KnotGame
     }
     void Radar()
     {
-        var r=new Rect(uiWidth-202,61,182,102);
-        Box(r,"AC91BB",.9f,11);
-        Box(new Rect(r.x+1,r.y+1,180,100),InkBlue,.95f,10);
-        GUI.BeginGroup(new Rect(r.x+4,r.y+4,174,94));
+        const float radius=62, scale=3.6f, inner=radius-4;
+        var center=new Vector2(uiWidth-82,121);
+        var r=new Rect(center.x-radius,center.y-radius,radius*2,radius*2);
+        Box(r,InkBlue,.58f,radius);
+        GUI.DrawTexture(r,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,
+            new Color(1,.87f,.65f,.6f),1,radius);
         Vector2 focus=transform.position;
-        Vector2 Point(Vector2 v)=>new Vector2(87,47)+Vector2.Scale(v-focus,new Vector2(4,-4));
+        Vector2 Point(Vector2 v)=>center+Vector2.Scale(v-focus,new Vector2(scale,-scale));
         void Dot(Vector2 v,string color,float size) {
             var p=Point(v);
+            if(Vector2.Distance(p,center)>inner-size) return;
             Jewel(p.x,p.y,size+2,InkBlue); Jewel(p.x,p.y,size,color);
         }
         foreach(var f in surfaces) {
             var p=Point(f.root.position);
-            float w=f.width*4;
-            if(p.x+w/2<0 || p.x-w/2>174 || p.y<0 || p.y>94) continue;
-            GUI.DrawTexture(new Rect(p.x-w/2,p.y-1,w,Mathf.Min(8,w*.36f)),f.tile.sprite.texture);
-            Box(new Rect(p.x-w/2,p.y,w,1.5f),palettes[s.levelId-1],f.solid.enabled?1:.25f);
+            // Clip each platform to the circle at its own height.
+            float dy=Mathf.Abs(p.y-center.y)+2;
+            if(dy>=inner) continue;
+            float span=Mathf.Sqrt(inner*inner-dy*dy);
+            float half=f.width*scale*.5f;
+            float from=Mathf.Max(center.x-span,p.x-half);
+            float to=Mathf.Min(center.x+span,p.x+half);
+            if(to>from) Box(new Rect(from,p.y-1,to-from,2),palettes[s.levelId-1],f.solid.enabled?.9f:.3f,1);
         }
         if(s.bonus<=0) {
             foreach(var f in s.foes) if(f.hp>0) Dot(f.pos,"FF658A",3);
@@ -120,15 +125,17 @@ public partial class KnotGame
         }
         Dot(gate.transform.position,"3BFFDF",6);
         for(int i=0;i<party;i++) {
-            var p=Point(s.position[i]);
-            float radius=6+Mathf.Sin(s.time*5);
+            var p=center+Vector2.ClampMagnitude(Point(s.position[i])-center,inner-7);
+            float pulse=6+Mathf.Sin(s.time*5);
             string c=i==0?"FFFFFF":"D197FF";
-            Box(new Rect(p.x-radius,p.y-radius,2*radius,2*radius),c,.42f,radius);
+            Box(new Rect(p.x-pulse,p.y-pulse,2*pulse,2*pulse),c,.42f,pulse);
             Box(new Rect(p.x-5,p.y-5,10,10),InkBlue,1,5);
             Box(new Rect(p.x-3.5f,p.y-3.5f,7,7),c,1,4);
         }
-        TextAt(new Rect(4,0,68,16),usingPad?"VISTA":"M   MAPA",10,Gold);
-        GUI.EndGroup();
-        if(GUI.Button(r,GUIContent.none,GUIStyle.none)) ToggleChart();
+        var e=Event.current;
+        if(e.type==EventType.MouseDown && e.button==0 && Vector2.Distance(e.mousePosition,center)<=radius) {
+            e.Use();
+            ToggleChart();
+        }
     }
 }

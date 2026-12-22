@@ -8,11 +8,26 @@ public partial class KnotGame
         if(!online) Time.timeScale=paused?0:1;
         edges[0]=edges[1]=0;
     }
+    const float WheelOffset=185;
+    static void ShieldIcon(float x,float y)
+    {
+        // Taper the base to a point and leave a bright rim around the face.
+        Jewel(x,y+2,11,"9BFFF4");
+        Box(new Rect(x-8,y-8,16,12),"9BFFF4",1,3);
+        Jewel(x,y+2,7,"26769D");
+        Box(new Rect(x-6,y-6,12,9),"26769D",1,2);
+        Box(new Rect(x-5,y-5,5,8),"56DFEA",1,2);
+    }
     void DrawHearts(int player)
     {
         int hero=Hero(player), max=GameState.MaxHearts(hero);
-        float center=player==0?104:uiWidth-104, y=uiHeight-198;
-        Box(new Rect(center-max*11-6,y-13,max*22+12,27),InkBlue,.9f,13);
+        float center=player==0?104:uiWidth-104, y=uiHeight-WheelOffset+104;
+        float half=max*11+(s.shield?11:0);
+        Box(new Rect(center-half-6,y-13,half*2+12,27),InkBlue,.9f,13);
+        if(s.shield) {
+            ShieldIcon(center+half-11,y);
+            center-=11;
+        }
         for(int j=0;j<max;j++) {
             float x=center+(j-(max-1)*.5f)*22;
             bool full=j<s.Hearts(hero);
@@ -26,20 +41,19 @@ public partial class KnotGame
     void Hud()
     {
         float mid=uiWidth*.5f;
-        Box(new Rect(18,16,259,54),InkBlue,.88f,14);
-        Jewel(47,43,28,Gold); Jewel(47,43,25,"2D1D43");
-        TextAt(new Rect(27,29,40,27),s.levelId.ToString("00"),16,Gold,true,true);
-        TextAt(new Rect(76,20,194,29),titles[s.levelId-1],18,Cream,false,true);
+        float labelX=uiWidth-108, labelY=uiHeight-35;
+        Box(new Rect(labelX-94,labelY-22,188,44),InkBlue,.78f,22);
+        TextAt(new Rect(labelX-88,labelY-20,176,23),$"{s.levelId:00}   {titles[s.levelId-1]}",14,Cream,true,true);
         int total=Count(Rules.Mask(s.levelId));
         for(int i=0;i<total;i++) {
-            Jewel(82+i*16,56,8,Gold);
-            if((s.nodes&(1<<i))==0) Jewel(82+i*16,56,5,InkBlue);
+            float x=labelX+(i-(total-1)*.5f)*15;
+            Jewel(x,labelY+10,7,Gold);
+            if((s.nodes&(1<<i))==0) Jewel(x,labelY+10,4,InkBlue);
         }
-        TextAt(new Rect(83+total*16,45,114,22),$"{Count(s.nodes)} / {total}  NODOS",10,Gold);
         if(solo) {
-            if(flight || s.shield) {
+            if(flight) {
                 Box(new Rect(mid-75,16,150,32),InkBlue,.9f,14);
-                TextAt(new Rect(mid-75,16,150,32),flight?"VUELO LIBRE":"Escudo",13,Gold,true);
+                TextAt(new Rect(mid-75,16,150,32),"VUELO LIBRE",13,Gold,true);
             }
         } else {
             float separation=Vector2.Distance(s.position[0],s.position[1]);
@@ -48,7 +62,7 @@ public partial class KnotGame
             Box(new Rect(mid-134,16,268,48),InkBlue,.9f,16);
             if(s.portalDelay>0)
                 TextAt(new Rect(mid-129,20,258,22),$"HILO {s.integrity:0}%   ·   {separation:0.0} m   ·   LIBRE {Mathf.Ceil(s.portalDelay*10)/10:0.0} s",12,color,true);
-            else TextAt(new Rect(mid-116,20,232,22),$"HILO    {s.integrity:0}%     ·     {separation:0.0} / {tuning.radius:0} m"+(s.shield?"   + Escudo":""),12,alert?color:Cream,true);
+            else TextAt(new Rect(mid-116,20,232,22),$"HILO    {s.integrity:0}%     ·     {separation:0.0} / {tuning.radius:0} m",12,alert?color:Cream,true);
             Box(new Rect(mid-115,46,230,6),"483457",1,3);
             Box(new Rect(mid-115,46,2.3f*Mathf.Clamp(s.integrity,0,100),6),color,1,3);
         }
