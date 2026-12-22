@@ -145,8 +145,46 @@ public partial class KnotGame
         }
         Guide(x,foot+155);
     }
+    bool comparing;
+    void StatLine(float x,float y,string label,string value,float amount,float maximum,string tint)
+    {
+        TextAt(new Rect(x,y,126,20),label,13,Cream);
+        TextAt(new Rect(x+128,y,94,20),value,13,tint,true);
+        float fill=Mathf.Clamp01(amount/maximum)*10;
+        for(int j=0;j<10;j++) {
+            var track=new Rect(x+22*j,y+24,19,6);
+            Box(track,"46395D",1,3);
+            float width=19*Mathf.Clamp01(fill-j);
+            if(width>0) Box(new Rect(track.x,track.y,width,6),tint,1,Mathf.Min(3,width/2));
+        }
+    }
+    void CompareHeroes()
+    {
+        float mid=uiWidth/2,top=(uiHeight-536)/2;
+        Box(new Rect(0,0,uiWidth,uiHeight),InkBlue,.91f);
+        TextAt(new Rect(mid-240,top,480,46),"Estadísticas",32,Gold,true,true);
+        TextAt(new Rect(mid-370,top+45,740,22),"Cada barra compara al personaje con el mejor valor de la fila.",13,Lilac,true);
+        for(int i=0;i<3;i++) {
+            var stats=HeroStats.For(i);
+            float cx=mid+(i-1)*286, y=top+82, x=cx-108;
+            string tint=accents[i];
+            Box(new Rect(cx-134,y,268,383),tint,.53f,22);
+            Box(new Rect(cx-133,y+1,266,381),"1D1634",1,21);
+            GUI.DrawTexture(new Rect(cx-43,y+7,86,86),cast[i].texture,ScaleMode.ScaleToFit);
+            TextAt(new Rect(cx-123,y+91,246,29),heroes[i],23,tint,true,true);
+            TextAt(new Rect(cx-124,y+119,248,21),roles[i],12,Lilac,true);
+            float speed=tuning.speed*stats.speedFactor, jump=tuning.jump*stats.jumpFactor;
+            StatLine(x,y+150,"Salud",stats.hearts+" corazones",stats.hearts,HeroStats.For(1).hearts,tint);
+            StatLine(x,y+194,"Velocidad",speed.ToString("0.0")+" m/s",speed,tuning.speed*HeroStats.For(0).speedFactor,tint);
+            StatLine(x,y+238,"Daño básico",stats.damage+" por golpe",stats.damage,HeroStats.For(1).damage,tint);
+            StatLine(x,y+282,"Impulso de salto",jump.ToString("0.0")+" m/s",jump,tuning.jump*HeroStats.For(2).jumpFactor,tint);
+            StatLine(x,y+326,"Alcance básico",stats.reach.ToString("0.00")+" m",stats.reach,HeroStats.For(2).reach,tint);
+        }
+        if(Button(new Rect(mid-94,top+484,188,39),"Volver",true)) comparing=false;
+    }
     void Menu()
     {
+        if(comparing) { CompareHeroes(); return; }
         GUI.DrawTexture(new Rect(0,0,uiWidth*.75f,uiHeight),veil);
         Gallery();
         float x=uiWidth*.077f, y=uiHeight*.5f-219, w=302;
@@ -190,6 +228,7 @@ public partial class KnotGame
             TextAt(new Rect(x,y+92,w,35),info.Length>0?info:"Explora en solitario desde Explorar mapas",12,Gold,true);
         }
         AudioButton(20,uiHeight-45);
+        if(!waiting && Button(new Rect(140,uiHeight-45,143,30),"Estadísticas")) comparing=true;
     }
     void AudioButton(float x,float y)
     {

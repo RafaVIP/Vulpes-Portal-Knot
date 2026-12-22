@@ -105,7 +105,7 @@ public partial class KnotGame
     }
     const string roomChars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     int codeDigit;
-    int MenuId=>playing?(chart?1:paused||lost?2:0):choosing?3:controls?4:waiting?5:multiplayer?6:practice?7:8;
+    int MenuId=>comparing?9:playing?(chart?1:paused||lost?2:0):choosing?3:controls?4:waiting?5:multiplayer?6:practice?7:8;
     bool Focused(Rect r)=>usingPad && focus<choices.Count && choices[focus]==r;
     bool Accept(Rect r)
     {
@@ -146,6 +146,7 @@ public partial class KnotGame
             }
             return;
         }
+        if(comparing) { submit=pad.Tap(South); return; }
         if(!playing && !waiting) {
             if(pad.Tap(South) && PointedSkill()>=0) {
                 Preview(PointedSkill());
@@ -184,7 +185,7 @@ public partial class KnotGame
         var r=choices[focus];
         GUI.DrawTexture(new Rect(r.x-3,r.y-3,r.width+6,r.height+6),Texture2D.whiteTexture,
             ScaleMode.StretchToFill,true,0,Ink("71FFFF"),2,10);
-        if(!playing) TextAt(new Rect(uiWidth*.5f-210,uiHeight-27,420,22),
+        if(!playing && !comparing) TextAt(new Rect(uiWidth*.5f-210,uiHeight-27,420,22),
             practice && !choosing?"LB / RB   Nivel     ·     X / Y   Personaje":multiplayer?"X / Y   Letra "+roomChars[codeDigit]+"    RT   Añadir    LT   Borrar":PickingPair?"LB / RB   Jugador     ·     X / Y   Personaje":"A   Aceptar     ·     B   Volver",12,Cream,true);
     }
 }

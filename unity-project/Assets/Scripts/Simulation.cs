@@ -18,6 +18,7 @@ public partial class KnotGame
         int crouching=0;
         for(int i=0;i<party;i++) {
             var rb=bodies[i];
+            var stats=HeroStats.For(Hero(i));
             Vector2 pos=s.position[i]=rb.position;
             TryRead(i+1,s.tick,out var f);
             if(Hero(i)==0) {
@@ -36,12 +37,12 @@ public partial class KnotGame
             jump[i]=(f.pressed&16)!=0?tuning.buffer:jump[i]-dt;
             if(Mathf.Abs(f.move.x)>.1f) facing[i]=Mathf.Sign(f.move.x);
             if((dash[i]-=dt)<=0) {
-                float desired=f.move.x*tuning.speed;
+                float desired=f.move.x*tuning.speed*stats.speedFactor;
                 v.x=s.levelId==5 && grounded?Mathf.MoveTowards(v.x,desired,(Mathf.Abs(desired)<.1f?4:16)*dt):desired;
             }
             Terrain(i,ref v,pos,ground,f,dt);
             if(grace[i]>0 && jump[i]>0 && v.y<=.2f) {
-                Tone(1.2f); v.y=tuning.jump; grace[i]=jump[i]=0;
+                Tone(1.2f); v.y=tuning.jump*stats.jumpFactor; grace[i]=jump[i]=0;
 
             }
             if(!solo && (f.pressed&32)!=0 && (s.phase==3 || s.phase==5 || (s.phase==0 && Together(0) && s.bonus<=0))) {

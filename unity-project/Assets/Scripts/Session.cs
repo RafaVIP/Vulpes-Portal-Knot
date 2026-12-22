@@ -15,12 +15,33 @@ public struct InputFrame
     public Vector2 move, aim;
 }
 
+public readonly struct HeroStats
+{
+    public readonly int hearts, damage;
+    public readonly float speedFactor, jumpFactor, reach;
+    public const float IceSpeed=13f, IceLifetime=.94f;
+    HeroStats(int hearts,int damage,float speedFactor,float jumpFactor,float reach)
+    {
+        this.hearts=hearts;
+        this.damage=damage;
+        this.speedFactor=speedFactor;
+        this.jumpFactor=jumpFactor;
+        this.reach=reach;
+    }
+    public static HeroStats For(int hero) => hero switch {
+        0 => new HeroStats(3,1,1.2f,1.05f,2.05f),
+        1 => new HeroStats(5,2,1f,1f,2.45f),
+        2 => new HeroStats(3,1,1.1f,1.1f,IceSpeed*IceLifetime),
+        _ => throw new ArgumentOutOfRangeException(nameof(hero))
+    };
+}
+
 [Serializable]
 public class GameState
 {
     // Indexed by hero, independent of roster order and player slot.
     public int[] wounds=new int[3];
-    public static int MaxHearts(int hero) => hero==1?5:3;
+    public static int MaxHearts(int hero) => HeroStats.For(hero).hearts;
     public int Hearts(int hero) => MaxHearts(hero)-wounds[hero];
     public bool TakeHit(int hero)
     {

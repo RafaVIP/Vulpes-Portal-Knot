@@ -96,6 +96,18 @@ public class RulesTests
         Assert.AreEqual(0,KnotGame.ContactPush(Vector2.up));
     }
 
+    [TestCase(0,3,7.2f,1,10.5f,2.05f)]
+    [TestCase(1,5,6f,2,10f,2.45f)]
+    [TestCase(2,3,6.6f,1,11f,12.22f)]
+    public void HeroProfile(int hero,int hearts,float speed,int damage,float jump,float reach) {
+        var stats=HeroStats.For(hero);
+        Assert.AreEqual(hearts,GameState.MaxHearts(hero));
+        Assert.AreEqual(speed,6*stats.speedFactor,.001f);
+        Assert.AreEqual(damage,stats.damage);
+        Assert.AreEqual(jump,10*stats.jumpFactor,.001f);
+        Assert.AreEqual(reach,stats.reach,.001f);
+    }
+
     [Test] public void PlayerAssignments() {
         for(int a=0;a<3;a++) for(int b=0;b<3;b++) {
             if(a==b) continue;

@@ -73,7 +73,8 @@ public partial class KnotGame : MonoBehaviour
         var pad=Controller;
         if(Keyboard.current?.escapeKey.wasPressedThisFrame==true || pad.Tap(StartKey) && playing ||
             pad.Tap(East) && (paused || !playing)) {
-            if(chart) ToggleChart();
+            if(comparing) comparing=false;
+            else if(chart) ToggleChart();
             else if(playing && !lost) TogglePause();
             else if(choosing) choosing=false;
             else if(!playing && !waiting) controls=practice=multiplayer=false;

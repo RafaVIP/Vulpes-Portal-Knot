@@ -103,7 +103,7 @@ public partial class KnotGame
             if(h==2) {
                 if(!a.special && age<.19f && age+dt>=.19f) {
                     s.icePos=bodies[a.owner].position+Vector2.up*.24f;
-                    s.iceDir=a.dir; s.iceLife=.94f; Tone(1.58f);
+                    s.iceDir=a.dir; s.iceLife=HeroStats.IceLifetime; Tone(1.58f);
                 }
                 continue;
             }
@@ -119,21 +119,21 @@ public partial class KnotGame
                 if(f.hp<=0 || (a.hit&(1<<j))!=0) continue;
                 var delta=f.pos-a.origin;
                 bool hit=beam?SegmentDistance(f.pos,a.origin,a.origin+a.dir*(12*BeamGrowth(age)))<.84f:
-                    spin?delta.magnitude<2.38f:h==0?delta.magnitude<2.05f:
-                    delta.magnitude<2.45f && Vector2.Dot(a.dir,delta)>-.12f;
+                    spin?delta.magnitude<2.38f:delta.magnitude<HeroStats.For(h).reach &&
+                    (h==0 || Vector2.Dot(a.dir,delta)>-.12f);
                 if(!hit) continue;
                 a.hit|=1<<j;
-                Wound(f,a.special?2:1);
+                Wound(f,a.special?2:HeroStats.For(h).damage);
             }
         }
         if(s.iceLife<=0 || Blizzard) return;
         var old=s.icePos;
-        s.icePos+=s.iceDir*(13*dt);
+        s.icePos+=s.iceDir*(HeroStats.IceSpeed*Mathf.Min(dt,s.iceLife));
         s.iceLife-=dt;
         for(int j=0;j<pack.Length;j++) {
             var f=s.foes[j];
             if(f.hp<=0 || SegmentDistance(f.pos,old,s.icePos)>.83f) continue;
-            Wound(f,1); s.iceLife=0; Tone(.76f); break;
+            Wound(f,HeroStats.For(2).damage); s.iceLife=0; Tone(.76f); break;
         }
     }
     static int CombatPose(int h,bool special,float age)
