@@ -83,7 +83,13 @@ public partial class KnotGame
         if(s.phase==0 && s.bonus<=0 && Full && !flight && Vector2.Distance(s.position[0],new Vector2(exit,finishHeight))<4)
             return solo?"Entra en el santuario para terminar":"Entrad juntos al santuario";
         string hint=Hint();
-        if(!usingPad) return hint;
+        if(!usingPad) {
+            string Skill(int hero,int slot)=>KeyLabel((solo || online || Hero(0)==hero?0:PlayerStride)+slot,true);
+            return hint.Replace("Intro / G",KeyLabel(5)+" / "+KeyLabel(PlayerStride+5))
+                .Replace("Vulpes 1","Vulpes "+Skill(0,0)).Replace("Panda 2","Panda "+Skill(1,1))
+                .Replace("Pingüino 2","Pingüino "+Skill(2,1)).Replace("Espejo 3","Espejo "+Skill(0,2))
+                .Replace("V   ",KeyLabel(FlyKey)+"   ").Replace("Tab   ",KeyLabel(ChangeHero)+"   ");
+        }
         return hint.Replace("Intro / G","LB").Replace("Vulpes 1","Vulpes "+XboxButton(solo || online || Hero(0)==0?0:1,0))
             .Replace("Panda 2","Panda "+XboxButton(solo || online || Hero(0)==1?0:1,1)).Replace("Pingüino 2","Pingüino "+XboxButton(solo || online || Hero(0)==2?0:1,1))
             .Replace("Espejo 3","Espejo "+XboxButton(solo || online || Hero(0)==0?0:1,2)).Replace("V   ","LT   ")

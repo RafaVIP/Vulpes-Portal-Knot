@@ -12,12 +12,9 @@ public partial class KnotGame : MonoBehaviour
     readonly int[] edges = new int[2];
     readonly int[] down = new int[2];
     readonly Vector2[] move = new Vector2[2];
-    readonly Key[][] keys = {
-        new[]{Key.Digit1,Key.Digit2,Key.Digit3,Key.Digit4,Key.Space,Key.Enter},
-        new[]{Key.H,Key.J,Key.K,Key.L,Key.F,Key.G}
-    };
     void Awake()
     {
+        LoadBindings();
         for(int i=0;i<2;i++) useA[i]=PlayerPrefs.GetInt("xbox.jumpA."+i,1)!=0;
         swapPads=PlayerPrefs.GetInt("xbox.swap",0)!=0;
         DontDestroyOnLoad(gameObject);
@@ -68,6 +65,7 @@ public partial class KnotGame : MonoBehaviour
     bool suppressPortalClick;
     void Update()
     {
+        if(controls && capture>=0) { CaptureBinding(); return; }
         DetectDevice();
         // A click that travels through the map belongs to the UI until release.
         if(Mouse.current==null || !Mouse.current.leftButton.isPressed) suppressPortalClick=false;
@@ -93,21 +91,14 @@ public partial class KnotGame : MonoBehaviour
             down[0]=down[1]=127; return;
         }
         if(s.transition!=0) { move[0]=move[1]=Vector2.zero; edges[0]=edges[1]=0; return; }
-        if(!lost && (!paused || chart) && (Keyboard.current?.mKey.wasPressedThisFrame==true || pad.Tap(Select))) ToggleChart();
+        if(!lost && (!paused || chart) && (Tapped(MapKey) || pad.Tap(Select))) ToggleChart();
         if(solo && !paused) SoloControls();
         if(online && !saving && !lost && Time.unscaledTime-lastPacket>2) NetworkError("Sin conexión");
         for(int i=0;i<party;i++) {
-            var k=Keyboard.current;
             int mask=0;
-            Vector2 axis=default;
-            if(k!=null) {
-                for(int j=0;j<6;j++) if(k[keys[i][j]].isPressed) mask|=1<<j;
-                axis=i==0 ? new Vector2(k.rightArrowKey.ReadValue()-k.leftArrowKey.ReadValue(), k.upArrowKey.ReadValue()-k.downArrowKey.ReadValue())
-                    : new Vector2(k.dKey.ReadValue()-k.aKey.ReadValue(),k.wKey.ReadValue()-k.sKey.ReadValue());
-            }
-            if(solo && k!=null) {
-                axis+=new Vector2(k.dKey.ReadValue()-k.aKey.ReadValue(),k.wKey.ReadValue()-k.sKey.ReadValue());
-            }
+            for(int j=0;j<6;j++) if(Held(i*PlayerStride+j)) mask|=1<<j;
+            Vector2 axis=WalkKeys(i);
+            if(solo) axis+=WalkKeys(1);
             var p=pads[PadIndex(i)];
             if(p.stick.sqrMagnitude>tuning.deadZone*tuning.deadZone) axis=p.stick;
             int player=online && !host?1:i;
@@ -118,10 +109,9 @@ public partial class KnotGame : MonoBehaviour
             if((fox || Hero(player)==2) && mouseAim && !usingPad && p.look==Vector2.zero && Mouse.current!=null && (!online || i==0)) {
                 var pointer=Mouse.current.position.ReadValue();
                 aim=(Vector2)view.ScreenToWorldPoint(pointer)-bodies[player].position;
-                if(fox && !suppressPortalClick && Mouse.current.leftButton.isPressed && !(pointer.y>Screen.height*.72f && pointer.x>Screen.width*.78f) && !paused) mask|=64;
             }
             aimInput[i]=aim.sqrMagnitude>.04f?aim.normalized:Vector2.zero;
-            if(fox && k!=null && k[i==0?Key.Q:Key.T].isPressed) mask|=64;
+            if(fox && (Held(i*PlayerStride+PortalKey) || (!online || i==0) && Held(PortalAlt))) mask|=64;
             if(paused) { move[i]=Vector2.zero; edges[i]=0; down[i]=mask; continue; }
             move[i]=Vector2.ClampMagnitude(axis,1);
             edges[i]|=mask & ~down[i]; down[i]=mask;

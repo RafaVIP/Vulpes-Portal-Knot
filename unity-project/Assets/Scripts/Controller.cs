@@ -100,7 +100,7 @@ public partial class KnotGame
         }
         if(!Controller.connected || Keyboard.current?.anyKey.wasPressedThisFrame==true) usingPad=false;
         var mouse=Mouse.current;
-        if(mouse!=null && (mouse.delta.ReadValue().sqrMagnitude>2 || mouse.leftButton.wasPressedThisFrame)) {
+        if(mouse!=null && (mouse.delta.ReadValue().sqrMagnitude>2 || mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame || mouse.middleButton.wasPressedThisFrame)) {
             usingPad=false; mouseAim=true;
         }
         if(controls && (wasPad!=usingPad || Keyboard.current?.anyKey.wasPressedThisFrame==true)) showXbox=usingPad;

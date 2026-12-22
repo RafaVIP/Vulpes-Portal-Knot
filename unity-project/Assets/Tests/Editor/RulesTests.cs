@@ -23,6 +23,20 @@ public class RulesTests
     }
 
     [Test]
+    public void DesktopBindingsSwapMouseAndKeyboardWithoutDuplicates() {
+        var map=KnotGame.DefaultBindings();
+        int original=map[0];
+        Assert.AreEqual(23,KnotGame.AssignBinding(map,0,-1));
+        Assert.AreEqual(original,map[23]);
+        Assert.AreEqual(-1,map[0]);
+        Assert.AreEqual(0,KnotGame.AssignBinding(map,11,-1));
+        Assert.AreEqual(-1,map[11]);
+        Assert.AreEqual(-1,KnotGame.AssignBinding(map,4,-2));
+        CollectionAssert.AllItemsAreUnique(map);
+        Assert.AreEqual(original,KnotGame.DefaultBindings()[0]);
+    }
+
+    [Test]
     public void BottleChecksRangeOnceAtImpact() {
         var enemy=new Foe{hp=3,pos=Vector2.right};
         var state=new GameState{foes=new[]{enemy}};

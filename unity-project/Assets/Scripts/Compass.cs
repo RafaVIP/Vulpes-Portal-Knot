@@ -115,7 +115,12 @@ public partial class KnotGame
             Box(badge,tint,1,10);
             if(!sigils) sigils=Resources.Load<Texture2D>("Sigils");
             if(pads[PadIndex(i)].connected && (!online || i==(host?0:1))) TextAt(badge,XboxButton(online?0:i,k),11,InkBlue,true);
-            else TextAt(badge,(i==0?"1234":"HJKL")[k].ToString(),12,InkBlue,true);
+            else {
+                string label=KeyLabel((online?0:i)*PlayerStride+k,true);
+                if(label.Length>2) badge=new Rect(q.x+2,q.y+8,32,20);
+                Box(badge,tint,1,10);
+                TextAt(badge,label,label.Length>2?9:12,InkBlue,true);
+            }
         }
     }
     void Radar()

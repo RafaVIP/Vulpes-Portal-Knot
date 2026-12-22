@@ -10,15 +10,14 @@ public partial class KnotGame
     int Slots => FreeExplore?4:Rules.Slots(s.levelId);
     void SoloControls()
     {
-        var kb=Keyboard.current;
         var pad=pads[PadIndex(0)];
-        if(kb?.tabKey.wasPressedThisFrame==true || pad.Tap(L1)) {
+        if(Tapped(ChangeHero) || pad.Tap(L1)) {
             SelectHero((portrait+1)%3);
             dash[0]=0;
             if(FreeExplore) System.Array.Clear(s.cooldown,0,4);
         }
         if(!FreeExplore) return;
-        if(kb?.vKey.wasPressedThisFrame==true || pad.Tap(L2)) {
+        if(Tapped(FlyKey) || pad.Tap(L2)) {
             flight=!flight;
             bodies[0].bodyType=flight?RigidbodyType2D.Kinematic:RigidbodyType2D.Dynamic;
             bodies[0].linearVelocity=Vector2.zero;

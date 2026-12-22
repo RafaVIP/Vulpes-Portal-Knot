@@ -65,9 +65,15 @@ public partial class KnotGame
         Box(new Rect(x,y,900,508),"19152F",.98f,22);
         TextAt(new Rect(x+28,y+10,400,46),singleMode?"Controles · Solitario":"Controles · Dúo",25,Gold,false,true);
         Box(new Rect(x+26,y+64,848,1),Lilac,.25f);
-        if(Button(new Rect(x+734,y+14,138,36),"Volver",true)) { controls=false; return; }
-        if(Button(new Rect(x+420,y+14,145,36),"Teclado",!showXbox)) showXbox=false;
+        if(capture>=0) {
+            TextAt(new Rect(x,y+180,900,44),"Pulsa una tecla o un botón del ratón",23,Gold,true,true);
+            TextAt(new Rect(x,y+228,900,38),"Esc para cancelar",16,Cream,true);
+            return;
+        }
+        if(Button(new Rect(x+734,y+14,138,36),"Volver",true)) { bindingNote=""; controls=false; return; }
+        if(Button(new Rect(x+391,y+14,174,36),"Teclado y ratón",!showXbox)) showXbox=false;
         if(Button(new Rect(x+575,y+14,145,36),"Mando",showXbox)) showXbox=true;
+        if(!showXbox) { EditBindings(x,y); return; }
         DrawBindings(x,y);
         if(Button(new Rect(x+28,y+400,286,39),"Reaparecer en arcos desde N3   "+(arches?"Sí":"No"))) arches=!arches;
         if(showXbox) {
@@ -83,31 +89,26 @@ public partial class KnotGame
                 PlayerPrefs.SetInt("xbox.swap",swapPads?1:0);
                 PlayerPrefs.Save();
             }
-        } else TextAt(new Rect(x+332,y+400,540,39),"Selecciona Mando para configurar el salto y los botones.",14,Cream,true);
+        }
         TextAt(new Rect(x,y+455,900,30),"Habilidades 1 a 4   ·   Se desbloquean en los niveles 1, 3, 6 y 8",13,Lilac,true);
     }
     void KeyArt(float x,float y)
     {
         Box(new Rect(x-10,y-12,490,207),"292142",1,16);
-        string[] rows={"Esc 1 2 3 4 5 6 7 8 9 0 - +","Tab Q W E R T Y U I O P","May A S D F G H J K L Intro","Shift Z X C V B N M , . ↑","Ctrl Alt Espacio ← ↓ →"};
+        string[] rows={"Esc 1 2 3 4 5 6 7 8 9 0 - +","Tab Q W E R T Y U I O P","May A S D F G H J K L Intro","Shift Z X C V B N M , . Ar","Ctrl Alt Espacio Iz Ab De"};
         for(int j=0;j<rows.Length;j++) {
             float a=x;
             foreach(string k in rows[j].Split(' ')) {
                 float w=k switch {"Esc"=>46,"Tab"=>56,"May"=>65,"Intro"=>80,"Shift"=>82,"Espacio"=>215,"Ctrl" or "Alt"=>50,_=>30};
-                if(k=="↑" || k=="←") a=x+(k=="↑"?401:366);
-                string c=k switch {
-                    "Esc" or "M"=>Gold,
-                    "Tab" when GuideSolo=>Mint, "V" when FreeExplore=>Mint,
-                    "Intro" when !GuideSolo=>Mint,
-                    "Q" when GuideSlots>=2 && GuideHero(online && !host?1:0)==0=>Mint,
-                    "T" when GuideSlots>=2 && !GuideSolo && !online && GuideHero(1)==0=>Rose,
-                    "A" or "W" or "S" or "D" when GuideSolo=>Mint,
-                    "F" or "G" or "A" or "W" or "S" or "D" when !GuideSolo && !online=>Rose,
-                    "Espacio" or "←" or "↑" or "↓" or "→"=>Mint,
-                    _=>"40385B"
-                };
-                if(k.Length==1 && "1234".Contains(k) && "1234".IndexOf(k)<GuideSlots) c=Mint;
-                if(!GuideSolo && !online && k.Length==1 && "HJKL".Contains(k) && "HJKL".IndexOf(k)<GuideSlots) c=Rose;
+                if(k=="Ar" || k=="Iz") a=x+(k=="Ar"?401:366);
+                string c=k=="Esc" || k==KeyLabel(MapKey)?Gold:"40385B";
+                for(int n=0;n<bindings.Length;n++) {
+                    if(KeyLabel(n)!=k && KeyLabel(n,true)!=k || n==MapKey) continue;
+                    if(n>=PlayerStride && n<MapKey && (online || GuideSolo && (n<17 || n>20))) continue;
+                    if(n<22 && n%PlayerStride<4 && n%PlayerStride>=GuideSlots) continue;
+                    if(n==FlyKey && !FreeExplore || n==ChangeHero && !GuideSolo) continue;
+                    c=n>=PlayerStride && n<MapKey && !GuideSolo?Rose:Mint;
+                }
                 Cap(a,y+j*38,w,k,c);
                 a+=w+5;
             }
@@ -145,9 +146,8 @@ public partial class KnotGame
     {
         bool duo=!GuideSolo && !online;
         int local=online && !host?1:0;
-        string Bind(int i,int k)=>GuidePad?XboxButton(i,k):i==0?
-            (k<4?(k+1).ToString():k==4?"Espacio":"Intro"):
-            (k<4?"HJKL"[k].ToString():k==4?"F":"G");
+        string Bind(int i,int k)=>GuidePad?XboxButton(i,k):KeyLabel(i*PlayerStride+k);
+        string Movement(int i)=>GuidePad?"LS / cruz":KeyLabel(i*PlayerStride+6,true)+" "+KeyLabel(i*PlayerStride+7,true)+" "+KeyLabel(i*PlayerStride+8,true)+" "+KeyLabel(i*PlayerStride+9,true);
         void Row(string label,string one,string two="") {
             TextAt(new Rect(x,y,150,25),label,13,Cream);
             TextAt(new Rect(x+149,y,duo?92:184,25),one,13,Mint,true);
@@ -155,14 +155,14 @@ public partial class KnotGame
             y+=25;
         }
         Row("ACCIÓN","P"+(local+1)+" · "+heroes[GuideHero(local)],duo?"P2 · "+heroes[GuideHero(1)]:"");
-        Row("Mover",GuidePad?"LS / cruz":GuideSolo?"Flechas / WASD":"Flechas",GuidePad?"LS / cruz":"WASD");
+        Row("Mover",Movement(0)+(GuideSolo&&!GuidePad?" / "+Movement(1):""),Movement(1));
         Row("Saltar",Bind(0,4),Bind(1,4));
-        Row(GuideSolo?"Cambiar héroe":"Altar",GuideSolo&&!GuidePad?"Tab":Bind(0,5),Bind(1,5));
+        Row(GuideSolo?"Cambiar héroe":"Altar",GuideSolo&&!GuidePad?KeyLabel(ChangeHero):Bind(0,5),Bind(1,5));
         Row("Apuntar",GuidePad?"RS":"Ratón",GuidePad?"RS":"Ratón");
         if(GuideHero(local)==0 || duo && GuideHero(1)==0)
-            Row(GuideSlots<2?"Portal · N3":"Portal",GuideHero(local)!=0?"—":GuidePad?"RT":"Q / clic",duo && GuideHero(1)==0?(GuidePad?"RT":"T / clic"):"—");
-        if(FreeExplore) Row("Vuelo",GuidePad?"LT":"V");
-        Row("Mapa / pausa",GuidePad?"Vista / Menú":"M / Esc",GuidePad?"Vista / Menú":"M / Esc");
+            Row(GuideSlots<2?"Portal · N3":"Portal",GuideHero(local)!=0?"—":GuidePad?"RT":KeyLabel(PortalKey,true)+" / "+KeyLabel(PortalAlt,true),duo && GuideHero(1)==0?(GuidePad?"RT":KeyLabel(PlayerStride+PortalKey,true)+" / "+KeyLabel(PortalAlt,true)):"—");
+        if(FreeExplore) Row("Vuelo",GuidePad?"LT":KeyLabel(FlyKey));
+        Row("Mapa / pausa",GuidePad?"Vista / Menú":KeyLabel(MapKey,true)+" / Esc",GuidePad?"Vista / Menú":KeyLabel(MapKey,true)+" / Esc");
         y+=6;
         for(int k=0;k<4;k++) {
             string label=duo?(k==0?"Ataque básico":k==3?"Especial":"Habilidad "+(k+1)):names[GuideHero(local),k];
