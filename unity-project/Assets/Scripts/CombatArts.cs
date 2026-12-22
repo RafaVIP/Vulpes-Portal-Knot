@@ -20,7 +20,7 @@ public partial class KnotGame
     SpriteRenderer flare;
     readonly Sprite[] lightRays=new Sprite[4];
     Texture2D spells,frost;
-    static readonly float[] specialTime={1.05f,2.12f,1f};
+    static readonly float[] specialTime={BeamDuration,2.12f,1f};
     const float Swing=.46f;
     bool Blizzard=>s.arts[2].special && s.arts[2].left>0;
     void InitCombatArt()
@@ -30,6 +30,7 @@ public partial class KnotGame
             for(int j=0;j<4;j++) strikes[h,j]=Sprite.Create(t,new Rect(j%2*256,(1-j/2)*256,256,256),
                 new Vector2(.5f,0),256,0,SpriteMeshType.FullRect);
         }
+        LoadBeam();
         spells=Resources.Load<Texture2D>("Spells");
         for(int frame=0;frame<4;frame++) {
             lightRays[frame]=Paint(512,64,(x,y)=>{
@@ -38,8 +39,8 @@ public partial class KnotGame
                 float strand=Mathf.Abs(d-14-3*pulse);
                 if(d<4+pulse) return Color.white;
                 if(d<6+pulse) return new Color(.42f,1,1);
-                if(strand<1.1f) return new Color(1,.78f,1,.87f);
-                return new Color(.71f,.17f,1,Mathf.Pow(Mathf.Clamp01((31-d)/25),1.7f));
+                if(strand<1.1f) return new Color(.67f,.96f,1,.95f);
+                return new Color(.08f,.55f,1,Mathf.Pow(Mathf.Clamp01((31-d)/25),1.7f));
             });
         }
         crescent=Paint(160,160,(x,y)=>{
@@ -64,7 +65,8 @@ public partial class KnotGame
             slash[h]=Shape("Barrido",default,1,1,h==0?"DF8DFF":"C8FF7D",8);
             slash[h].sprite=crescent;
         }
-        aperture=Shape("Umbral solar",default,1.55f,2.25f,"FFBE77",6);
+        MakeBeam();
+        aperture=Shape("Umbral solar",default,1.55f,2.25f,"74F2FF",7);
         aperture.sprite=arch; Vortex(aperture);
         laser=Shape("Láser dimensional",default,1,1,"FFFFFF",8);
         flare=Shape("Fulgor solar",default,1,1,"FFDDFA",9);
@@ -106,15 +108,17 @@ public partial class KnotGame
                 continue;
             }
             bool beam=h==0 && a.special,spin=h==1 && a.special;
-            if(age<(spin?.5f:beam?.18f:.085f)) continue;
+            if(beam && Hero(a.owner)!=0) { a.left=0; continue; }
+            if(age<(spin?.5f:beam?Release:.085f)) continue;
             if(beam) {
-                if(age<.18f+dt) Tone(1.92f);
+                a.origin=HandWorld(bodies[a.owner].position,age,a.dir.x<0?-1:1);
+                if(age<Release+dt) Tone(1.92f);
             } else a.origin=bodies[a.owner].position+Vector2.up*.2f;
             for(int j=0;j<pack.Length;j++) {
                 var f=s.foes[j];
                 if(f.hp<=0 || (a.hit&(1<<j))!=0) continue;
                 var delta=f.pos-a.origin;
-                bool hit=beam?SegmentDistance(f.pos,a.origin+a.dir*.65f,a.origin+a.dir*12)<.84f:
+                bool hit=beam?SegmentDistance(f.pos,a.origin,a.origin+a.dir*(12*BeamGrowth(age)))<.84f:
                     spin?delta.magnitude<2.38f:h==0?delta.magnitude<2.05f:
                     delta.magnitude<2.45f && Vector2.Dot(a.dir,delta)>-.12f;
                 if(!hit) continue;
@@ -140,7 +144,8 @@ public partial class KnotGame
     }
     void DrawCombatArt()
     {
-        flare.enabled=aperture.enabled=laser.enabled=snowman.enabled=slash[0].enabled=slash[1].enabled=false;
+        foreach(var spark in sparks) spark.enabled=false;
+        core.enabled=flare.enabled=aperture.enabled=laser.enabled=snowman.enabled=slash[0].enabled=slash[1].enabled=false;
         iceBlock.enabled=s.iceLife>0;
         iceBlock.transform.position=s.icePos;
         iceBlock.transform.rotation=Quaternion.Euler(0,0,s.iceLife*360);
@@ -151,17 +156,8 @@ public partial class KnotGame
             bool beam=h==0 && a.special,spin=h==1 && a.special;
             float angle=Mathf.Atan2(a.dir.y,a.dir.x)*Mathf.Rad2Deg;
             if(beam) {
-                aperture.enabled=true;
-                aperture.transform.position=a.origin+a.dir;
-                aperture.transform.rotation=Quaternion.Euler(0,0,angle);
-                laser.enabled=age>=.18f;
-                laser.sprite=lightRays[(int)(s.time*36)%4];
-                flare.enabled=true;
-                flare.transform.position=aperture.transform.position;
-                flare.transform.localScale=Vector3.one*(laser.enabled?2.2f+.4f*Mathf.Sin(52*s.time):age*9);
-                laser.transform.position=a.origin+a.dir*6.5f;
-                laser.transform.rotation=aperture.transform.rotation;
-                laser.transform.localScale=new Vector3(11f/8,1.22f+.17f*Mathf.Sin(s.time*64),1);
+                if(Hero(a.owner)==0) DrawBeam(a,age);
+                continue;
             }
             if(Blizzard && h==2) {
                 float u=Mathf.Clamp01(age/.28f);

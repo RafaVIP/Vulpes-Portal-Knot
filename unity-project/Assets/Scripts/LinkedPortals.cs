@@ -102,7 +102,7 @@ public partial class KnotGame
             if(mouths[j].enabled) mouths[j].transform.position=Mouth(j);
         }
         int fox=Hero(0)==0?0:party==2 && Hero(1)==0?1:-1;
-        pointer.enabled=fox>=0 && s.phase==0 && s.transition==0;
+        pointer.enabled=fox>=0 && !(s.arts[0].special && s.arts[0].left>0) && s.phase==0 && s.transition==0;
         reticle.enabled=false;
         if(pointer.enabled) {
             Vector2 p=bodies[fox].position;

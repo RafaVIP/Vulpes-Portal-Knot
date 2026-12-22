@@ -7,7 +7,7 @@ public partial class KnotGame
         "Gira y golpea con la cola a todos los enemigos cercanos.",
         "Impúlsate en la dirección elegida. Repetirlo en menos de 2 s desgasta el hilo.",
         "Devuelve proyectiles y protege a la pareja durante 1,4 s.",
-        "Abre un portal frontal y lanza un láser que atraviesa enemigos.",
+        "Concentra energía entre las patas y extiende los brazos para disparar un rayo de 12 m.",
         "Desenvaina una espada de bambú y corta hacia delante.",
         "Cae en picado, ralentiza enemigos y rebota al tocar el suelo.",
         "Frena enemigos, disipa la bruma y refleja ataques cercanos.",

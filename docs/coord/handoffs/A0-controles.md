@@ -25,7 +25,7 @@ La primera ranura se activa con círculo, 1 o H. La cuarta se activa con cruz, 4
 
 | Personaje | Primera habilidad | Cuarta habilidad |
 |---|---|---|
-| Vulpes | Coletazo astral alrededor del zorro | Láser de 12 m que sale de un portal y atraviesa enemigos |
+| Vulpes | Coletazo astral alrededor del zorro | Carga de 0,76 s entre las palmas, seguida de un rayo de 12 m que atraviesa enemigos |
 | Panda | Tajo frontal con una espada de bambú | Bebe de una jarra sin alcohol antes de girar y golpear a los enemigos cercanos |
 | Pingüino | Lanza un bloque de hielo al primer enemigo en su trayectoria | Lanza un muñeco de nieve que congela los peligros, enemigos y mecanismos durante un segundo sin detener a los jugadores |
 

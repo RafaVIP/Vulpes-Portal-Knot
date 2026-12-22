@@ -63,16 +63,7 @@ public partial class KnotGame
             float turn=Mathf.Cos((age-.5f)*20);
             float w=spin?size*(.44f+.56f*Mathf.Abs(turn)):size;
             if(ultimate && hero==0) {
-                Stamp(cast[0],centre,y,size,size,0,flip);
-                float mouth=centre+dir*size*.31f;
-                float open=Mathf.Clamp01(Mathf.Min(age,1.05f-age)*7);
-                Stamp(arch,mouth,y,68*unit*open,130*unit*open);
-                Stamp(whirl,mouth,y,62*unit*open,100*unit*open,age*220);
-                if(age>.18f) {
-                    float length=reach-size*.31f+18*unit;
-                    Stamp(lightRays[(int)(age*36)%4],mouth+dir*length/2,y,length,51*unit*open,0,flip);
-                    Stamp(halo,mouth,y,92*unit,92*unit);
-                }
+                PreviewBeam(centre-dir*size*.09f,foot,size,dir,age,flip);
                 return;
             }
             Stamp(strikes[hero,pose],centre,y,w,size,0,spin?turn<0:flip);
