@@ -31,6 +31,9 @@ public partial class KnotGame
     };
     void InitInterface()
     {
+        duo[0]=Resources.Load<Texture2D>("FoxDuo");
+        duo[1]=Resources.Load<Texture2D>("PandaDuo");
+        duo[2]=Resources.Load<Texture2D>("PenguinDuo");
         display=Resources.Load<Font>("LiberationSerif-Regular");
         veil=Paint(128,2,(x,y)=>new Color(.047f,.031f,.12f,Mathf.SmoothStep(.98f,0,x/127f))).texture;
         orbit=Paint(512,512,(x,y)=>{
@@ -80,6 +83,21 @@ public partial class KnotGame
     {
         portrait=hero; switched=Time.unscaledTime; Tone(1.2f+hero*.2f);
     }
+    readonly Texture2D[] duo=new Texture2D[3];
+    // Shoulder contact point measured from the back edge of each transparent sprite.
+    static readonly float[] shoulder={.17f,.21f,.20f};
+    void DrawPair(float x,float foot,float height)
+    {
+        for(int i=0;i<2;i++) {
+            int hero=Rules.Hero(selection,i);
+            var image=duo[hero];
+            float h=height*(hero==2?.92f:1);
+            float w=h*image.width/image.height;
+            float start=i==0?x-w*(1-shoulder[hero]):x-w*shoulder[hero];
+            GUI.DrawTextureWithTexCoords(new Rect(start,foot-h,w,h),image,
+                i==0?new Rect(1,0,-1,1):new Rect(0,0,1,1));
+        }
+    }
     void Gallery()
     {
         float x=uiWidth*.716f, y=uiHeight/2-79, t=Time.unscaledTime;
@@ -93,11 +111,23 @@ public partial class KnotGame
         GUI.DrawTexture(ring,orbit);
         GUI.matrix=m; GUI.color=Color.white;
         float h=size*(.785f-.06f*Mathf.Exp(-10*(t-switched)));
-        GUI.DrawTexture(new Rect(x-h/2,y-h/2+Mathf.Sin(t*2)*3,h,h),cast[portrait].texture,ScaleMode.ScaleToFit);
         float foot=y+size*.39f;
-        Box(new Rect(x-121,foot,242,57),InkBlue,.88f,22);
-        TextAt(new Rect(x-110,foot,220,34),heroes[portrait],26,Gold,true,true);
-        TextAt(new Rect(x-112,foot+29,224,22),roles[portrait],12,accents[portrait],true);
+        if(PickingPair) {
+            DrawPair(x,foot+2,h*1.05f);
+            Box(new Rect(x-149,foot,298,57),InkBlue,.93f,22);
+            Jewel(x,foot+27,7,Gold);
+            for(int i=0;i<2;i++) {
+                int hero=Rules.Hero(selection,i);
+                float cx=x+(i==0?-75:75);
+                TextAt(new Rect(cx-69,foot+1,138,32),heroes[hero],22,picker==i?Gold:Cream,true,true);
+                TextAt(new Rect(cx-69,foot+29,138,21),roles[hero],11,accents[hero],true);
+            }
+        } else {
+            GUI.DrawTexture(new Rect(x-h/2,y-h/2+Mathf.Sin(t*2)*3,h,h),cast[portrait].texture,ScaleMode.ScaleToFit);
+            Box(new Rect(x-121,foot,242,57),InkBlue,.88f,22);
+            TextAt(new Rect(x-110,foot,220,34),heroes[portrait],26,Gold,true,true);
+            TextAt(new Rect(x-112,foot+29,224,22),roles[portrait],12,accents[portrait],true);
+        }
         for(int i=0;i<3;i++) {
             var r=new Rect(x-82+i*58,foot+78,48,48);
             bool hot=portrait==i || r.Contains(Event.current.mousePosition);
@@ -153,7 +183,7 @@ public partial class KnotGame
                 if(Button(new Rect(x,y,w,36),"Continuar   ·   "+titles[localSave.snapshot.levelId-1])) Play(localSave.snapshot);
                 y+=44;
             }
-            if(Button(new Rect(x,y,147,39),"Partida en línea")) multiplayer=true;
+            if(Button(new Rect(x,y,147,39),"Partida en línea")) { multiplayer=true; picker=0; SelectHero(Rules.Hero(selection,0)); }
             if(Button(new Rect(x+155,y,147,39),"Explorar mapas")) practice=true;
             if(Button(new Rect(x,y+48,w,36),"Controles y opciones")) controls=true;
             TextAt(new Rect(x,y+92,w,35),info.Length>0?info:"Explora en solitario desde Explorar mapas",12,Gold,true);
