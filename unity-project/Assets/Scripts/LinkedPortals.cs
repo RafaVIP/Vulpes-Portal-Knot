@@ -4,11 +4,9 @@ public partial class KnotGame
 {
     readonly SpriteRenderer[] mouths=new SpriteRenderer[2];
     SpriteRenderer pointer,reticle,shotLine;
-    readonly bool[] inside=new bool[2];
     void MakeLinks()
     {
         for(int i=0;i<2;i++) {
-            inside[i]=false;
             var r=mouths[i]=Shape("Enlace",default,2.25f,2.2f,i==0?"62FAFF":"FF9858",2);
             r.sprite=arch; Vortex(r);
         }
@@ -81,17 +79,17 @@ public partial class KnotGame
         for(int i=0;i<party;i++) {
             Vector2 p=bodies[i].position;
             int j=Vector2.Distance(p,Mouth(0))<.89f?0:Vector2.Distance(p,Mouth(1))<.89f?1:-1;
-            if(j<0) { inside[i]=false; continue; }
-            if(inside[i] || flight) continue;
+            if(j<0 || flight) continue;
             var dest=Mouth(1-j)-Vector2.up*.44f;
             if(!solo && Rules.OverLimit(Vector2.Distance(dest,bodies[1-i].position),tuning.radius,s.portalDelay)) continue;
-            inside[i]=true;
             bodies[i].position=s.position[i]=dest;
             var velocity=bodies[i].linearVelocity;
             velocity.y=Mathf.Max(0,velocity.y);
             bodies[i].linearVelocity=s.velocity[i]=velocity;
             s.flash[i]=.29f;
+            s.ConsumePortalPair();
             Tone(1.65f);
+            return;
         }
     }
     void DrawLinks()

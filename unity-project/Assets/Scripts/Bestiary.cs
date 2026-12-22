@@ -105,6 +105,27 @@ public partial class KnotGame
         Vector2 d=b-a;
         return Vector2.Distance(p,a+d*Mathf.Clamp01(Vector2.Dot(p-a,d)/Mathf.Max(.001f,d.sqrMagnitude)));
     }
+    // Resolve overlap even during hit protection so holding forward cannot
+    // carry the player through a patrolling or recovering monster.
+    public static float ContactPush(Vector2 delta)
+    {
+        const float radius=.9f;
+        if(delta.sqrMagnitude>=radius*radius) return 0;
+        float limit=Mathf.Sqrt(radius*radius-delta.y*delta.y);
+        return Mathf.Sign(delta.x)*limit-delta.x;
+    }
+    void BlockContact(int i,Vector2 enemy)
+    {
+        var body=bodies[i];
+        float push=ContactPush(body.position-enemy);
+        if(push==0 || flight) return;
+        float side=Mathf.Sign(push);
+        body.position=s.position[i]=body.position+Vector2.right*push;
+        var v=body.linearVelocity;
+        if(v.x*side<0) body.linearVelocity=new Vector2(0,v.y);
+        Damage(i,side);
+        s.velocity[i]=body.linearVelocity;
+    }
     void Fight(float dt)
     {
         int active=0;
@@ -159,9 +180,12 @@ public partial class KnotGame
                     if(stomp) bodies[i].linearVelocity=new Vector2(bodies[i].linearVelocity.x,9);
                     break;
                 }
-                if(f.cycle!=Strike) continue;
+                if(f.cycle!=Strike) {
+                    BlockContact(i,f.pos);
+                    continue;
+                }
                 float u=Mathf.Clamp01(1-f.timer/duration);
-                if(t.kind==Species.Lantern && f.reflected) continue;
+                if(t.kind==Species.Lantern && f.reflected) { BlockContact(i,f.pos); continue; }
                 float distance=t.kind switch {
                     Species.Lantern=>Vector2.Distance(p,Shot(f,u)),
                     Species.Eye=>SegmentDistance(p,f.start,f.target),
@@ -173,6 +197,7 @@ public partial class KnotGame
                     } else Wound(f,1);
                     break;
                 }
+                BlockContact(i,f.pos);
                 if(distance<(t.kind==Species.Eye?.52f:.71f))
                     Damage(i,Mathf.Sign(p.x-f.start.x));
             }

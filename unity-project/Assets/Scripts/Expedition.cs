@@ -20,6 +20,7 @@ public partial class KnotGame
     SpriteRenderer[] relics;
     void ToggleChart()
     {
+        if(chart) suppressPortalClick=true;
         chart=!chart; mapIndex=0;
         TogglePause();
     }
@@ -27,8 +28,8 @@ public partial class KnotGame
     {
         relics=new SpriteRenderer[s.bonus>0?0:(surfaces.Count-1)/6];
         for(int i=0;i<relics.Length;i++) {
-            var jewel=relics[i]=Shape("Fragmento",anchors[5+i*6],.38f,.55f,"5BFFED",4);
-            jewel.sprite=crystal;
+            var jewel=relics[i]=Shape("Corazón",anchors[5+i*6],.79f,.79f,"FFFFFF",4);
+            jewel.sprite=heart;
         }
     }
     void DrawShards()
@@ -36,19 +37,18 @@ public partial class KnotGame
         for(int i=0;i<relics.Length;i++) {
             var jewel=relics[i];
             jewel.enabled=(s.shards&(1<<i))==0;
-            jewel.transform.position=anchors[5+i*6]+Vector2.up*(.48f+.14f*Mathf.Sin(3*s.weatherTime+i));
-            jewel.transform.rotation=Quaternion.Euler(0,0,30*Mathf.Cos(2*s.weatherTime+i));
+            jewel.transform.position=HeartPosition(i);
         }
     }
+    Vector2 HeartPosition(int index) =>
+        anchors[5+index*6]+Vector2.up*(.25f+.1f*Mathf.Sin(3*s.weatherTime+index));
     void CollectShards()
     {
         for(int i=0;i<relics.Length;i++) {
             if((s.shards&(1<<i))!=0) continue;
             for(int j=0;j<party;j++) {
-                if(Vector2.Distance(s.position[j],anchors[5+i*6])>1.22f) continue;
-                s.shards|=1<<i;
-                s.integrity=Mathf.Min(100,s.integrity+12);
-                s.shield=true;
+                if(Vector2.Distance(bodies[j].position,HeartPosition(i))>.92f) continue;
+                if(!s.CollectHeart(i,Hero(j))) continue;
                 Tone(2);
                 break;
             }
@@ -64,7 +64,7 @@ public partial class KnotGame
         int alive=0;
         if(s.bonus<=0) foreach(var f in s.foes) if(f.hp>0) alive++;
         TextAt(new Rect(62,93,210,24),"NODOS   "+Count(s.nodes)+" / "+Count(Rules.Mask(s.levelId)),13,Gold);
-        TextAt(new Rect(222,93,210,24),"ESCUDOS   "+Count(s.shards)+" / "+relics.Length,13,"64FFE3");
+        TextAt(new Rect(222,93,210,24),"CORAZONES   "+Count(s.shards)+" / "+relics.Length,13,"FF91AC");
         TextAt(new Rect(405,93,210,24),"ENEMIGOS   "+alive,13,"FF7796");
         TextAt(new Rect(575,93,210,24),"SANTUARIO",13,"99F590");
         var min=Vector2.zero; var max=Vector2.zero;
@@ -90,7 +90,10 @@ public partial class KnotGame
             Jewel(p.x,p.y-lift,size,color);
         }
         if(s.bonus<=0) {
-            for(int i=0;i<relics.Length;i++) if(relics[i].enabled) Mark(anchors[5+i*6],"64FFE3",6);
+            for(int i=0;i<relics.Length;i++) if(relics[i].enabled) {
+                var p=Plot(HeartPosition(i));
+                GUI.DrawTexture(new Rect(p.x-7,p.y-7,14,14),heart.texture);
+            }
             foreach(var f in s.foes) if(f.hp>0) Mark(f.pos,"FF7796",6,3);
             for(int j=0;j<Count(Rules.Mask(s.levelId));j++)
                 if((s.nodes&(1<<j))==0) Mark(targets[j],Gold,11,5);
@@ -98,6 +101,6 @@ public partial class KnotGame
         Mark(new Vector2(exit,finishHeight),Full?"99F590":"97899C",13,8);
         for(int j=0;j<party;j++) Mark(s.position[j],j==0?"FFFFFF":"C677FF",10,6);
         TextAt(new Rect(55,uiHeight-104,uiWidth-110,45),solo && usingPad?"Stick   Elegir isla     /     A   Viajar     /     Vista   Cerrar":solo?"Selecciona una plataforma para viajar   ·   V para volar":
-            online?"La partida en línea sigue activa":"P1 blanco    ·    P2 violeta    ·    Los fragmentos curan y dan escudo",14,Cream,true);
+            online?"La partida en línea sigue activa":"P1 blanco    ·    P2 violeta    ·    Cada corazón recupera una vida",14,Cream,true);
     }
 }

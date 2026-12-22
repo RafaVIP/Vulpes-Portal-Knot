@@ -57,6 +57,45 @@ public class RulesTests
         Assert.IsFalse(Rules.ExitOpen(state));
     }
 
+    [Test] public void CrossingConsumesBothPortalsAndRestartsCooldown() {
+        var state=new GameState{floorId=new[]{2,5},offset=new[]{1f,-2f},nextLink=1};
+        state.ConsumePortalPair();
+        CollectionAssert.AreEqual(new[]{0,0},state.floorId);
+        CollectionAssert.AreEqual(new[]{0f,0f},state.offset);
+        Assert.AreEqual(0,state.nextLink);
+        Assert.AreEqual(Rules.PortalCooldown,state.portalDelay);
+        Assert.AreEqual(0,Rules.TickPortal(state.portalDelay,Rules.PortalCooldown));
+    }
+
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(2)]
+    public void HeartOnlyHealsCollectorOnce(int hero) {
+        var state=new GameState();
+        Assert.IsFalse(state.CollectHeart(2,hero));
+        Assert.AreEqual(0,state.shards);
+        state.TakeHit(hero);
+        state.TakeHit(hero);
+        state.TakeHit((hero+1)%3);
+        Assert.IsTrue(state.CollectHeart(2,hero));
+        Assert.AreEqual(1,state.wounds[hero]);
+        Assert.IsFalse(state.shield);
+        Assert.IsFalse(state.CollectHeart(2,(hero+1)%3));
+        Assert.AreEqual(1,state.wounds[(hero+1)%3]);
+        Assert.IsFalse(state.Copy().CollectHeart(2,hero));
+    }
+
+    [TestCase(-.32f)]
+    [TestCase(.32f)]
+    [TestCase(0f)]
+    public void MonsterContactSeparatesWithoutCrossing(float x) {
+        var delta=new Vector2(x,.3f);
+        float push=KnotGame.ContactPush(delta);
+        Assert.AreEqual(Mathf.Sign(x),Mathf.Sign(push));
+        Assert.AreEqual(.9f,(delta+Vector2.right*push).magnitude,.0001f);
+        Assert.AreEqual(0,KnotGame.ContactPush(Vector2.up));
+    }
+
     [Test] public void PlayerAssignments() {
         for(int a=0;a<3;a++) for(int b=0;b<3;b++) {
             if(a==b) continue;

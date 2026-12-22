@@ -119,6 +119,11 @@ public partial class KnotGame
             if(to>from) Box(new Rect(from,p.y-1,to-from,2),palettes[s.levelId-1],f.solid.enabled?.9f:.3f,1);
         }
         if(s.bonus<=0) {
+            for(int j=0;j<relics.Length;j++) if(relics[j].enabled) {
+                var p=Point(HeartPosition(j));
+                if(Vector2.Distance(p,center)<inner-5)
+                    GUI.DrawTexture(new Rect(p.x-4,p.y-4,8,8),heart.texture);
+            }
             foreach(var f in s.foes) if(f.hp>0) Dot(f.pos,"FF658A",3);
             for(int j=0;j<Count(Rules.Mask(s.levelId));j++) if((s.nodes&(1<<j))==0) Dot(targets[j],Gold,5);
             foreach(var spike in traps) Dot(spike.transform.position,"F28455",2);

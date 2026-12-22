@@ -62,9 +62,13 @@ public partial class KnotGame : MonoBehaviour
         if(online && host) { saving=true; KnotSave(JsonUtility.ToJson(safe)); }
         else Lobby();
     }
+    bool suppressPortalClick;
     void Update()
     {
         DetectDevice();
+        // A click that travels through the map belongs to the UI until release.
+        if(Mouse.current==null || !Mouse.current.leftButton.isPressed) suppressPortalClick=false;
+        else if(paused || !playing) suppressPortalClick=true;
         bool wasPaused=paused;
         var pad=Controller;
         if(Keyboard.current?.escapeKey.wasPressedThisFrame==true || pad.Tap(StartKey) && playing ||
@@ -105,7 +109,7 @@ public partial class KnotGame : MonoBehaviour
             if((fox || Hero(player)==2) && mouseAim && !usingPad && p.look==Vector2.zero && Mouse.current!=null && (!online || i==0)) {
                 var pointer=Mouse.current.position.ReadValue();
                 aim=(Vector2)view.ScreenToWorldPoint(pointer)-bodies[player].position;
-                if(fox && Mouse.current.leftButton.isPressed && !(pointer.y>Screen.height*.72f && pointer.x>Screen.width*.78f) && !paused) mask|=64;
+                if(fox && !suppressPortalClick && Mouse.current.leftButton.isPressed && !(pointer.y>Screen.height*.72f && pointer.x>Screen.width*.78f) && !paused) mask|=64;
             }
             aimInput[i]=aim.sqrMagnitude>.04f?aim.normalized:Vector2.zero;
             if(fox && k!=null && k[i==0?Key.Q:Key.T].isPressed) mask|=64;

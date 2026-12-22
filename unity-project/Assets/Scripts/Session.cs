@@ -34,6 +34,13 @@ public class GameState
     public int[] floorId=new int[2];
     public float[] offset=new float[2];
     public int nextLink,transition,victim;
+    public void ConsumePortalPair()
+    {
+        floorId[0]=floorId[1]=0;
+        offset[0]=offset[1]=0;
+        nextLink=0;
+        portalDelay=Rules.PortalCooldown;
+    }
     public float rayLife,elapsed,injury,fadeIn;
     public CombatArt[] arts=CombatArt.Empty();
     public Vector2 icePos,iceDir;
@@ -46,7 +53,16 @@ public class GameState
     public bool attached, slam;
     public uint tick;
     public Foe[] foes;
+    // Keep the original pickup mask so existing saves retain their collected items.
     public int shards, rests;
+    public bool CollectHeart(int index,int hero)
+    {
+        int bit=1<<index;
+        if((shards&bit)!=0 || wounds[hero]<=0) return false;
+        wounds[hero]--;
+        shards|=bit;
+        return true;
+    }
     public int levelId = 1, nodes, phase, hits, rewards, roster, votes;
     public bool shield, collected, checkpoint, arches, campaignComplete;
     public float integrity = 100, bonus, time, railTime, freeze;
