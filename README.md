@@ -8,6 +8,12 @@ Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.14.1 · 22 de diciembre de 2026 · Portales consecutivos
+
+- Vulpes puede colocar los dos portales seguidos. La recarga de 2 s empieza cuando se coloca el segundo. Cruzar renueva la protección del hilo sin reiniciar la recarga. Al abrir un par nuevo se retira la salida anterior.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/03c9731) · 41/41 pruebas EditMode · WebGL compilado. En exploración individual se comprobó la colocación consecutiva, un disparo fallido y la continuidad del contador durante el cruce. No se probó en dúo ni en línea.
+
 ### 0.14.0 · 22 de diciembre de 2026 · Esquiva y salto alado
 
 - Estela gélida atraviesa enemigos sin daño por contacto en ninguno de los dos sentidos durante 0,2 s. Mantener la dirección añade 0,16 s de inercia decreciente sin prolongar la inmunidad. Soltar o invertir la dirección cancela ese impulso adicional.
