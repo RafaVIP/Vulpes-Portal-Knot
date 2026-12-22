@@ -22,6 +22,22 @@ public class RulesTests
         Assert.True(copy.foes[1].Stunned(12.5f));
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public void XboxRemapsEverySlotWithoutChangingOtherPlayers(bool jumpA) {
+        var other=KnotGame.DefaultXbox(jumpA);
+        for(int action=0;action<9;action++) for(int bit=1;bit<=256;bit*=2) {
+            var layout=KnotGame.DefaultXbox(jumpA);
+            KnotGame.AssignBinding(layout,action,bit);
+            Assert.AreEqual(bit,layout[action]);
+            CollectionAssert.AllItemsAreUnique(layout);
+            Assert.AreEqual(action<7?1<<action:0,KnotGame.XboxActions(bit,layout,true));
+            Assert.AreEqual(action<6?1<<action:0,KnotGame.XboxActions(bit,layout,false));
+            Assert.Zero(KnotGame.XboxActions(512,layout,true));
+        }
+        CollectionAssert.AreEqual(KnotGame.DefaultXbox(jumpA),other);
+    }
+
     [Test]
     public void DesktopBindingsSwapMouseAndKeyboardWithoutDuplicates() {
         var map=KnotGame.DefaultBindings();

@@ -90,9 +90,9 @@ public partial class KnotGame
                 .Replace("Pingüino 2","Pingüino "+Skill(2,1)).Replace("Espejo 3","Espejo "+Skill(0,2))
                 .Replace("V   ",KeyLabel(FlyKey)+"   ").Replace("Tab   ",KeyLabel(ChangeHero)+"   ");
         }
-        return hint.Replace("Intro / G","LB").Replace("Vulpes 1","Vulpes "+XboxButton(solo || online || Hero(0)==0?0:1,0))
+        return hint.Replace("Intro / G",XboxButton(0,5)+(solo || online?"":" / "+XboxButton(1,5))).Replace("Vulpes 1","Vulpes "+XboxButton(solo || online || Hero(0)==0?0:1,0))
             .Replace("Panda 2","Panda "+XboxButton(solo || online || Hero(0)==1?0:1,1)).Replace("Pingüino 2","Pingüino "+XboxButton(solo || online || Hero(0)==2?0:1,1))
-            .Replace("Espejo 3","Espejo "+XboxButton(solo || online || Hero(0)==0?0:1,2)).Replace("V   ","LT   ")
-            .Replace("Tab   ","LB   ").Replace("Esc   ","Menú   ");
+            .Replace("Espejo 3","Espejo "+XboxButton(solo || online || Hero(0)==0?0:1,2)).Replace("V   ",XboxButton(0,PadFlight)+"   ")
+            .Replace("Tab   ",XboxButton(0,5)+"   ").Replace("Esc   ","Menú   ");
     }
 }

@@ -63,25 +63,7 @@ public partial class KnotGame
                 || (look!=Vector2.zero && (look-last).sqrMagnitude>.006f);
         }
     }
-    // Bits 0..3 are abilities, 4 jump, 5 interact and 6 the fox portal.
-    public static int XboxActions(int held,bool jumpOnA,bool fox)
-    {
-        int[] layout=jumpOnA?jumpA:jumpRB;
-        int actions=0;
-        for(int j=0;j<layout.Length;j++)
-            if((held&layout[j])!=0) actions|=1<<j;
-        return fox && (held&R2)!=0 ? actions|64 : actions;
-    }
-    static readonly int[] jumpA={East,North,West,R1,South,L1};
-    static readonly int[] jumpRB={South,East,North,West,R1,L1};
-    static readonly string[] xboxNames={"B","Y","X","RB","A","LB"};
-    static readonly string[] alternateNames={"A","B","Y","X","RB","LB"};
-    readonly bool[] useA={true,true};
     bool swapPads;
-    string XboxButton(int player,int slot)
-    {
-        return (useA[player]?xboxNames:alternateNames)[slot];
-    }
     int PadIndex(int player) => solo || online ? (pads[0].connected?0:1) : swapPads?1-player:player;
     readonly Pad[] pads={new(),new()};
     readonly Vector2[] aimInput=new Vector2[2];
@@ -103,7 +85,7 @@ public partial class KnotGame
         if(mouse!=null && (mouse.delta.ReadValue().sqrMagnitude>2 || mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame || mouse.middleButton.wasPressedThisFrame)) {
             usingPad=false; mouseAim=true;
         }
-        if(controls && (wasPad!=usingPad || Keyboard.current?.anyKey.wasPressedThisFrame==true)) showXbox=usingPad;
+        if(controls && padSlot<0 && !wasPad && usingPad) showXbox=true;
     }
     const string roomChars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     int codeDigit;

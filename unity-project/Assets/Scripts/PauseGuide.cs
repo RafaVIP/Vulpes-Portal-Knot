@@ -65,6 +65,7 @@ public partial class KnotGame
         Box(new Rect(x,y,900,508),"19152F",.98f,22);
         TextAt(new Rect(x+28,y+10,400,46),singleMode?"Controles · Solitario":"Controles · Dúo",25,Gold,false,true);
         Box(new Rect(x+26,y+64,848,1),Lilac,.25f);
+        if(padSlot>=0) { PadSettings(x,y); return; }
         if(capture>=0) {
             TextAt(new Rect(x,y+180,900,44),"Pulsa una tecla o un botón del ratón",23,Gold,true,true);
             TextAt(new Rect(x,y+228,900,38),"Esc para cancelar",16,Cream,true);
@@ -74,23 +75,7 @@ public partial class KnotGame
         if(Button(new Rect(x+391,y+14,174,36),"Teclado y ratón",!showXbox)) showXbox=false;
         if(Button(new Rect(x+575,y+14,145,36),"Mando",showXbox)) showXbox=true;
         if(!showXbox) { EditBindings(x,y); return; }
-        DrawBindings(x,y);
-        if(Button(new Rect(x+28,y+400,286,39),"Reaparecer en arcos desde N3   "+(arches?"Sí":"No"))) arches=!arches;
-        if(showXbox) {
-            for(int i=0;i<(singleMode?1:2);i++) {
-                if(Button(new Rect(x+328+i*176,y+400,164,39),"P"+(i+1)+"   Salto   "+XboxButton(i,4))) {
-                    useA[i]=!useA[i];
-                    PlayerPrefs.SetInt("xbox.jumpA."+i,useA[i]?1:0);
-                    PlayerPrefs.Save();
-                }
-            }
-            if(!singleMode && Button(new Rect(x+682,y+400,190,39),"Mando 1   "+(swapPads?"P2":"P1")+"    /    2   "+(swapPads?"P1":"P2"))) {
-                swapPads=!swapPads;
-                PlayerPrefs.SetInt("xbox.swap",swapPads?1:0);
-                PlayerPrefs.Save();
-            }
-        }
-        TextAt(new Rect(x,y+455,900,30),"Habilidades 1 a 4   ·   Se desbloquean en los niveles 1, 3, 6 y 8",13,Lilac,true);
+        PadSettings(x,y);
     }
     void KeyArt(float x,float y)
     {
@@ -114,34 +99,6 @@ public partial class KnotGame
             }
         }
     }
-    void PadArt(float x,float y)
-    {
-        void Dot(float a,float b,int r,string c,string text="") {
-            Box(new Rect(x+a-r,y+b-r,2*r,2*r),c,1,r);
-            if(text!="") TextAt(new Rect(x+a-r,y+b-r,2*r,2*r),text,14,InkBlue,true,true);
-        }
-        for(int i=-1;i<=1;i+=2) {
-            float a=x+i*147;
-            Cap(a-29,y-43,58,i<0?"LT":"RT",Lilac);
-            Cap(a-43,y-10,86,i<0?"LB":"RB",Mint);
-            Tilt(a,y+120,112,230,-i*19,"564D79");
-            Tilt(a,y+113,100,219,-i*19,"393256");
-        }
-        Box(new Rect(x-190,y+12,380,154),"564D79",1,62);
-        Box(new Rect(x-188,y+18,376,142),"393256",1,60);
-        for(int i=-1;i<=1;i+=2) {
-            int a=i<0?-135:64,b=i<0?68:117;
-            Dot(a,b,36,InkBlue); Dot(a,b,31,Mint); Dot(a,b,28,"544A77"); Dot(a,b,22,"332957");
-            TextAt(new Rect(x+a-20,y+b-16,40,32),i<0?"LS":"RS",14,Cream,true);
-            Cap(x+i*34-30,y+46,60,i<0?"Vista":"Menú",Gold);
-        }
-        Dot(-65,117,37,InkBlue);
-        Box(new Rect(x-93,y+108,56,18),Lilac,1,6);
-        Box(new Rect(x-74,y+89,18,56),Lilac,1,6);
-        Dot(139,69,51,InkBlue);
-        Dot(139,39,16,Gold,"Y"); Dot(169,69,16,Rose,"B");
-        Dot(139,99,16,Mint,"A"); Dot(109,69,16,"88CBFF","X");
-    }
     void GuideRows(float x,float y)
     {
         bool duo=!GuideSolo && !online;
@@ -160,9 +117,9 @@ public partial class KnotGame
         Row(GuideSolo?"Cambiar héroe":"Altar",GuideSolo&&!GuidePad?KeyLabel(ChangeHero):Bind(0,5),Bind(1,5));
         Row("Apuntar",GuidePad?"RS":"Ratón",GuidePad?"RS":"Ratón");
         if(GuideHero(local)==0 || duo && GuideHero(1)==0)
-            Row(GuideSlots<2?"Portal · N3":"Portal",GuideHero(local)!=0?"—":GuidePad?"RT":KeyLabel(PortalKey,true)+" / "+KeyLabel(PortalAlt,true),duo && GuideHero(1)==0?(GuidePad?"RT":KeyLabel(PlayerStride+PortalKey,true)+" / "+KeyLabel(PortalAlt,true)):"—");
-        if(FreeExplore) Row("Vuelo",GuidePad?"LT":KeyLabel(FlyKey));
-        Row("Mapa / pausa",GuidePad?"Vista / Menú":KeyLabel(MapKey,true)+" / Esc",GuidePad?"Vista / Menú":KeyLabel(MapKey,true)+" / Esc");
+            Row(GuideSlots<2?"Portal · N3":"Portal",GuideHero(local)!=0?"—":GuidePad?XboxButton(0,PadPortal):KeyLabel(PortalKey,true)+" / "+KeyLabel(PortalAlt,true),duo && GuideHero(1)==0?(GuidePad?XboxButton(1,PadPortal):KeyLabel(PlayerStride+PortalKey,true)+" / "+KeyLabel(PortalAlt,true)):"—");
+        if(FreeExplore) Row("Vuelo",GuidePad?XboxButton(0,PadFlight):KeyLabel(FlyKey));
+        Row("Mapa / pausa",GuidePad?XboxButton(0,PadMap)+" / Menú":KeyLabel(MapKey,true)+" / Esc",GuidePad?XboxButton(1,PadMap)+" / Menú":KeyLabel(MapKey,true)+" / Esc");
         y+=6;
         for(int k=0;k<4;k++) {
             string label=duo?(k==0?"Ataque básico":k==3?"Especial":"Habilidad "+(k+1)):names[GuideHero(local),k];
@@ -174,10 +131,7 @@ public partial class KnotGame
     {
         TextAt(new Rect(x+21,y+73,490,30),GuidePad?"MANDO   /   XBOX":"TECLADO   /   RATÓN",14,Gold,true,true);
         if(GuidePad) {
-            var old=GUI.matrix;
-            GUI.matrix=AroundHudPoint(old,new Vector2(x+268,y+144),0,.86f);
-            PadArt(x+268,y+144);
-            GUI.matrix=old;
+            PadPicture(new Rect(x+96,y+128,336,224),0,false);
         } else KeyArt(x+33,y+134);
         GuideRows(x+538,y+75);
         TextAt(new Rect(x+23,y+354,490,31),GuidePad?"LS   Stick izquierdo      /      RS   Stick derecho":"Las teclas de color corresponden a las acciones disponibles.",13,Lilac,true);

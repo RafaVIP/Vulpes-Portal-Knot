@@ -11,13 +11,13 @@ public partial class KnotGame
     void SoloControls()
     {
         var pad=pads[PadIndex(0)];
-        if(Tapped(ChangeHero) || pad.Tap(L1)) {
+        if(Tapped(ChangeHero) || pad.Tap(layouts[0][5])) {
             SelectHero((portrait+1)%3);
             dash[0]=0;
             if(FreeExplore) System.Array.Clear(s.cooldown,0,4);
         }
         if(!FreeExplore) return;
-        if(Tapped(FlyKey) || pad.Tap(L2)) {
+        if(Tapped(FlyKey) || pad.Tap(layouts[0][PadFlight])) {
             flight=!flight;
             bodies[0].bodyType=flight?RigidbodyType2D.Kinematic:RigidbodyType2D.Dynamic;
             bodies[0].linearVelocity=Vector2.zero;

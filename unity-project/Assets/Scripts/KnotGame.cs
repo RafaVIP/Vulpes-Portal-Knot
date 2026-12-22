@@ -15,7 +15,7 @@ public partial class KnotGame : MonoBehaviour
     void Awake()
     {
         LoadBindings();
-        for(int i=0;i<2;i++) useA[i]=PlayerPrefs.GetInt("xbox.jumpA."+i,1)!=0;
+        LoadXbox();
         swapPads=PlayerPrefs.GetInt("xbox.swap",0)!=0;
         DontDestroyOnLoad(gameObject);
         view=gameObject.AddComponent<Camera>();
@@ -67,6 +67,7 @@ public partial class KnotGame : MonoBehaviour
     {
         if(controls && capture>=0) { CaptureBinding(); return; }
         DetectDevice();
+        if(controls && padSlot>=0) { CaptureXbox(); return; }
         // A click that travels through the map belongs to the UI until release.
         if(Mouse.current==null || !Mouse.current.leftButton.isPressed) suppressPortalClick=false;
         else if(paused || !playing) suppressPortalClick=true;
@@ -91,7 +92,7 @@ public partial class KnotGame : MonoBehaviour
             down[0]=down[1]=127; return;
         }
         if(s.transition!=0) { move[0]=move[1]=Vector2.zero; edges[0]=edges[1]=0; return; }
-        if(!lost && (!paused || chart) && (Tapped(MapKey) || pad.Tap(Select))) ToggleChart();
+        if(!lost && (!paused || chart) && (Tapped(MapKey) || MapPressed())) ToggleChart();
         if(solo && !paused) SoloControls();
         if(online && !saving && !lost && Time.unscaledTime-lastPacket>2) NetworkError("Sin conexión");
         for(int i=0;i<party;i++) {
@@ -103,7 +104,7 @@ public partial class KnotGame : MonoBehaviour
             if(p.stick.sqrMagnitude>tuning.deadZone*tuning.deadZone) axis=p.stick;
             int player=online && !host?1:i;
             bool fox=Hero(player)==0;
-            if(p.connected && (!online || i==0)) mask|=XboxActions(p.held,useA[solo || online?0:i],fox);
+            if(p.connected && (!online || i==0)) mask|=XboxActions(p.held,layouts[solo || online?0:i],fox);
             Vector2 aim=axis;
             if(p.look.sqrMagnitude>.05f) aim=p.look;
             if((fox || Hero(player)==2) && mouseAim && !usingPad && p.look==Vector2.zero && Mouse.current!=null && (!online || i==0)) {
