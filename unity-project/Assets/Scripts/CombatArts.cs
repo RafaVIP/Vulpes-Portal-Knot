@@ -23,6 +23,38 @@ public partial class KnotGame
     static readonly float[] specialTime={BeamDuration,2.12f,1f};
     const float Swing=.46f;
     bool Blizzard=>s.arts[2].special && s.arts[2].left>0;
+    Sprite snowMascot;
+    Sprite MakeSnowMascot()
+    {
+        Color edge=Ink("172040"),ice=Ink("94E7FF"),scarf=Ink("EF477C"),blue=Ink("5465D7");
+        var sprite=Paint(192,192,(x,y)=>{
+            float dx=x-96,side=Mathf.Abs(dx);
+            float head=dx*dx+(y-70)*(y-70);
+            float body=dx*dx+(y-136)*(y-136)*1.44f;
+            // Knit cap and pompom.
+            if((dx+12)*(dx+12)+(y-11)*(y-11)<100) return Color.white;
+            if(y<36 && head<60*60) return y>25?ice:blue;
+            if(head<56*56) {
+                if(head>52*52) return edge;
+                if((side-17)*(side-17)+(y-57)*(y-57)<48) return edge;
+                if(side>28 && side<41 && Mathf.Abs(y-69)<4) return Ink("FFAAC7");
+                // Sideways V grin, inset into the white face.
+                if(dx>=-18 && dx<=32 && Mathf.Abs(y-87)<(dx+18)*.36f)
+                    return y>93 && dx>9?scarf:edge;
+                return head>46*46 && y>85?ice:Color.white;
+            }
+            if(side<59 && y>105 && y<130 || dx>24 && dx<43 && y>=130 && y<155)
+                return y<115?Ink("FF97AE"):scarf;
+            if(body<62*62) {
+                if(body>57*57 || side*side+Mathf.Pow(Mathf.Abs(y-151)-10,2)<31) return edge;
+                return Color.Lerp(Color.white,ice,body/3600);
+            }
+            if(side<91 && side>45 && Mathf.Abs(y+side-192)<6) return edge;
+            return Color.clear;
+        });
+        sprite.texture.filterMode=FilterMode.Bilinear;
+        return sprite;
+    }
     void InitCombatArt()
     {
         for(int h=0;h<3;h++) {
@@ -31,6 +63,7 @@ public partial class KnotGame
                 new Vector2(.5f,0),256,0,SpriteMeshType.FullRect);
         }
         LoadBeam();
+        snowMascot=MakeSnowMascot();
         spells=Resources.Load<Texture2D>("Spells");
         for(int frame=0;frame<4;frame++) {
             lightRays[frame]=Paint(512,64,(x,y)=>{
@@ -74,7 +107,7 @@ public partial class KnotGame
         iceBlock=Shape("Bloque glacial",default,.98f,.98f,"FFFFFF",8);
         snowman=Shape("Muñeco de nieve",default,1.18f,1.18f,"FFFFFF",7);
         iceBlock.sprite=Sprite.Create(spells,new Rect(384,192,192,192),Vector2.one*.5f,192);
-        snowman.sprite=Sprite.Create(spells,new Rect(576,192,192,192),Vector2.one*.5f,192);
+        snowman.sprite=snowMascot;
     }
     void CastArt(int i,int hero,bool special,Vector2 direction)
     {

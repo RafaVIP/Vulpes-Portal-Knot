@@ -112,7 +112,8 @@ public partial class KnotGame
                     float travel=ultimate?reach*.72f*t:size*.28f+t*(reach-size*.28f);
                     float side=ultimate?78*unit:51*unit;
                     var rect=new Rect(centre+dir*travel-side/2,y-side/2+(ultimate?size*.32f-110*unit*t*(1-t)*4:-30*unit*t),side,side);
-                    GUI.DrawTextureWithTexCoords(rect,spells,new Rect(ultimate?.75f:.5f,.5f,.25f,.5f));
+                    if(ultimate) GUI.DrawTexture(rect,snowMascot.texture);
+                    else GUI.DrawTextureWithTexCoords(rect,spells,new Rect(.5f,.5f,.25f,.5f));
                 }
                 if(ultimate) {
                     GUI.color=new Color(1,1,1,.7f*arc);

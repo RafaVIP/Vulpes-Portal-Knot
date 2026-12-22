@@ -52,6 +52,40 @@ public partial class KnotGame
         Box(new Rect(x,y,w,29),tint,1,6);
         TextAt(new Rect(x,y,w,29),label,13,tint=="40385B"?Lilac:InkBlue,true,true);
     }
+    bool showXbox;
+    bool GuidePad => playing?usingPad:showXbox;
+    bool GuideSolo => playing?solo:singleMode;
+    int GuideSlots => playing?Slots:4;
+    int GuideHero(int player) => playing?Hero(player):singleMode?soloPortrait:Rules.Hero(selection,player);
+
+    void ControlOptions()
+    {
+        float x=uiWidth/2-450,y=uiHeight/2-254;
+        Box(new Rect(0,0,uiWidth,uiHeight),"09061C",.68f);
+        Box(new Rect(x,y,900,508),"19152F",.98f,22);
+        TextAt(new Rect(x+28,y+10,400,46),singleMode?"Controles · Solitario":"Controles · Dúo",25,Gold,false,true);
+        Box(new Rect(x+26,y+64,848,1),Lilac,.25f);
+        if(Button(new Rect(x+734,y+14,138,36),"Volver",true)) { controls=false; return; }
+        if(Button(new Rect(x+420,y+14,145,36),"Teclado",!showXbox)) showXbox=false;
+        if(Button(new Rect(x+575,y+14,145,36),"Mando",showXbox)) showXbox=true;
+        DrawBindings(x,y);
+        if(Button(new Rect(x+28,y+400,286,39),"Reaparecer en arcos desde N3   "+(arches?"Sí":"No"))) arches=!arches;
+        if(showXbox) {
+            for(int i=0;i<(singleMode?1:2);i++) {
+                if(Button(new Rect(x+328+i*176,y+400,164,39),"P"+(i+1)+"   Salto   "+XboxButton(i,4))) {
+                    useA[i]=!useA[i];
+                    PlayerPrefs.SetInt("xbox.jumpA."+i,useA[i]?1:0);
+                    PlayerPrefs.Save();
+                }
+            }
+            if(!singleMode && Button(new Rect(x+682,y+400,190,39),"Mando 1   "+(swapPads?"P2":"P1")+"    /    2   "+(swapPads?"P1":"P2"))) {
+                swapPads=!swapPads;
+                PlayerPrefs.SetInt("xbox.swap",swapPads?1:0);
+                PlayerPrefs.Save();
+            }
+        } else TextAt(new Rect(x+332,y+400,540,39),"Selecciona Mando para configurar el salto y los botones.",14,Cream,true);
+        TextAt(new Rect(x,y+455,900,30),"Habilidades 1 a 4   ·   Se desbloquean en los niveles 1, 3, 6 y 8",13,Lilac,true);
+    }
     void KeyArt(float x,float y)
     {
         Box(new Rect(x-10,y-12,490,207),"292142",1,16);
@@ -63,17 +97,17 @@ public partial class KnotGame
                 if(k=="↑" || k=="←") a=x+(k=="↑"?401:366);
                 string c=k switch {
                     "Esc" or "M"=>Gold,
-                    "Tab" when solo=>Mint, "V" when FreeExplore=>Mint,
-                    "Intro" when !solo=>Mint,
-                    "Q" when Slots>=2 && Hero(online && !host?1:0)==0=>Mint,
-                    "T" when Slots>=2 && !solo && !online && Hero(1)==0=>Rose,
-                    "A" or "W" or "S" or "D" when solo=>Mint,
-                    "F" or "G" or "A" or "W" or "S" or "D" when !solo && !online=>Rose,
+                    "Tab" when GuideSolo=>Mint, "V" when FreeExplore=>Mint,
+                    "Intro" when !GuideSolo=>Mint,
+                    "Q" when GuideSlots>=2 && GuideHero(online && !host?1:0)==0=>Mint,
+                    "T" when GuideSlots>=2 && !GuideSolo && !online && GuideHero(1)==0=>Rose,
+                    "A" or "W" or "S" or "D" when GuideSolo=>Mint,
+                    "F" or "G" or "A" or "W" or "S" or "D" when !GuideSolo && !online=>Rose,
                     "Espacio" or "←" or "↑" or "↓" or "→"=>Mint,
                     _=>"40385B"
                 };
-                if(k.Length==1 && "1234".Contains(k) && "1234".IndexOf(k)<Slots) c=Mint;
-                if(!solo && !online && k.Length==1 && "HJKL".Contains(k) && "HJKL".IndexOf(k)<Slots) c=Rose;
+                if(k.Length==1 && "1234".Contains(k) && "1234".IndexOf(k)<GuideSlots) c=Mint;
+                if(!GuideSolo && !online && k.Length==1 && "HJKL".Contains(k) && "HJKL".IndexOf(k)<GuideSlots) c=Rose;
                 Cap(a,y+j*38,w,k,c);
                 a+=w+5;
             }
@@ -109,9 +143,9 @@ public partial class KnotGame
     }
     void GuideRows(float x,float y)
     {
-        bool duo=!solo && !online;
+        bool duo=!GuideSolo && !online;
         int local=online && !host?1:0;
-        string Bind(int i,int k)=>usingPad?XboxButton(i,k):i==0?
+        string Bind(int i,int k)=>GuidePad?XboxButton(i,k):i==0?
             (k<4?(k+1).ToString():k==4?"Espacio":"Intro"):
             (k<4?"HJKL"[k].ToString():k==4?"F":"G");
         void Row(string label,string one,string two="") {
@@ -120,21 +154,33 @@ public partial class KnotGame
             if(duo) TextAt(new Rect(x+241,y,92,25),two,13,Rose,true);
             y+=25;
         }
-        Row("ACCIÓN","P"+(local+1)+" · "+heroes[Hero(local)],duo?"P2 · "+heroes[Hero(1)]:"");
-        Row("Mover",usingPad?"LS / cruz":solo?"Flechas / WASD":"Flechas",usingPad?"LS / cruz":"WASD");
+        Row("ACCIÓN","P"+(local+1)+" · "+heroes[GuideHero(local)],duo?"P2 · "+heroes[GuideHero(1)]:"");
+        Row("Mover",GuidePad?"LS / cruz":GuideSolo?"Flechas / WASD":"Flechas",GuidePad?"LS / cruz":"WASD");
         Row("Saltar",Bind(0,4),Bind(1,4));
-        Row(solo?"Cambiar héroe":"Altar",solo&&!usingPad?"Tab":Bind(0,5),Bind(1,5));
-        Row("Apuntar",usingPad?"RS":"Ratón",usingPad?"RS":"Ratón");
-        if(Hero(local)==0 || duo && Hero(1)==0)
-            Row(Slots<2?"Portal · N3":"Portal",Hero(local)!=0?"—":usingPad?"RT":"Q / clic",duo && Hero(1)==0?(usingPad?"RT":"T / clic"):"—");
-        if(FreeExplore) Row("Vuelo",usingPad?"LT":"V");
-        Row("Mapa / pausa",usingPad?"Vista / Menú":"M / Esc",usingPad?"Vista / Menú":"M / Esc");
+        Row(GuideSolo?"Cambiar héroe":"Altar",GuideSolo&&!GuidePad?"Tab":Bind(0,5),Bind(1,5));
+        Row("Apuntar",GuidePad?"RS":"Ratón",GuidePad?"RS":"Ratón");
+        if(GuideHero(local)==0 || duo && GuideHero(1)==0)
+            Row(GuideSlots<2?"Portal · N3":"Portal",GuideHero(local)!=0?"—":GuidePad?"RT":"Q / clic",duo && GuideHero(1)==0?(GuidePad?"RT":"T / clic"):"—");
+        if(FreeExplore) Row("Vuelo",GuidePad?"LT":"V");
+        Row("Mapa / pausa",GuidePad?"Vista / Menú":"M / Esc",GuidePad?"Vista / Menú":"M / Esc");
         y+=6;
         for(int k=0;k<4;k++) {
-            string label=duo?(k==0?"Ataque básico":k==3?"Especial":"Habilidad "+(k+1)):names[Hero(local),k];
-            if(k>=Slots) label+=" · N"+unlock[k];
+            string label=duo?(k==0?"Ataque básico":k==3?"Especial":"Habilidad "+(k+1)):names[GuideHero(local),k];
+            if(k>=GuideSlots) label+=" · N"+unlock[k];
             Row(label,Bind(0,k),Bind(1,k));
         }
+    }
+    void DrawBindings(float x,float y)
+    {
+        TextAt(new Rect(x+21,y+73,490,30),GuidePad?"MANDO   /   XBOX":"TECLADO   /   RATÓN",14,Gold,true,true);
+        if(GuidePad) {
+            var old=GUI.matrix;
+            GUIUtility.ScaleAroundPivot(Vector2.one*.86f,new Vector2(x+268,y+144));
+            PadArt(x+268,y+144);
+            GUI.matrix=old;
+        } else KeyArt(x+33,y+134);
+        GuideRows(x+538,y+75);
+        TextAt(new Rect(x+23,y+354,490,31),GuidePad?"LS   Stick izquierdo      /      RS   Stick derecho":"Las teclas de color corresponden a las acciones disponibles.",13,Lilac,true);
     }
     void PauseGuide(float mid)
     {
@@ -145,15 +191,7 @@ public partial class KnotGame
         TextAt(new Rect(x+392,y+12,327,46),titles[s.levelId-1],19,Cream,true,true);
         Danger(x+732,y+18,s.levelId);
         Box(new Rect(x+26,y+64,848,1),Lilac,.25f);
-        TextAt(new Rect(x+21,y+73,490,30),usingPad?"MANDO   /   XBOX":"TECLADO   /   RATÓN",14,Gold,true,true);
-        if(usingPad) {
-            var old=GUI.matrix;
-            GUIUtility.ScaleAroundPivot(Vector2.one*.86f,new Vector2(x+268,y+144));
-            PadArt(x+268,y+144);
-            GUI.matrix=old;
-        } else KeyArt(x+33,y+134);
-        GuideRows(x+538,y+75);
-        TextAt(new Rect(x+23,y+354,490,31),usingPad?"LS   Stick izquierdo      /      RS   Stick derecho":"Las teclas de color corresponden a las acciones disponibles.",13,Lilac,true);
+        DrawBindings(x,y);
         if(!lost && Button(new Rect(x+27,y+395,206,41),"Volver al juego",true)) TogglePause();
         var r=new Rect(x+246,y+395,245,41);
         if(!practice && (!online || host) && !saving && Button(r,"Guardar y salir   ·   "+(safe.snapshot.checkpoint?"Arco":"Inicio"))) Save();

@@ -93,6 +93,7 @@ public partial class KnotGame
     Pad Controller=>pads[activePad];
     void DetectDevice()
     {
+        bool wasPad=usingPad;
         for(int i=0;i<2;i++) {
             pads[i].Poll(i);
             if(pads[i].active) { usingPad=true; activePad=i; mouseAim=false; }
@@ -102,6 +103,7 @@ public partial class KnotGame
         if(mouse!=null && (mouse.delta.ReadValue().sqrMagnitude>2 || mouse.leftButton.wasPressedThisFrame)) {
             usingPad=false; mouseAim=true;
         }
+        if(controls && (wasPad!=usingPad || Keyboard.current?.anyKey.wasPressedThisFrame==true)) showXbox=usingPad;
     }
     const string roomChars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     int codeDigit;
@@ -118,7 +120,7 @@ public partial class KnotGame
     void BeginNavigation()
     {
         if(menuId!=MenuId) {
-            menuId=MenuId; choices.Clear(); focus=menuId switch {8=>3,7=>6,3=>5,6=>5,4=>3,_=>0}; submit=false;
+            menuId=MenuId; choices.Clear(); focus=menuId switch {8=>3,7=>6,3=>5,6=>5,4=>0,_=>0}; submit=false;
             navHeld=Controller.stick; repeatAt=Time.unscaledTime+.38f;
         }
         if(Event.current.type==EventType.Repaint) choices.Clear();
@@ -148,7 +150,7 @@ public partial class KnotGame
             return;
         }
         if(comparing) { submit=pad.Tap(South); return; }
-        if(!playing && !waiting) {
+        if(!playing && !waiting && !controls) {
             if(pad.Tap(South) && PointedSkill()>=0) {
                 Preview(PointedSkill());
                 return;

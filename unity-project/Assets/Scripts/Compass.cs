@@ -31,9 +31,10 @@ public partial class KnotGame
             }
             return;
         }
+        if(hero==2 && k==3) { GUI.DrawTexture(r,snowMascot.texture); return; }
         if(k==0 || k==3) {
-            int column=k==0?hero:hero==2?3:hero;
-            float y=k==0 || hero==2?.5f:0;
+            int column=hero;
+            float y=k==0?.5f:0;
             GUI.DrawTextureWithTexCoords(r,spells,new Rect(column*.25f,y,.25f,.5f));
             return;
         }

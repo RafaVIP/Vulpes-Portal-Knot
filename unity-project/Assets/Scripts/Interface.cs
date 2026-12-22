@@ -202,6 +202,7 @@ public partial class KnotGame
     void Menu()
     {
         if(comparing) { CompareHeroes(); return; }
+        if(controls) { ControlOptions(); return; }
         GUI.DrawTexture(new Rect(0,0,uiWidth*.75f,uiHeight),veil);
         Gallery();
         float x=uiWidth*.077f, y=uiHeight*.5f-219, w=302;
@@ -217,9 +218,6 @@ public partial class KnotGame
             if(Button(new Rect(x,y+160,w,44),practice?"Explorar en dúo":"Comenzar aventura",true))
                 Play(new GameState{levelId=practice?page:1,arches=arches,roster=selection});
             if(Button(new Rect(x,y+217,w,35),"Volver")) choosing=false;
-        } else if(controls) {
-            Bindings(x,y);
-            if(Button(new Rect(x,y+228,w,34),"Volver")) controls=showXbox=false;
         } else if(multiplayer) OnlineMenu(x,y);
         else if(practice) {
             TextAt(new Rect(x,y,w,24),"EXPLORACIÓN   /   SIN GUARDADO",12,Lilac,true);
@@ -279,33 +277,6 @@ public partial class KnotGame
             if(Button(new Rect(x,y+154,302,40),"Cancelar")) { KnotClose(); waiting=false; info=""; }
         }
         TextAt(new Rect(x,y+243,302,42),info,13,Gold,true);
-    }
-    bool showXbox;
-    void Bindings(float x,float y)
-    {
-        if(playing ? !usingPad : !showXbox) {
-            TextAt(new Rect(x,y,302,24),"TECLADO     ·     P1   /   P2",13,Gold,true);
-            TextAt(new Rect(x,y+26,302,82),"Mover   Flechas / WASD      Saltar   Espacio / F\nHabilidades   1 2 3 4 / H J K L      Altar   Intro / G\nPortal   Clic o Q / T       Mapa   M",13,Cream,true);
-            if(!playing && Button(new Rect(x,y+115,302,35),"Configurar Xbox")) showXbox=true;
-        } else {
-            int n=(pads[0].connected?1:0)+(pads[1].connected?1:0);
-            TextAt(new Rect(x,y,302,23),n==0?"XBOX   ·   Pulsa un botón para conectar":"XBOX   ·   "+n+" mando"+(n==1?"":"s")+" conectado"+(n==1?"":"s"),13,Gold,true);
-            for(int i=0;i<2;i++) {
-                string label="P"+(i+1)+"   Salto "+XboxButton(i,4)+"    ·    Hab. 1–4   "+string.Join(" ",(useA[i]?xboxNames:alternateNames),0,4);
-                var r=new Rect(x,y+25+i*31,302,28);
-                if(playing) TextAt(r,label,13,Cream,true);
-                else if(Button(r,label)) {
-                    useA[i]=!useA[i]; PlayerPrefs.SetInt("xbox.jumpA."+i,useA[i]?1:0); PlayerPrefs.Save();
-                }
-            }
-            TextAt(new Rect(x,y+86,302,43),"Stick izq. / cruceta   Mover     LB   Altar\nStick der.   Apuntar     RT   Portal     Vista   Mapa",12,Lilac,true);
-            if(!playing && Button(new Rect(x,y+133,206,32),"Mando 1: "+(swapPads?"P2":"P1")+"    Mando 2: "+(swapPads?"P1":"P2"))) {
-                swapPads=!swapPads; PlayerPrefs.SetInt("xbox.swap",swapPads?1:0); PlayerPrefs.Save();
-            }
-            if(!playing && Button(new Rect(x+212,y+133,90,32),"Teclado")) showXbox=false;
-            if(playing) TextAt(new Rect(x,y+132,302,28),solo?"LB   Personaje     LT   Vuelo":"Botones en orden de habilidad 1 a 4",12,Gold,true);
-        }
-        if(!playing && Button(new Rect(x,y+180,302,34),"Reaparecer en arcos desde N3     "+(arches?"Sí":"No"))) arches=!arches;
     }
     void OnGUI()
     {
