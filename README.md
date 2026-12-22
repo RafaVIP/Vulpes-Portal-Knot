@@ -8,6 +8,14 @@ Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.5.0 · 22 de diciembre de 2026 · Portales, corazones y contacto
+
+- El primer cruce consume ambos portales y reinicia la recarga de dos segundos. Viajar desde el mapa ya no dispara un portal.
+- Los corazones curan una vida al personaje herido que los toca, incluso en combate. Con salud completa se conservan y no otorgan escudo.
+- Los enemigos vivos bloquean el paso y causan daño por contacto. Se conservan el pisotón y las protecciones temporales.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/7a029e8) · 28/28 pruebas EditMode · WebGL compilado. Se verificaron en solitario el cruce, el daño, la recogida y el viaje desde el mapa. No se probó en línea.
+
 ### 0.4.0 · 22 de diciembre de 2026 · Objetivo y portal de salida
 
 - El nombre y los rombos de progreso aparecen arriba a la izquierda sobre un fondo translúcido. Un aviso de cinco segundos explica el objetivo al entrar al nivel.
