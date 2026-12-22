@@ -8,6 +8,13 @@ Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.14.0 · 22 de diciembre de 2026 · Esquiva y salto alado
+
+- Estela gélida atraviesa enemigos sin daño por contacto en ninguno de los dos sentidos durante 0,2 s. Mantener la dirección añade 0,16 s de inercia decreciente sin prolongar la inmunidad. Soltar o invertir la dirección cancela ese impulso adicional.
+- En N6, Salto alado sustituye a Rebote. Activa la tercera habilidad en el aire para saltar de nuevo y dirigir el vuelo lento durante 1 s. La recarga dura 4 s desde la activación.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/5f38764) · 40/40 pruebas EditMode · WebGL compilado. Se comprobó en exploración individual el cruce de un ariete, el segundo salto, el vuelo y el aterrizaje. No se probó en dúo ni en línea.
+
 ### 0.13.1 · 22 de diciembre de 2026 · Movimiento de Pingüino
 
 - La marcha de Pingüino baja de 6,3 a 3,15 m/s. Estela gélida recarga en 0,5 s y conserva los 3 m en 0,2 s.
