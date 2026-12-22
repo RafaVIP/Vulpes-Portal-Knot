@@ -134,7 +134,8 @@ public partial class KnotGame
         bool step=d!=Vector2.zero && (Vector2.Dot(navHeld,d)<.5f || Time.unscaledTime>=repeatAt);
         if(step) repeatAt=Time.unscaledTime+(navHeld==d?.17f:.36f);
         navHeld=d;
-        if(chart && solo) {
+        if(menuId==8 && focus==3 && step && d.x!=0) { singleMode=d.x>0; return; }
+        if(chart && FreeExplore) {
             if(step) {
                 int dir=d.x+d.y>0?1:-1;
                 do mapIndex=(mapIndex+dir+surfaces.Count)%surfaces.Count;
@@ -181,7 +182,7 @@ public partial class KnotGame
     }
     void PadFocus()
     {
-        if(!usingPad || Event.current.type!=EventType.Repaint || focus>=choices.Count || chart && solo) return;
+        if(!usingPad || Event.current.type!=EventType.Repaint || focus>=choices.Count || chart && FreeExplore) return;
         var r=choices[focus];
         GUI.DrawTexture(new Rect(r.x-3,r.y-3,r.width+6,r.height+6),Texture2D.whiteTexture,
             ScaleMode.StretchToFill,true,0,Ink("71FFFF"),2,10);

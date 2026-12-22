@@ -79,7 +79,7 @@ public partial class KnotGame
         for(int i=0;i<party;i++) {
             if(Vector2.Distance(s.position[i],s.bolt)>(s.reflect>0?2.2f:.66f)) continue;
             if(s.reflect>0) {
-                if(s.phase==6 && (s.mirror<=0 || Vector2.Distance(s.position[0],s.position[1])<8)) {
+                if(s.phase==6 && (s.mirror<=0 || !solo && Vector2.Distance(s.position[0],s.position[1])<8)) {
                     s.projectileLife=0;
                     return;
                 }

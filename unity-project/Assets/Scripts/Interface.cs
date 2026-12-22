@@ -212,22 +212,24 @@ public partial class KnotGame
             if(Button(new Rect(x+w-42,y+38,42,45),">")) page=page%10+1;
             TextAt(new Rect(x+47,y+24,208,26),$"NIVEL  {page:00}",12,Gold,true);
             TextAt(new Rect(x+44,y+46,214,48),titles[page-1],19,Cream,true,true);
+            Danger(x+80,y+95,page);
             if(Button(new Rect(x,y+135,w,41),"Explorar en pareja")) ChoosePair();
             if(Button(new Rect(x,y+184,w,37),"Explorar en solitario   ·   "+heroes[portrait])) StartSolo();
                     if(Button(new Rect(x,y+229,w,32),"Volver")) practice=false;
         } else {
-            TextAt(new Rect(x,y,w,28),"Dos viajeros. Un solo hilo.",20,Lilac,true,true);
+            ModeBar(new Rect(x,y-2,w,36));
             y+=43;
-            if(Button(new Rect(x,y,w,47),"Jugar en pareja",true)) ChoosePair();
+            if(Button(new Rect(x,y,w,47),singleMode?"Jugar solitario":"Jugar en pareja",true)) LaunchCampaign();
             y+=56;
-            if(localSave!=null) {
-                if(Button(new Rect(x,y,w,36),"Continuar   ·   "+titles[localSave.snapshot.levelId-1])) Play(localSave.snapshot);
+            var resume=singleMode?singleSave:localSave;
+            if(resume!=null) {
+                if(Button(new Rect(x,y,w,36),"Continuar   ·   "+titles[resume.snapshot.levelId-1])) LaunchCampaign(resume);
                 y+=44;
             }
             if(Button(new Rect(x,y,147,39),"Partida en línea")) { multiplayer=true; picker=0; SelectHero(Rules.Hero(selection,0)); }
             if(Button(new Rect(x+155,y,147,39),"Explorar mapas")) practice=true;
             if(Button(new Rect(x,y+48,w,36),"Controles y opciones")) { controls=true; showXbox=usingPad; }
-            TextAt(new Rect(x,y+92,w,35),info.Length>0?info:"Explora en solitario desde Explorar mapas",12,Gold,true);
+            TextAt(new Rect(x,y+92,w,35),info.Length>0?info:singleMode?"Viajas con "+heroes[portrait]+"   ·   Cambia de héroe en partida":"Dos viajeros. Un solo hilo.",12,Gold,true);
         }
         AudioButton(20,uiHeight-45);
         if(!waiting && Button(new Rect(140,uiHeight-45,143,30),"Estadísticas")) comparing=true;

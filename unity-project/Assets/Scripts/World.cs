@@ -93,7 +93,15 @@ public partial class KnotGame
                 if(s.foes[j].cycle==Warning) return monsters[(int)pack[j].kind]+"  ·  "+advice[(int)pack[j].kind];
         if(Slots>=2 && s.phase==0 && s.bonus<=0 && s.time<7 && (Hero(0)==0 || !solo && Hero(1)==0))
             return usingPad?"Stick derecho   Apunta   /   RT   Portal":"Ratón   Apunta   /   "+(Hero(0)==0?"2":"J")+" o clic   Dispara dos portales";
-        if(solo && s.bonus<=0) return s.time<5 && !flight?lessons[s.levelId-1]:"V   "+(flight?"Caminar":"Volar")+"     /     Tab   Cambiar personaje     /     Esc   Mapas";
+        if(solo && !practice && !s.campaignComplete && s.bonus<=0) {
+            string goal=s.phase switch {
+                1=>"Guardia · Vulpes 1 y Panda 2", 2=>"Falla · Vulpes 1",
+                4=>"Hielo · Pingüino 2 y Panda 2", 6=>"Devuelve el orbe con Espejo 3",
+                _=>Full?"Entra en el santuario":"Reúne los nodos"
+            };
+            return goal+(usingPad?"   /   LB   Cambiar personaje":"   /   Tab   Cambiar personaje");
+        }
+        if(FreeExplore && s.bonus<=0) return s.time<5 && !flight?lessons[s.levelId-1]:"V   "+(flight?"Caminar":"Volar")+"     /     Tab   Cambiar personaje     /     Esc   Mapas";
         if(s.campaignComplete) return "¡Vínculo restaurado!   ·   Campaña completa";
         if(s.bonus>0) return $"Sprint   {s.bonus:0.0} s   ·   Alcanzad el portal";
         if(s.phase>0) return "Messifer   ·   "+new[]{"","Guardia: Vulpes 1 y Panda 2","Falla: Vulpes 1","Altar: ambos confirman con Intro / G","Hielo: Pingüino 2 y Panda 2","Altar: recuperad a Vulpes con Intro / G","A 8 m de distancia, devuelve el orbe con Espejo 3"}[s.phase];

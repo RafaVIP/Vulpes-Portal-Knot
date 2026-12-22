@@ -161,6 +161,28 @@ public static class Rules
         for(int r=0;r<6;r++) if(Hero(r,0)==first && Hero(r,1)==second) return r;
         throw new ArgumentException("Se necesitan dos personajes diferentes");
     }
+    // Solo players cycle heroes directly and skip the two altar votes.
+    public static void BossHit(GameState s,bool solo,int hero,int slot)
+    {
+        switch(s.phase) {
+            case 1:
+                if(hero==0 && slot==0) s.hits|=1;
+                if(hero==1 && slot==1) s.hits|=2;
+                if(s.hits==3) { s.phase=2; s.hits=0; }
+                break;
+            case 2:
+                if(hero==0 && slot==0) s.phase=solo?4:3;
+                break;
+            case 4:
+                if(slot==1 && hero!=0) s.hits|=hero==2?1:2;
+                if(s.hits==3) s.phase=solo?6:5;
+                break;
+            case 6:
+                if(hero==0 && slot==2) s.mirror=1.4f;
+                break;
+        }
+    }
+
     public static void Vote(GameState s, int i)
     {
         if (s.levelId < 2) return;

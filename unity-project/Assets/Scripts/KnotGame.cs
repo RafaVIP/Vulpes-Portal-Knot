@@ -39,6 +39,7 @@ public partial class KnotGame : MonoBehaviour
     {
         Time.timeScale=1;
         KnotClose();
+        singleSave=SavePoint.Read(PlayerPrefs.GetString("knot.solo.v1"));
         localSave=SavePoint.Read(PlayerPrefs.GetString("knot.v1"));
         chart=choosing=solo=flight=paused=controls=multiplayer=false;
         practice=playing=online=waiting=saving=lost=false;
@@ -54,7 +55,8 @@ public partial class KnotGame : MonoBehaviour
     }
     void Store(SavePoint point)
     {
-        PlayerPrefs.SetString("knot.v1",JsonUtility.ToJson(point)); PlayerPrefs.Save();
+        if(solo) point.snapshot.roster=Rules.Pair(portrait,(portrait+1)%3);
+        PlayerPrefs.SetString(solo?"knot.solo.v1":"knot.v1",JsonUtility.ToJson(point)); PlayerPrefs.Save();
     }
     void Save()
     {
@@ -78,6 +80,11 @@ public partial class KnotGame : MonoBehaviour
             else if(playing && !lost) TogglePause();
             else if(choosing) choosing=false;
             else if(!playing && !waiting) controls=practice=multiplayer=false;
+        }
+        if(MenuId==8 && Keyboard.current is Keyboard kb) {
+            if(kb.leftArrowKey.wasPressedThisFrame) singleMode=false;
+            if(kb.rightArrowKey.wasPressedThisFrame) singleMode=true;
+            if(kb.enterKey.wasPressedThisFrame) { LaunchCampaign(); return; }
         }
         Navigate();
         if(!playing) return;

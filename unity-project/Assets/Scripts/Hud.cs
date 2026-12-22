@@ -67,7 +67,9 @@ public partial class KnotGame
             Jewel(x,28,6,Gold);
             if((s.nodes&(1<<i))==0) Jewel(x,28,3.5f,InkBlue);
         }
+        Face(21+width,13,30,s.levelId);
         ObjectiveNotice(mid);
+        if(solo && !paused && s.phase>0 && !s.campaignComplete) TextAt(new Rect(mid-240,16,480,34),DeviceHint(),15,Gold,true);
         if(solo) {
             if(flight) {
                 Box(new Rect(mid-75,16,150,32),InkBlue,.9f,14);
@@ -96,18 +98,6 @@ public partial class KnotGame
         for(int i=0;i<party;i++) { Wheel(i); DrawHearts(i); }
         if(!paused && !lost) Radar();
         if(chart && !lost) { DrawChart(); return; }
-        if(paused || lost) {
-            Box(new Rect(0,0,uiWidth,uiHeight),"09061C",.66f);
-            float y=uiHeight/2-218;
-            Box(new Rect(mid-186,y,372,436),"19152F",.99f,18);
-            TextAt(new Rect(mid-170,y+12,340,48),lost?"Conexión interrumpida":online?"Partida en curso":"Pausa",27,Gold,true,true);
-            Bindings(mid-151,y+60);
-            if(!lost && Button(new Rect(mid-151,y+236,302,42),"Volver al juego",true)) TogglePause();
-            if(!practice && (!online || host) && !saving && Button(new Rect(mid-151,y+290,302,37),"Guardar y salir   ·   "+(safe.snapshot.checkpoint?"Arco":"Inicio"))) Save();
-            AudioButton(mid-151,y+342);
-            if(!saving && Button(new Rect(mid-32,y+342,183,30),"Salir sin guardar")) Lobby();
-            if(practice && Button(new Rect(mid-151,y+290,302,37),"Cambiar de mapa")) { Lobby(); practice=true; }
-            TextAt(new Rect(mid-160,y+380,320,44),info.Length>0?info:online?"La partida en línea sigue activa.":usingPad?"Menú   ·   Volver al juego":"Esc   ·   Volver al juego",12,Lilac,true);
-        }
+        if(paused || lost) PauseGuide(mid);
     }
 }

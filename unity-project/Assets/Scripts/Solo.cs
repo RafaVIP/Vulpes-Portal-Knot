@@ -6,7 +6,8 @@ public partial class KnotGame
     bool solo, flight;
     int party => solo?1:2;
     int Hero(int i) => solo?portrait:Rules.Hero(s.roster,i);
-    int Slots => solo?4:Rules.Slots(s.levelId);
+    bool FreeExplore => solo && practice;
+    int Slots => FreeExplore?4:Rules.Slots(s.levelId);
     void SoloControls()
     {
         var kb=Keyboard.current;
@@ -15,14 +16,41 @@ public partial class KnotGame
             SelectHero((portrait+1)%3);
             s.slam=false;
             dash[0]=0;
-            System.Array.Clear(s.cooldown,0,4);
+            if(FreeExplore) System.Array.Clear(s.cooldown,0,4);
         }
+        if(!FreeExplore) return;
         if(kb?.vKey.wasPressedThisFrame==true || pad.Tap(L2)) {
             flight=!flight;
             bodies[0].bodyType=flight?RigidbodyType2D.Kinematic:RigidbodyType2D.Dynamic;
             bodies[0].linearVelocity=Vector2.zero;
             Tone(flight?1.65f:.9f);
         }
+    }
+    bool singleMode;
+    SavePoint singleSave;
+    float slide;
+    bool draggingMode;
+    void ModeBar(Rect r)
+    {
+        var e=Event.current;
+        if(e.type==EventType.MouseDown && e.button==0 && r.Contains(e.mousePosition)) draggingMode=true;
+        if(draggingMode && (e.type==EventType.MouseDown || e.type==EventType.MouseDrag || e.type==EventType.MouseUp)) {
+            singleMode=e.mousePosition.x>=r.center.x;
+            draggingMode=e.type!=EventType.MouseUp;
+            e.Use();
+        }
+        if(e.type==EventType.Repaint) slide=Mathf.MoveTowards(slide,singleMode?1:0,Time.unscaledDeltaTime*6);
+        Box(r,InkBlue,.94f,18);
+        Box(new Rect(r.x+3+slide*148,r.y+3,148,r.height-6),"A8E9E2",1,16);
+        for(int i=0;i<2;i++)
+            TextAt(new Rect(r.x+3+i*148,r.y,148,r.height),i==0?"En pareja":"Solitario",15,(slide>.5f)==(i==1)?InkBlue:Cream,true,true);
+    }
+    void LaunchCampaign(SavePoint resume=null)
+    {
+        if(!singleMode && resume==null) { ChoosePair(); return; }
+        solo=singleMode;
+        if(solo && resume!=null) SelectHero(Rules.Hero(resume.snapshot.roster,0));
+        Play(resume?.snapshot ?? new GameState{levelId=1,arches=arches});
     }
     void StartSolo()
     {

@@ -13,7 +13,7 @@ public partial class KnotGame
         s.time+=dt; Effects(dt);
         s.portalDelay=Rules.TickPortal(s.portalDelay,dt);
         if(!Blizzard) { s.weatherTime+=dt; MoveSurfaces(); }
-        if(solo) Travel();
+        if(FreeExplore) Travel();
         for(int k=0;k<8;k++) s.cooldown[k]=Mathf.Max(0,s.cooldown[k]-dt);
         int crouching=0;
         for(int i=0;i<party;i++) {
@@ -112,29 +112,10 @@ public partial class KnotGame
             sprint.velocity=new Vector2[2]; sprint.bonus=s.levelId==4?35:45; sprint.floorId=new int[2]; Build(sprint); return;
         }
         if(!Full || flight || s.phase!=0 || !At(new Vector2(exit,finishHeight+.5f))) return;
-        if(solo) { BeginTransition(1); return; }
+        if(FreeExplore) { BeginTransition(1); return; }
         if(s.levelId==10) { s.phase=1; s.roster=0; hurt[0]=hurt[1]=s.time+3; return; }
         BeginTransition(1);
     }
 
-    void BossHit(int hero,int slot)
-    {
-        switch(s.phase) {
-            case 1:
-                if(hero==0 && slot==0) s.hits|=1;
-                if(hero==1 && slot==1) s.hits|=2;
-                if(s.hits==3) { s.phase=2; s.hits=0; }
-                break;
-            case 2:
-                if(hero==0 && slot==0) s.phase=3;
-                break;
-            case 4:
-                if(slot==1) s.hits|=hero==2?1:2;
-                if(s.hits==3) s.phase=5;
-                break;
-            case 6:
-                if(hero==0 && slot==2) s.mirror=1.4f;
-                break;
-        }
-    }
+    void BossHit(int hero,int slot) => Rules.BossHit(s,solo,hero,slot);
 }

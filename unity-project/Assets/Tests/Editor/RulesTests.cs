@@ -3,6 +3,35 @@ using UnityEngine;
 
 public class RulesTests
 {
+    [Test]
+    public void SoloBossNeedsBothHeroesButNoAltarVotes() {
+        var state=new GameState{levelId=10,phase=1};
+        Rules.BossHit(state,true,0,0);
+        Assert.AreEqual(1,state.phase);
+        Rules.BossHit(state,true,1,1);
+        Assert.AreEqual(2,state.phase);
+        Rules.BossHit(state,true,0,0);
+        Assert.AreEqual(4,state.phase);
+        Rules.BossHit(state,true,2,1);
+        Rules.BossHit(state,true,0,1);
+        Assert.AreEqual(4,state.phase);
+        Rules.BossHit(state,true,1,1);
+        Assert.AreEqual(6,state.phase);
+        Rules.BossHit(state,true,0,2);
+        Assert.Greater(state.mirror,0);
+    }
+
+    [Test]
+    public void PairBossRetainsBothAltarVotes() {
+        var state=new GameState{levelId=10,phase=2};
+        Rules.BossHit(state,false,0,0);
+        Assert.AreEqual(3,state.phase);
+        state.phase=4;
+        Rules.BossHit(state,false,1,1);
+        Rules.BossHit(state,false,2,1);
+        Assert.AreEqual(5,state.phase);
+    }
+
     [TestCase(true,16,1,4,2,32,8)]
     [TestCase(false,1,2,8,4,32,16)]
     public void XboxBindings(bool jumpA,int a,int b,int x,int y,int lb,int rb) {

@@ -80,9 +80,9 @@ public partial class KnotGame
         foreach(var floor in surfaces) {
             var p=Plot(floor.root.position);
             float w=floor.width*scale;
-            if(solo && usingPad && floor==surfaces[mapIndex]) Jewel(p.x,p.y-8,12,"6DFEFF");
+            if(FreeExplore && usingPad && floor==surfaces[mapIndex]) Jewel(p.x,p.y-8,12,"6DFEFF");
             Box(new Rect(p.x-w/2,p.y,w,4),floor.solid.enabled?"A29AC7":"4E4466");
-            if(solo && floor.solid.enabled && Event.current.type==EventType.MouseDown &&
+            if(FreeExplore && floor.solid.enabled && Event.current.type==EventType.MouseDown &&
                new Rect(p.x-w/2,p.y-5,w,12).Contains(Event.current.mousePosition)) {
                 destination=floor.root;
                 Event.current.Use(); ToggleChart(); return;
@@ -103,7 +103,7 @@ public partial class KnotGame
         }
         Mark(new Vector2(exit,finishHeight),Full?"99F590":"97899C",13,8);
         for(int j=0;j<party;j++) Mark(s.position[j],j==0?"FFFFFF":"C677FF",10,6);
-        TextAt(new Rect(55,uiHeight-104,uiWidth-110,45),solo && usingPad?"Stick   Elegir isla     /     A   Viajar     /     Vista   Cerrar":solo?"Selecciona una plataforma para viajar   ·   V para volar":
+        TextAt(new Rect(55,uiHeight-104,uiWidth-110,45),FreeExplore && usingPad?"Stick   Elegir isla     /     A   Viajar     /     Vista   Cerrar":FreeExplore?"Selecciona una plataforma para viajar   ·   V para volar":
             online?"La partida en línea sigue activa":"P1 blanco    ·    P2 violeta    ·    Cada corazón recupera una vida",14,Cream,true);
     }
 }
