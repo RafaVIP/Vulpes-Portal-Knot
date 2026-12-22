@@ -9,8 +9,18 @@ UNITY_BIN="${UNITY_BIN:-unity-editor}"
 
 mkdir -p "$BUILD_DIR"
 
-exec 9>"$LOCK_FILE"
-flock -x 9
+if [[ "$OSTYPE" == cygwin || "$OSTYPE" == msys* ]]; then
+  # Git Bash lacks flock. An atomic directory creation guards this checkout.
+  lock_dir="$BUILD_DIR/.unity-lock"
+  mkdir "$lock_dir" || { echo "Unity lock: $lock_dir" >&2; exit 1; }
+  trap 'rmdir "$lock_dir"' EXIT
+  if [[ "$UNITY_BIN" == unity-editor ]]; then
+    UNITY_BIN="C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Unity.exe"
+  fi
+else
+  exec 9>"$LOCK_FILE"
+  flock -x 9
+fi
 
 MODE="${1:-editmode}"
 if [[ "$MODE" == "webgl" ]]; then
@@ -20,10 +30,9 @@ if [[ "$MODE" == "webgl" ]]; then
     -executeMethod BuildScript.BuildWebGL \
     -logFile "$BUILD_DIR/unity-webgl.log"
 else
-  "$UNITY_BIN" -batchmode -nographics -quit \
+  "$UNITY_BIN" -batchmode -nographics \
     -projectPath "$PROJECT_PATH" \
     -runTests -testPlatform EditMode \
     -testResults "$BUILD_DIR/test-editmode.xml" \
     -logFile "$BUILD_DIR/unity-tests.log"
 fi
-EOF
