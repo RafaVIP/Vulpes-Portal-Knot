@@ -87,12 +87,16 @@ public partial class KnotGame
                 case 4:
                     pos+=new Vector2(1.1f*Mathf.Sin(t),.36f*Mathf.Pow(Mathf.Sin(t),2));
                     break;
+                case 9 when j%3==1:
+                case 10 when j%2==0:
                 case 6:
                     float pulse=Mathf.Sin(t);
                     f.solid.enabled=pulse>-.56f || s.reflect>0 || s.freeze>0;
                     f.tile.color=new Color(1,1,1,f.solid.enabled?1:.23f);
                     f.mark.color=f.solid.enabled?Color.white:Ink("F8699A");
                     break;
+                case 9 when j%3==2:
+                case 10:
                 case 8:
                     pos+=new Vector2(1.75f*Mathf.Cos(t),.65f*Mathf.Sin(t));
                     break;
@@ -105,9 +109,9 @@ public partial class KnotGame
     void Terrain(int i,ref Vector2 v,Vector2 pos,RaycastHit2D hit,InputFrame frame,float dt)
     {
         if(flight || s.bonus>0) return;
-        if(s.levelId==9 && Mathf.Abs(pos.x)<1.25f && pos.y>.6f)
+        if(s.levelId==9 && Mathf.Abs(pos.x)<1.25f && pos.y>.6f && pos.y<34)
             v.y=Mathf.MoveTowards(v.y,6.5f,38*dt);
-        if(s.levelId==10 && pos.x>3 && pos.y>1) v.y+=dt*13;
+        if(s.levelId==10 && pos.x>exit-19 && pos.y>1) v.y+=dt*13;
         if(!hit || v.y>.2f) return;
         foreach(var floor in surfaces) {
             if(floor.solid!=hit.collider) continue;
@@ -115,7 +119,7 @@ public partial class KnotGame
             switch(s.levelId) {
                 case 2: v.x+=floor.origin.y>2?-2.8f:2.8f; break;
                 case 3: if(s.freeze<=0) { v.y=13.5f; Tone(.73f); } break;
-                case 4: case 8: bodies[i].position+=floor.delta; break;
+                case 9: case 10: case 4: case 8: bodies[i].position+=floor.delta; break;
                 case 7: if((frame.held&16)!=0) { v.y=14; Tone(1.4f); } break;
             }
             break;

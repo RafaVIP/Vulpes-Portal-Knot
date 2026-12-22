@@ -8,6 +8,11 @@ public partial class KnotGame
     {
         var rb=bodies[i];
         var start=rb.position;
+        if(s.phase>0) {
+            rb.position=new Vector2(Mathf.Clamp(start.x+direction.x*3,exit-5,exit+5),start.y);
+            s.portal=rb.position; s.attached=false; s.echo=.65f;
+            return;
+        }
         Vector2 goal=start;
         float best=chain?0:tuning.radius+1;
         bool moving=false;

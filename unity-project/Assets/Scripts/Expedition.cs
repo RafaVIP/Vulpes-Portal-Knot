@@ -1,0 +1,102 @@
+using UnityEngine;
+
+public partial class KnotGame
+{
+    bool chart;
+    Transform destination;
+    void Travel()
+    {
+        if(!destination) return;
+        var point=(Vector2)destination.position+Vector2.up;
+        destination=null;
+        var body=bodies[0];
+        body.transform.position=point;
+        body.position=s.position[0]=point;
+        body.linearVelocity=s.velocity[0]=Vector2.zero;
+        dash[0]=jump[0]=0;
+        transform.position=new Vector3(point.x,point.y+1,-10);
+        Tone(1.5f);
+    }
+    SpriteRenderer[] relics;
+    void ToggleChart()
+    {
+        chart=!chart;
+        TogglePause();
+    }
+    void PlantShards()
+    {
+        relics=new SpriteRenderer[s.bonus>0?0:(surfaces.Count-1)/6];
+        for(int i=0;i<relics.Length;i++) {
+            var jewel=relics[i]=Shape("Fragmento",anchors[5+i*6],.38f,.55f,"5BFFED",4);
+            jewel.sprite=crystal;
+        }
+    }
+    void DrawShards()
+    {
+        for(int i=0;i<relics.Length;i++) {
+            var jewel=relics[i];
+            jewel.enabled=(s.shards&(1<<i))==0;
+            jewel.transform.position=anchors[5+i*6]+Vector2.up*(.48f+.14f*Mathf.Sin(3*s.time+i));
+            jewel.transform.rotation=Quaternion.Euler(0,0,30*Mathf.Cos(2*s.time+i));
+        }
+    }
+    void CollectShards()
+    {
+        for(int i=0;i<relics.Length;i++) {
+            if((s.shards&(1<<i))!=0) continue;
+            for(int j=0;j<party;j++) {
+                if(Vector2.Distance(s.position[j],anchors[5+i*6])>1.22f) continue;
+                s.shards|=1<<i;
+                s.integrity=Mathf.Min(100,s.integrity+12);
+                s.shield=true;
+                Tone(2);
+                break;
+            }
+        }
+    }
+    void DrawChart()
+    {
+        float cx=uiWidth/2,cy=uiHeight/2;
+        Box(new Rect(0,0,uiWidth,uiHeight),"0B081A",.76f);
+        Box(new Rect(34,36,uiWidth-68,uiHeight-72),"18132E",.98f,18);
+        TextAt(new Rect(62,53,uiWidth-240,36),titles[s.levelId-1],24,Cream,false,true);
+        if(Button(new Rect(uiWidth-169,55,110,33),"M   Cerrar")) { ToggleChart(); return; }
+        int alive=0;
+        if(s.bonus<=0) foreach(var f in s.foes) if(f.hp>0) alive++;
+        TextAt(new Rect(62,93,210,24),"NODOS   "+Count(s.nodes)+" / "+Count(Rules.Mask(s.levelId)),13,Gold);
+        TextAt(new Rect(222,93,210,24),"ESCUDOS   "+Count(s.shards)+" / "+relics.Length,13,"64FFE3");
+        TextAt(new Rect(405,93,210,24),"ENEMIGOS   "+alive,13,"FF7796");
+        TextAt(new Rect(575,93,210,24),"SANTUARIO",13,"99F590");
+        var min=Vector2.zero; var max=Vector2.zero;
+        foreach(var floor in surfaces) {
+            min=Vector2.Min(min,floor.origin);
+            max=Vector2.Max(max,floor.origin);
+        }
+        float scale=Mathf.Min((uiWidth-198)/(max.x-min.x),(uiHeight-290)/Mathf.Max(1,max.y-min.y));
+        Vector2 Plot(Vector2 p) => new Vector2(cx,cy+10)+Vector2.Scale(p-(min+max)*.5f,new Vector2(scale,-scale));
+        foreach(var floor in surfaces) {
+            var p=Plot(floor.root.position);
+            float w=floor.width*scale;
+            Box(new Rect(p.x-w/2,p.y,w,4),floor.solid.enabled?"A29AC7":"4E4466");
+            if(solo && floor.solid.enabled && Event.current.type==EventType.MouseDown &&
+               new Rect(p.x-w/2,p.y-5,w,12).Contains(Event.current.mousePosition)) {
+                destination=floor.root;
+                Event.current.Use(); ToggleChart(); return;
+            }
+        }
+        void Mark(Vector2 point,string color,int size,float lift=0) {
+            var p=Plot(point);
+            Jewel(p.x,p.y-lift,size,color);
+        }
+        if(s.bonus<=0) {
+            for(int i=0;i<relics.Length;i++) if(relics[i].enabled) Mark(anchors[5+i*6],"64FFE3",6);
+            foreach(var f in s.foes) if(f.hp>0) Mark(f.pos,"FF7796",6,3);
+            for(int j=0;j<Count(Rules.Mask(s.levelId));j++)
+                if((s.nodes&(1<<j))==0) Mark(targets[j],Gold,11,5);
+        }
+        Mark(new Vector2(exit,finishHeight),"99F590",13,8);
+        for(int j=0;j<party;j++) Mark(s.position[j],j==0?"FFFFFF":"C677FF",10,6);
+        TextAt(new Rect(55,uiHeight-104,uiWidth-110,45),solo?"Selecciona una plataforma para viajar   ·   V para volar":
+            online?"La partida en línea sigue activa":"P1 blanco    ·    P2 violeta    ·    Los fragmentos curan y dan escudo",14,Cream,true);
+    }
+}

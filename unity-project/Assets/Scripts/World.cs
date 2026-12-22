@@ -34,7 +34,7 @@ public partial class KnotGame
     }
     void Build(GameState next)
     {
-        s=next; flight=false;
+        s=next; chart=paused=flight=false;
         Time.timeScale=1;
         boss=orb=rail=shield=mist=null;
         if(world) { world.SetActive(false); Destroy(world); }
@@ -74,17 +74,20 @@ public partial class KnotGame
         }
         thread.enabled=!solo;
         if(!solo) Physics2D.IgnoreCollision(bodies[0].GetComponent<Collider2D>(),bodies[1].GetComponent<Collider2D>());
-        SetPieces();
+        SetPieces(); SpawnMonsters(); PlantShards();
         lastSnap=-10; hurt=0;
     }
     bool Full => s.nodes==Rules.Mask(s.levelId);
-    bool Together(float x) => Mathf.Abs(s.position[0].x-x)<1.5f && (solo || Mathf.Abs(s.position[1].x-x)<1.5f);
+    bool Together(float x) => At(new Vector2(x,.6f));
     string Hint()
     {
+        if(!flight && s.phase==0 && s.bonus<=0)
+            for(int j=0;j<pack.Length;j++)
+                if(s.foes[j].cycle==Warning) return monsters[(int)pack[j].kind]+"  ·  "+advice[(int)pack[j].kind];
         if(solo && s.bonus<=0) return s.time<5 && !flight?lessons[s.levelId-1]:"V   "+(flight?"Caminar":"Volar")+"     /     Tab   Cambiar personaje     /     Esc   Mapas";
         if(s.campaignComplete) return "¡Vínculo restaurado!   ·   Campaña completa";
         if(s.bonus>0) return $"Sprint   {s.bonus:0.0} s   ·   Alcanzad el portal";
-        if(s.phase>0) return "Messifer   ·   "+new[]{"","Guardia: Vulpes 1 y Panda 2","Falla: Vulpes 1","Altar: ambos confirman con Intro / G","Hielo: Pingüino 2 y Panda 2","Altar: recuperad a Vulpes con Intro / G","Colapso: separaos 8 m y usa Espejo 3"}[s.phase];
+        if(s.phase>0) return "Messifer   ·   "+new[]{"","Guardia: Vulpes 1 y Panda 2","Falla: Vulpes 1","Altar: ambos confirman con Intro / G","Hielo: Pingüino 2 y Panda 2","Altar: recuperad a Vulpes con Intro / G","A 8 m de distancia, devuelve el orbe con Espejo 3"}[s.phase];
         if(!Full && s.levelId>1 && !Together(0)) return lessons[s.levelId-1];
         return heroes[Rules.Hero(s.roster,0)]+" + "+heroes[Rules.Hero(s.roster,1)]+"   ·   "+(Full?"Busca el santuario verde":s.levelId==1?"Reúne los nodos de ambos lados":"Intro / G en altar violeta"+(s.levelId==4||s.levelId==7?"   ·   Ambos abajo en rosa para sprint":""));
     }
@@ -93,7 +96,7 @@ public partial class KnotGame
         Ambience();
         if(!playing) return;
         if(online && !host) MoveSurfaces();
-        DrawEncounter(); RenderEffects(); AnimateScenery();
+        DrawEncounter(); DrawMonsters(); DrawShards(); RenderEffects(); AnimateScenery();
         bool pause=lost||saving||s.campaignComplete;
         for(int i=0;i<party;i++) {
             bodies[i].simulated=!pause;

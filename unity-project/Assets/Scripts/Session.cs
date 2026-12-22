@@ -22,10 +22,12 @@ public class GameState
     public Vector2 portal;
     public Vector2 bolt,boltVelocity;
     public bool returning;
-    public float projectileLife,stun,foeTime;
+    public float mirror,projectileLife,stun,foeTime;
     public float clearMist, reflect, echo;
     public bool attached, slam;
     public uint tick;
+    public Foe[] foes;
+    public int shards, rests;
     public int levelId = 1, nodes, phase, hits, rewards, roster, votes;
     public bool shield, collected, checkpoint, arches, campaignComplete;
     public float integrity = 100, bonus, time, railTime, freeze;
@@ -44,7 +46,7 @@ public class SavePoint
     {
         snapshot = state.Copy();
         snapshot.tick = 0;
-        snapshot.projectileLife=snapshot.stun=0; snapshot.returning=false;
+        snapshot.mirror=snapshot.projectileLife=snapshot.stun=0; snapshot.returning=false;
         snapshot.flash=new float[2];
         snapshot.reflect=snapshot.clearMist=snapshot.echo=snapshot.freeze=0;
         snapshot.slam=snapshot.attached=false;
@@ -62,8 +64,9 @@ public class SavePoint
                 s.position?.Length != 2 || s.velocity?.Length != 2 || s.cooldown?.Length != 8 ||
                 s.phase < 0 || s.phase > 6 || s.roster < 0 || s.roster > 2 || s.nodes < 0 || s.nodes > Rules.Mask(s.levelId) ||
                 s.bonus != 0 || !(s.integrity > 0 && s.integrity <= 100)) return null;
+            if(s.foes!=null && Array.Exists(s.foes,f=>f==null)) return null;
             if(s.flash?.Length!=2) s.flash=new float[2];
-            foreach (var pos in s.position) if (!(pos.sqrMagnitude < 10000)) return null;
+            foreach (var pos in s.position) if (!(pos.sqrMagnitude < 40000)) return null;
             return save;
         } catch (ArgumentException) { return null; }
     }

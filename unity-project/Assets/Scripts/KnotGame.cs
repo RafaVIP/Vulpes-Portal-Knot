@@ -26,7 +26,7 @@ public partial class KnotGame : MonoBehaviour
         transform.position=new Vector3(0,0,-10);
         Time.fixedDeltaTime=1f/60;
         Physics2D.gravity=Vector2.down*tuning.gravity;
-        InitArt();
+        InitArt(); LoadMonsters();
         CreateLedges();
         InitInterface();
         LoadPoses();
@@ -38,7 +38,7 @@ public partial class KnotGame : MonoBehaviour
         Time.timeScale=1;
         KnotClose();
         localSave=SavePoint.Read(PlayerPrefs.GetString("knot.v1"));
-        solo=flight=paused=controls=multiplayer=false;
+        chart=solo=flight=paused=controls=multiplayer=false;
         practice=playing=online=waiting=saving=lost=false;
         if(world) Destroy(world);
         SceneManager.LoadScene("01_Lobby");
@@ -62,10 +62,12 @@ public partial class KnotGame : MonoBehaviour
     void Update()
     {
         if(Keyboard.current?.escapeKey.wasPressedThisFrame==true) {
-            if(playing && !lost) TogglePause();
+            if(chart) ToggleChart();
+            else if(playing && !lost) TogglePause();
             else if(!playing && !waiting) controls=practice=multiplayer=false;
         }
         if(!playing) return;
+        if(!lost && (!paused || chart) && Keyboard.current?.mKey.wasPressedThisFrame==true) ToggleChart();
         if(solo && !paused) SoloControls();
         if(online && !saving && !lost && Time.unscaledTime-lastPacket>2) NetworkError("Sin conexión");
         for(int i=0;i<party;i++) {

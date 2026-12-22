@@ -1,0 +1,215 @@
+using UnityEngine;
+using System;
+
+// Only the host advances these timers. The guest draws the same wind-up and impact.
+[Serializable]
+public class Foe
+{
+    public int hp, cycle;
+    public float timer;
+    public Vector2 pos, target, start;
+    public bool reflected;
+}
+
+public partial class KnotGame
+{
+    enum Species { Bat, Beetle, Lantern, Wolf, Eye }
+    const int Patrol=0, Warning=1, Strike=2, Recover=3, Stagger=4;
+    static readonly string[] monsters={"Ala umbría","Ariete de jade","Farol errante","Lobo de hielo","Ojo astral"};
+    static readonly string[] advice={"Picado · Esquiva y pisa al aterrizar","Carga · Salta el cuerno y ataca por detrás",
+        "Bola de fuego · Salta o devuelve el proyectil","Salto glacial · Evita su trayectoria y contraataca","Rayo · Sal de la línea antes del destello"};
+    // Platform numbers are one-based. A room may combine several threats at high levels.
+    static readonly int[][] nests={
+        new[]{1,10,16},
+        new[]{1,3,7,13,20},
+        new[]{1,5,9,14,20,25,29},
+        new[]{1,5,9,13,19,22,24,28,34},
+        new[]{1,4,6,10,14,17,21,24,28,34,40},
+        new[]{1,4,8,11,14,18,22,26,30,34,37,42,46},
+        new[]{1,4,7,9,12,15,18,21,24,27,31,35,39,44,48},
+        new[]{1,3,6,8,11,13,16,19,21,24,27,30,34,38,42,46,51},
+        new[]{1,3,6,8,11,13,16,18,21,23,26,29,32,35,37,40,43,46,49,53},
+        new[]{1,3,5,8,10,12,15,18,20,22,24,26,28,31,34,38,40,42,45,47,50,52}
+    };
+    static readonly string[] decks={"000","10101","2021102","012210120","33013023130",
+        "4201420421124","030201324024012","41042301432410124","24301243120431420312","4132403241032412034102"};
+    public static int EnemyCount(int n)=>nests[n-1].Length;
+    public static int Nest(int n,int i)=>nests[n-1][i];
+    public static int EnemyType(int n,int i)=>decks[n-1][i]-'0';
+    public static float WarningSeconds(int n)=>1.42f-.08f*(n-1);
+    static readonly float[] durations={.62f,.58f,1.65f,.83f,.42f};
+    readonly Sprite[,] enemies=new Sprite[5,4];
+    sealed class Threat
+    {
+        public Species kind;
+        public int index;
+        public SpriteRenderer body,aim,shot,bar;
+    }
+    Threat[] pack=Array.Empty<Threat>();
+    void LoadMonsters()
+    {
+        for(int k=0;k<5;k++) {
+            var tex=Resources.Load<Texture2D>("Enemy"+k);
+            int z=tex.width/2;
+            for(int j=0;j<4;j++) enemies[k,j]=Sprite.Create(tex,new Rect(j%2*z,(1-j/2)*z,z,z),
+                Vector2.one*.5f,z,0,SpriteMeshType.FullRect);
+        }
+    }
+    Vector2 Perch(Threat t)
+    {
+        float lift=t.kind switch {Species.Bat=>2.45f,Species.Lantern=>1.85f,Species.Eye=>2.8f,_=>.63f};
+        return (Vector2)surfaces[t.index].root.position+Vector2.up*lift;
+    }
+    void SpawnMonsters()
+    {
+        int count=s.bonus>0?0:EnemyCount(s.levelId);
+        pack=new Threat[count];
+        if(count==0) return;
+        bool create=s.foes==null || s.foes.Length!=count;
+        if(create) s.foes=new Foe[count];
+        for(int j=0;j<count;j++) {
+            var t=pack[j]=new Threat{kind=(Species)EnemyType(s.levelId,j),index=Nest(s.levelId,j)};
+            var home=Perch(t);
+            float size=t.kind==Species.Wolf?1.95f:t.kind==Species.Beetle?1.63f:1.42f;
+            t.body=Shape(monsters[(int)t.kind],home,size,size,"FFFFFF",5);
+            t.aim=Shape("Trayectoria",home,1,.055f,"FFCC80",4);
+            t.shot=Shape("Fuego",home,.52f,.52f,"FF773D",6);
+            t.shot.sprite=crystal;
+            t.bar=Shape("Defensa",home,.7f,.065f,"FAD38A",6);
+            if(create) s.foes[j]=new Foe{pos=home,hp=t.kind==Species.Beetle || t.kind==Species.Wolf?2:1,timer=1+j%4*.37f};
+        }
+    }
+    static void Enter(Foe f,int action,float seconds) { f.cycle=action; f.timer=seconds; }
+    void Wound(Foe f,int amount)
+    {
+        f.hp=Mathf.Max(0,f.hp-amount);
+        Enter(f,Stagger,1);
+        if(f.hp==0) { s.integrity=Mathf.Min(100,s.integrity+4); Tone(1.7f); }
+        else Tone(.75f);
+    }
+    void Damage(int i,float amount,float side)
+    {
+        if(flight || s.time<hurt || s.flash[i]>0) return;
+        if(s.shield) s.shield=false;
+        else s.integrity-=amount;
+        hurt=s.time+1.15f;
+        bodies[i].linearVelocity=new Vector2(side*3.6f,4);
+        dash[i]=.15f;
+        Tone(.44f);
+    }
+    static Vector2 Shot(Foe f,float u)
+    {
+        var p=Vector2.Lerp(f.start,f.target,u);
+        return p+Vector2.up*(1.1f*4*u*(1-u));
+    }
+    static float SegmentDistance(Vector2 p,Vector2 a,Vector2 b)
+    {
+        Vector2 d=b-a;
+        return Vector2.Distance(p,a+d*Mathf.Clamp01(Vector2.Dot(p-a,d)/Mathf.Max(.001f,d.sqrMagnitude)));
+    }
+    void Fight(float dt)
+    {
+        int active=0;
+        foreach(var f in s.foes) if(f.hp>0 && (f.cycle==Warning || f.cycle==Strike)) active++;
+        for(int j=0;j<pack.Length;j++) {
+            var t=pack[j]; var f=s.foes[j];
+            if(f.hp==0) continue;
+            Vector2 home=Perch(t);
+            int who=party==2 && (home-s.position[1]).sqrMagnitude<(home-s.position[0]).sqrMagnitude?1:0;
+            Vector2 target=s.position[who];
+            float range=Vector2.Distance(home,target);
+            if(range>17) { f.pos=home; Enter(f,Patrol,.8f); continue; }
+            float step=s.freeze>0?dt*.22f:dt;
+            f.timer-=step;
+            float duration=durations[(int)t.kind];
+            if(f.cycle==Patrol) {
+                f.pos=home+new Vector2(.7f*Mathf.Sin(s.foeTime*1.8f+j),
+                    t.kind==Species.Beetle || t.kind==Species.Wolf?0:.35f*Mathf.Sin(s.foeTime*3+j));
+                if(f.timer<=0 && range<7 && active<1+(s.levelId>=4?1:0)+(s.levelId>=8?1:0) &&
+                    !flight && (t.kind!=Species.Beetle || Mathf.Abs(home.y-target.y)<1.3f)) {
+                    f.start=f.pos;
+                    f.target=target;
+                    float dir=Mathf.Sign(target.x-home.x);
+                    if(t.kind==Species.Beetle) f.target=new Vector2(home.x+dir*5.6f,home.y);
+                    if(t.kind==Species.Eye) f.target=f.start+(target-f.start).normalized*11;
+                    f.reflected=false;
+                    Enter(f,Warning,WarningSeconds(s.levelId)); active++;
+                    if(range<5) Tone(.66f);
+                }
+            } else if(f.cycle==Warning) {
+                if(f.timer<=0) Enter(f,Strike,duration);
+            } else if(f.cycle==Strike) {
+                float u=Mathf.Clamp01(1-f.timer/duration);
+                if(t.kind==Species.Bat || t.kind==Species.Beetle) f.pos=Vector2.Lerp(f.start,f.target,u);
+                if(t.kind==Species.Wolf) f.pos=Vector2.Lerp(f.start,f.target,u)+Vector2.up*(8*u*(1-u));
+                if(f.timer<=0) {
+                    if(f.reflected) { Wound(f,2); continue; }
+                    Enter(f,Recover,1.8f-.08f*s.levelId);
+                }
+            } else {
+                if(f.timer<.6f) f.pos=Vector2.MoveTowards(f.pos,home,16*step);
+                if(f.timer<=0) Enter(f,Patrol,1.9f-.12f*s.levelId);
+            }
+            for(int i=0;i<party && f.hp>0;i++) {
+                var p=bodies[i].position;
+                bool stomp=bodies[i].linearVelocity.y< -1.5f && p.y>f.pos.y+.18f;
+                bool armored=t.kind==Species.Beetle && f.cycle!=Recover && f.cycle!=Stagger &&
+                    Mathf.Sign(p.x-f.pos.x)==Mathf.Sign(f.target.x-f.pos.x);
+                if(f.cycle!=Stagger && Vector2.Distance(p,f.pos)<.99f &&
+                    (stomp || (s.flash[i]>0 && (!armored || s.slam)))) {
+                    Wound(f,stomp?2:1);
+                    if(stomp) bodies[i].linearVelocity=new Vector2(bodies[i].linearVelocity.x,9);
+                    break;
+                }
+                if(f.cycle!=Strike) continue;
+                float u=Mathf.Clamp01(1-f.timer/duration);
+                if(t.kind==Species.Lantern && f.reflected) continue;
+                float distance=t.kind switch {
+                    Species.Lantern=>Vector2.Distance(p,Shot(f,u)),
+                    Species.Eye=>SegmentDistance(p,f.start,f.target),
+                    _=>Vector2.Distance(p,f.pos)
+                };
+                if(s.reflect>0 && distance<1.45f) {
+                    if(t.kind==Species.Lantern) {
+                        f.start=Shot(f,u); f.target=f.pos; f.timer=duration; f.reflected=true;
+                    } else Wound(f,1);
+                    break;
+                }
+                if(distance<(t.kind==Species.Eye?.52f:.71f))
+                    Damage(i,6+1.25f*s.levelId,Mathf.Sign(p.x-f.start.x));
+            }
+        }
+    }
+    void DrawMonsters()
+    {
+        if(s.foes==null || s.foes.Length!=pack.Length) return;
+        for(int j=0;j<pack.Length;j++) {
+            var t=pack[j]; var f=s.foes[j];
+            t.body.enabled=f.hp>0;
+            t.aim.enabled=t.shot.enabled=t.bar.enabled=false;
+            if(f.hp<=0) continue;
+            bool warning=f.cycle==Warning, attacking=f.cycle==Strike;
+            int pose=f.cycle switch {Patrol=>((int)(s.foeTime*6)+j)%2,Warning=>1,Strike=>2,_=>3};
+            t.body.sprite=enemies[(int)t.kind,pose];
+            t.body.transform.position=f.pos;
+            t.body.flipX=f.cycle==Patrol?Mathf.Cos(s.foeTime*1.8f+j)>0:f.target.x>f.start.x;
+            t.body.color=warning?Color.Lerp(Color.white,Color.red,.45f+.32f*Mathf.Sin(s.time*23)):
+                f.cycle==Stagger?Color.cyan:Color.white;
+            t.bar.enabled=f.hp==2;
+            t.bar.transform.position=f.pos+Vector2.up*.9f;
+            if(warning || (attacking && t.kind==Species.Eye)) {
+                var d=f.target-f.start;
+                t.aim.enabled=true;
+                t.aim.transform.position=(f.target+f.start)*.5f;
+                t.aim.transform.rotation=Quaternion.Euler(0,0,Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg);
+                t.aim.transform.localScale=new Vector3(d.magnitude,warning?.035f:.24f,1);
+                t.aim.color=warning?new Color(1,.65f,.25f,.72f):new Color(1,.15f,.26f,.94f);
+            }
+            if(attacking && t.kind==Species.Lantern) {
+                t.shot.enabled=true; t.shot.color=f.reflected?Color.cyan:Ink("FF633D");
+                t.shot.transform.position=Shot(f,Mathf.Clamp01(1-f.timer/durations[2]));
+                t.shot.transform.rotation=Quaternion.Euler(0,0,s.time*300);
+            }
+        }
+    }
+}

@@ -59,6 +59,8 @@ public partial class KnotGame
         }
         Box(new Rect(mid-252,bottom-44,504,44),InkBlue,.84f,16);
         TextAt(new Rect(mid-241,bottom-44,482,44),info.Length>0?info:Hint(),13,Cream,true);
+        if(!paused && Button(new Rect(uiWidth-111,58,92,31),"M   Mapa")) ToggleChart();
+        if(chart && !lost) { DrawChart(); return; }
         if(paused || lost) {
             Box(new Rect(0,0,uiWidth,uiHeight),"09061C",.66f);
             float y=uiHeight/2-218;

@@ -7,6 +7,7 @@ public partial class KnotGame
     {
         float dt=Time.fixedDeltaTime;
         s.time+=dt; Effects(dt); MoveSurfaces();
+        if(solo) Travel();
         for(int k=0;k<8;k++) s.cooldown[k]=Mathf.Max(0,s.cooldown[k]-dt);
         int crouching=0;
         for(int i=0;i<party;i++) {
@@ -55,7 +56,7 @@ public partial class KnotGame
         }
         Encounter(dt);
         float length=Vector2.Distance(s.position[0],s.position[1]);
-        float abyss=s.levelId==5?-11:-3;
+        float abyss=s.levelId==5?-21:-3;
         bool fail=solo ? !flight && s.position[0].y<abyss :
             length>tuning.radius || s.integrity<=0 || s.position[0].y<abyss || s.position[1].y<abyss;
         if(solo) s.integrity=100;
@@ -69,9 +70,14 @@ public partial class KnotGame
         }
         if(fail) { Build(safe.snapshot.Copy()); return; }
         if(Together(0)) s.integrity=Mathf.Min(100,s.integrity+tuning.recovery*dt);
-        if(s.arches && s.levelId>=3 && !s.checkpoint && At(targets[1]) && s.phase==0) {
+        CollectShards();
+        if(s.arches && s.levelId>=3 && s.phase==0)
+        for(int j=0;j<Count(Rules.Mask(s.levelId));j++) {
+            if((s.rests&(1<<j))!=0 || !At(targets[j])) continue;
+            s.rests|=1<<j; s.integrity=100;
             s.checkpoint=true; safe=new SavePoint(s);
-            safe.snapshot.position=new[]{targets[1]+Vector2.left*.5f,targets[1]+Vector2.right*.5f};
+            safe.snapshot.foes=null;
+            safe.snapshot.position=new[]{targets[j]+Vector2.left*.5f,targets[j]+Vector2.right*.5f};
         }
         if((s.levelId==4 || s.levelId==7) && At(targets[0]) && crouching==party && (s.rewards&(1<<s.levelId))==0) {
             exterior=s.Copy(); var sprint=s.Copy();
@@ -101,9 +107,7 @@ public partial class KnotGame
                 if(s.hits==3) s.phase=5;
                 break;
             case 6:
-                if(hero==0 && slot==2 && Vector2.Distance(s.position[0],s.position[1])>=8) {
-                    s.campaignComplete=true; safe=new SavePoint(s);
-                }
+                if(hero==0 && slot==2) s.mirror=1.4f;
                 break;
         }
     }
