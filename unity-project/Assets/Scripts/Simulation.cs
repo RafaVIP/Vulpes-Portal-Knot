@@ -6,53 +6,62 @@ public partial class KnotGame
     void Simulate()
     {
         float dt=Time.fixedDeltaTime;
-        s.time+=dt; Effects(dt);
+        s.time+=dt; Effects(dt); MoveSurfaces();
         for(int k=0;k<8;k++) s.cooldown[k]=Mathf.Max(0,s.cooldown[k]-dt);
         int crouching=0;
-        for(int i=0;i<2;i++) {
+        for(int i=0;i<party;i++) {
             var rb=bodies[i];
             Vector2 pos=s.position[i]=rb.position;
             TryRead(i+1,s.tick,out var f);
             if(f.move.y<-.5f) crouching++;
             var v=rb.linearVelocity;
-            bool grounded=Physics2D.Raycast(pos,Vector2.down,.56f,1<<Ground);
-            if(grounded && s.slam && Rules.Hero(s.roster,i)==1 && s.velocity[i].y<0) {
+            var ground=Physics2D.Raycast(pos,Vector2.down,.59f,1<<Ground);
+            bool grounded=ground;
+            if(grounded && s.slam && Hero(i)==1 && s.velocity[i].y<0) {
                 s.slam=false; v.y=7; s.reflect=.4f;
             }
             else if(grounded && s.velocity[i].y<=-10 && s.flash[i]<=0) s.integrity-=8;
             grace[i]=grounded?tuning.grace:grace[i]-dt;
             jump[i]=(f.pressed&16)!=0?tuning.buffer:jump[i]-dt;
             if(Mathf.Abs(f.move.x)>.1f) facing[i]=Mathf.Sign(f.move.x);
-            if((dash[i]-=dt)<=0) v.x=f.move.x*tuning.speed;
-            if(grace[i]>0 && jump[i]>0) {
-                Tone(1.2f); v.y=tuning.jump; grace[i]=jump[i]=0;
-                if(s.levelId==5 && pos.x< -3) v.y*=1.35f;
+            if((dash[i]-=dt)<=0) {
+                float desired=f.move.x*tuning.speed;
+                v.x=s.levelId==5 && grounded?Mathf.MoveTowards(v.x,desired,(Mathf.Abs(desired)<.1f?4:16)*dt):desired;
             }
-            if((f.pressed&32)!=0 && (s.phase==3 || s.phase==5 || (s.phase==0 && Together(0) && s.bonus<=0))) {
+            Terrain(i,ref v,pos,ground,f,dt);
+            if(grace[i]>0 && jump[i]>0 && v.y<=.2f) {
+                Tone(1.2f); v.y=tuning.jump; grace[i]=jump[i]=0;
+
+            }
+            if(!solo && (f.pressed&32)!=0 && (s.phase==3 || s.phase==5 || (s.phase==0 && Together(0) && s.bonus<=0))) {
                 Rules.Vote(s,i);
                 if(s.phase==3 && s.roster==1) s.phase=4;
                 if(s.phase==5 && s.roster==0) s.phase=6;
             }
-            for(int j=0;j<Rules.Slots(s.levelId);j++) {
+            for(int j=0;j<Slots;j++) {
                 int k=i*4+j;
                 if((f.pressed&(1<<j))==0 || s.cooldown[k]>0) continue;
                 s.cooldown[k]=tuning.cooldown[j];
                 Activate(i,j,f,ref v);
             }
+            if(flight) v=f.move*9;
             s.velocity[i]=rb.linearVelocity=v;
             if(s.bonus>0) continue;
             for(int m=0;m<Count(Rules.Mask(s.levelId));m++)
-                if((!NeedsChord || Vector2.Distance(pos,bodies[1-i].position)>=6) && Vector2.Distance(pos,targets[m])<1.2f && (s.nodes&(1<<m))==0) {
+                if((solo || !NeedsChord || Vector2.Distance(pos,bodies[1-i].position)>=6) && Vector2.Distance(pos,targets[m])<1.2f && (s.nodes&(1<<m))==0) {
                     s.nodes|=1<<m; s.integrity=Mathf.Min(100,s.integrity+20);
                 }
-            if(s.levelId>=4 && s.clearMist<=0 && Mathf.Abs(pos.x-exit+1.8f)<.5f && pos.y<finishHeight+2) s.integrity-=dt*tuning.abrasion;
+            if(mist && s.clearMist<=0 && Mathf.Abs(pos.x-exit+1.8f)<.5f && pos.y<finishHeight+2) s.integrity-=dt*tuning.abrasion;
         }
         Encounter(dt);
         float length=Vector2.Distance(s.position[0],s.position[1]);
-        bool fail=length>tuning.radius || s.integrity<=0 || s.position[0].y< -3 || s.position[1].y< -3;
+        float abyss=s.levelId==5?-11:-3;
+        bool fail=solo ? !flight && s.position[0].y<abyss :
+            length>tuning.radius || s.integrity<=0 || s.position[0].y<abyss || s.position[1].y<abyss;
+        if(solo) s.integrity=100;
         if(s.bonus>0) {
             s.bonus-=dt;
-            if(fail || s.bonus<=0 || Together(exit)) {
+            if(fail || s.bonus<=0 || At(new Vector2(exit,finishHeight+.5f))) {
                 if(!fail && s.bonus>0) { exterior.rewards|=1<<s.levelId; exterior.shield=true; }
                 Build(exterior);
             }
@@ -64,11 +73,12 @@ public partial class KnotGame
             s.checkpoint=true; safe=new SavePoint(s);
             safe.snapshot.position=new[]{targets[1]+Vector2.left*.5f,targets[1]+Vector2.right*.5f};
         }
-        if((s.levelId==4 || s.levelId==7) && At(targets[0]) && crouching==2 && (s.rewards&(1<<s.levelId))==0) {
+        if((s.levelId==4 || s.levelId==7) && At(targets[0]) && crouching==party && (s.rewards&(1<<s.levelId))==0) {
             exterior=s.Copy(); var sprint=s.Copy();
             sprint.position=new[]{new Vector2(-1,1),new Vector2(1,1)};
             sprint.velocity=new Vector2[2]; sprint.bonus=s.levelId==4?35:45; Build(sprint); return;
         }
+        if(solo) return;
         if(!Full || !At(new Vector2(exit,finishHeight+.5f)) || s.phase!=0) return;
         if(s.levelId==10) { s.phase=1; s.roster=0; hurt=s.time+3; return; }
         var next=new GameState{levelId=s.levelId+1,roster=s.roster,arches=s.arches,rewards=s.rewards,shield=s.shield};

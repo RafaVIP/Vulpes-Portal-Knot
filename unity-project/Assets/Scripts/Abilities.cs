@@ -16,29 +16,29 @@ public partial class KnotGame
             Vector2 delta=target-start;
             if(delta.magnitude<.6f || delta.magnitude>tuning.radius ||
                 Vector2.Dot(direction,delta.normalized)<.4f ||
-                Vector2.Distance(target,bodies[1-i].position)>tuning.radius) return;
+                (!solo && Vector2.Distance(target,bodies[1-i].position)>tuning.radius)) return;
             if(chain?delta.magnitude<=best:delta.magnitude>=best) return;
             goal=target; moving=onRail; best=delta.magnitude;
         }
         if(s.bonus<=0) {
             if(rail && direction.y>.5f) Consider(RailPosition+Vector2.up*.7f,true);
             if(!moving) {
-                for(int m=0;m<anchors.Count-(Full?0:1);m++) Consider(anchors[m],false);
+                for(int m=0;m<anchors.Count-(Full || solo?0:1);m++) if(surfaces[m].solid.enabled) Consider(anchors[m],false);
             }
-        } else for(int m=1;m<=4;m++) Consider(new Vector2(4*m,1+m%2),false);
+        } else foreach(var point in anchors) Consider(point,false);
         if(goal==start) return;
         rb.position=goal;
         s.portal=goal; s.attached=moving; s.echo=chain?3:.65f;
-        if(chain) {
+        if(chain && !solo) {
             Vector2 other=bodies[1-i].position;
             if(Vector2.Distance(other,start)<2.5f) bodies[1-i].position=start;
         }
     }
     void Activate(int i,int slot,InputFrame input,ref Vector2 v)
     {
-        int hero=Rules.Hero(s.roster,i);
+        int hero=Hero(i);
         var direction=input.aim.sqrMagnitude>.1f ? input.aim.normalized : new Vector2(facing[i],0);
-        var other=bodies[1-i];
+        var other=solo?null:bodies[1-i];
         var rb=bodies[i];
         s.flash[i]=.36f;
         Tone(.8f+.22f*slot+.08f*hero);
@@ -68,6 +68,7 @@ public partial class KnotGame
                 s.freeze=3; s.clearMist=3; s.reflect=1; s.flash[i]=1;
                 break;
             case 7: // Ancla
+                if(solo) { v=Vector2.up*12; break; }
                 other.linearVelocity=Vector2.ClampMagnitude(rb.position-other.position,1)*12+Vector2.up*6;
                 v=Vector2.zero; s.reflect=.7f;
                 break;
@@ -81,7 +82,7 @@ public partial class KnotGame
                 v=new Vector2(-facing[i]*9,tuning.jump); dash[i]=.28f; s.reflect=.8f;
                 break;
             case 11: // Buceo
-                v.y=-16; other.linearVelocity=new Vector2(other.linearVelocity.x,-10);
+                v.y=-16; if(!solo) other.linearVelocity=new Vector2(other.linearVelocity.x,-10);
                 s.clearMist=4; s.flash[i]=.7f;
                 break;
         }
@@ -92,11 +93,11 @@ public partial class KnotGame
         s.reflect=Mathf.Max(0,s.reflect-dt);
         s.clearMist=Mathf.Max(0,s.clearMist-dt);
         if(s.phase!=3 && s.phase!=4) s.echo=Mathf.Max(0,s.echo-dt);
-        for(int i=0;i<2;i++) s.flash[i]=Mathf.Max(0,s.flash[i]-dt);
+        for(int i=0;i<party;i++) s.flash[i]=Mathf.Max(0,s.flash[i]-dt);
     }
     void RenderEffects()
     {
-        for(int i=0;i<2;i++) {
+        for(int i=0;i<party;i++) {
             aura[i].transform.position=bodies[i].position;
             aura[i].enabled=s.flash[i]>0;
         }

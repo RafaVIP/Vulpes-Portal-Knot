@@ -36,6 +36,31 @@ public class AtlasTests
         }
     }
     [Test]
+    public void DifferentRoutesAndBackgrounds()
+    {
+        var art=new System.Collections.Generic.HashSet<Texture2D>();
+        for(int n=1;n<=10;n++) {
+            string key=n switch {1=>"Sanctuary",5=>"Ice",10=>"Eclipse",_=>"Sky"+n};
+            var texture=Resources.Load<Texture2D>(key);
+            Assert.IsNotNull(texture,key);
+            Assert.True(art.Add(texture),key);
+            for(int other=1;other<n;other++)
+                CollectionAssert.AreNotEqual(KnotGame.Layout(other),KnotGame.Layout(n));
+        }
+    }
+
+    [TestCase("FoxMotion")]
+    [TestCase("PandaMotion")]
+    [TestCase("PenguinMotion")]
+    public void NineFrameAtlas(string key)
+    {
+        var atlas=Resources.Load<Texture2D>(key);
+        Assert.IsNotNull(atlas);
+        Assert.AreEqual(atlas.width,atlas.height);
+        Assert.Zero(atlas.width%3);
+    }
+
+    [Test]
     public void SafePointsClearTransientSkills()
     {
         var state=new GameState{levelId=8,freeze=3,echo=2,reflect=1,slam=true,attached=true};

@@ -27,6 +27,9 @@ public partial class KnotGame : MonoBehaviour
         Time.fixedDeltaTime=1f/60;
         Physics2D.gravity=Vector2.down*tuning.gravity;
         InitArt();
+        CreateLedges();
+        InitInterface();
+        LoadPoses();
         StartCoroutine(LoadConfig());
         Lobby();
     }
@@ -34,13 +37,15 @@ public partial class KnotGame : MonoBehaviour
     {
         Time.timeScale=1;
         KnotClose();
+        localSave=SavePoint.Read(PlayerPrefs.GetString("knot.v1"));
+        solo=flight=paused=controls=multiplayer=false;
         practice=playing=online=waiting=saving=lost=false;
         if(world) Destroy(world);
         SceneManager.LoadScene("01_Lobby");
     }
     void Play(GameState start)
     {
-        playing=true; safe=new SavePoint(start);
+        info=""; playing=true; safe=new SavePoint(start);
         SceneManager.LoadScene("02_Game");
         Build(start.Copy());
     }
@@ -56,9 +61,14 @@ public partial class KnotGame : MonoBehaviour
     }
     void Update()
     {
+        if(Keyboard.current?.escapeKey.wasPressedThisFrame==true) {
+            if(playing && !lost) TogglePause();
+            else if(!playing && !waiting) controls=practice=multiplayer=false;
+        }
         if(!playing) return;
+        if(solo && !paused) SoloControls();
         if(online && !saving && !lost && Time.unscaledTime-lastPacket>2) NetworkError("Sin conexión");
-        for(int i=0;i<2;i++) {
+        for(int i=0;i<party;i++) {
             var k=Keyboard.current;
             int mask=0;
             Vector2 axis=default;
@@ -67,12 +77,16 @@ public partial class KnotGame : MonoBehaviour
                 axis=i==0 ? new Vector2(k.rightArrowKey.ReadValue()-k.leftArrowKey.ReadValue(), k.upArrowKey.ReadValue()-k.downArrowKey.ReadValue())
                     : new Vector2(k.dKey.ReadValue()-k.aKey.ReadValue(),k.wKey.ReadValue()-k.sKey.ReadValue());
             }
+            if(solo && k!=null) {
+                axis+=new Vector2(k.dKey.ReadValue()-k.aKey.ReadValue(),k.wKey.ReadValue()-k.sKey.ReadValue());
+            }
             if(Gamepad.all.Count>i) {
                 var p=Gamepad.all[i];
                 if(p.leftStick.ReadValue().magnitude>tuning.deadZone) axis=p.leftStick.ReadValue();
                 mask|=(p.buttonSouth.isPressed?1:0)|(p.buttonEast.isPressed?2:0)|(p.buttonNorth.isPressed?4:0)|
                     (p.buttonWest.isPressed?8:0)|(p.rightShoulder.isPressed?16:0)|(p.leftShoulder.isPressed?32:0);
             }
+            if(paused) { move[i]=Vector2.zero; edges[i]=0; down[i]=mask; continue; }
             move[i]=Vector2.ClampMagnitude(axis,1);
             edges[i]|=mask & ~down[i]; down[i]=mask;
         }

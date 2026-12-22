@@ -12,7 +12,7 @@ public partial class KnotGame
     {
         watcher=null;
         if(s.bonus>0) return;
-        if(s.levelId>=3) {
+        if(s.levelId==3 || s.levelId==4 || s.levelId==7 || s.levelId==10) {
             rail=Shape("Riel",RailPosition,1,1,"CEB3FF",2);
             rail.sprite=island;
             rail.transform.localScale=Vector3.one*(2/island.bounds.size.x);
@@ -62,7 +62,7 @@ public partial class KnotGame
         if(s.freeze>0) s.freeze-=dt;
         else if(s.phase!=3 && s.phase!=5) { s.railTime+=dt; s.foeTime+=dt; }
         s.stun=Mathf.Max(0,s.stun-dt);
-        for(int i=0;i<2;i++) {
+        for(int i=0;i<party;i++) {
             if(shield && !s.collected && Vector2.Distance(s.position[i],shield.transform.position)<1)
                 s.shield=s.collected=true;
             if(watcher && s.flash[i]>0 && Vector2.Distance(s.position[i],WatcherPosition)<1.6f)
@@ -72,7 +72,7 @@ public partial class KnotGame
         if(s.projectileLife<=0) {
             s.returning=false;
             s.bolt=Source;
-            s.boltVelocity=(s.position[(int)s.time%2]-s.bolt).normalized*(boss?4:2.4f);
+            s.boltVelocity=(s.position[(int)s.time%party]-s.bolt).normalized*(boss?4:2.4f);
             s.projectileLife=4;
         }
         s.projectileLife-=dt;
@@ -84,7 +84,7 @@ public partial class KnotGame
             return;
         }
         s.bolt+=s.boltVelocity*dt*(s.freeze>0?.15f:1);
-        for(int i=0;i<2;i++) {
+        for(int i=0;i<party;i++) {
             if(Vector2.Distance(s.position[i],s.bolt)>(s.reflect>0?2.2f:.66f)) continue;
             if(s.reflect>0) { s.returning=true; s.projectileLife=3; return; }
             s.projectileLife=0;

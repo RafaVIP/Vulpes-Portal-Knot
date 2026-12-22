@@ -1,106 +1,184 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public partial class KnotGame
 {
-    bool multiplayer, practice;
+    bool multiplayer, practice, paused, controls;
     int page=1, portrait;
-    void Portrait()
-    {
-        float anchor=Screen.width/Mathf.Min(Screen.width/900f,Screen.height/540f)-255;
-        var img=cast[portrait].texture;
-        float h=278, w=h*img.width/img.height;
-        GUI.DrawTexture(new Rect(anchor-w/2,95,w,h),img);
-        Panel(new Rect(anchor-131,374,262,60),"100E26",.87f);
-        Label(new Rect(anchor-96,379,192,25),heroes[portrait],19,"FFDBA8",true);
-        Label(new Rect(anchor-110,404,220,24),new[]{"Zorro interdimensional","Guardiana del bambú","Deslizamiento y hielo"}[portrait],12,"D5BBFA",true);
-        if(Action(new Rect(anchor-130,379,32,48),"‹")) portrait=(portrait+2)%3;
-        if(Action(new Rect(anchor+98,379,32,48),"›")) portrait=(portrait+1)%3;
-    }
+    float uiWidth, uiHeight, switched;
+    Font display;
+    Texture2D veil, orbit;
+    SavePoint localSave;
+    const string Gold="FFDA97", Cream="FFF2DF", InkBlue="110F27", Lilac="DAC2FF";
+    static readonly string[] accents={"DAB5FF","FFAEC2","88EDFF"};
+    static readonly string[] roles={"Zorro interdimensional","Guardiana del bambú","Viajero de escarcha"};
     static readonly string[,] names={
         {"Portal corto","Snap de inercia","Portal espejo","Doble umbral"},
         {"Rueda","Slam ancla","Pulso de bambú","Resonancia"},
         {"Panza-Jet","Estela gélida","Rebote","Buceo"}
     };
-    static void Panel(Rect rect,string hex,float alpha=1)
+    void InitInterface()
     {
-        var color=Ink(hex); color.a=alpha; GUI.color=color;
-        GUI.DrawTexture(rect,Texture2D.whiteTexture); GUI.color=Color.white;
+        display=Resources.Load<Font>("LiberationSerif-Regular");
+        veil=Paint(128,2,(x,y)=>new Color(.047f,.031f,.12f,Mathf.SmoothStep(.98f,0,x/127f))).texture;
+        orbit=Paint(512,512,(x,y)=>{
+            var p=new Vector2(x-255.5f,y-255.5f);
+            float r=p.magnitude, a=Mathf.Atan2(p.y,p.x);
+            float alpha=Mathf.Max(Mathf.Clamp01(1.5f-Mathf.Abs(r-240)),.65f*Mathf.Clamp01(1.5f-Mathf.Abs(r-232)));
+            if(r>222 && r<230 && Mathf.Cos(a*72)>.91f) alpha=.72f;
+            if(Mathf.Abs(r-240)+Mathf.Abs(Mathf.Sin(a*6))*28<11) alpha=1;
+            return new Color(1,.84f,.6f,alpha);
+        }).texture;
+        orbit.filterMode=veil.filterMode=FilterMode.Bilinear;
     }
-    static void Label(Rect rect,string value,int size,string hex,bool center=false)
+    static void Box(Rect r,string color,float opacity=1,float radius=0)
     {
-        var style=new GUIStyle(GUI.skin.label){fontSize=size,alignment=center?TextAnchor.MiddleCenter:TextAnchor.MiddleLeft};
-        style.normal.textColor=Ink(hex);
-        GUI.Label(rect,value,style);
+        var c=Ink(color); c.a=opacity;
+        GUI.DrawTexture(r,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,c,0,radius);
     }
-    static bool Action(Rect rect,string value,bool highlight=false)
+    static void Jewel(float x,float y,float size,string color)
     {
-        bool hover=rect.Contains(Event.current.mousePosition);
-        Panel(rect,highlight?(hover?"FFDAAC":"FFBC82"):(hover?"58407F":"241D40"),.95f);
-        Label(rect,value,13,highlight?"251733":"F6EBFF",true);
-        return GUI.Button(rect,GUIContent.none,GUIStyle.none);
+        var m=GUI.matrix;
+        GUIUtility.RotateAroundPivot(45,new Vector2(x,y));
+        Box(new Rect(x-size/2,y-size/2,size,size),color);
+        GUI.matrix=m;
+    }
+    void TextAt(Rect r,string text,int size,string color=Cream,bool center=false,bool title=false)
+    {
+        var style=new GUIStyle(GUI.skin.label){fontSize=size,font=title?display:GUI.skin.font,
+            alignment=center?TextAnchor.MiddleCenter:TextAnchor.MiddleLeft,padding=new RectOffset(),wordWrap=true};
+        style.normal.textColor=Ink(color);
+        GUI.Label(r,text,style);
+    }
+    bool Button(Rect r,string text,bool primary=false)
+    {
+        bool over=r.Contains(Event.current.mousePosition);
+        var draw=r; if(over) draw.y-=1;
+        Box(draw,over?Cream:primary?Gold:"8B76A7",primary?1:.7f,9);
+        if(!primary) Box(new Rect(draw.x+1,draw.y+1,draw.width-2,draw.height-2),over?"483260":"221D3B",1,8);
+        if(primary) {
+            Jewel(draw.x+19,draw.center.y,6,"945337");
+            Jewel(draw.xMax-19,draw.center.y,6,"945337");
+        }
+        TextAt(draw,text,primary?16:13,primary?"351932":Cream,true);
+        if(!GUI.Button(r,GUIContent.none,GUIStyle.none)) return false;
+        Tone(1.18f); GUI.FocusControl(null); return true;
+    }
+    void SelectHero(int hero)
+    {
+        portrait=hero; switched=Time.unscaledTime; Tone(1.2f+hero*.2f);
+    }
+    void Gallery()
+    {
+        float x=uiWidth*.716f, y=uiHeight/2-45, t=Time.unscaledTime;
+        float size=Mathf.Min(uiWidth*.425f,uiHeight*.68f);
+        var ring=new Rect(x-size/2,y-size/2,size,size);
+        GUI.color=new Color(.86f,.53f,1,.78f);
+        GUI.DrawTexture(ring,halo.texture);
+        var m=GUI.matrix;
+        GUIUtility.RotateAroundPivot(t*3,new Vector2(x,y));
+        GUI.color=new Color(1,1,1,.72f);
+        GUI.DrawTexture(ring,orbit);
+        GUI.matrix=m; GUI.color=Color.white;
+        float h=size*(.785f-.06f*Mathf.Exp(-10*(t-switched)));
+        GUI.DrawTexture(new Rect(x-h/2,y-h/2+Mathf.Sin(t*2)*3,h,h),cast[portrait].texture,ScaleMode.ScaleToFit);
+        float foot=y+size*.39f;
+        Box(new Rect(x-121,foot,242,57),InkBlue,.88f,22);
+        TextAt(new Rect(x-110,foot,220,34),heroes[portrait],26,Gold,true,true);
+        TextAt(new Rect(x-112,foot+29,224,22),roles[portrait],12,accents[portrait],true);
+        for(int i=0;i<3;i++) {
+            var r=new Rect(x-82+i*58,foot+65,48,48);
+            bool hot=portrait==i || r.Contains(Event.current.mousePosition);
+            Box(r,hot?Gold:"796886",1,24);
+            Box(new Rect(r.x+2,r.y+2,44,44),InkBlue,1,22);
+            GUI.DrawTexture(new Rect(r.x+5,r.y+4,38,39),cast[i].texture,ScaleMode.ScaleToFit);
+            if(GUI.Button(r,GUIContent.none,GUIStyle.none)) SelectHero(i);
+        }
+    }
+    void Menu()
+    {
+        GUI.DrawTexture(new Rect(0,0,uiWidth*.75f,uiHeight),veil);
+        Gallery();
+        float x=uiWidth*.077f, y=uiHeight*.5f-219, w=302;
+        TextAt(new Rect(x,y,w,24),"V U L P E S     P O R T A L",14,Gold,true);
+        TextAt(new Rect(x,y+12,w,105),"KNOT",91,Cream,true,true);
+        Box(new Rect(x+6,y+117,w-12,1),Gold,.5f);
+        Jewel(x+w/2,y+117,11,Gold); Jewel(x+w/2,y+117,6,InkBlue);
+        y+=139;
+        if(controls) {
+            Bindings(x,y);
+            if(Button(new Rect(x,y+228,w,34),"Volver")) controls=false;
+        } else if(multiplayer) OnlineMenu(x,y);
+        else if(practice) {
+            TextAt(new Rect(x,y,w,24),"EXPLORACIÓN   /   SIN GUARDADO",12,Lilac,true);
+            if(Button(new Rect(x,y+38,42,45),"<")) page=page==1?10:page-1;
+            if(Button(new Rect(x+w-42,y+38,42,45),">")) page=page%10+1;
+            TextAt(new Rect(x+47,y+24,208,26),$"NIVEL  {page:00}",12,Gold,true);
+            TextAt(new Rect(x+44,y+46,214,48),titles[page-1],19,Cream,true,true);
+            int roster=page==1?0:portrait==1?2:portrait==2?1:0;
+            TextAt(new Rect(x,y+103,w,36),heroes[Rules.Hero(roster,0)]+"   +   "+heroes[Rules.Hero(roster,1)],16,Lilac,true);
+            if(Button(new Rect(x,y+135,w,41),"Explorar nivel",true)) Play(new GameState{levelId=page,roster=roster});
+            if(Button(new Rect(x,y+184,w,37),"Explorar en solitario   ·   "+heroes[portrait])) StartSolo();
+                    if(Button(new Rect(x,y+229,w,32),"Volver")) practice=false;
+        } else {
+            TextAt(new Rect(x,y,w,28),"Dos viajeros. Un solo hilo.",20,Lilac,true,true);
+            y+=43;
+            if(Button(new Rect(x,y,w,47),"Jugar en pareja",true)) Play(new GameState{arches=arches});
+            y+=56;
+            if(localSave!=null) {
+                if(Button(new Rect(x,y,w,36),"Continuar   ·   "+titles[localSave.snapshot.levelId-1])) Play(localSave.snapshot);
+                y+=44;
+            }
+            if(Button(new Rect(x,y,147,39),"Partida en línea")) multiplayer=true;
+            if(Button(new Rect(x+155,y,147,39),"Explorar mapas")) practice=true;
+            if(Button(new Rect(x,y+48,w,36),"Controles y opciones")) controls=true;
+            TextAt(new Rect(x,y+92,w,35),info.Length>0?info:"Explora en solitario desde Explorar mapas",12,Gold,true);
+        }
+        AudioButton(20,uiHeight-45);
+    }
+    void AudioButton(float x,float y)
+    {
+        if(Button(new Rect(x,y,110,30),muted?"Activar audio":"Silenciar")) {
+            muted=!muted; music.mute=chime.mute=muted;
+        }
+    }
+    void OnlineMenu(float x,float y)
+    {
+        if(!waiting) {
+            TextAt(new Rect(x,y,302,22),"Servidor",13,Gold);
+            url=GUI.TextField(new Rect(x,y+23,302,27),url);
+            TextAt(new Rect(x,y+56,302,22),"Código de sala",13,Gold);
+            code=GUI.TextField(new Rect(x,y+79,302,27),code,6);
+            if(Button(new Rect(x,y+117,147,38),"Crear",true)) Open(true,false);
+            if(Button(new Rect(x+155,y+117,147,38),"Unirse")) Open(false,false);
+            if(Button(new Rect(x,y+163,147,34),"Reabrir")) Open(true,true);
+            if(Button(new Rect(x+155,y+163,147,34),"Volver a unirse")) Open(false,true);
+            if(Button(new Rect(x,y+205,302,34),"Volver")) multiplayer=false;
+        } else {
+            TextAt(new Rect(x,y+30,302,80),code,36,Gold,true,true);
+            if(Button(new Rect(x,y+154,302,40),"Cancelar")) { KnotClose(); waiting=false; info=""; }
+        }
+        TextAt(new Rect(x,y+243,302,42),info,13,Gold,true);
+    }
+    void Bindings(float x,float y)
+    {
+        TextAt(new Rect(x,y,302,25),"CONTROLES",13,Gold,true);
+        string[] rows={"Movimiento","Saltar","Habilidades","Altar"};
+        string[] p1={"Flechas","Espacio","1  2  3  4","Intro"},p2={"WASD","F","H J K L","G"};
+        for(int i=0;i<4;i++) {
+            float line=y+32+28*i;
+            TextAt(new Rect(x,line,110,25),rows[i],13);
+            TextAt(new Rect(x+111,line,91,25),p1[i],13,Lilac,true);
+            TextAt(new Rect(x+206,line,91,25),p2[i],13,"9DE8E0",true);
+        }
+        TextAt(new Rect(x,y+145,302,32),"Mando    ·    R1 salta    /    L1 activa el altar",12,Gold,true);
+        if(!playing && Button(new Rect(x,y+180,302,34),"Reaparecer en arcos desde N3     "+(arches?"Sí":"No"))) arches=!arches;
     }
     void OnGUI()
     {
-        float scale=Mathf.Min(Screen.width/900f,Screen.height/540f);
+        float scale=Mathf.Min(Screen.width/960f,Screen.height/560f);
+        uiWidth=Screen.width/scale; uiHeight=Screen.height/scale;
         GUI.matrix=Matrix4x4.Scale(Vector3.one*scale);
-        float bottom=Screen.height/scale-48;
-        if(Action(new Rect(18,bottom,90,30),muted?"Activar":"Silenciar")) { muted=!muted; music.mute=chime.mute=muted; }
-        if(!playing) {
-            Portrait();
-            Panel(new Rect(60,48,371,421),"100E26",.89f);
-            Panel(new Rect(60,48,4,421),"CA94FF");
-            Label(new Rect(91,78,300,24),"V U L P E S     /     P O R T A L",14,"FFBF8F");
-            Label(new Rect(86,95,310,78),"KNOT",64,"FFF2E0");
-            if(!multiplayer) {
-                if(practice) {
-                    Panel(new Rect(70,165,350,294),"16102B");
-                    Label(new Rect(94,185,299,28),"EXPLORACIÓN   /   SIN GUARDADO",13,"94E9E0",true);
-                    if(Action(new Rect(94,230,42,36),"<")) page=page==1?10:page-1;
-                    if(Action(new Rect(351,230,42,36),">")) page=page%10+1;
-                    Label(new Rect(136,230,215,36),page+" · "+titles[page-1],13,"FFDBA8",true);
-                    if(Action(new Rect(94,282,299,40),page==1?"Vulpes + Panda":new[]{"Vulpes + Panda","Vulpes + Pingüino","Pingüino + Panda"}[portrait],true))
-                        Play(new GameState{levelId=page,roster=page==1?0:new[]{0,2,1}[portrait]});
-                    if(Action(new Rect(94,338,299,32),"Atrás")) practice=false;
-                    return;
-                }
-                Label(new Rect(91,173,330,26),"Dos viajeros. Un solo hilo.",16,"D5BBFA");
-                if(Action(new Rect(94,218,299,42),"Jugar en pareja local",true)) Play(new GameState{arches=arches});
-                var saved=SavePoint.Read(PlayerPrefs.GetString("knot.v1"));
-                if(saved!=null && Action(new Rect(94,266,299,30),"Continuar   /   N"+saved.snapshot.levelId)) Play(saved.snapshot);
-                if(Action(new Rect(94,302,146,34),"Partida en línea")) multiplayer=true;
-                if(Action(new Rect(247,302,146,34),"Explorar mapas")) practice=true;
-                arches=GUI.Toggle(new Rect(94,348,300,22),arches,"  Reaparecer en arcos desde N3");
-                Label(new Rect(91,380,325,22),"P1     Flechas    /    Espacio    /    1–4    /    Intro",12,"FFBF8F");
-                Label(new Rect(91,404,325,22),"P2     WASD      /    F                /    HJKL  /    G",12,"94E9E0");
-            } else if(!waiting) {
-                Label(new Rect(92,169,300,25),"Servidor y código de sala",13,"D5BBFA");
-                url=GUI.TextField(new Rect(94,200,299,26),url);
-                code=GUI.TextField(new Rect(94,232,299,26),code,6);
-                if(Action(new Rect(94,270,145,34),"Crear",true)) Open(true,false);
-                if(Action(new Rect(248,270,145,34),"Unirse")) Open(false,false);
-                if(Action(new Rect(94,312,145,34),"Reabrir")) Open(true,true);
-                if(Action(new Rect(248,312,145,34),"Continuar invitado")) Open(false,true);
-                if(Action(new Rect(94,358,299,32),"Atrás")) multiplayer=false;
-            } else if(Action(new Rect(94,305,299,36),"Cancelar")) { KnotClose(); waiting=false; info=""; }
-            Label(new Rect(90,428,336,38),info,12,"FFBE98");
-            return;
-        }
-        Panel(new Rect(18,16,325,62),"110F27",.88f);
-        Label(new Rect(30,22,300,22),$"{s.levelId:00}    /    {titles[s.levelId-1]}    {code}",15,"FFEDDF");
-        Label(new Rect(30,44,280,20),$"HILO   {s.integrity:0}%        NODOS   {Count(s.nodes)} / {Count(Rules.Mask(s.levelId))}   {(s.shield?"ESCUDO":"")}",11,"E0CBFF");
-        Panel(new Rect(34,67,287*s.integrity/100,3),"C382FF");
-        if(!practice && (!online || host) && !saving && Action(new Rect(620,16,161,31),"Guardar · "+(safe.snapshot.checkpoint?"arco":"inicio"))) Save();
-        if(Action(new Rect(787,16,95,31),"Salir")) Lobby();
-        if(!playing) return;
-        Panel(new Rect(164,bottom-2,572,34),"110F27",.88f);
-        Label(new Rect(164,bottom-2,572,34),info.Length>0?info:Hint(),13,"FFEDDF",true);
-        for(int i=0;i<2;i++) for(int k=0;k<Rules.Slots(s.levelId);k++) {
-            float remain=s.cooldown[i*4+k];
-            float x=i==0?18:748;
-            var rect=new Rect(x,bottom-32-25*k,134,23);
-            Panel(rect,"110F27",.82f);
-            string key=(i==0?"1234":"HJKL")[k].ToString();
-            Label(rect,key+"   "+(remain>0?remain.ToString("0.0")+" s":names[Rules.Hero(s.roster,i),k]),12,i==0?"FFBE86":"94E9E0",true);
-        }
+        if(playing) Hud(); else Menu();
     }
 }

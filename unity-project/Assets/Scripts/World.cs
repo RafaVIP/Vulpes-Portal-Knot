@@ -27,24 +27,14 @@ public partial class KnotGame
         sr.sprite=square; sr.color=Ink(color); sr.sortingOrder=order;
         return sr;
     }
-    void Rock(float x,float top,float width)
+    void Rock(float x,float top,float width,bool special=false)
     {
         anchors.Add(new Vector2(x,top+1));
-        float h=width/island.bounds.size.x;
-        var tile=Shape("Isla",new Vector2(x,top-h*.335f),h,h,"FFFFFF",0);
-        tile.sprite=island;
-        var floor=new GameObject("Superficie");
-        floor.transform.SetParent(world.transform);
-        floor.transform.position=new Vector2(x,top-.1f);
-        floor.layer=Ground;
-        var collider=floor.AddComponent<BoxCollider2D>();
-        collider.size=new Vector2(width*.96f,.2f);
-        collider.usedByEffector=true;
-        floor.AddComponent<PlatformEffector2D>().useOneWay=true;
+        RegisterSurface(x,top,width,special);
     }
     void Build(GameState next)
     {
-        s=next;
+        s=next; flight=false;
         Time.timeScale=1;
         boss=orb=rail=shield=mist=null;
         if(world) { world.SetActive(false); Destroy(world); }
@@ -64,7 +54,7 @@ public partial class KnotGame
         Landscape();
         echo=Shape("Umbral",default,2,2,"FFA969",3); echo.sprite=arch;
         thread=Shape("Hilo",default,1,.1f,"BC79FF",4);
-        for(int i=0;i<2;i++) {
+        for(int i=0;i<party;i++) {
             left[i]=i==1;
             grace[i]=jump[i]=dash[i]=edges[i]=0;
             var root=new GameObject("P"+(i+1));
@@ -79,34 +69,36 @@ public partial class KnotGame
             root.AddComponent<CapsuleCollider2D>().size=new Vector2(.74f,1);
             aura[i]=Shape("Pulso",default,3,3,i==0?"FFC271":"7EECFF",3);
             aura[i].sprite=halo;
-            skin.sprite=cast[Rules.Hero(s.roster,i)];
+            skin.sprite=cast[Hero(i)];
+            ResetMotion(i);
         }
-        Physics2D.IgnoreCollision(bodies[0].GetComponent<Collider2D>(),bodies[1].GetComponent<Collider2D>());
+        thread.enabled=!solo;
+        if(!solo) Physics2D.IgnoreCollision(bodies[0].GetComponent<Collider2D>(),bodies[1].GetComponent<Collider2D>());
         SetPieces();
         lastSnap=-10; hurt=0;
     }
     bool Full => s.nodes==Rules.Mask(s.levelId);
-    bool Together(float x) => s.position[0].y>=0 && s.position[1].y>=0 && Mathf.Abs(s.position[0].x-x)<1.5f && Mathf.Abs(s.position[1].x-x)<1.5f;
+    bool Together(float x) => Mathf.Abs(s.position[0].x-x)<1.5f && (solo || Mathf.Abs(s.position[1].x-x)<1.5f);
     string Hint()
     {
+        if(solo && s.bonus<=0) return s.time<5 && !flight?lessons[s.levelId-1]:"V   "+(flight?"Caminar":"Volar")+"     /     Tab   Cambiar personaje     /     Esc   Mapas";
         if(s.campaignComplete) return "¡Vínculo restaurado!   ·   Campaña completa";
         if(s.bonus>0) return $"Sprint   {s.bonus:0.0} s   ·   Alcanzad el portal";
         if(s.phase>0) return "Messifer   ·   "+new[]{"","Guardia: Vulpes 1 y Panda 2","Falla: Vulpes 1","Altar: ambos confirman con Intro / G","Hielo: Pingüino 2 y Panda 2","Altar: recuperad a Vulpes con Intro / G","Colapso: separaos 8 m y usa Espejo 3"}[s.phase];
-        if(NeedsChord && !Full) return "Estira el hilo 6 m para encender los nodos dorados";
-        return heroes[Rules.Hero(s.roster,0)]+" + "+heroes[Rules.Hero(s.roster,1)]+"   ·   "+(Full?"Salida a la derecha":s.levelId==1?"Reúne los nodos de ambos lados":"Intro / G en altar violeta"+(s.levelId==4||s.levelId==7?"   ·   Ambos abajo en rosa para sprint":""));
+        if(!Full && s.levelId>1 && !Together(0)) return lessons[s.levelId-1];
+        return heroes[Rules.Hero(s.roster,0)]+" + "+heroes[Rules.Hero(s.roster,1)]+"   ·   "+(Full?"Busca el santuario verde":s.levelId==1?"Reúne los nodos de ambos lados":"Intro / G en altar violeta"+(s.levelId==4||s.levelId==7?"   ·   Ambos abajo en rosa para sprint":""));
     }
     void LateUpdate()
     {
         Ambience();
         if(!playing) return;
+        if(online && !host) MoveSurfaces();
         DrawEncounter(); RenderEffects(); AnimateScenery();
         bool pause=lost||saving||s.campaignComplete;
-        for(int i=0;i<2;i++) {
+        for(int i=0;i<party;i++) {
             bodies[i].simulated=!pause;
-            skins[i].sprite=cast[Rules.Hero(s.roster,i)];
-
         }
-        var a=bodies[0].position; var b=bodies[1].position;
+        var a=bodies[0].position; var b=solo?a:bodies[1].position;
         var mid=(a+b)/2; var d=b-a;
         thread.transform.position=mid;
         thread.transform.rotation=Quaternion.Euler(0,0,Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg);
@@ -114,7 +106,7 @@ public partial class KnotGame
         thread.transform.localScale=new Vector3(d.magnitude,.12f/(1+tension),1);
         thread.color=Ink(tension>=2 && Mathf.Sin(Time.time*20)>0?"FF3857":"C771FF");
         PulseNodes();
-        gate.color=Ink(Full||s.bonus>0?"5FE7AD":"893B68");
+        gate.color=Ink(solo||Full||s.bonus>0?"5FE7AD":"893B68");
         transform.position=Vector3.Lerp(transform.position,new Vector3(mid.x,mid.y+1,-10),1-Mathf.Exp(-9*Time.deltaTime));
         view.orthographicSize=Mathf.Max(4.45f,(d.magnitude*.5f+4)/view.aspect,Mathf.Abs(d.y)*.5f+3);
     }
