@@ -26,6 +26,14 @@ public class AtlasTests
         Assert.Less(Vector3.Distance(tip,screen.MultiplyPoint3x4(bottle)+Quaternion.Euler(0,0,32)*Vector3.up*10*scale),.001f);
     }
 
+    [Test]
+    public void KeyboardMouseArtFitsControlsPanel() {
+        var art=Resources.Load<Texture2D>("KeyboardMouse");
+        Assert.NotNull(art);
+        Assert.GreaterOrEqual(art.width,660);
+        Assert.That((float)art.width/art.height,Is.InRange(2.9f,3.1f));
+    }
+
     [Test] public void BestiaryProgression() {
         for(int k=0;k<5;k++) Assert.AreEqual(448,Resources.Load<Texture2D>("Enemy"+k).width);
         for(int n=1;n<=10;n++) {

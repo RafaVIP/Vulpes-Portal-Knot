@@ -27,8 +27,10 @@ public partial class KnotGame
         map[action]=value;
         return other;
     }
+    Texture2D keyboardMouse;
     void LoadBindings()
     {
+        keyboardMouse=Resources.Load<Texture2D>("KeyboardMouse");
         for(int i=0;i<bindings.Length;i++) {
             int code=PlayerPrefs.GetInt("desktop.key."+i,bindings[i]);
             if(code>=-5 && code!=0 && code!=(int)Key.Escape &&
@@ -121,12 +123,13 @@ public partial class KnotGame
             TextAt(new Rect(right,b,150,30),actionLabels[11+n],14,Cream);
             Cell(MapKey+n,right+154,b);
         }
-        TextAt(new Rect(right,y+240,270,55),"En solitario puedes moverte con los\ncontroles de ambos jugadores.",13,Lilac,true);
-        TextAt(new Rect(right,y+297,270,45),"Ratón 1 / 2 / 3\nIzquierdo / derecho / central",13,Cream,true);
+        GUI.DrawTexture(new Rect(right,y+236,270,90),keyboardMouse,ScaleMode.ScaleToFit);
+        TextAt(new Rect(right,y+324,270,22),"Ratón   1 Izquierdo   2 Derecho   3 Central",12,Cream,true);
         if(Button(new Rect(right,y+352,270,35),"Restablecer controles")) {
             bindings=DefaultBindings(); SaveBindings(); bindingNote="Controles originales restaurados.";
         }
         if(Button(new Rect(right,y+396,270,35),"Reaparecer en arcos N3   "+(arches?"Sí":"No"))) arches=!arches;
-        TextAt(new Rect(x+10,y+450,880,36),bindingNote!=""?bindingNote:"Elige una acción y pulsa una tecla o botón del ratón. Los controles ocupados se intercambian.",14,Lilac,true);
+        if(singleMode) TextAt(new Rect(x+10,y+439,880,22),"En solitario puedes moverte con los controles de ambos jugadores.",13,Lilac,true);
+        TextAt(new Rect(x+10,y+(singleMode?458:450),880,36),bindingNote!=""?bindingNote:"Elige una acción y pulsa una tecla o botón del ratón. Los controles ocupados se intercambian.",14,Lilac,true);
     }
 }
