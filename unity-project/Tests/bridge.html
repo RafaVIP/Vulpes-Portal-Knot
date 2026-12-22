@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><title>Knot RTC test</title>
+<pre id="log"></pre>
+<script>
+const code="K7M4PX", log=document.querySelector("pre");
+let room, answer, cycles=0, peers=[];
+function report(text) { log.textContent+=text+"\n"; console.log(text); }
+function backend(path,opts) {
+  const data=JSON.parse(opts.body||"null"), key=path.slice(6);
+  let result={ok:true};
+  if (!key) {
+    room={...data,status:"active"}; answer={status:"pending",ice:[]}; result={code,status:"active"};
+  } else if (key==="/"+code) result=room;
+  else if(key.endsWith("/answer")) {
+    if(data) answer={...data,status:"ready"}; else result=answer;
+  } else if(key.endsWith("/ice")) (data.role==="host"?room:answer).ice.push(...data.ice);
+  else if(key.endsWith("/save")) {
+    room.status="saved"; room.save=data.save; result={code,status:"saved"};
+  } else if(key.endsWith("/resume")) {
+    room.status="active"; room.ice=[]; answer={status:"pending",ice:[]}; result={code,status:"active",save:room.save};
+  } else throw Error(path);
+  return Promise.resolve(new Response(JSON.stringify(result)));
+}
+function peer(host) {
+  const el=document.createElement("iframe"); document.body.appendChild(el);
+  const win=el.contentWindow; peers.push(el);
+  win.Module={}; win.LibraryManager={library:{}}; win.mergeInto=Object.assign;
+  win.UTF8ToString=x=>x; win.fetch=backend;
+  win.SendMessage=(_,name,value)=>{
+    if(name==="Room") peer(false);
+    if(name==="Connected" && !host) win.LibraryManager.library.KnotSend("ping");
+    if(name==="Packet" && host && value==="ping") {
+      report("RTC "+cycles+" OK");
+      win.LibraryManager.library.KnotSave(JSON.stringify({schemaVersion:1,snapshot:{levelId:4}}));
+    }
+    if(name==="Backup" && JSON.parse(value).snapshot.levelId!==4) report("FAIL backup");
+    if(name==="Saved") {
+      peers.forEach(p=>{p.contentWindow.Module.knot.close();p.remove()}); peers=[];
+      if(++cycles<3) setTimeout(()=>peer(true),100);
+      else report("PASS");
+    }
+    if(name==="NetworkError") report("FAIL "+value);
+  };
+  const script=win.document.createElement("script");
+  script.textContent=source;
+  win.document.body.appendChild(script);
+  win.LibraryManager.library.KnotOpen(JSON.stringify({host,code,url:"",resume:cycles>0}));
+}
+let source;
+fetch("../Assets/Plugins/WebGL/WebRtcBridge.jslib").then(r=>r.text()).then(text=>{source=text;peer(true)});
+</script>

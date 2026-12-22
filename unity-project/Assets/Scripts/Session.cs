@@ -1,0 +1,74 @@
+using System;
+using UnityEngine;
+
+public interface IPlayerInputSource
+{
+    bool TryRead(int playerId, uint tick, out InputFrame frame);
+}
+public interface IGameStateReceiver { void Receive(GameState state); }
+
+[Serializable]
+public struct InputFrame
+{
+    public int playerId, pressed, held;
+    public uint tick;
+    public Vector2 move, aim;
+}
+
+[Serializable]
+public class GameState
+{
+    public uint tick;
+    public int levelId = 1, nodes, phase, hits, rewards, roster, votes;
+    public bool shield, collected, checkpoint, arches, campaignComplete;
+    public float integrity = 100, bonus, time, railTime, freeze;
+    public Vector2[] position = { new(-1,1), new(1,1) };
+    public Vector2[] velocity = new Vector2[2];
+    public float[] cooldown = new float[8];
+    public GameState Copy() => JsonUtility.FromJson<GameState>(JsonUtility.ToJson(this));
+}
+
+[Serializable]
+public class SavePoint
+{
+    public int schemaVersion = 1;
+    public GameState snapshot;
+    public SavePoint(GameState state)
+    {
+        snapshot = state.Copy();
+        snapshot.tick = 0;
+        snapshot.votes = 0;
+        snapshot.velocity = new Vector2[2];
+        snapshot.cooldown = new float[8];
+    }
+    public static SavePoint Read(string json)
+    {
+        if (string.IsNullOrEmpty(json)) return null;
+        try {
+            var save = JsonUtility.FromJson<SavePoint>(json);
+            var s = save?.snapshot;
+            if (s == null || save.schemaVersion != 1 || s.levelId < 1 || s.levelId > 10 ||
+                s.position?.Length != 2 || s.velocity?.Length != 2 || s.cooldown?.Length != 8 ||
+                s.phase < 0 || s.phase > 6 || s.roster < 0 || s.roster > 2 || s.nodes < 0 || s.nodes > Rules.Mask(s.levelId) ||
+                s.bonus != 0 || !(s.integrity > 0 && s.integrity <= 100)) return null;
+            foreach (var pos in s.position) if (!(pos.sqrMagnitude < 10000)) return null;
+            return save;
+        } catch (ArgumentException) { return null; }
+    }
+}
+
+public static class Rules
+{
+    public static int Slots(int n) => n >= 8 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : 1;
+    public static int Mask(int n) => n switch {4 or 6 or 7 or 8 => 7, 9 => 15, _ => 3};
+    public static int Tension(float d, Tuning t) => d > t.radius ? 3 : d >= t.warning ? 2 : d >= t.tension ? 1 : 0;
+    public static int Hero(int roster, int i) => roster == i+1 ? 2 : i;
+    public static void Vote(GameState s, int i)
+    {
+        if (s.levelId < 2) return;
+        s.votes |= 1 << i;
+        if (s.votes != 3) return;
+        s.votes = 0;
+        s.roster = (s.roster + 1) % 3;
+    }
+}

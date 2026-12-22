@@ -1,0 +1,46 @@
+using NUnit.Framework;
+using UnityEngine;
+
+public class RulesTests
+{
+    [Test] public void Thresholds()
+    {
+        var t=ScriptableObject.CreateInstance<Tuning>();
+        try {
+            Assert.AreEqual(0,Rules.Tension(7,t));
+            Assert.AreEqual(1,Rules.Tension(8,t));
+            Assert.AreEqual(2,Rules.Tension(12,t));
+            Assert.AreEqual(3,Rules.Tension(12.01f,t));
+        } finally { Object.DestroyImmediate(t); }
+    }
+    [Test] public void Progression()
+    {
+        int[] slots={1,1,2,2,2,3,3,4,4,4};
+        int[] masks={3,3,3,7,3,7,7,7,15,3};
+        for(int n=1;n<=10;n++) {
+            Assert.AreEqual(slots[n-1],Rules.Slots(n));
+            Assert.AreEqual(masks[n-1],Rules.Mask(n));
+        }
+    }
+    [Test] public void Votes()
+    {
+        var s=new GameState{levelId=2};
+        Rules.Vote(s,0); Rules.Vote(s,0); Assert.AreEqual(0,s.roster);
+        Rules.Vote(s,1); Assert.AreEqual(2,Rules.Hero(s.roster,0));
+        Assert.AreEqual(1,Rules.Hero(s.roster,1));
+    }
+    [Test] public void Restore()
+    {
+        var s=new GameState{levelId=4,nodes=5,checkpoint=true,arches=true};
+        s.cooldown[0]=2;
+        var save=new SavePoint(s);
+        s.position[0]=Vector2.zero;
+        var loaded=SavePoint.Read(JsonUtility.ToJson(save));
+        Assert.AreEqual(5,loaded.snapshot.nodes);
+        Assert.AreEqual(-1,loaded.snapshot.position[0].x);
+        Assert.AreEqual(0,loaded.snapshot.cooldown[0]);
+        save.schemaVersion=2;
+        Assert.IsNull(SavePoint.Read(JsonUtility.ToJson(save)));
+        Assert.IsNull(SavePoint.Read("{}"));
+    }
+}

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ef0a87559a0ae3df86a235063ac82f4, type: 3}
+  m_Name: Tuning
+  m_EditorClassIdentifier: Knot::Tuning
+  speed: 6
+  jump: 10
+  gravity: 24
+  buffer: 0.12
+  grace: 0.09
+  deadZone: 0.18
+  tension: 8
+  warning: 10
+  radius: 12
+  abrasion: 6
+  recovery: 15
+  cooldown:
+  - 0.5
+  - 1.2
+  - 2
+  - 4
