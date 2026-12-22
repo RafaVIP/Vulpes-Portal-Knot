@@ -8,6 +8,13 @@ Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.6.0 · 22 de diciembre de 2026 · Estadísticas de personajes
+
+- El botón Estadísticas compara salud, velocidad, daño básico, impulso de salto y alcance con barras de diez segmentos.
+- Vulpes corre a 7,2 m/s, Panda inflige 2 puntos por golpe básico y Pingüino salta con 11 m/s de impulso y alcanza 12,22 m con su proyectil.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/2b53820) · 31/31 pruebas EditMode · WebGL compilado. Se verificaron las tres fichas en el navegador. Falta evaluar el equilibrio en los diez niveles.
+
 ### 0.5.0 · 22 de diciembre de 2026 · Portales, corazones y contacto
 
 - El primer cruce consume ambos portales y reinicia la recarga de dos segundos. Viajar desde el mapa ya no dispara un portal.
