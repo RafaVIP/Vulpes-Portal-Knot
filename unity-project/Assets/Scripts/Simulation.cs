@@ -12,6 +12,7 @@ public partial class KnotGame
         s.rayLife=Mathf.Max(0,s.rayLife-dt);
         s.time+=dt; Effects(dt);
         s.portalDelay=Rules.TickPortal(s.portalDelay,dt);
+        s.portalProtection=Rules.TickPortal(s.portalProtection,dt);
         if(!Blizzard) { s.weatherTime+=dt; MoveSurfaces(); }
         if(FreeExplore) Travel();
         for(int k=0;k<8;k++) s.cooldown[k]=s.cooldown[k]<=dt+.00001f?0:s.cooldown[k]-dt;
@@ -84,7 +85,7 @@ public partial class KnotGame
                 }
         }
         Traverse();
-        if(!Blizzard && !flight && mist && s.clearMist<=0 && s.portalDelay<=0)
+        if(!Blizzard && !flight && mist && s.clearMist<=0 && s.portalProtection<=0)
             for(int i=0;i<party;i++) {
                 var pos=s.position[i];
                 if(Mathf.Abs(pos.x-exit+1.8f)<.5f && pos.y<finishHeight+2) {
@@ -98,7 +99,7 @@ public partial class KnotGame
         float abyss=s.levelId==5?-21:-3;
         bool defeated=s.Hearts(Hero(0))<=0 || (!solo && s.Hearts(Hero(1))<=0);
         bool fail=defeated || (solo ? !flight && s.position[0].y<abyss :
-            Rules.OverLimit(length,tuning.radius,s.portalDelay) || s.integrity<=0 || s.position[0].y<abyss || s.position[1].y<abyss);
+            Rules.OverLimit(length,tuning.radius,s.portalProtection) || s.integrity<=0 || s.position[0].y<abyss || s.position[1].y<abyss);
 
         if(s.bonus>0) {
             s.bonus-=dt;

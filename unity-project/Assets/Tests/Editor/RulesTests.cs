@@ -111,13 +111,33 @@ public class RulesTests
         Assert.IsFalse(Rules.ExitOpen(state));
     }
 
-    [Test] public void CrossingConsumesBothPortalsAndRestartsCooldown() {
-        var state=new GameState{floorId=new[]{2,5},offset=new[]{1f,-2f},nextLink=1};
+    [Test] public void PortalCooldownStartsOnlyOnSecondPlacement() {
+        var state=new GameState();
+        Assert.IsTrue(state.PlacePortal(2,1));
+        Assert.Zero(state.portalDelay);
+        Assert.IsFalse(state.PlacePortal(0,0));
+        Assert.AreEqual(1,state.nextLink);
+        Assert.IsTrue(state.PlacePortal(5,-2));
+        Assert.AreEqual(2f,state.portalDelay);
+        Assert.IsFalse(state.PlacePortal(6,1));
+        CollectionAssert.AreEqual(new[]{2,5},state.floorId);
+        state.portalDelay=Rules.TickPortal(state.portalDelay,2);
+        Assert.IsTrue(state.PlacePortal(6,1));
+        CollectionAssert.AreEqual(new[]{6,0},state.floorId);
+        Assert.Zero(state.portalDelay);
+    }
+
+    [Test] public void CrossingProtectsThreadWithoutRestartingCooldown() {
+        var state=new GameState();
+        state.PlacePortal(2,1);
+        state.PlacePortal(5,-2);
+        state.portalDelay=state.portalProtection=Rules.TickPortal(state.portalDelay,.75f);
         state.ConsumePortalPair();
         CollectionAssert.AreEqual(new[]{0,0},state.floorId);
         CollectionAssert.AreEqual(new[]{0f,0f},state.offset);
         Assert.AreEqual(0,state.nextLink);
-        Assert.AreEqual(Rules.PortalCooldown,state.portalDelay);
+        Assert.AreEqual(1.25f,state.portalDelay);
+        Assert.AreEqual(2f,state.portalProtection);
         Assert.AreEqual(0,Rules.TickPortal(state.portalDelay,Rules.PortalCooldown));
     }
 

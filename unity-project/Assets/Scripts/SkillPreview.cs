@@ -4,7 +4,7 @@ public partial class KnotGame
 {
     int previewSlot=-1,previewMenu;
     float previewStart;
-    float PreviewDuration=>portrait==2 && previewSlot==2?2.1f:portrait==1 && previewSlot==3?GameState.NoseRub+GameState.RageDuration:portrait==1 && previewSlot==2?specialTime[1]:portrait==0 && previewSlot==2?2.15f:portrait==0 && previewSlot==1?4.2f:previewSlot==3?specialTime[portrait]:previewSlot==0?.94f:1.24f;
+    float PreviewDuration=>portrait==2 && previewSlot==2?2.1f:portrait==1 && previewSlot==3?GameState.NoseRub+GameState.RageDuration:portrait==1 && previewSlot==2?specialTime[1]:portrait==0 && previewSlot==2?2.15f:portrait==0 && previewSlot==1?3.2f:previewSlot==3?specialTime[portrait]:previewSlot==0?.94f:1.24f;
     bool Previewing=>previewSlot>=0 && MenuId==previewMenu && Time.unscaledTime-previewStart<PreviewDuration;
     void Preview(int k)
     {
@@ -34,17 +34,18 @@ public partial class KnotGame
         float near=centre-dir*size*.17f,far=centre+dir*size*.48f;
         float start=centre+dir*size*.14f;
         float y=foot-size*.29f;
-        bool crossing=age>=3.21f;
-        float travel=Mathf.SmoothStep(0,1,(age-2.62f)/.59f);
-        float x=crossing?far-dir*size*.23f*Mathf.SmoothStep(0,1,(age-3.21f)/.69f)
+        const float first=.23f,second=.81f,cross=1.79f;
+        bool crossing=age>=cross;
+        float travel=Mathf.SmoothStep(0,1,(age-1.2f)/.59f);
+        float x=crossing?far-dir*size*.23f*Mathf.SmoothStep(0,1,(age-cross)/.69f)
             :Mathf.Lerp(start,near,travel);
-        float scale=Mathf.Clamp01(Mathf.Abs(age-3.21f)/.22f);
+        float scale=Mathf.Clamp01(Mathf.Abs(age-cross)/.22f);
         for(int j=0;j<2;j++) {
-            float t=age-.23f-j*Rules.PortalCooldown;
+            float t=age-(j==0?first:second);
             if(t<0) continue;
             float dest=j==0?far:near;
             string tint=j==0?"62FAFF":"FF9858";
-            float open=Mathf.SmoothStep(0,1,(t-.15f)/.24f);
+            float open=Mathf.SmoothStep(0,1,(t-.15f)/.24f)*Mathf.Clamp01((cross+.24f-age)/.24f);
             GUI.color=Ink(tint);
             if(t<.2f) {
                 float beam=(dest-start)*t/.2f;
@@ -55,11 +56,11 @@ public partial class KnotGame
             GUI.color=Color.white;
             Stamp(whirl,dest,y,size*.21f*open,size*.4f*open,age*210);
         }
-        bool left=age<1.88f?dir<0:dir>0;
-        int pose=age>2.61f && age<3.91f?(int)(age*12)%6:0;
+        bool left=age<.64f?dir<0:dir>0;
+        int pose=age>1.2f && age<2.48f?(int)(age*12)%6:0;
         Stamp(poses[0,pose],x,y,size*.54f*scale,size*.54f*scale,0,left);
-        if(age>.23f) {
-            float remaining=Rules.PortalCooldown-Mathf.Repeat(age-.23f,Rules.PortalCooldown);
+        float remaining=second+Rules.PortalCooldown-age;
+        if(age>=second && remaining>0) {
             Box(new Rect(centre-size*.28f,foot-size*.8f,size*.56f,25),InkBlue,.94f,9);
             TextAt(new Rect(centre-size*.28f,foot-size*.8f,size*.56f,25),$"Recarga  {remaining:0.0} s",12,"80F8FF",true);
         }

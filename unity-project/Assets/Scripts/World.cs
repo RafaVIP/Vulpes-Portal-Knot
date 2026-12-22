@@ -89,7 +89,7 @@ public partial class KnotGame
     bool Together(float x) => At(new Vector2(x,.6f));
     string Hint()
     {
-        if(!solo && s.portalDelay>0 && Vector2.Distance(s.position[0],s.position[1])>tuning.radius)
+        if(!solo && s.portalProtection>0 && Vector2.Distance(s.position[0],s.position[1])>tuning.radius)
             return $"Acercaos a {tuning.radius:0} m antes de que termine la protección";
         if(!flight && s.phase==0 && s.bonus<=0)
             for(int j=0;j<pack.Length;j++)
@@ -125,9 +125,9 @@ public partial class KnotGame
         var mid=(a+b)/2; var d=b-a;
         thread.transform.position=mid;
         thread.transform.rotation=Quaternion.Euler(0,0,Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg);
-        int tension=s.portalDelay>0?0:Rules.Tension(d.magnitude,tuning);
+        int tension=s.portalProtection>0?0:Rules.Tension(d.magnitude,tuning);
         thread.transform.localScale=new Vector3(d.magnitude,.12f/(1+tension),1);
-        thread.color=Ink(s.portalDelay>0?"70F8FF":tension>=2 && Mathf.Sin(Time.time*20)>0?"FF3857":"C771FF");
+        thread.color=Ink(s.portalProtection>0?"70F8FF":tension>=2 && Mathf.Sin(Time.time*20)>0?"FF3857":"C771FF");
         PulseNodes();
         gate.enabled=Full;
         gate.color=Ink("5FE7AD");

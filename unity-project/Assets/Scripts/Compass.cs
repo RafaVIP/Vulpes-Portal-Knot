@@ -5,7 +5,7 @@ public partial class KnotGame
 {
     static readonly string[] tips={
         "Gira y golpea con la cola a todos los enemigos cercanos.",
-        "Dispara dos portales y entra en uno para salir por el otro. Hilo protegido durante la recarga de 2 s.",
+        "Coloca ambos portales seguidos. Recarga de 2 s desde el segundo. Cruza por cualquiera.",
         "Devuelve proyectiles y protege al dúo durante 1,4 s.",
         "Concentra energía entre las patas y extiende los brazos para disparar un rayo de 12 m.",
         "Desenvaina una espada de bambú y corta hacia delante.",

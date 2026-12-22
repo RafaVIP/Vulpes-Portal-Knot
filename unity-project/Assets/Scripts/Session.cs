@@ -97,17 +97,32 @@ public class GameState
     public int[] floorId=new int[2];
     public float[] offset=new float[2];
     public int nextLink,transition,victim;
+    public bool PlacePortal(int floor,float x)
+    {
+        if(portalDelay>0 || floor<=0) return false;
+        int slot=nextLink;
+        if(slot==0) {
+            // Starting a fresh pair retires any unused exit from the previous pair.
+            floorId[1]=0;
+            offset[1]=0;
+        }
+        floorId[slot]=floor;
+        offset[slot]=x;
+        nextLink=1-slot;
+        if(slot==1) portalDelay=portalProtection=Rules.PortalCooldown;
+        return true;
+    }
     public void ConsumePortalPair()
     {
         floorId[0]=floorId[1]=0;
         offset[0]=offset[1]=0;
         nextLink=0;
-        portalDelay=Rules.PortalCooldown;
+        portalProtection=Rules.PortalCooldown;
     }
     public float rayLife,elapsed,injury,fadeIn;
     public CombatArt[] arts=CombatArt.Empty();
     public Vector2 icePos,iceDir;
-    public float iceLife,portalDelay,weatherTime;
+    public float iceLife,portalDelay,portalProtection,weatherTime;
     public Vector2 portal;
     public Vector2 bolt,boltVelocity,returnOrigin;
     public bool returning;
@@ -146,7 +161,7 @@ public class SavePoint
         snapshot.tick = 0;
         snapshot.wingLeft=snapshot.rageLeft=0;
         snapshot.arts=CombatArt.Empty();
-        snapshot.iceLife=snapshot.portalDelay=0;
+        snapshot.iceLife=snapshot.portalDelay=snapshot.portalProtection=0;
         snapshot.floorId=new int[2]; snapshot.offset=new float[2];
         snapshot.nextLink=snapshot.transition=0;
         snapshot.fadeIn=snapshot.injury=snapshot.rayLife=snapshot.elapsed=0;
@@ -173,7 +188,7 @@ public class SavePoint
             if(s.wounds.Length!=3) return null;
             for(int h=0;h<3;h++) if(s.wounds[h]<0 || s.Hearts(h)<=0) return null;
             if(s.foes!=null && Array.Exists(s.foes,f=>f==null)) return null;
-            s.wingLeft=s.rageLeft=0; s.arts=CombatArt.Empty(); s.iceLife=s.portalDelay=0;
+            s.wingLeft=s.rageLeft=0; s.arts=CombatArt.Empty(); s.iceLife=s.portalDelay=s.portalProtection=0;
             s.floorId=new int[2]; s.offset=new float[2]; s.nextLink=s.transition=0;
             if(s.flash?.Length!=2) s.flash=new float[2];
             foreach (var pos in s.position) if (!(pos.sqrMagnitude < 40000)) return null;

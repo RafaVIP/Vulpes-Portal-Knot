@@ -57,7 +57,6 @@ public partial class KnotGame
         var start=bodies[i].position;
         int id=Trace(start,dir,out var point);
         s.rayFrom=start; s.rayTo=point; s.rayLife=.16f;
-        s.portalDelay=Rules.PortalCooldown;
         s.flash[i]=.09f;
         if(id==NoTarget) return;
         if(id<0) {
@@ -68,9 +67,8 @@ public partial class KnotGame
         float bound=id==surfaces.Count?.55f:Mathf.Max(0,surfaces[id].width*.48f-.41f);
         float offset=Mathf.Clamp(point.x-Base(id).x,-bound,bound);
         var goal=Base(id)+new Vector2(offset,1.02f);
-        if(OpenLink(other) && Vector2.Distance(goal,Mouth(other))<1.1f) return;
-        s.floorId[j]=id+1; s.offset[j]=offset;
-        s.nextLink=other;
+        if(j==1 && OpenLink(other) && Vector2.Distance(goal,Mouth(other))<1.1f) return;
+        if(!s.PlacePortal(id+1,offset)) return;
         Tone(j==0?1.4f:1.8f);
     }
     void Traverse()
@@ -81,7 +79,7 @@ public partial class KnotGame
             int j=Vector2.Distance(p,Mouth(0))<.89f?0:Vector2.Distance(p,Mouth(1))<.89f?1:-1;
             if(j<0 || flight) continue;
             var dest=Mouth(1-j)-Vector2.up*.44f;
-            if(!solo && Rules.OverLimit(Vector2.Distance(dest,bodies[1-i].position),tuning.radius,s.portalDelay)) continue;
+            if(!solo && Rules.OverLimit(Vector2.Distance(dest,bodies[1-i].position),tuning.radius,s.portalProtection)) continue;
             bodies[i].position=s.position[i]=dest;
             var velocity=bodies[i].linearVelocity;
             velocity.y=Mathf.Max(0,velocity.y);

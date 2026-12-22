@@ -78,10 +78,10 @@ public partial class KnotGame
         } else {
             float separation=Vector2.Distance(s.position[0],s.position[1]);
             bool alert=separation>=tuning.warning;
-            string color=s.portalDelay>0?"71F9FF":alert?"FF7796":"CA95FF";
+            string color=s.portalProtection>0?"71F9FF":alert?"FF7796":"CA95FF";
             Box(new Rect(mid-134,16,268,48),InkBlue,.9f,16);
-            if(s.portalDelay>0)
-                TextAt(new Rect(mid-129,20,258,22),$"HILO {s.integrity:0}%   ·   {separation:0.0} m   ·   LIBRE {Mathf.Ceil(s.portalDelay*10)/10:0.0} s",12,color,true);
+            if(s.portalProtection>0)
+                TextAt(new Rect(mid-129,20,258,22),$"HILO {s.integrity:0}%   ·   {separation:0.0} m   ·   LIBRE {Mathf.Ceil(s.portalProtection*10)/10:0.0} s",12,color,true);
             else TextAt(new Rect(mid-116,20,232,22),$"HILO    {s.integrity:0}%     ·     {separation:0.0} / {tuning.radius:0} m",12,alert?color:Cream,true);
             Box(new Rect(mid-115,46,230,6),"483457",1,3);
             Box(new Rect(mid-115,46,2.3f*Mathf.Clamp(s.integrity,0,100),6),color,1,3);
