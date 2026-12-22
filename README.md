@@ -1,12 +1,19 @@
 # Vulpes portal: Knot
 
-Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en Unity 6000.7.1f1 (WebGL). Incluye campaña en solitario o en pareja y exploración libre.
+Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en Unity 6000.7.1f1 (WebGL). Incluye campaña en solitario o en dúo y exploración libre.
 
 [Guía de instalación y desarrollo](./gu_a_de_onboarding_vulpes_portal_knot.md) · [Diseño del juego](./docs/game/master-spec.txt) · [Historial de main](https://github.com/RafaVIP/Vulpes-Portal-Knot/commits/main/)
 
 ## Historial de versiones
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
+
+### 0.9.0 · 22 de diciembre de 2026 · Selección de dúo
+
+- Al cambiar entre Dúo y Solitario, la ilustración, los retratos y las habilidades muestran la selección de cada modo. En Dúo, pulsa el nombre de P1 o P2 y después un retrato. Con mando, usa LB/RB y X/Y.
+- Una calavera identifica el peligro 10/10 en la selección de mapas, el HUD y la pausa.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/fcc40df) · 36/36 pruebas EditMode · WebGL compilado. Se verificaron los cambios de modo, el intercambio de personajes y el indicador de N10 en navegador con ratón, teclado y mando simulado. No se probó con mando físico ni en línea.
 
 ### 0.8.0 · 22 de diciembre de 2026 · Campaña individual y guía visual
 
