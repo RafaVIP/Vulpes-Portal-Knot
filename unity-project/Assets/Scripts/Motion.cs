@@ -58,6 +58,7 @@ public partial class KnotGame
         bool burst=run>8 && s.flash[i]>0;
         if(burst && hero==2) pose=8;
         if(hero==1 && s.slam && speed.y<0) pose=8;
+        if(MirrorActive(i)) pose=MirrorPose;
         skin.sprite=pose<0?cast[hero]:poses[hero,pose];
         float height=pose<0?1.73f:1.89f;
         float lift=pose<0?.013f*Mathf.Sin(s.time*3+i):0;

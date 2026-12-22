@@ -3,6 +3,8 @@ using UnityEngine;
 public partial class KnotGame
 {
     Sprite dome,returnOrb;
+    const int MirrorPose=8;
+    bool MirrorActive(int i) => Hero(i)==0 && s.mirror>0;
     readonly SpriteRenderer[] shells=new SpriteRenderer[2];
     void MirrorArt()
     {
@@ -38,7 +40,7 @@ public partial class KnotGame
     void DrawShell(int i)
     {
         var shell=shells[i];
-        shell.enabled=Hero(i)==0 && s.mirror>0;
+        shell.enabled=MirrorActive(i);
         if(!shell.enabled) return;
         float age=1.4f-s.mirror;
         shell.transform.position=bodies[i].position;
@@ -86,7 +88,7 @@ public partial class KnotGame
         var contact=new Vector2(x+dir*size*.51f,y-size*.26f);
         float u=(age-1.05f)/.65f;
         var old=GUI.color;
-        Stamp(poses[0,8],x,y,size,size,0,dir<0);
+        Stamp(poses[0,MirrorPose],x,y,size,size,0,dir<0);
         Stamp(enemies[2,u>=1?3:2],origin.x,origin.y,size*.42f,size*.42f);
         float width=size*(1.25f+.03f*Mathf.Sin(age*12));
         GUI.color=new Color(1,1,1,Mathf.Clamp01(Mathf.Min(age-.49f,1.89f-age)*6));
