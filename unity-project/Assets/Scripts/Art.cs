@@ -1,0 +1,81 @@
+using UnityEngine;
+
+public partial class KnotGame
+{
+    readonly Sprite[] cast = new Sprite[3];
+    Sprite crystal, arch, halo;
+    SpriteRenderer sky;
+    AudioSource music, chime;
+    AudioClip bell;
+    int oldNodes, oldTension;
+    bool muted;
+
+    Sprite Paint(int w,int h,System.Func<int,int,Color> pixel)
+    {
+        var texture=new Texture2D(w,h,TextureFormat.RGBA32,false){filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
+        for(int y=0;y<h;y++) for(int x=0;x<w;x++) texture.SetPixel(x,y,pixel(x,h-1-y));
+        texture.Apply(false,true);
+        return Sprite.Create(texture,new Rect(0,0,w,h),Vector2.one*.5f,h,0,SpriteMeshType.FullRect);
+    }
+    void InitArt()
+    {
+        cast[0]=Illustration("Fox");
+        cast[1]=Illustration("Panda");
+        cast[2]=Illustration("Penguin");
+        tree=Illustration("Tree");
+        shrine=Illustration("Shrine");
+        island=Illustration("Island");
+        messifer=Illustration("Messifer");
+        horizons[0]=Illustration("Sanctuary");
+        horizons[1]=Illustration("Ice");
+        horizons[2]=Illustration("Eclipse");
+        crystal=Paint(18,18,(x,y)=>x<2||y<2||x>15||y>15?Color.white:x+y<15?Ink("FFD865"):Ink("EF8148"));
+        arch=Paint(48,72,(x,y)=>{
+            float r=Mathf.Sqrt(Mathf.Pow((x-24)/21f,2)+Mathf.Pow((y-36)/34f,2));
+            if(r>1) return Color.clear;
+            if(r>.89f || r<.75f && r>.71f) return Color.white;
+            return new Color(.4f,.2f,.7f,.46f);
+        });
+        halo=Paint(48,48,(x,y)=>new Color(1,1,1,Mathf.Pow(Mathf.Clamp01(1-Vector2.Distance(new Vector2(x,y),Vector2.one*24)/24),2)));
+        {
+            sky=new GameObject("Santuario").AddComponent<SpriteRenderer>();
+            sky.transform.SetParent(transform);
+            sky.sprite=horizons[0];
+            sky.sortingOrder=-50;
+        }
+        gameObject.AddComponent<AudioListener>();
+        music=gameObject.AddComponent<AudioSource>();
+        music.clip=Resources.Load<AudioClip>("Umbral"); music.loop=true; music.volume=.48f;
+        chime=gameObject.AddComponent<AudioSource>();
+        bell=Resources.Load<AudioClip>("Bell");
+        StartCoroutine(PlayWhenReady());
+    }
+    System.Collections.IEnumerator PlayWhenReady()
+    {
+        music.clip.LoadAudioData(); bell.LoadAudioData();
+        while(music.clip.loadState==AudioDataLoadState.Loading) yield return null;
+        if(music.clip.loadState==AudioDataLoadState.Loaded) music.Play();
+    }
+    void Tone(float pitch)
+    {
+        if(bell.loadState!=AudioDataLoadState.Loaded) return;
+        chime.pitch=pitch;
+        chime.PlayOneShot(bell,.32f);
+    }
+    void Ambience()
+    {
+        if(sky) {
+            if(!playing) sky.sprite=horizons[0];
+            float height=2.45f*view.orthographicSize*Mathf.Max(1,view.aspect/sky.sprite.bounds.size.x);
+            sky.transform.localScale=Vector3.one*height;
+            sky.transform.localPosition=new Vector3(-transform.position.x*.04f,0,12);
+            sky.color=playing && s.bonus>0 ? Ink("FFA3E5") : playing ? Color.white : Ink("877698");
+        }
+        music.pitch=playing && s.bonus>0 ? 1.25f:1;
+        if(!playing) return;
+        int tension=Rules.Tension(Vector2.Distance(s.position[0],s.position[1]),tuning);
+        if(s.nodes>oldNodes) Tone(1.5f);
+        else if(tension>oldTension) Tone(.55f);
+        oldNodes=s.nodes; oldTension=tension;
+    }
+}

@@ -86,7 +86,7 @@ public partial class KnotGame : IPlayerInputSource, IGameStateReceiver
             } else {
                 if(h.type!="state") return;
                 var frame=JsonUtility.FromJson<Message<GameState>>(json).payload;
-                if(frame==null || frame.position?.Length!=2 || frame.velocity?.Length!=2 ||
+                if(frame==null || frame.position?.Length!=2 || frame.velocity?.Length!=2 || frame.flash?.Length!=2 || frame.cooldown?.Length!=8 ||
                     frame.phase<0 || frame.phase>6 || frame.levelId<1 || frame.levelId>10 ||
                     frame.nodes<0 || frame.nodes>Rules.Mask(frame.levelId)) return;
                 frames.Enqueue(frame);

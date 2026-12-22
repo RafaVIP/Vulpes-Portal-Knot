@@ -26,6 +26,7 @@ public partial class KnotGame : MonoBehaviour
         transform.position=new Vector3(0,0,-10);
         Time.fixedDeltaTime=1f/60;
         Physics2D.gravity=Vector2.down*tuning.gravity;
+        InitArt();
         StartCoroutine(LoadConfig());
         Lobby();
     }
@@ -33,7 +34,7 @@ public partial class KnotGame : MonoBehaviour
     {
         Time.timeScale=1;
         KnotClose();
-        playing=online=waiting=saving=lost=false;
+        practice=playing=online=waiting=saving=lost=false;
         if(world) Destroy(world);
         SceneManager.LoadScene("01_Lobby");
     }
@@ -88,37 +89,5 @@ public partial class KnotGame : MonoBehaviour
         if(!s.campaignComplete) Simulate();
         s.tick++;
         if(online && s.tick%3==0) Receive(s.Copy());
-    }
-    void OnGUI()
-    {
-        GUI.matrix=Matrix4x4.Scale(Vector3.one*Mathf.Min(Screen.width/900f,Screen.height/540f));
-        if(!playing) {
-            GUILayout.BeginArea(new Rect(225,52,450,460),GUI.skin.box);
-            GUILayout.Space(16);
-            GUILayout.Label("<size=28><b>VULPES   /   KNOT</b></size>");
-            GUILayout.Label("P1   Flechas · Espacio · 1–4 · Intro\nP2   WASD · F · H J K L · G\nSalta, reúne los rombos y llega junto a tu pareja al portal.");
-            if(!waiting) {
-                arches=GUILayout.Toggle(arches,"Reaparecer en arcos desde N3");
-                if(GUILayout.Button("Jugar en pareja local",GUILayout.Height(36))) Play(new GameState{arches=arches});
-                var saved=SavePoint.Read(PlayerPrefs.GetString("knot.v1"));
-                if(saved!=null && GUILayout.Button("Continuar local   ·   N"+saved.snapshot.levelId)) Play(saved.snapshot);
-                GUILayout.Space(12);
-                GUILayout.Label("WebGL   /   Servidor y código de sala");
-                url=GUILayout.TextField(url);
-                code=GUILayout.TextField(code,6);
-                GUILayout.BeginHorizontal();
-                if(GUILayout.Button("Crear")) Open(true,false);
-                if(GUILayout.Button("Unirse")) Open(false,false);
-                if(GUILayout.Button("Reabrir")) Open(true,true);
-                if(GUILayout.Button("Continuar invitado")) Open(false,true);
-                GUILayout.EndHorizontal();
-            } else if(GUILayout.Button("Cancelar")) { KnotClose(); waiting=false; info=""; }
-            GUILayout.Label(info);
-            GUILayout.EndArea();
-            return;
-        }
-        GUI.Box(new Rect(10,8,680,64),$"N{s.levelId}  ·  {titles[s.levelId-1]}    |    Hilo {s.integrity:0}% {(s.shield?"◆":"")}    |    Nodos {Count(s.nodes)}/{Count(Rules.Mask(s.levelId))}    |    {code}\n"+Hint()+"\n"+info);
-        if((!online || host) && !saving && GUI.Button(new Rect(700,8,190,30),"Guardar y salir · "+(safe.snapshot.checkpoint?"arco":"inicio"))) Save();
-        if(GUI.Button(new Rect(700,42,190,28),"Volver sin guardar")) Lobby();
     }
 }

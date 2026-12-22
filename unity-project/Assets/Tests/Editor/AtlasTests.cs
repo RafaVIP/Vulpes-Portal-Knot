@@ -1,0 +1,48 @@
+using NUnit.Framework;
+using UnityEngine;
+
+public class AtlasTests
+{
+    [Test]
+    public void RequiredNodesAreUniqueAndReachable()
+    {
+        for(int n=1;n<=10;n++) {
+            var layout=KnotGame.Layout(n);
+            int mask=0;
+            foreach(var platform in layout) {
+                if(platform.node<0) continue;
+                int bit=1<<platform.node;
+                Assert.Zero(mask&bit);
+                mask|=bit;
+            }
+            Assert.AreEqual(Rules.Mask(n),mask);
+            Assert.AreEqual(-1,layout[layout.Count-1].node);
+            // Optimistic jump envelope. Landing still depends on input and the tether.
+            var seen=new bool[layout.Count];
+            for(int pass=0;pass<layout.Count;pass++)
+                for(int i=-1;i<layout.Count;i++) {
+                    if(i>=0 && !seen[i]) continue;
+                    var a=i<0 ? new KnotGame.Island(0,0,5.8f):layout[i];
+                    for(int j=0;j<layout.Count;j++) {
+                        var b=layout[j];
+                        float discriminant=100-48*(b.y-a.y);
+                        if(discriminant<0) continue;
+                        float distance=6*(10+Mathf.Sqrt(discriminant))/24;
+                        if(Mathf.Abs(a.x-b.x)<distance+.48f*(a.w+b.w)) seen[j]=true;
+                    }
+                }
+            for(int j=0;j<layout.Count;j++)
+                if(layout[j].node>=0 || j==layout.Count-1) Assert.True(seen[j],$"N{n} isla {j}");
+        }
+    }
+    [Test]
+    public void SafePointsClearTransientSkills()
+    {
+        var state=new GameState{levelId=8,freeze=3,echo=2,reflect=1,slam=true,attached=true};
+        state.flash[1]=1;
+        var safe=new SavePoint(state).snapshot;
+        Assert.Zero(safe.flash[1]+safe.echo+safe.reflect+safe.freeze);
+        Assert.False(safe.attached || safe.slam);
+        Assert.AreEqual(1,state.flash[1]);
+    }
+}
