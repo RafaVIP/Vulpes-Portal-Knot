@@ -4,6 +4,34 @@ using UnityEngine;
 public class RulesTests
 {
     [Test]
+    public void BottleInterruptsOnlyNearestLivingTargetInFrontWithoutDamage() {
+        var near=new Foe{hp=4,pos=Vector2.left,cycle=2,reflected=true};
+        var far=new Foe{hp=2,pos=Vector2.left*1.4f};
+        var behind=new Foe{hp=1,pos=Vector2.right*.7f};
+        var dead=new Foe{hp=0,pos=Vector2.left*.2f};
+        var state=new GameState{time=12,foes=new[]{far,near,behind,dead}};
+        state.BottleStrike(Vector2.zero,-1);
+        Assert.True(state.bottleHit);
+        Assert.AreEqual(4,near.hp);
+        Assert.False(near.reflected);
+        Assert.AreNotEqual(2,near.cycle);
+        Assert.True(near.Stunned(12.99f));
+        Assert.False(near.Stunned(13));
+        Assert.Zero(far.stunnedUntil+behind.stunnedUntil+dead.stunnedUntil+state.freeze);
+        var copy=state.Copy();
+        Assert.True(copy.foes[1].Stunned(12.5f));
+    }
+
+    [Test]
+    public void BottleMissesOutOfReachAndAbove() {
+        var state=new GameState{foes=new[]{new Foe{hp=2,pos=Vector2.right*1.7f},
+            new Foe{hp=1,pos=Vector2.up*1.2f}}};
+        state.BottleStrike(Vector2.zero,1);
+        Assert.False(state.bottleHit);
+        Assert.Zero(state.foes[0].stunnedUntil+state.foes[1].stunnedUntil);
+    }
+
+    [Test]
     public void BerserkerProtectsOnlyPandaForFiveSeconds() {
         var state=new GameState{shield=true};
         state.StartRage();
@@ -225,7 +253,7 @@ public class RulesTests
 
     [Test] public void OnlyPenguinDashHasHalfSecondOverride() {
         Assert.AreEqual(.5f,HeroStats.SkillCooldown(2,1,1.2f));
-        Assert.AreEqual(1.2f,HeroStats.SkillCooldown(1,1,1.2f));
+        Assert.AreEqual(3f,HeroStats.SkillCooldown(1,1,1.2f));
         Assert.AreEqual(4f,HeroStats.SkillCooldown(2,2,2f));
         Assert.AreEqual(GameState.RageCooldown,HeroStats.SkillCooldown(1,3,4f));
     }

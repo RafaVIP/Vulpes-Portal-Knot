@@ -80,7 +80,6 @@ public partial class KnotGame
         float elapsed=HeroStats.DashCooldown-s.cooldown[i*4+1];
         bool sliding=hero==2 && elapsed>=0 && elapsed<HeroStats.DashSeconds+.1f &&
             (Mathf.Abs(run-HeroStats.DashSpeed)<.1f || elapsed>=HeroStats.DashSeconds-.001f && !inAir);
-        if(hero==1 && s.slam && speed.y<0) pose=8;
         if(hero==2 && s.Gliding(i)) pose=WingPose(s.wingLeft);
         if(MirrorActive(i)) pose=MirrorPose;
         skin.sprite=pose<0?cast[hero]:poses[hero,pose];

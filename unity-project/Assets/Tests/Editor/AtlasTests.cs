@@ -73,14 +73,14 @@ public class AtlasTests
     [Test]
     public void SafePointsClearTransientSkills()
     {
-        var state=new GameState{levelId=8,freeze=3,echo=2,reflect=1,slam=true,attached=true};
+        var state=new GameState{levelId=8,freeze=3,echo=2,reflect=1,bottleEnd=3,attached=true};
         state.flash[1]=1;
         state.arts[2].special=true; state.arts[2].left=1; state.iceLife=.9f;
         var safe=new SavePoint(state).snapshot;
         Assert.Zero(safe.arts[2].left+safe.iceLife);
         Assert.AreEqual(1,state.arts[2].left);
         Assert.Zero(safe.flash[1]+safe.echo+safe.reflect+safe.freeze);
-        Assert.False(safe.attached || safe.slam);
+        Assert.False(safe.attached || safe.bottleEnd>0);
         Assert.AreEqual(1,state.flash[1]);
     }
 }

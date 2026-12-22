@@ -30,7 +30,7 @@ public partial class KnotGame
     static readonly string[] roles={"Zorro interdimensional","Guardiana del bambú","Viajero de escarcha"};
     static readonly string[,] names={
         {"Coletazo astral","Portales gemelos","Portal espejo","Láser dimensional"},
-        {"Espada de bambú","Slam ancla","Torbellino floral","Berserker"},
+        {"Espada de bambú","Botellazo","Torbellino floral","Berserker"},
         {"Bloque de hielo","Estela gélida","Salto alado","Muñeco de nieve"}
     };
     void InitInterface()
@@ -284,7 +284,7 @@ public partial class KnotGame
         uiWidth=Screen.width/scale; uiHeight=Screen.height/scale;
         GUI.matrix=Matrix4x4.Scale(Vector3.one*scale);
         BeginNavigation();
-        if(playing) { SnowOverlay(); Hud(); if(!paused && !lost) Feedback(); } else Menu();
+        if(playing) { ShowBottle(); SnowOverlay(); Hud(); if(!paused && !lost) Feedback(); } else Menu();
         PadFocus();
     }
 }

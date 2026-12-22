@@ -32,9 +32,6 @@ public partial class KnotGame
             var ground=Physics2D.Raycast(pos,Vector2.down,.59f,1<<Ground);
             bool grounded=ground;
             if(s.wingOwner==i && (Hero(i)!=2 || flight || grounded && v.y<=0)) s.wingLeft=0;
-            if(grounded && s.slam && Hero(i)==1 && s.velocity[i].y<0) {
-                s.slam=false; v.y=7; s.reflect=.4f;
-            }
             grace[i]=grounded?tuning.grace:grace[i]-dt;
             jump[i]=(f.pressed&16)!=0?tuning.buffer:jump[i]-dt;
             if(Mathf.Abs(f.move.x)>.1f) facing[i]=Mathf.Sign(f.move.x);

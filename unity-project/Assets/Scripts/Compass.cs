@@ -9,7 +9,7 @@ public partial class KnotGame
         "Devuelve proyectiles y protege al dúo durante 1,4 s.",
         "Concentra energía entre las patas y extiende los brazos para disparar un rayo de 12 m.",
         "Desenvaina una espada de bambú y corta hacia delante.",
-        "Cae en picado, ralentiza enemigos y rebota al tocar el suelo.",
+        "Rompe una botella sobre un enemigo cercano. Aturde 1 s sin hacer daño. Recarga de 3 s.",
         "Gira y golpea a todos los enemigos a tu alrededor.",
         "5 s de furia y +2 s por baja propia. +50 % de velocidad, daño doble e inmunidad a golpes.",
         "Lanza un bloque de hielo en la dirección elegida.",
@@ -29,6 +29,10 @@ public partial class KnotGame
                 GUI.color=Color.white;
                 Stamp(whirl,cx,r.center.y,r.width*.28f,r.height*.54f);
             }
+            return;
+        }
+        if(hero==1 && k==1) {
+            Bottle(r.center,r.height*.93f,32);
             return;
         }
         if(hero==1 && k==3) {

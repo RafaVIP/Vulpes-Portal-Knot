@@ -21,6 +21,12 @@ public partial class KnotGame
             Tone(1.78f);
             return;
         }
+        if(hero==1 && slot==1) {
+            s.BottleStrike(bodies[i].position,facing[i]);
+            Tone(s.bottleHit?1.94f:.82f);
+            BossHit(hero,slot);
+            return;
+        }
         s.flash[i]=.36f;
         Tone(.8f+.22f*slot+.08f*hero);
         if(slot==0 || slot==(hero==1?2:3)) {
@@ -35,11 +41,6 @@ public partial class KnotGame
                 break;
             case 2: // Espejo
                 s.mirror=s.reflect=1.4f; s.flash[i]=1.4f;
-                break;
-
-
-            case 5: // Slam
-                v.y=-14; s.freeze=2; s.slam=true;
                 break;
 
 

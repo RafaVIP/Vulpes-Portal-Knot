@@ -6,7 +6,8 @@ using System;
 public class Foe
 {
     public int hp, cycle, reflectedBy;
-    public float timer,impactAt;
+    public float timer,impactAt,stunnedUntil;
+    public bool Stunned(float now) => now<stunnedUntil-.00001f;
     public Vector2 pos, target, start;
     public bool reflected;
 }
@@ -86,6 +87,7 @@ public partial class KnotGame
         }
     }
     static void Enter(Foe f,int action,float seconds) { f.cycle=action; f.timer=seconds; }
+    public static void InterruptAttack(Foe f) => Enter(f,Recover,.5f);
     void Wound(Foe f,int amount,int attacker)
     {
         if(!s.DamageFoe(f,amount,attacker)) return;
@@ -121,7 +123,7 @@ public partial class KnotGame
         float limit=Mathf.Sqrt(radius*radius-delta.y*delta.y);
         return Mathf.Sign(delta.x)*limit-delta.x;
     }
-    void BlockContact(int i,Vector2 enemy)
+    void BlockContact(int i,Vector2 enemy,bool harmful=true)
     {
         var body=bodies[i];
         float push=ContactPush(body.position-enemy);
@@ -130,7 +132,7 @@ public partial class KnotGame
         body.position=s.position[i]=body.position+Vector2.right*push;
         var v=body.linearVelocity;
         if(v.x*side<0) body.linearVelocity=new Vector2(0,v.y);
-        Damage(i,side,EnemyDamage(s.levelId));
+        if(harmful) Damage(i,side,EnemyDamage(s.levelId));
         s.velocity[i]=body.linearVelocity;
     }
     void Fight(float dt)
@@ -140,6 +142,11 @@ public partial class KnotGame
         for(int j=0;j<pack.Length;j++) {
             var t=pack[j]; var f=s.foes[j];
             if(f.hp==0) continue;
+            if(f.Stunned(s.time)) {
+                for(int i=0;i<party;i++)
+                    if(!IceDashing(i)) BlockContact(i,f.pos,false);
+                continue;
+            }
             Vector2 home=Perch(t);
             int who=party==2 && (home-s.position[1]).sqrMagnitude<(home-s.position[0]).sqrMagnitude?1:0;
             Vector2 target=s.position[who];
@@ -184,7 +191,7 @@ public partial class KnotGame
                 bool armored=t.kind==Species.Beetle && f.cycle!=Recover && f.cycle!=Stagger &&
                     Mathf.Sign(p.x-f.pos.x)==Mathf.Sign(f.target.x-f.pos.x);
                 if(f.cycle!=Stagger && Vector2.Distance(p,f.pos)<.99f &&
-                    (stomp || (s.flash[i]>0 && s.arts[Hero(i)].left<=0 && (!armored || s.slam)))) {
+                    (stomp || (s.flash[i]>0 && s.arts[Hero(i)].left<=0 && !armored))) {
                     Wound(f,s.AttackDamage(Hero(i),stomp?2:1),Hero(i));
                     if(stomp) bodies[i].linearVelocity=new Vector2(bodies[i].linearVelocity.x,9);
                     break;
@@ -227,7 +234,7 @@ public partial class KnotGame
             t.body.transform.position=f.pos;
             t.body.flipX=f.cycle==Patrol?Mathf.Cos(s.foeTime*EnemySpeed(s.levelId)*1.8f+j)>0:f.target.x>f.start.x;
             t.body.color=warning?Color.Lerp(Color.white,Color.red,.45f+.32f*Mathf.Sin(s.weatherTime*23)):
-                f.cycle==Stagger?Color.cyan:Color.white;
+                f.Stunned(s.time)?Ink("FFDA78"):f.cycle==Stagger?Color.cyan:Color.white;
             int maxHp=EnemyHealth(s.levelId,(int)t.kind);
             t.bar.enabled=f.hp>0 && maxHp>1;
             t.bar.transform.localScale=new Vector3(.85f*Mathf.Clamp01((float)f.hp/maxHp),.065f,1);

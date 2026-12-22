@@ -33,6 +33,7 @@ public readonly struct HeroStats
     public static float SkillCooldown(int hero,int slot,float standard) => (hero,slot) switch {
         (2,1)=>DashCooldown,
         (2,2)=>GlideCooldown,
+        (1,1)=>3f,
         (1,3)=>GameState.RageCooldown,
         _=>standard
     };
@@ -152,7 +153,33 @@ public class GameState
     public bool returning;
     public float mirror,projectileLife,stun,foeTime;
     public float clearMist, reflect, echo;
-    public bool attached, slam;
+    public bool attached;
+    public float bottleEnd,bottleSide;
+    public Vector2 bottleOrigin,bottleImpact;
+    public bool bottleHit;
+
+    public void BottleStrike(Vector2 origin,float side)
+    {
+        bottleEnd=time+.46f;
+        bottleOrigin=origin;
+        bottleSide=side;
+        bottleImpact=origin+Vector2.right*side*1.35f;
+        Foe victim=null;
+        float nearest=1.6f*1.6f;
+        if(phase==0 && bonus<=0 && foes!=null) foreach(var foe in foes) {
+            if(foe==null || foe.hp<=0) continue;
+            Vector2 d=foe.pos-origin;
+            if(d.x*side<0 || Mathf.Abs(d.y)>1 || d.sqrMagnitude>nearest) continue;
+            nearest=d.sqrMagnitude;
+            victim=foe;
+        }
+        bottleHit=victim!=null;
+        if(!bottleHit) return;
+        bottleImpact=victim.pos;
+        victim.stunnedUntil=time+1f;
+        victim.reflected=false;
+        KnotGame.InterruptAttack(victim);
+    }
     public uint tick;
     public Foe[] foes;
     // Keep the original pickup mask so existing saves retain their collected items.
@@ -193,7 +220,8 @@ public class SavePoint
         snapshot.mirror=snapshot.projectileLife=snapshot.stun=0; snapshot.returning=false;
         snapshot.flash=new float[2];
         snapshot.reflect=snapshot.clearMist=snapshot.echo=snapshot.freeze=0;
-        snapshot.slam=snapshot.attached=false;
+        snapshot.bottleEnd=0;
+        snapshot.attached=false;
         snapshot.votes = 0;
         snapshot.velocity = new Vector2[2];
         snapshot.cooldown = new float[8];

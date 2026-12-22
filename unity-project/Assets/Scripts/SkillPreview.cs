@@ -86,6 +86,59 @@ public partial class KnotGame
         GUI.color=old;
         Stamp(image,x,foot-height*.5f-(frame==0?size*.05f:0),width,height,0,dir<0);
     }
+    static void Bottle(Vector2 centre,float h,float angle)
+    {
+        var matrix=GUI.matrix;
+        GUIUtility.RotateAroundPivot(angle,centre);
+        void Glass(float x,float y,float w,float height,string color) =>
+            Box(new Rect(centre.x+h*x,centre.y+h*y,h*w,h*height),color,1,h*.05f);
+        Glass(-.09f,-.49f,.18f,.16f,"E89F53");
+        Glass(-.12f,-.39f,.24f,.36f,"39BAAC");
+        Glass(-.15f,-.41f,.30f,.08f,"CAFFF1");
+        Glass(-.23f,-.17f,.46f,.66f,"C7FFF0");
+        Glass(-.19f,-.13f,.38f,.58f,"147569");
+        Glass(-.16f,-.1f,.08f,.48f,"60EAD1");
+        Glass(-.22f,.04f,.44f,.25f,"FFE199");
+        Jewel(centre.x,centre.y+h*.165f,h*.14f,"B33153");
+        GUI.matrix=matrix;
+    }
+    static void BottleSwing(Vector2 from,Vector2 to,float side,float size,float age,bool hit)
+    {
+        float u=Mathf.SmoothStep(0,1,age/.15f);
+        if(u<1 || !hit) {
+            var start=from+new Vector2(side*.28f,-.36f)*size;
+            var point=Vector2.Lerp(start,to,u);
+            point.y-=Mathf.Sin(u*Mathf.PI)*size*.16f;
+            Bottle(point,size*.46f*(hit?1:Mathf.Clamp01((.46f-age)/.2f)),side*(140+135*u));
+            return;
+        }
+        float t=Mathf.Clamp01((age-.15f)/.31f);
+        for(int j=0;j<9;j++) {
+            float angle=j*Mathf.PI*2/9;
+            var p=to+size*(new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(.06f+t*.43f)+Vector2.up*t*t*.27f);
+            Jewel(p.x,p.y,size*.085f*(1-t),j%3==0?"FFDA78":"8AFFE2");
+        }
+    }
+    void ShowBottle()
+    {
+        Vector2 ScreenPoint(Vector2 pos) {
+            var p=view.WorldToViewportPoint(pos);
+            return new Vector2(p.x*uiWidth,(1-p.y)*uiHeight);
+        }
+        float unit=uiHeight/(2*view.orthographicSize);
+        if(s.bottleEnd>s.time)
+            BottleSwing(ScreenPoint(s.bottleOrigin),ScreenPoint(s.bottleImpact),
+                s.bottleSide,unit*1.6f,.46f-(s.bottleEnd-s.time),s.bottleHit);
+        if(s.foes==null) return;
+        foreach(var f in s.foes) {
+            if(f.hp<=0 || !f.Stunned(s.time)) continue;
+            var p=ScreenPoint(f.pos+Vector2.up*1.16f);
+            for(int j=0;j<3;j++) {
+                float a=s.time*8+j*2*Mathf.PI/3;
+                Jewel(p.x+unit*.38f*Mathf.Cos(a),p.y+unit*.09f*Mathf.Sin(a),unit*.14f,"FFE083");
+            }
+        }
+    }
     void Demonstrate(float x,float foot,float height)
     {
         int hero=portrait,k=previewSlot;
@@ -123,6 +176,11 @@ public partial class KnotGame
             if(t>0 && t<1) for(int j=1;j<=5;j++)
                 Jewel(px-dir*w*(.33f+j*.067f),py+w*(.13f+.06f*Mathf.Sin(age*13+j)),9-j,"8AEEFF");
             Stamp(poses[2,t>0 && t<1?WingPose(1-t):age<1.72f?6:7],px,py,w,w,0,flip);
+            return;
+        }
+        if(hero==1 && k==1) {
+            Stamp(poses[1,age<.42f?8:0],centre,y,size,size,0,flip);
+            if(age<.92f) BottleSwing(new Vector2(centre,y),new Vector2(centre+dir*size*.54f,y),dir,size,age*.5f,true);
             return;
         }
         if(hero==2 && k==1) { PreviewSlide(centre,foot,size,dir,u); return; }
@@ -175,10 +233,9 @@ public partial class KnotGame
             }
         } else {
             float px=centre,py=y;
-            if(k==1 && hero==1) py-=size*.32f*Mathf.Sin(Mathf.PI*Mathf.Min(u/.56f,1));
-            else if(k==1 || hero==2) px+=dir*(hero==2 && k==2?-1:1)*size*.22f*arc;
+            if(k==1 || hero==2) px+=dir*(hero==2 && k==2?-1:1)*size*.22f*arc;
             if(hero==2 && k==2) py-=size*.25f*arc;
-            int frame=k==1 && hero==1?(u<.28f?6:u<.56f?7:8):k==2?(hero==2?6:8):(int)(u*17)%6;
+            int frame=k==2?(hero==2?6:8):(int)(u*17)%6;
             if(k==1 && hero!=1) for(int j=3;j>0;j--) {
                 GUI.color=new Color(tint.r,tint.g,tint.b,.17f*arc);
                 Stamp(poses[hero,frame],px-dir*j*14*unit,py,size,size,0,flip);
