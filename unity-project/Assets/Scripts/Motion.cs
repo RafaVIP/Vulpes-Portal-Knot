@@ -9,8 +9,19 @@ public partial class KnotGame
     readonly float[,] born=new float[2,4];
     readonly int[] cursor=new int[2];
 
+    readonly Sprite[] slideFrames=new Sprite[4];
+    static int SlideFrame(float progress) => progress<.21f?0:progress<.57f?1:progress<1?2:3;
+
     void LoadPoses()
     {
+        var sheet=Resources.Load<Texture2D>("PenguinSlide");
+        int side=sheet.width/2;
+        for(int j=0;j<4;j++) {
+            // Trim below the belly so every pose rests on the same ground line.
+            int trim=Mathf.RoundToInt(side*(j<2?.204f:.212f));
+            var rect=new Rect(j%2*side,(1-j/2)*side+trim,side,side-trim);
+            slideFrames[j]=Sprite.Create(sheet,rect,Vector2.one*.5f,side,0,SpriteMeshType.FullRect);
+        }
         string[] files={"FoxMotion","PandaMotion","PenguinMotion"};
         for(int h=0;h<3;h++) {
             var atlas=Resources.Load<Texture2D>(files[h]);
@@ -56,7 +67,10 @@ public partial class KnotGame
             pose=(int)stride[i];
         } else stride[i]=0;
         bool burst=run>8 && s.flash[i]>0;
-        if(burst && hero==2) pose=8;
+        // Cooldowns and velocity are also available on the remote client.
+        float elapsed=tuning.cooldown[1]-s.cooldown[i*4+1];
+        bool sliding=hero==2 && elapsed>=0 && elapsed<HeroStats.DashSeconds+.1f &&
+            (Mathf.Abs(run-HeroStats.DashSpeed)<.1f || elapsed>=HeroStats.DashSeconds-.001f && !inAir);
         if(hero==1 && s.slam && speed.y<0) pose=8;
         if(MirrorActive(i)) pose=MirrorPose;
         skin.sprite=pose<0?cast[hero]:poses[hero,pose];
@@ -65,6 +79,12 @@ public partial class KnotGame
         if(!inAir && (pose==0 || pose==3)) lift=.055f;
         float tilt=0;
         if(burst && hero==1) tilt=360*Mathf.Clamp01((.4f-s.flash[i])/.38f)*(left[i]?1:-1);
+        if(sliding) {
+            int frame=SlideFrame(elapsed/HeroStats.DashSeconds);
+            skin.sprite=slideFrames[frame];
+            height=2.32f;
+            lift=(skin.sprite.bounds.size.y-1)*height*.5f+(frame==0?.09f:0);
+        }
         art.localScale=Vector3.one*height;
         art.localPosition=new Vector3(0,height*.5f-.52f+lift,0);
         art.localRotation=Quaternion.Euler(0,0,tilt);

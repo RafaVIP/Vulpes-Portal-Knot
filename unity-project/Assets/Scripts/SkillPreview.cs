@@ -64,6 +64,27 @@ public partial class KnotGame
             TextAt(new Rect(centre-size*.28f,foot-size*.8f,size*.56f,25),$"Recarga  {remaining:0.0} s",12,"80F8FF",true);
         }
     }
+    void PreviewSlide(float centre,float foot,float size,float dir,float u)
+    {
+        // Slow the dash down in the gallery so the four poses are easy to see.
+        float progress=(u-.12f)/.62f;
+        float x=centre+dir*size*Mathf.Lerp(-.19f,.22f,Mathf.Clamp01(progress));
+        if(progress<0 || progress>1.28f) {
+            Stamp(poses[2,8],x,foot-size*.5f,size,size,0,dir<0);
+            return;
+        }
+        int frame=SlideFrame(progress);
+        var image=slideFrames[frame];
+        float width=size*1.14f,height=width*image.bounds.size.y;
+        var old=GUI.color;
+        for(int i=1;i<=6;i++) {
+            float v=Mathf.Repeat(progress*1.6f+i*.17f,1);
+            GUI.color=new Color(.49f,.96f,1,(1-v)*Mathf.Clamp01(progress*5));
+            Jewel(x-dir*size*(.24f+.36f*v),foot-size*(.03f+.1f*Mathf.Sin(v*Mathf.PI)),size*.042f,"AFFAFF");
+        }
+        GUI.color=old;
+        Stamp(image,x,foot-height*.5f-(frame==0?size*.05f:0),width,height,0,dir<0);
+    }
     void Demonstrate(float x,float foot,float height)
     {
         int hero=portrait,k=previewSlot;
@@ -91,6 +112,7 @@ public partial class KnotGame
         GUI.color=tint;
         Stamp(halo,centre,y,size*1.55f,size*1.55f);
         GUI.color=old;
+        if(hero==2 && k==1) { PreviewSlide(centre,foot,size,dir,u); return; }
         if(hero==0 && k==2) { MirrorPreview(centre,foot,size,dir,age); return; }
         if(hero==0 && k==1) {
             ShowLinkDemo(centre,foot,size,dir,age);
