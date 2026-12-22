@@ -17,13 +17,24 @@ public partial class KnotGame
         void Mark(float a,float b,float w,float h,float angle,string c) =>
             Tilt(x+a*u,y+b*u,w*u,h*u,angle,c);
         Mark(16,16,32,32,0,InkBlue);
+        if(n==10) {
+            Mark(16,16,31,31,0,color);
+            Mark(16,16,28,28,0,InkBlue);
+            Mark(16,14,24,20,0,Cream);
+            Mark(16,23,14,10,0,Cream);
+            for(int i=-1;i<=1;i+=2) {
+                Mark(16+i*5,14,7.5f,8,0,InkBlue);
+                Mark(16+i*2.4f,26,1.6f,5,0,InkBlue);
+            }
+            Mark(16,20,3,4,0,InkBlue);
+            return;
+        }
         Mark(16,16,28,28,0,color);
         for(int i=-1;i<=1;i+=2) {
             if(n>=8) Mark(16+i*11,6,5,11,-i*28,color);
             Mark(16+i*6,14,4,n<5?6:4,0,InkBlue);
             if(n>=4) Mark(16+i*6,10,9,3,i*(n<6?18:-(n-5)*7),InkBlue);
             if(n<=3) Mark(16+i*9,19,4,2,0,"FF9584");
-            if(n==10) Mark(16+i*6,14,2,2,0,Cream);
         }
         if(n==5 || n==9) Mark(16,22,n==5?5:14,7,0,InkBlue);
         else for(int j=-1;j<=1;j++)

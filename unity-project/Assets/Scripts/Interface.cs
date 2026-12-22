@@ -6,13 +6,17 @@ public partial class KnotGame
     bool multiplayer, practice, paused, controls;
     int page=1, portrait, selection, picker;
     bool choosing;
-    bool PickingPair => choosing || (multiplayer && !waiting);
+    int soloPortrait;
+    bool PickingPair => (MenuId==8 && !singleMode) || choosing || (multiplayer && !waiting);
     void ChoosePair() {
         choosing=true; picker=0; SelectHero(Rules.Hero(selection,0));
     }
     void Assign(int hero) {
         SelectHero(hero);
-        if(!PickingPair) return;
+        if(!PickingPair) {
+            if(MenuId==8) soloPortrait=hero;
+            return;
+        }
         int other=Rules.Hero(selection,1-picker);
         if(other==hero) other=Rules.Hero(selection,picker);
         selection=picker==0?Rules.Pair(hero,other):Rules.Pair(other,hero);
@@ -100,6 +104,10 @@ public partial class KnotGame
     }
     void Gallery()
     {
+        if(MenuId==8) {
+            int active=singleMode?soloPortrait:Rules.Hero(selection,picker);
+            if(portrait!=active) SelectHero(active);
+        }
         float x=uiWidth*.716f, y=uiHeight/2-79, t=Time.unscaledTime;
         float size=Mathf.Min(uiWidth*.425f,uiHeight*.60f);
         var ring=new Rect(x-size/2,y-size/2,size,size);
@@ -120,7 +128,14 @@ public partial class KnotGame
             for(int i=0;i<2;i++) {
                 int hero=Rules.Hero(selection,i);
                 float cx=x+(i==0?-75:75);
-                TextAt(new Rect(cx-69,foot+1,138,32),heroes[hero],22,picker==i?Gold:Cream,true,true);
+                var panel=new Rect(cx-72,foot+3,144,51);
+                bool hover=panel.Contains(Event.current.mousePosition);
+                if(picker==i || hover) Box(panel,picker==i?"573E65":"39304F",.9f,18);
+                if(GUI.Button(panel,GUIContent.none,GUIStyle.none)) {
+                    picker=i;
+                    SelectHero(hero);
+                }
+                TextAt(new Rect(cx-69,foot+1,138,32),"P"+(i+1)+" · "+heroes[hero],18,picker==i?Gold:Cream,true,true);
                 TextAt(new Rect(cx-69,foot+29,138,21),roles[hero],11,accents[hero],true);
             }
         } else {
@@ -196,10 +211,10 @@ public partial class KnotGame
         Jewel(x+w/2,y+117,11,Gold); Jewel(x+w/2,y+117,6,InkBlue);
         y+=139;
         if(choosing) {
-            TextAt(new Rect(x,y,w,35),"Elige tu pareja",24,Cream,true,true);
+            TextAt(new Rect(x,y,w,35),"Elige tu dúo",24,Cream,true,true);
             PickButtons(x,y+48);
             TextAt(new Rect(x,y+101,w,45),"Selecciona P1 o P2 y pulsa un retrato. Al elegir el del otro jugador, intercambian personajes.",13,Lilac,true);
-            if(Button(new Rect(x,y+160,w,44),practice?"Explorar en pareja":"Comenzar aventura",true))
+            if(Button(new Rect(x,y+160,w,44),practice?"Explorar en dúo":"Comenzar aventura",true))
                 Play(new GameState{levelId=practice?page:1,arches=arches,roster=selection});
             if(Button(new Rect(x,y+217,w,35),"Volver")) choosing=false;
         } else if(controls) {
@@ -213,13 +228,13 @@ public partial class KnotGame
             TextAt(new Rect(x+47,y+24,208,26),$"NIVEL  {page:00}",12,Gold,true);
             TextAt(new Rect(x+44,y+46,214,48),titles[page-1],19,Cream,true,true);
             Danger(x+80,y+95,page);
-            if(Button(new Rect(x,y+135,w,41),"Explorar en pareja")) ChoosePair();
+            if(Button(new Rect(x,y+135,w,41),"Explorar en dúo")) ChoosePair();
             if(Button(new Rect(x,y+184,w,37),"Explorar en solitario   ·   "+heroes[portrait])) StartSolo();
                     if(Button(new Rect(x,y+229,w,32),"Volver")) practice=false;
         } else {
             ModeBar(new Rect(x,y-2,w,36));
             y+=43;
-            if(Button(new Rect(x,y,w,47),singleMode?"Jugar solitario":"Jugar en pareja",true)) LaunchCampaign();
+            if(Button(new Rect(x,y,w,47),singleMode?"Jugar solitario":"Jugar en dúo",true)) LaunchCampaign();
             y+=56;
             var resume=singleMode?singleSave:localSave;
             if(resume!=null) {
@@ -229,7 +244,7 @@ public partial class KnotGame
             if(Button(new Rect(x,y,147,39),"Partida en línea")) { multiplayer=true; picker=0; SelectHero(Rules.Hero(selection,0)); }
             if(Button(new Rect(x+155,y,147,39),"Explorar mapas")) practice=true;
             if(Button(new Rect(x,y+48,w,36),"Controles y opciones")) { controls=true; showXbox=usingPad; }
-            TextAt(new Rect(x,y+92,w,35),info.Length>0?info:singleMode?"Viajas con "+heroes[portrait]+"   ·   Cambia de héroe en partida":"Dos viajeros. Un solo hilo.",12,Gold,true);
+            TextAt(new Rect(x,y+92,w,35),info.Length>0?info:singleMode?"Viajas con "+heroes[portrait]+"   ·   Cambia de héroe en partida":usingPad?"LB / RB   Jugador    ·    X / Y   Personaje":"Elige P1 o P2 por su nombre y pulsa un retrato.",12,Gold,true);
         }
         AudioButton(20,uiHeight-45);
         if(!waiting && Button(new Rect(140,uiHeight-45,143,30),"Estadísticas")) comparing=true;

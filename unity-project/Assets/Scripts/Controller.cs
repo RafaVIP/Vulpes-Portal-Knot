@@ -134,7 +134,7 @@ public partial class KnotGame
         bool step=d!=Vector2.zero && (Vector2.Dot(navHeld,d)<.5f || Time.unscaledTime>=repeatAt);
         if(step) repeatAt=Time.unscaledTime+(navHeld==d?.17f:.36f);
         navHeld=d;
-        if(menuId==8 && focus==3 && step && d.x!=0) { singleMode=d.x>0; return; }
+        if(menuId==8 && focus==3 && step && d.x!=0) { SetMode(d.x>0); return; }
         if(chart && FreeExplore) {
             if(step) {
                 int dir=d.x+d.y>0?1:-1;

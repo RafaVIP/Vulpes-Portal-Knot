@@ -30,12 +30,18 @@ public partial class KnotGame
     SavePoint singleSave;
     float slide;
     bool draggingMode;
+    void SetMode(bool single)
+    {
+        if(singleMode==single) return;
+        singleMode=single;
+        SelectHero(single?soloPortrait:Rules.Hero(selection,picker));
+    }
     void ModeBar(Rect r)
     {
         var e=Event.current;
         if(e.type==EventType.MouseDown && e.button==0 && r.Contains(e.mousePosition)) draggingMode=true;
         if(draggingMode && (e.type==EventType.MouseDown || e.type==EventType.MouseDrag || e.type==EventType.MouseUp)) {
-            singleMode=e.mousePosition.x>=r.center.x;
+            SetMode(e.mousePosition.x>=r.center.x);
             draggingMode=e.type!=EventType.MouseUp;
             e.Use();
         }
@@ -43,7 +49,7 @@ public partial class KnotGame
         Box(r,InkBlue,.94f,18);
         Box(new Rect(r.x+3+slide*148,r.y+3,148,r.height-6),"A8E9E2",1,16);
         for(int i=0;i<2;i++)
-            TextAt(new Rect(r.x+3+i*148,r.y,148,r.height),i==0?"En pareja":"Solitario",15,(slide>.5f)==(i==1)?InkBlue:Cream,true,true);
+            TextAt(new Rect(r.x+3+i*148,r.y,148,r.height),i==0?"Dúo":"Solitario",15,(slide>.5f)==(i==1)?InkBlue:Cream,true,true);
     }
     void LaunchCampaign(SavePoint resume=null)
     {
