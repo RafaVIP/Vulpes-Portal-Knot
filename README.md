@@ -8,6 +8,12 @@ Juego de plataformas y puzles cooperativos en 2D para navegador, desarrollado en
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.11.0 · 22 de diciembre de 2026 · Portal espejo
+
+- La tercera habilidad de Vulpes despliega una cúpula hexagonal. El proyectil cambia de naranja a turquesa, deja una estela de vuelta y destella al impactar. La vista previa muestra el disparo de un farol y el rebote.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/63208c2) · 36/36 pruebas EditMode · WebGL compilado. Se comprobó la demostración y una devolución letal contra un farol de N3 en exploración individual. No se probó el rebote del jefe ni el modo en línea.
+
 ### 0.10.0 · 22 de diciembre de 2026 · Guía de controles y muñeco de nieve
 
 - Controles y opciones comparte los gráficos de teclado y mando con la pausa. Muestra la selección de Solitario o Dúo y permite ajustar el salto y la asignación de mandos.
