@@ -16,16 +16,22 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.42.1 · 23 de diciembre de 2026 · Nombre de Messifer
+
+- Corregimos el nombre de Messifer en la historia, la presentación del jefe, los objetivos del mapa y la barra de vida.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/8d4db3a) · 99/99 pruebas EditMode · WebGL compilado.
+
 ### 0.42.0 · 23 de diciembre de 2026 · Acceso directo a La última página
 
 - En Explorar mapas, pulsa Nivel secreto o avanza una posición desde el nivel 10 con las flechas o LB/RB. Elige solitario o dúo para iniciar la persecución con los personajes seleccionados, sin guardar progreso.
-- La campaña conserva el acceso a través del portal después de vencer a Mesifer.
+- La campaña conserva el acceso a través del portal después de vencer a Messifer.
 
 [Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/6e0237b) · 99/99 pruebas EditMode · WebGL compilado.
 
 ### 0.41.0 · 23 de diciembre de 2026 · El Libro de los Nudos
 
-- Mesifer abre el portal con una nueva puesta en escena. Al llegar al altar, el héroe que termina la carrera recoge el libro y lo alza para celebrar. El cierre recuerda el vínculo entre los tres amigos.
+- Messifer abre el portal con una nueva puesta en escena. Al llegar al altar, el héroe que termina la carrera recoge el libro y lo alza para celebrar. El cierre recuerda el vínculo entre los tres amigos.
 - Las plataformas de la persecución se desplazan en ambos ejes y transportan al personaje. El suelo de los fosos y los laterales tienen púas. Las prensas de techo obligan a elegir el momento de pasar.
 - Los faroles voladores marcan la trayectoria antes de lanzar una esfera que desciende y avanza a ras del suelo.
 
@@ -41,16 +47,16 @@ Cada entrada corresponde a un push a `main`. La numeración es interna y comienz
 
 ### 0.39.0 · 23 de diciembre de 2026 · La última página
 
-- Al vencer a Mesifer en la catedral del nivel 10, entra en el portal iluminado para descubrir el desenlace. El punto de reinicio está al comienzo de la persecución.
+- Al vencer a Messifer en la catedral del nivel 10, entra en el portal iluminado para descubrir el desenlace. El punto de reinicio está al comienzo de la persecución.
 - Corre a la derecha y evita el muro de fuego. Cambia de héroe con Tab en solitario o con el botón de cambio que indica la pantalla. En dúo cada jugador controla su propio personaje y ambos deben llegar al libro.
 - Vulpes enlaza las dos orillas con la habilidad 2 cerca del borde. El Pingüino atraviesa los túneles con la habilidad 2 desde el suelo. La Panda rompe las puertas con la habilidad 1.
-- Salta desde las plataformas frágiles antes de que caigan. Las marcas rojas anticipan las descargas de Mesifer junto al altar.
+- Salta desde las plataformas frágiles antes de que caigan. Las marcas rojas anticipan las descargas de Messifer junto al altar.
 
 [Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/a8fac38) · 94/94 pruebas EditMode · WebGL compilado.
 
 ### 0.38.0 · 23 de diciembre de 2026 · El suelo de la catedral
 
-- Al perder la mitad de la vida, Mesifer anuncia el derrumbe del suelo. Quedan siete plataformas y el jefe acelera la persecución aérea. El suelo vuelve al vencerlo. Los tres jefes atacan más rápido y obligan a buscar altura con veneno, raíces o lava.
+- Al perder la mitad de la vida, Messifer anuncia el derrumbe del suelo. Quedan siete plataformas y el jefe acelera la persecución aérea. El suelo vuelve al vencerlo. Los tres jefes atacan más rápido y obligan a buscar altura con veneno, raíces o lava.
 - La Panda gana una carga de tónico por baja. Al usar la botella consume todas, recupera medio corazón por carga y salta más alto durante tres segundos. El torbellino atrae horizontalmente a enemigos comunes.
 - Cada dos bajas fuera de Berserker dan un escudo de jade al activar la habilidad. Los dos escudos rojos temporales se consumen primero. Berserker suma 0,5 de daño y su recarga de diez segundos empieza al terminar, incluidas las extensiones.
 - El dash del Pingüino conserva la invulnerabilidad y deja de congelar. El muñeco de nieve congela durante dos segundos.
@@ -59,7 +65,7 @@ Cada entrada corresponde a un push a `main`. La numeración es interna y comienz
 
 ### 0.37.0 · 23 de diciembre de 2026 · Persecución en la catedral
 
-- Mesifer alterna siete plataformas a tres alturas. Un sello dorado marca el aterrizaje. Mientras vuela es invulnerable y dispara hacia la posición que ocupaba cada jugador al despegar.
+- Messifer alterna siete plataformas a tres alturas. Un sello dorado marca el aterrizaje. Mientras vuela es invulnerable y dispara hacia la posición que ocupaba cada jugador al despegar.
 - Vulpes puede enlazar los pisos exteriores con portales. El Pingüino puede dirigir el dash hacia arriba o abajo. Panda salta más alto desde las marcas de jade.
 - En solitario el jefe tiene 30 puntos de vida y cambia de posición al acumular 5 de daño. En dúo tiene 48 y se retira al acumular 8. También se mueve al terminar cada ciclo de ataque.
 - Las ondas y la guadaña siguen la altura del combate. Se mantienen las dos oleadas de invocados antes de la fase final.
@@ -119,7 +125,7 @@ Cada entrada corresponde a un push a `main`. La numeración es interna y comienz
 
 - Los tres héroes llevan el hilo recogido en la muñeca. El ancla conserva el balanceo y el impulso.
 - Tras reunir todos los nodos o vencer al jefe, acércate a la salida. El héroe prepara el puño, conecta el hilo y enciende el portal antes de entrar. En dúo deben acercarse ambos y el primer jugador da el golpe.
-- Mesifer camina hacia su objetivo al iniciar el combate y tras aterrizar. El paso coordina las botas, las rodillas, el torso, la túnica y los brazos.
+- Messifer camina hacia su objetivo al iniciar el combate y tras aterrizar. El paso coordina las botas, las rodillas, el torso, la túnica y los brazos.
 
 [Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/203ab0e) · 67/67 pruebas EditMode · WebGL probado en solitario en el nivel 10.
 
@@ -128,29 +134,29 @@ Cada entrada corresponde a un push a `main`. La numeración es interna y comienz
 - La campaña recupera el color de diez páginas ilustradas y guarda el progreso local. Explorar mapas permite practicar por separado.
 - En solitario, mantén Enter o LT para fijar el ancla, muévete para balancearte y suelta para impulsarte. En los niveles 4, 6 y 9, toca los rombos con el hilo extendido desde un lado. Cambia de héroe con Tab o LB. En exploración, activa el vuelo libre con V o LT + LB.
 - El Médico envenena el hilo. Madremonte custodia la séptima página y puede bloquear una habilidad y hacer desaparecer plataformas temporalmente.
-- Mesifer enlaza dos oleadas de invocaciones y gira con su guadaña durante la embestida. El golpe cuesta dos corazones. Los tres héroes cierran el libro al restaurar el nudo.
+- Messifer enlaza dos oleadas de invocaciones y gira con su guadaña durante la embestida. El golpe cuesta dos corazones. Los tres héroes cierran el libro al restaurar el nudo.
 
 [Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/7744787) · 67/67 pruebas EditMode · WebGL probado en solitario. Quedan pendientes una partida completa de principio a fin y una sesión de dúo en red.
 
 ### 0.28.0 · 23 de diciembre de 2026 · Vuelo sobre el cráter
 
-- Mesifer cruza la catedral entre ataques, patrulla en vuelo durante las invocaciones y desciende tras la segunda oleada. Las alas baten a distinto ritmo según la maniobra. La cabeza sigue al jugador y el pelo y la túnica acompañan los giros.
-- Ambos jefes tienen brazos más cortos y codos solapados. Las manos de Mesifer emiten un aura blanca y rosada con filamentos rojos. Los reflejos de la lava siguen los cauces de la ilustración.
+- Messifer cruza la catedral entre ataques, patrulla en vuelo durante las invocaciones y desciende tras la segunda oleada. Las alas baten a distinto ritmo según la maniobra. La cabeza sigue al jugador y el pelo y la túnica acompañan los giros.
+- Ambos jefes tienen brazos más cortos y codos solapados. Las manos de Messifer emiten un aura blanca y rosada con filamentos rojos. Los reflejos de la lava siguen los cauces de la ilustración.
 
 [Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/3670e3b) · 64/64 pruebas EditMode · WebGL verificado con la panda en solitario. Se comprobó el paso al nivel 4, las dos oleadas y el cierre de campaña. Quedan por probar el dúo y los demás personajes.
 
-### 0.27.0 · 23 de diciembre de 2026 · El aura de Mesifer
+### 0.27.0 · 23 de diciembre de 2026 · El aura de Messifer
 
-- El Médico de la Peste y Mesifer mueven hombros y codos durante la preparación, el lanzamiento y la recuperación. La guadaña y los hechizos siguen las manos. Se animan capas, pelo, plumas y alas.
+- El Médico de la Peste y Messifer mueven hombros y codos durante la preparación, el lanzamiento y la recuperación. La guadaña y los hechizos siguen las manos. Se animan capas, pelo, plumas y alas.
 - En la catedral, las campanas oscilan y se enrojecen antes de las ondas. La lava fluye y expulsa brasas bajo el altar.
-- Al llegar al último tercio de vida, Mesifer se eleva bajo un aura roja. Derrota dos oleadas de murciélagos y lobos para romper su protección y poder rematarlo.
+- Al llegar al último tercio de vida, Messifer se eleva bajo un aura roja. Derrota dos oleadas de murciélagos y lobos para romper su protección y poder rematarlo.
 
 [Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/5d8d8d8) · 63/63 pruebas EditMode · WebGL verificado en solitario con la panda. Se comprobó el paso al nivel 4, las dos oleadas y la victoria final. Quedan por probar el dúo y los otros personajes en ambos encuentros.
 
 ### 0.26.0 · 23 de diciembre de 2026 · La noche del ruido
 
 - El santuario del nivel 10 abre un portal a una catedral sobre el cráter de Monserrate. El grupo conserva sus personajes y tiene un punto de reaparición en la sala.
-- Mesifer sustituye al búho. Salta el estruendo, esquiva las grietas de azufre y evita su embestida. Al perder la mitad de la vida acelera el ritmo e invoca ondas desde ambas campanas. Aprovecha sus pausas para atacar.
+- Messifer sustituye al búho. Salta el estruendo, esquiva las grietas de azufre y evita su embestida. Al perder la mitad de la vida acelera el ritmo e invoca ondas desde ambas campanas. Aprovecha sus pausas para atacar.
 - Al derrotarlo, cruza el portal dorado para sellar la montaña y concluir la campaña.
 
 [Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/bc9c74b) · 63/63 pruebas EditMode · WebGL verificado en exploración individual con la panda, desde la activación de los dos nodos hasta el final. Se comprobaron los cuatro ataques en varias partidas. Quedan por probar el dúo, la reaparición y los otros dos personajes en la catedral.
