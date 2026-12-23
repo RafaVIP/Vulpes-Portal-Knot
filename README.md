@@ -16,6 +16,14 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.40.0 · 23 de diciembre de 2026 · Tres zonas de persecución
+
+- Dos portales dorados conectan las tres zonas y conservan el personaje elegido. Cada zona combina acciones de los tres héroes. Desaparecen los retratos de ayuda y las instrucciones inferiores.
+- El morado marca las brechas para Vulpes, el verde las barreras de la Panda y el celeste los túneles y cortinas de fuego que el Pingüino puede atravesar deslizándose.
+- El recorrido incorpora cinco tramos a distintas alturas con quince plataformas, algunas frágiles, sierras móviles y secuencias de deslizamientos. Los monstruos detectan al corredor más cercano, avisan antes de embestir y persiguen a su objetivo.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/1633c5d) · 96/96 pruebas EditMode · WebGL compilado.
+
 ### 0.39.0 · 23 de diciembre de 2026 · La última página
 
 - Al vencer a Mesifer en la catedral del nivel 10, entra en el portal iluminado para descubrir el desenlace. El punto de reinicio está al comienzo de la persecución.
