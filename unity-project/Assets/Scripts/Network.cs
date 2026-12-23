@@ -116,6 +116,7 @@ public partial class KnotGame : IPlayerInputSource, IGameStateReceiver
         KnotSend(JsonUtility.ToJson(new Message<InputFrame>{type="input",tick=sent,payload=input}));
         if(frames.Count==0) return;
         var next=frames.Peek();
+        if(next.transition==1 && s.transition!=1 || next.campaignComplete && !s.campaignComplete) RestorePage(next.levelId);
         if(next.levelId!=s.levelId || next.arena!=s.arena || (next.bonus>0)!=(s.bonus>0)) Build(next);
         s=next;
         for(int i=0;i<2;i++) bodies[i].position=Vector2.Lerp(bodies[i].position,s.position[i],.5f);

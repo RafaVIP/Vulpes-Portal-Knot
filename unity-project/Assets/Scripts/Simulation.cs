@@ -10,6 +10,7 @@ public partial class KnotGame
         s.injury=Mathf.Max(0,s.injury-dt);
         s.fadeIn=Mathf.Max(0,s.fadeIn-dt);
         s.rayLife=Mathf.Max(0,s.rayLife-dt);
+        if(solo) SpiritTick(dt);
         s.time+=dt; Effects(dt);
         s.portalDelay=Rules.TickPortal(s.portalDelay,dt);
         s.portalProtection=Rules.TickPortal(s.portalProtection,dt);
@@ -43,7 +44,9 @@ public partial class KnotGame
                 float desired=f.move.x*tuning.speed*s.SpeedFactor(Hero(i));
                 bool coasting=coast[i]!=0;
                 desired+=HeroStats.Coast(ref coast[i],f.move.x,dt);
-                v.x=s.levelId==5 && grounded && !coasting?Mathf.MoveTowards(v.x,desired,(Mathf.Abs(desired)<.1f?4:16)*dt):desired;
+                if(solo && (anchored || swingCarry>0))
+                    v.x=Mathf.MoveTowards(v.x,desired,dt*(anchored?15:4));
+                else v.x=s.levelId==5 && grounded && !coasting?Mathf.MoveTowards(v.x,desired,(Mathf.Abs(desired)<.1f?4:16)*dt):desired;
             }
             Terrain(i,ref v,pos,ground,f,dt);
             if(grace[i]>0 && jump[i]>0 && v.y<=.2f) {
@@ -73,12 +76,13 @@ public partial class KnotGame
                 if(coast[i]==0) v.x=drift.x;
             }
             if(iceBurst[i]!=0) v.x=iceBurst[i];
+            if(solo) SwingThread(pos,f.move,ref v,dt);
             if(flight) v=f.move*9;
             s.velocity[i]=rb.linearVelocity=v;
             if(s.bonus>0 || s.arena) continue;
             for(int m=0;m<Count(Rules.Mask(s.levelId));m++)
-                if((solo || !NeedsChord || Vector2.Distance(pos,bodies[1-i].position)>=6) && Vector2.Distance(pos,targets[m])<1.2f && (s.nodes&(1<<m))==0) {
-                    s.nodes|=1<<m; s.integrity=Mathf.Min(100,s.integrity+20);
+                if((solo?ChordReady(pos):!NeedsChord || Vector2.Distance(pos,bodies[1-i].position)>=6) && Vector2.Distance(pos,targets[m])<1.2f && (s.nodes&(1<<m))==0) {
+                    knotTime=1; s.nodes|=1<<m; s.integrity=Mathf.Min(100,s.integrity+20);
                 }
         }
         if(s.bottlePending) {
@@ -101,7 +105,7 @@ public partial class KnotGame
                 }
             }
         if(!Blizzard) { Encounter(dt); Spikes(true); }
-        if(s.arena && !Cathedral && !Blizzard) BridgeActivity(true);
+        if(s.arena && s.levelId==3 && !Blizzard) BridgeActivity(true);
         CombatStep(dt);
         float length=Vector2.Distance(s.position[0],s.position[1]);
         float abyss=s.levelId==5?-21:-3;
@@ -129,7 +133,7 @@ public partial class KnotGame
             safe.snapshot.foes=null;
             safe.snapshot.position=new[]{targets[j]+Vector2.left*.5f,targets[j]+Vector2.right*.5f};
         }
-        if((s.levelId==4 || s.levelId==7) && At(targets[0]) && crouching==party && (s.rewards&(1<<s.levelId))==0) {
+        if(!s.arena && (s.levelId==4 || s.levelId==7) && At(targets[0]) && crouching==party && (s.rewards&(1<<s.levelId))==0) {
             exterior=s.Copy(); var sprint=s.Copy();
             sprint.position=new[]{new Vector2(-1,1),new Vector2(1,1)};
             sprint.velocity=new Vector2[2]; sprint.bonus=s.levelId==4?35:45; sprint.floorId=new int[2]; Build(sprint); return;

@@ -19,7 +19,7 @@ public partial class KnotGame
                 float h=y/384f;
                 float d=Mathf.Abs(x-64+12*Mathf.Sin(y*.06f)+6*Mathf.Cos(y*.14f));
                 float heat=Mathf.Clamp01(1-d/(3+48*h));
-                Color c=Color.Lerp(Ink("D30939"),Ink("FFF27D"),heat*heat);
+                Color c=Color.Lerp(Ink("E60C4C"),Ink("FFF4FC"),heat*heat);
                 c.a=heat*Mathf.Clamp01(h*8);
                 return c;
             });
@@ -67,13 +67,14 @@ public partial class KnotGame
         return f.attack switch {
             Toll=>"Estruendo   ·   Salta la onda",
             Sulfur=>"Azufre   ·   Sal de las grietas",
-            Swoop=>"Embestida   ·   Salta o sube al altar",
+            Swoop=>"Guadaña   ·   Salta para evitar 2 corazones",
             _=>"Campanas   ·   Salta al cerrarse el cerco"
         };
     }
     static float WaveX(Foe f,int side,float u) => f.attack==Toll?
         f.start.x+side*18*u:side*(10.5f-13*u);
 
+    public static int RitualDamage(Foe f) => f.attack==Swoop?2:1;
     public static bool RitualHit(Foe f,Vector2 pos,float u)
     {
         if(f.attack==Sulfur) {
@@ -81,8 +82,8 @@ public partial class KnotGame
                 if(Mathf.Abs(pos.x-Vent(f,j))<.69f && pos.y<4.3f && u>.07f && u<.86f) return true;
             return false;
         }
+        if(f.attack==Swoop) return pos.y<1.9f && Mathf.Abs(pos.x-f.pos.x)<2.32f;
         if(pos.y>1.25f) return false;
-        if(f.attack==Swoop) return Mathf.Abs(pos.x-f.pos.x)<1.06f;
         return Mathf.Min(Mathf.Abs(pos.x-WaveX(f,-1,u)),Mathf.Abs(pos.x-WaveX(f,1,u)))<.65f;
     }
 
@@ -118,7 +119,7 @@ public partial class KnotGame
                 if((f.hitMask&(1<<i))!=0 || !RitualHit(f,s.position[i],u)) continue;
                 f.hitMask|=1<<i;
                 if(s.reflect>0 && f.attack!=Sulfur) Wound(f,2,Hero(i));
-                else Damage(i,Mathf.Sign(s.position[i].x-f.pos.x));
+                else Damage(i,Mathf.Sign(s.position[i].x-f.pos.x),RitualDamage(f));
             }
             if(f.timer<=0) Enter(f,Recover,broken?1.1f:1.65f);
             return;
@@ -156,7 +157,7 @@ public partial class KnotGame
             if(i!=1) glow.transform.position=new Vector2((i-1)*5.85f,7.35f);
             glow.transform.localScale=Vector3.one*((i==1?5:2)+(warning?pulse*3:.45f*Mathf.Sin(time*2+i)));
         }
-        foreach(var part in t.trail) part.enabled=false;
+        foreach(var part in t.trail) { part.enabled=false; part.sharedMaterial=normalSky; }
         if(!warning && !strike) return;
         if(f.attack==Sulfur) {
             for(int j=0;j<3;j++) {
@@ -170,7 +171,7 @@ public partial class KnotGame
                 vent.transform.localScale=new Vector3(2.1f,h,1);
                 if(strike) {
                     var core=t.trail[j+3];
-                    core.enabled=true; core.sprite=halo; core.color=Ink("FF660B");
+                    core.enabled=true; core.sprite=halo; core.color=Ink("FF5997");
                     core.transform.position=new Vector2(Vent(f,j),.35f);
                     core.transform.localScale=Vector3.one*(2+pulse);
                 }
@@ -179,9 +180,9 @@ public partial class KnotGame
             t.aim.enabled=true;
             t.aim.transform.position=Vector2.Lerp(f.start,f.target,.5f);
             t.aim.transform.localScale=new Vector3(Mathf.Abs(f.start.x-f.target.x),warning?.08f:.2f,1);
-            t.aim.color=new Color(1,.3f+.45f*pulse,.15f,warning?1:.45f);
+            t.aim.color=new Color(1,.3f+.45f*pulse,.7f,warning?1:.45f);
             if(strike) for(int j=0;j<7;j++) {
-                var ember=t.trail[j]; ember.enabled=true; ember.sprite=halo; ember.color=Ink("FF3915");
+                var ember=t.trail[j]; ember.enabled=true; ember.sprite=halo; ember.color=Ink("FF4682");
                 ember.transform.position=Vector2.Lerp(f.start,f.target,u-j*.047f);
                 ember.transform.localScale=Vector3.one*(2.6f-.29f*j);
             }
@@ -189,9 +190,12 @@ public partial class KnotGame
             for(int side=-1;side<=1;side+=2) {
                 var wave=t.trail[side+1]; wave.enabled=true;
                 var point=new Vector2(WaveX(f,side,strike?u:0),.48f);
-                var dir=Vector2.right*side*(f.attack==Toll?1:-1);
-                Fly(wave,fireball[EnergyFrame],point+dir*.75f,dir,1);
-                if(warning) wave.color=new Color(1,.65f,.31f,.4f+.6f*pulse);
+
+                wave.sprite=square; wave.sharedMaterial=roseFire;
+                wave.transform.position=point;
+                wave.transform.localScale=Vector3.one*1.64f;
+                wave.color=Color.white;
+                if(warning) wave.color=new Color(1,.72f,.83f,.4f+.6f*pulse);
             }
         }
     }

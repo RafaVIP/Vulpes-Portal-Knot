@@ -211,6 +211,7 @@ public partial class KnotGame
     }
     void Menu()
     {
+        if(reading) { DrawBook(); return; }
         if(comparing) { CompareHeroes(); return; }
         if(controls) { ControlOptions(); return; }
         GUI.DrawTexture(new Rect(0,0,uiWidth*.75f,uiHeight),veil);
@@ -226,7 +227,7 @@ public partial class KnotGame
             PickButtons(x,y+48);
             TextAt(new Rect(x,y+101,w,45),"Selecciona P1 o P2 y pulsa un retrato. Al elegir el del otro jugador, intercambian personajes.",13,Lilac,true);
             if(Button(new Rect(x,y+160,w,44),practice?"Explorar en dúo":"Comenzar aventura",true))
-                Play(new GameState{levelId=practice?page:1,arches=arches,roster=selection});
+                Play(new GameState{levelId=page,arches=arches,roster=selection});
             if(Button(new Rect(x,y+217,w,35),"Volver")) choosing=false;
         } else if(multiplayer) OnlineMenu(x,y);
         else if(practice) {
@@ -294,7 +295,8 @@ public partial class KnotGame
         uiWidth=Screen.width/scale; uiHeight=Screen.height/scale;
         GUI.matrix=Matrix4x4.Scale(Vector3.one*scale);
         BeginNavigation();
-        if(playing) { ShowBottle(); SnowOverlay(); Hud(); if(!paused && !lost) Feedback(); } else Menu();
+        if(playing && s.campaignComplete) { Finale(); return; }
+        if(playing) { ShowBottle(); SnowOverlay(); Hud(); WeaveHint(); if(!paused && !lost) Feedback(); } else Menu();
         PadFocus();
     }
 }

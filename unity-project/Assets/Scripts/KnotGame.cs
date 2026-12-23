@@ -39,6 +39,7 @@ public partial class KnotGame : MonoBehaviour
         singleSave=SavePoint.Read(PlayerPrefs.GetString("knot.solo.v1"));
         localSave=SavePoint.Read(PlayerPrefs.GetString("knot.v1"));
         if(solo && !practice) soloPortrait=portrait;
+        reading=false; endingStart=0;
         chart=choosing=solo=flight=paused=controls=multiplayer=false;
         practice=playing=online=waiting=saving=lost=false;
         if(world) Destroy(world);
@@ -67,6 +68,12 @@ public partial class KnotGame : MonoBehaviour
     {
         if(controls && capture>=0) { CaptureBinding(); return; }
         DetectDevice();
+        if(reading) { ReadInput(); return; }
+        if(playing && s.campaignComplete) {
+            if(endingStart<=0) endingStart=Time.unscaledTime;
+            if(Time.unscaledTime-endingStart>5.9f && (Controller.Tap(South|East|StartKey) || Keyboard.current?.enterKey.wasPressedThisFrame==true || Keyboard.current?.escapeKey.wasPressedThisFrame==true)) Lobby();
+            return;
+        }
         if(controls && padSlot>=0) { CaptureXbox(); return; }
         // A click that travels through the map belongs to the UI until release.
         if(Mouse.current==null || !Mouse.current.leftButton.isPressed) suppressPortalClick=false;

@@ -9,7 +9,7 @@ public class Foe
     public float timer,impactAt,stunnedUntil;
     public bool Stunned(float now) => now<stunnedUntil-.00001f;
     public Vector2 pos, target, start;
-    public bool reflected,doctor,mesifer;
+    public bool reflected,doctor,mesifer,memory;
     public int invocation,sealLife,wave;
     public bool Warded => mesifer && (wave==1 || wave==2);
     public int attack,hitMask;
@@ -94,8 +94,9 @@ public partial class KnotGame
                     s.foes[j].sealLife=MesiferLife(party)/3;
                 } else s.foes[j]=new Foe();
             }
-            if(s.arena && j==0) RigBoss(t);
-            if(t.kind==Species.Doctor) s.foes[j].doctor=true;
+            if(Grove && create) { s.foes[j].memory=true; s.foes[j].hp=MemoryLife; }
+            if(s.arena && !Grove && j==0) RigBoss(t);
+            if(t.kind==Species.Doctor && !Grove) s.foes[j].doctor=true;
         }
     }
     static void Enter(Foe f,int action,float seconds) { f.cycle=action; f.timer=seconds; }
@@ -104,7 +105,7 @@ public partial class KnotGame
     {
         if(!s.DamageFoe(f,amount,attacker)) return;
         if(f.mesifer) f.impactAt=s.weatherTime;
-        if(!f.doctor && !f.mesifer) Enter(f,Stagger,1);
+        if(!f.doctor && !f.mesifer && !f.memory) Enter(f,Stagger,1);
         if(f.hp==0) { s.integrity=Mathf.Min(100,s.integrity+4); Tone(1.7f); }
         else Tone(.75f);
     }
@@ -162,6 +163,7 @@ public partial class KnotGame
             }
             if(f.mesifer) { FightMesifer(f,dt); continue; }
             if(Cathedral) { HuntSummon(f,j,dt); continue; }
+            if(f.memory) { FightMemory(f,dt); continue; }
             if(f.doctor) { FightDoctor(f,dt); continue; }
             Vector2 home=Perch(t);
             int who=party==2 && (home-s.position[1]).sqrMagnitude<(home-s.position[0]).sqrMagnitude?1:0;
@@ -242,6 +244,7 @@ public partial class KnotGame
             var t=pack[j]; var f=s.foes[j];
             t.body.enabled=f.hp>0 && (!s.arena || j!=0);
             t.aim.enabled=t.shot.enabled=t.bar.enabled=false;
+            if(f.memory) { DrawMemory(t,f); continue; }
             if(f.mesifer) { DrawMesifer(t,f); continue; }
             if(f.doctor) rigRoot.gameObject.SetActive(f.hp>0);
             bool burst=f.impactAt>0 && s.time-f.impactAt<.4f;

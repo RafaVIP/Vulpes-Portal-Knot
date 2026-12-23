@@ -7,6 +7,7 @@ public partial class KnotGame
         if(IceDashing(player) || s.Enraged(Hero(player)) || flight || s.time<hurt[player] || s.flash[player]>0) return false;
         hurt[player]=s.time+protection;
         if(!s.TakeHit(Hero(player),damage)) return true;
+        if(s.arena && s.levelId==3) poisonLeft=3;
         s.victim=player;
         s.injury=.42f;
         Tone(.53f);
@@ -14,6 +15,7 @@ public partial class KnotGame
     }
     void BeginTransition(int mode)
     {
+        if(mode==1) RestorePage(s.levelId);
         s.transition=mode;
         s.elapsed=0;
         Tone(mode==EnterArena?.32f:mode<0?.38f:1.85f);
@@ -29,6 +31,7 @@ public partial class KnotGame
             next=Rules.ArenaStart(s);
             safe=new SavePoint(next);
         } else if(Cathedral) {
+            endingStart=Time.unscaledTime;
             s.campaignComplete=true;
             s.transition=0;
             safe=new SavePoint(s);

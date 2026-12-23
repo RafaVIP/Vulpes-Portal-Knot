@@ -112,16 +112,17 @@ public partial class KnotGame
             TextAt(new Rect(x,y,150,25),label,13,Cream);
             TextAt(new Rect(x+149,y,duo?92:184,25),one,13,Mint,true);
             if(duo) TextAt(new Rect(x+241,y,92,25),two,13,Rose,true);
-            y+=25;
+            y+=FreeExplore?23:25;
         }
         Row("ACCIÓN","P"+(local+1)+" · "+heroes[GuideHero(local)],duo?"P2 · "+heroes[GuideHero(1)]:"");
         Row("Mover",Movement(0)+(GuideSolo&&!GuidePad?" / "+Movement(1):""),Movement(1));
         Row("Saltar",Bind(0,4),Bind(1,4));
         Row(GuideSolo?"Cambiar héroe":"Altar",GuideSolo&&!GuidePad?KeyLabel(ChangeHero):Bind(0,5),Bind(1,5));
+        if(GuideSolo) Row("Anclar / soltar",GuidePad?XboxButton(0,PadFlight):KeyLabel(5));
         Row("Apuntar",GuidePad?"RS":"Ratón",GuidePad?"RS":"Ratón");
         if(GuideHero(local)==0 || duo && GuideHero(1)==0)
             Row(GuideSlots<2?"Portal · N3":"Portal",GuideHero(local)!=0?"—":GuidePad?XboxButton(0,PadPortal):KeyLabel(PortalKey,true)+" / "+KeyLabel(PortalAlt,true),duo && GuideHero(1)==0?(GuidePad?XboxButton(1,PadPortal):KeyLabel(PlayerStride+PortalKey,true)+" / "+KeyLabel(PortalAlt,true)):"—");
-        if(FreeExplore) Row("Vuelo",GuidePad?XboxButton(0,PadFlight):KeyLabel(FlyKey));
+        if(FreeExplore) Row("Vuelo",GuidePad?XboxButton(0,PadFlight)+" + "+XboxButton(0,5):KeyLabel(FlyKey));
         Row("Mapa / pausa",GuidePad?XboxButton(0,PadMap)+" / Menú":KeyLabel(MapKey,true)+" / Esc",GuidePad?XboxButton(1,PadMap)+" / Menú":KeyLabel(MapKey,true)+" / Esc");
         y+=6;
         for(int k=0;k<4;k++) {
@@ -151,7 +152,7 @@ public partial class KnotGame
         DrawBindings(x,y);
         if(!lost && Button(new Rect(x+27,y+395,206,41),"Volver al juego",true)) TogglePause();
         var r=new Rect(x+246,y+395,245,41);
-        if(!practice && (!online || host) && !saving && Button(r,"Guardar y salir   ·   "+(safe.snapshot.arena?"Puente":safe.snapshot.checkpoint?"Arco":"Inicio"))) Save();
+        if(!practice && (!online || host) && !saving && Button(r,"Guardar y salir   ·   "+(safe.snapshot.arena?"Sala del jefe":safe.snapshot.checkpoint?"Arco":"Inicio"))) Save();
         if(practice && Button(r,"Cambiar de mapa")) { Lobby(); practice=true; }
         AudioButton(x+506,y+400);
         if(!saving && Button(new Rect(x+639,y+395,234,41),"Salir sin guardar")) Lobby();

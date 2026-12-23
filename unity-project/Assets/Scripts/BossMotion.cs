@@ -90,7 +90,7 @@ public partial class KnotGame
             float fan=side*(17+5*Mathf.Sin(time*2.5f+j)+lift*94);
             float angle=Mathf.Lerp(fan,thrust?-81+side*15:side*88,reach);
             var upper=limbs[j+1].transform;
-            upper.localPosition=new Vector2(side*.055f,(m?.625f:.656f)-.057f*bend);
+            upper.localPosition=new Vector2(side*.055f,m?.625f:.656f-.057f*bend);
             upper.localRotation=Quaternion.Euler(0,0,angle);
             var fore=limbs[j+3].transform;
             fore.localRotation=Quaternion.Euler(0,0,side*(18+lift*32+4*breathing)-12*(1-reach));

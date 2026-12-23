@@ -85,6 +85,7 @@ public partial class KnotGame
             velocity.y=Mathf.Max(0,velocity.y);
             bodies[i].linearVelocity=s.velocity[i]=velocity;
             s.flash[i]=.29f;
+            if(solo) anchored=false;
             s.ConsumePortalPair();
             Tone(1.65f);
             return;

@@ -51,6 +51,7 @@ public partial class KnotGame
             wing.transform.SetParent(rigRoot,false);
         }
         limbs[0].sprite=flightArt[2];
+        limbs[0].sharedMaterial=normalSky;
         limbs[5].sprite=flightArt[3];
         limbs[5].sharedMaterial=hairSilk;
         limbs[5].sortingOrder=3;
@@ -66,7 +67,7 @@ public partial class KnotGame
         rigRoot.position=new Vector2(f.pos.x,f.pos.y-.84f+.075f*Mathf.Sin(wingPhase-1.35f));
         rigRoot.Rotate(0,0,-bank*1.05f);
         var head=demonHead.transform;
-        head.localPosition=new Vector2(-.009f,.692f-.057f*bend);
+        head.localPosition=new Vector2(-.009f,.692f);
         var player=s.position[0];
         if(party==2 && (s.position[1]-f.pos).sqrMagnitude<(player-f.pos).sqrMagnitude) player=s.position[1];
         float pitch=Mathf.Atan2(head.position.y-player.y,Mathf.Abs(player.x-f.pos.x)+1.2f)*Mathf.Rad2Deg;

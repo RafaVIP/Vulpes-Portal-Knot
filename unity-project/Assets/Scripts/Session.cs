@@ -302,10 +302,9 @@ public static class Rules
     public static bool OverLimit(float distance,float radius,float portalDelay)
         => portalDelay<=0 && distance>radius;
     public static int Slots(int n) => n >= 8 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : 1;
-    // N7 stays on the normal route until its own encounter is available.
-    public static bool HasArena(int level) => level==3 || level==10;
+    public static bool HasArena(int level) => level==3 || level==7 || level==10;
     public static bool ExitOpen(GameState state) => state.arena
-        ? HasArena(state.levelId) && state.foes?.Length==KnotGame.RoomEnemyCount(state) && (state.levelId==10 ? state.foes[0].mesifer && state.foes[0].wave==3 : state.foes[0].doctor) && state.foes[0].hp==0
+        ? HasArena(state.levelId) && state.foes?.Length==KnotGame.RoomEnemyCount(state) && (state.levelId==10 ? state.foes[0].mesifer && state.foes[0].wave==3 : state.levelId==7?state.foes[0].memory:state.foes[0].doctor) && state.foes[0].hp==0
         : state.bonus>0 || state.nodes==Mask(state.levelId);
     public static GameState ArenaStart(GameState route) => new GameState {
         arena=true,levelId=route.levelId,nodes=Mask(route.levelId),roster=route.roster,

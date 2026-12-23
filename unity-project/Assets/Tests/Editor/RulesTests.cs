@@ -4,6 +4,34 @@ using UnityEngine;
 public class RulesTests
 {
     [Test]
+    public void CordPreservesTangentialVelocityAndReleasesForward() {
+        var speed=KnotGame.Pendulum(new Vector2(0,-4),new Vector2(5,-6),.02f);
+        Assert.AreEqual(5,speed.x);
+        Assert.Greater(speed.y,0);
+        var launch=KnotGame.Sling(speed,1,1);
+        Assert.Greater(launch.x,5);
+        Assert.Greater(launch.y,9);
+        Assert.AreEqual(Vector2.left,KnotGame.Pendulum(Vector2.up,Vector2.left,.02f));
+    }
+    [Test]
+    public void PagesOpenInOrderAndMemoryGuardsSeven() {
+        Assert.True(KnotGame.ChapterOpen(0,0));
+        Assert.False(KnotGame.ChapterOpen(1,0));
+        Assert.True(KnotGame.ChapterOpen(1,1));
+        var s=Rules.ArenaStart(new GameState{levelId=7});
+        s.foes=new[]{new Foe{memory=true,hp=1}};
+        Assert.False(Rules.ExitOpen(s));
+        s.DamageFoe(s.foes[0],1,0);
+        Assert.True(Rules.ExitOpen(s));
+    }
+    [Test]
+    public void ReaperHitsForTwoAndCanBeJumped() {
+        var f=new Foe{attack=2};
+        Assert.AreEqual(2,KnotGame.RitualDamage(f));
+        Assert.True(KnotGame.RitualHit(f,Vector2.right*1.7f,.5f));
+        Assert.False(KnotGame.RitualHit(f,Vector2.up*2.5f,.5f));
+    }
+    [Test]
     public void MesiferCrossesAboveTheArenaAndLandsInMeleeRange() {
         var a=new Vector2(-5,.95f);
         var b=new Vector2(6,.95f);
@@ -80,7 +108,7 @@ public class RulesTests
         var f=new Foe{doctor=true,hp=12};
         var route=new GameState{levelId=3,nodes=Rules.Mask(3),roster=2,shield=true};
         Assert.True(Rules.ExitOpen(route));
-        Assert.False(Rules.HasArena(7));
+        Assert.True(Rules.HasArena(7));
         var state=Rules.ArenaStart(route);
         Assert.AreEqual(1,KnotGame.RoomEnemyCount(state));
         Assert.IsFalse(Rules.ExitOpen(state));

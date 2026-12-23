@@ -11,13 +11,16 @@ public partial class KnotGame
     void SoloControls()
     {
         var pad=pads[PadIndex(0)];
-        if(Tapped(ChangeHero) || pad.Tap(layouts[0][5])) {
-            SelectHero((portrait+1)%3);
-            dash[0]=0;
-            if(FreeExplore) System.Array.Clear(s.cooldown,0,4);
+        bool tether=(pad.held&layouts[0][PadFlight])!=0;
+        bool flyCombo=FreeExplore && tether && pad.Tap(layouts[0][5]);
+        anchorHeld=!flight && (Held(5) || tether);
+        if(!flyCombo && swapLeft<=0 && (Tapped(ChangeHero) || pad.Tap(layouts[0][5]))) {
+            nextSpirit=(portrait+1)%3;
+            swapLeft=.38f;
+            Tone(1.55f);
         }
         if(!FreeExplore) return;
-        if(Tapped(FlyKey) || pad.Tap(layouts[0][PadFlight])) {
+        if(Tapped(FlyKey) || flyCombo) {
             flight=!flight;
             bodies[0].bodyType=flight?RigidbodyType2D.Kinematic:RigidbodyType2D.Dynamic;
             bodies[0].linearVelocity=Vector2.zero;
@@ -51,7 +54,7 @@ public partial class KnotGame
     }
     void LaunchCampaign(SavePoint resume=null)
     {
-        if(!singleMode && resume==null) { ChoosePair(); return; }
+        if(resume==null) { OpenBook(); return; }
         solo=singleMode;
         if(solo && resume!=null) SelectHero(Rules.Hero(resume.snapshot.roster,0));
         Play(resume?.snapshot ?? new GameState{levelId=1,arches=arches});

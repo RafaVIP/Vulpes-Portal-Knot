@@ -83,7 +83,7 @@ public partial class KnotGame
         }
         thread.enabled=!solo;
         if(!solo) Physics2D.IgnoreCollision(bodies[0].GetComponent<Collider2D>(),bodies[1].GetComponent<Collider2D>());
-        SetPieces(); MakeLinks(); MakeCombatArt(); SpawnMonsters(); PlantShards();
+        SetPieces(); MakeLinks(); MakeCombatArt(); SpawnMonsters(); PlantShards(); MakeSpirit(); MakeBossThreads();
         hurt[0]=hurt[1]=0;
     }
     bool Full => Rules.ExitOpen(s);
@@ -92,6 +92,7 @@ public partial class KnotGame
     {
         if(!solo && s.portalProtection>0 && Vector2.Distance(s.position[0],s.position[1])>tuning.radius)
             return $"Acercaos a {tuning.radius:0} m antes de que termine la protección";
+        if(Grove) return Full?"Cruza el santuario":"La Madremonte · Esquiva sus hojas";
         if(Cathedral) return Full?"Cruza el portal para sellar el cráter":MesiferHint(s.foes[0]);
         if(!flight && s.phase==0 && s.bonus<=0)
             for(int j=0;j<pack.Length;j++)
@@ -139,6 +140,6 @@ public partial class KnotGame
             transform.position=Vector3.Lerp(transform.position,new Vector3(mid.x,mid.y+1,-10),1-Mathf.Exp(-9*Time.deltaTime));
             view.orthographicSize=Mathf.Max(4.45f,(d.magnitude*.5f+4)/view.aspect,Mathf.Abs(d.y)*.5f+3);
         }
-        Present();
+        Present(); DrawSpirit(); DrawBossThreads();
     }
 }
