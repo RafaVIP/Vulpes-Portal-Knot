@@ -41,7 +41,7 @@ public partial class KnotGame
 
     void FightMemory(Foe f,float dt)
     {
-        f.timer-=AttackClock(f,dt);
+        f.timer-=AttackClock(f,dt*1.16f);
         if(f.cycle==Strike) {
             float u=Mathf.Clamp01(1-f.timer/1.45f);
             if(f.attack==1) f.pos=Vector2.Lerp(f.start,f.target,u);

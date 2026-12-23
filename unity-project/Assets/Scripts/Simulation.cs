@@ -10,11 +10,12 @@ public partial class KnotGame
     {
         if((pressed&15)==0 || dashing || state.arts[hero].left>0) return -1;
         if(hero==0 && (state.linkPoseLeft>0 || state.mirror>0)) return -1;
-        if(hero==1 && (state.WindingUp || state.bottlePending || state.bottleEnd>state.time)) return -1;
+        if(hero==1 && state.WindingUp) return -1;
         if(hero==2 && state.wingLeft>0) return -1;
         for(int j=0;j<slots;j++) {
             if((pressed&(1<<j))==0) continue;
-            if(hero==2 && j==2 && wingsBlocked || hero==1 && j==3 && state.rageLeft>0) continue;
+            if(hero==2 && j==2 && wingsBlocked || hero==1 && j==3 && (state.rageLeft>0 || state.rageDelay>0) ||
+               hero==1 && j==1 && (state.tonicCharges==0 || state.tonicLeft>0)) continue;
             if((hero==0 && j==1?state.portalDelay:state.cooldown[player*4+j])<=0) return j;
         }
         return -1;
@@ -66,7 +67,7 @@ public partial class KnotGame
             }
             Terrain(i,ref v,pos,ground,f,dt);
             if(grace[i]>0 && jump[i]>0 && v.y<=.2f) {
-                Tone(1.2f); v.y=Cathedral && Hero(i)==1 && PandaLaunch(pos)?13.6f:tuning.jump*stats.jumpFactor; grace[i]=jump[i]=0;
+                Tone(1.2f); v.y=(Cathedral && Hero(i)==1 && PandaLaunch(pos)?13.6f:tuning.jump*stats.jumpFactor)*s.JumpBonus(Hero(i)); grace[i]=jump[i]=0;
 
             }
             if(!solo && (f.pressed&32)!=0 && (s.phase==3 || s.phase==5 || (!s.arena && s.phase==0 && Together(0) && s.bonus<=0))) {
@@ -77,7 +78,7 @@ public partial class KnotGame
             int hero=Hero(i);
             int slot=NextSkill(s,i,hero,f.pressed,grounded || flight,IceDashing(i),Slots);
             if(slot>=0) {
-                if(hero!=0 || slot!=1)
+                if(!(hero==0 && slot==1 || hero==1 && slot==3))
                     s.cooldown[i*4+slot]=HeroStats.SkillCooldown(hero,slot,tuning.cooldown[slot]);
                 Activate(i,slot,f,ref v);
             }
@@ -94,20 +95,11 @@ public partial class KnotGame
             for(int m=0;m<Count(Rules.Mask(s.levelId));m++)
                 if(TouchesNode(pos,targets[m])) s.nodes|=1<<m;
         }
-        if(s.bottlePending) {
-            int owner=s.bottleOwner;
-            if(owner>=party || Hero(owner)!=1) {
-                s.bottlePending=false;
-                s.bottleEnd=0;
-            } else if(s.TickBottle(bodies[owner].position)) {
-                Tone(s.bottleHit?1.94f:.62f);
-                BossHit(1,1);
-            }
-        }
         Traverse();
         if(!Blizzard) { Encounter(dt); Spikes(true); }
         if(s.arena && s.levelId==3 && !Blizzard) BridgeActivity(true);
         CombatStep(dt);
+        ArenaFloor(!Blizzard);
         float abyss=s.levelId==5?-21:-3;
         bool defeated=s.Hearts(Hero(0))<=0 || (!solo && s.Hearts(Hero(1))<=0);
         bool fail=defeated || (solo ? !flight && s.position[0].y<abyss :
@@ -127,7 +119,7 @@ public partial class KnotGame
         if(!s.arena && s.arches && s.levelId>=3 && s.phase==0)
         for(int j=0;j<Count(Rules.Mask(s.levelId));j++) {
             if((s.rests&(1<<j))!=0 || !At(targets[j])) continue;
-            s.rests|=1<<j; System.Array.Clear(s.wounds,0,3);
+            s.rests|=1<<j; System.Array.Clear(s.wounds,0,3); s.halfHealed=false;
             s.checkpoint=true; safe=new SavePoint(s);
             safe.snapshot.foes=null;
             safe.snapshot.position=new[]{targets[j]+Vector2.left*.5f,targets[j]+Vector2.right*.5f};

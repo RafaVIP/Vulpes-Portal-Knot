@@ -120,7 +120,7 @@ public partial class KnotGame
     public static int SummonLife(int wave) => wave==1?2:3;
     public static void BreakSeal(Foe f) {
         f.start=f.pos;
-        f.target=new Vector2(0,.95f);
+        f.target=AltarLanding(2);
         Enter(f,Descending,Crossing);
     }
     void HuntSummon(Foe f,int j,float dt)
@@ -131,10 +131,11 @@ public partial class KnotGame
         if(f.cycle==Patrol) {
             float speed=s.foes[0].wave==1?2.7f:3.4f;
             f.pos.x=Mathf.MoveTowards(f.pos.x,target.x,dt*speed);
-            f.pos.y=bat?1.22f+.27f*Mathf.Sin(s.weatherTime*5):.66f;
+            float altitude=Mathf.Clamp(target.y+(bat?.44f:0),2.04f,5.25f);
+            f.pos.y=Mathf.MoveTowards(f.pos.y,altitude,dt*4);
             if(f.timer<=0 && Mathf.Abs(target.x-f.pos.x)<3.7f) {
                 f.start=f.pos;
-                f.target=new Vector2(target.x,Mathf.Clamp(target.y,.6f,2.2f));
+                f.target=new Vector2(target.x,Mathf.Clamp(target.y,1.85f,5.3f));
                 Enter(f,Warning,.82f);
             }
         } else if(f.cycle==Warning) {

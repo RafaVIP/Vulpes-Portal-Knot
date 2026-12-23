@@ -71,15 +71,29 @@ public class GameState
         if(wingLeft<.0001f) wingLeft=0;
     }
     public const float RageBonus=2f, BonusNotice=.88f;
-    public float rageLeft,rubLeft,bonusNotice;
+    public float rageLeft,rubLeft,bonusNotice,rageDelay;
+    public int rubyGuards,jadeGuards,jadeHalves,tonicCharges;
+    public float tonicLeft,tonicLift;
+    public bool halfHealed;
+    public void UseTonic()
+    {
+        if(tonicCharges<=0 || tonicLeft>0) return;
+        int missing=Mathf.Max(0,wounds[1]*2-(halfHealed?1:0)-tonicCharges);
+        wounds[1]=(missing+1)/2;
+        halfHealed=(missing&1)!=0;
+        tonicLift=Mathf.Min(.25f,.10f+.035f*tonicCharges);
+        tonicLeft=3;
+        tonicCharges=0;
+    }
+    public float JumpBonus(int hero) => hero==1 && tonicLeft>0?1+tonicLift:1;
     public bool WindingUp => rubLeft>0;
     public void StartRage()
     {
         rubLeft=NoseRub;
         rageLeft=bonusNotice=0;
     }
-    public void ClearRage() => rubLeft=rageLeft=bonusNotice=0;
-    public bool DamageFoe(Foe foe,int amount,int attacker)
+    public void ClearRage() { rubLeft=rageLeft=bonusNotice=0; rubyGuards=0; }
+    public bool DamageFoe(Foe foe,float amount,int attacker)
     {
         if(foe.hp<=0 || amount<=0 || foe.Warded) return false;
         foe.StartRecovery(time);
@@ -96,6 +110,10 @@ public class GameState
         }
         foe.hp=Mathf.Max(0,foe.hp-amount);
         if(foe.doctor) foe.doctorPressure+=amount;
+        if(foe.hp==0 && attacker==1) {
+            tonicCharges++;
+            if(!Enraged(1)) jadeHalves++;
+        }
         if(foe.hp==0 && Enraged(attacker)) {
             rageLeft+=RageBonus;
             bonusNotice=BonusNotice;
@@ -104,9 +122,11 @@ public class GameState
     }
     public bool Enraged(int hero) => hero==1 && rageLeft>0 && !WindingUp;
     public float SpeedFactor(int hero) => HeroStats.For(hero).speedFactor*(Enraged(hero)?1.5f:1);
-    public int AttackDamage(int hero,int amount) => Enraged(hero)?amount*2:amount;
+    public float AttackDamage(int hero,int amount) => Enraged(hero)?amount+.5f:amount;
     public void TickRage(float dt)
     {
+        tonicLeft=Mathf.Max(0,tonicLeft-dt);
+        rageDelay=Mathf.Max(0,rageDelay-dt);
         bonusNotice=Mathf.Max(0,bonusNotice-dt);
         if(WindingUp) {
             rubLeft-=dt;
@@ -114,19 +134,25 @@ public class GameState
             dt=Mathf.Max(0,-rubLeft);
             rubLeft=0;
             rageLeft=RageDuration;
+            jadeGuards+=jadeHalves/2;
+            jadeHalves%=2;
+            rubyGuards=2;
         }
+        if(rageLeft<=0) return;
         rageLeft=Mathf.Max(0,rageLeft-dt);
-        if(rageLeft<.0001f) rageLeft=0;
+        if(rageLeft<.0001f) { rageLeft=0; rubyGuards=0; rageDelay=RageCooldown; }
     }
     // Indexed by hero, independent of roster order and player slot.
     public int[] wounds=new int[3];
     public static int MaxHearts(int hero) => HeroStats.For(hero).hearts;
-    public int Hearts(int hero) => MaxHearts(hero)-wounds[hero];
+    public float Hearts(int hero) => MaxHearts(hero)-wounds[hero]+(hero==1 && halfHealed?.5f:0);
     public bool TakeHit(int hero,int damage=1)
     {
-        if(Enraged(hero)) return false;
+        if(Enraged(hero) && rubyGuards>0) { rubyGuards--; return false; }
+        if(hero==1 && jadeGuards>0) { jadeGuards--; return false; }
         if(shield) { shield=false; return false; }
         if(Hearts(hero)<=0) return false;
+        if(hero==1 && damage>=Hearts(hero)) halfHealed=false;
         wounds[hero]=Mathf.Min(MaxHearts(hero),wounds[hero]+damage);
         return true;
     }
@@ -169,55 +195,12 @@ public class GameState
     public float mirror,projectileLife,stun,foeTime;
     public float clearMist, reflect, echo;
     public bool attached;
-    public float bottleEnd,bottleSide;
-    public const float BottleContact=.32f, BottleDuration=.78f;
-    public Vector2 bottleImpact;
-    public bool bottleHit,bottlePending;
-    public int bottleOwner;
-    public float BottleAge => BottleDuration-(bottleEnd-time);
-
-    public void DrawBottle(int owner,float side)
-    {
-        bottleEnd=time+BottleDuration;
-        bottleSide=side;
-        bottleOwner=owner;
-        bottlePending=true;
-        bottleHit=false;
-    }
-
-    public bool TickBottle(Vector2 origin)
-    {
-        if(!bottlePending || BottleAge+.00001f<BottleContact) return false;
-        bottlePending=false;
-        BottleStrike(origin,bottleSide);
-        return true;
-    }
-
-    public void BottleStrike(Vector2 origin,float side)
-    {
-        bottleImpact=origin+Vector2.right*side*1.35f;
-        Foe victim=null;
-        float nearest=1.6f*1.6f;
-        if(phase==0 && bonus<=0 && foes!=null) foreach(var foe in foes) {
-            if(foe==null || foe.hp<=0 || foe.Warded) continue;
-            Vector2 d=foe.pos-origin;
-            if(d.x*side<0 || Mathf.Abs(d.y)>1 || d.sqrMagnitude>nearest) continue;
-            nearest=d.sqrMagnitude;
-            victim=foe;
-        }
-        bottleHit=victim!=null;
-        if(!bottleHit) return;
-        bottleImpact=victim.pos;
-        victim.stunnedUntil=time+1f;
-        victim.reflected=false;
-        KnotGame.InterruptAttack(victim);
-    }
     public uint tick;
     public Foe[] foes;
     void RaiseWave()
     {
         for(int j=1;j<=2;j++) {
-            var pos=new Vector2((j==1?-1:1)*7.4f,j==1?1.45f:.7f);
+            var pos=new Vector2((j==1?-1:1)*7.4f,j==1?3.1f:2.15f);
             foes[j]=new Foe{pos=pos,start=pos,target=Vector2.zero,hp=KnotGame.SummonLife(foes[0].wave),timer=.8f+j*.28f};
         }
     }
@@ -235,6 +218,7 @@ public class GameState
         int bit=1<<index;
         if((shards&bit)!=0 || wounds[hero]<=0) return false;
         wounds[hero]--;
+        if(hero==1 && wounds[hero]==0) halfHealed=false;
         shards|=bit;
         return true;
     }
@@ -267,8 +251,7 @@ public class SavePoint
         snapshot.mirror=snapshot.projectileLife=snapshot.stun=0; snapshot.returning=false;
         snapshot.flash=new float[2];
         snapshot.reflect=snapshot.clearMist=snapshot.echo=snapshot.freeze=0;
-        snapshot.bottleEnd=0;
-        snapshot.bottlePending=snapshot.bottleHit=false;
+        snapshot.tonicLeft=0;
         snapshot.attached=false;
         snapshot.votes = 0;
         snapshot.velocity = new Vector2[2];
@@ -314,6 +297,8 @@ public static class Rules
     public static GameState ArenaStart(GameState route) => new GameState {
         arena=true,levelId=route.levelId,nodes=Mask(route.levelId),roster=route.roster,
         arches=route.arches,rewards=route.rewards,shield=route.shield,
+        jadeGuards=route.jadeGuards,jadeHalves=route.jadeHalves,tonicCharges=route.tonicCharges,
+        rageDelay=route.rageLeft>0?GameState.RageCooldown:route.rageDelay,
         position=new[]{new Vector2(-6,.6f),new Vector2(-4.5f,.6f)}
     };
     public static int Mask(int n) => n switch {4 or 6 or 7 or 8 => 7, 9 => 15, _ => 3};

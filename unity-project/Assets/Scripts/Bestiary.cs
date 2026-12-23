@@ -5,21 +5,23 @@ using System;
 [Serializable]
 public class Foe
 {
-    public int hp, cycle, reflectedBy;
+    public float hp;
+    public int cycle, reflectedBy;
     public float timer,impactAt,stunnedUntil;
     public bool Stunned(float now) => now<stunnedUntil-.00001f;
     public Vector2 pos, target, start;
     public bool reflected,doctor,mesifer,memory;
     public int invocation,sealLife,wave;
-    public int perchIndex,perchDamage;
+    public int perchIndex;
+    public float perchDamage;
     public Vector2 emberA,emberB;
     public bool Warded => mesifer && (wave==1 || wave==2);
     public int attack,hitMask;
-    public int recoveryCap;
-    public int doctorPressure;
+    public float recoveryCap;
+    public float doctorPressure;
     public float dodgeCooldown,dodgeLeft;
     public Vector2 dodgeEnd;
-    public float nextHeal;
+    public float nextHeal,collapseAt;
     public bool aggressive;
 
     public void StartRecovery(float now)
@@ -32,7 +34,7 @@ public class Foe
     public void Regenerate(float now)
     {
         if(hp<=0 || Warded || hp>=recoveryCap || now<nextHeal) return;
-        hp++;
+        hp=Mathf.Min(recoveryCap,hp+1);
         nextHeal=now+2f;
         aggressive=true;
     }
@@ -124,11 +126,14 @@ public partial class KnotGame
     }
     static void Enter(Foe f,int action,float seconds) { f.cycle=action; f.timer=seconds; }
     public static void InterruptAttack(Foe f) => Enter(f,Recover,.5f);
-    void Wound(Foe f,int amount,int attacker)
+    void Wound(Foe f,float amount,int attacker)
     {
         if(f.mesifer && (f.cycle==Airborne || f.cycle==Descending)) return;
         if(!s.DamageFoe(f,amount,attacker)) return;
-        if(f.mesifer && !f.Warded && f.hp>0) {
+        if(StartCollapse(f,party,s.weatherTime)) {
+            Tone(.43f);
+            if(!f.Warded) LeavePerch(f);
+        } else if(f.mesifer && !f.Warded && f.hp>0) {
             f.perchDamage+=amount;
             if(f.perchDamage>=PerchLimit(party)) LeavePerch(f);
         }
@@ -205,7 +210,7 @@ public partial class KnotGame
             Vector2 target=s.position[who];
             float range=Vector2.Distance(home,target);
             if(range>17) { f.pos=home; Enter(f,Patrol,.8f); continue; }
-            float step=s.freeze>0?dt*.22f:dt;
+            float step=dt;
             f.timer-=AttackClock(f,step);
             float duration=StrikeDuration(t.kind);
             if(f.cycle==Patrol) {

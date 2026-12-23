@@ -81,7 +81,7 @@ public partial class KnotGame
             ResetMotion(i);
         }
         if(!solo) Physics2D.IgnoreCollision(bodies[0].GetComponent<Collider2D>(),bodies[1].GetComponent<Collider2D>());
-        SetPieces(); MakeLinks(); MakeCombatArt(); SpawnMonsters(); PlantShards(); MakeSpirit(); MakeBossThreads();
+        SetPieces(); MakeLinks(); MakeCombatArt(); SpawnMonsters(); MakeArenaFloor(); PlantShards(); MakeSpirit(); MakeBossThreads();
         hurt[0]=hurt[1]=0;
     }
     bool Full => Rules.ExitOpen(s);
@@ -115,7 +115,7 @@ public partial class KnotGame
         Ambience();
         if(!playing) return;
         if(online && !host && !Blizzard) MoveSurfaces();
-        Spikes(false); DrawEncounter(); DrawMonsters(); DrawShards(); RenderEffects(); AnimateScenery(); DrawCombatArt(); DrawLinks(); Swirl();
+        ArenaFloor(false); Spikes(false); DrawEncounter(); DrawMonsters(); DrawShards(); RenderEffects(); AnimateScenery(); DrawCombatArt(); DrawLinks(); Swirl();
         bool pause=lost||saving||s.campaignComplete||s.transition!=0;
         for(int i=0;i<party;i++) {
             bodies[i].simulated=!pause;

@@ -4,9 +4,9 @@ public partial class KnotGame
 {
     bool HitPlayer(int player,float protection,int damage=1)
     {
-        if(IceDashing(player) || s.Enraged(Hero(player)) || flight || s.time<hurt[player] || s.flash[player]>0) return false;
+        if(IceDashing(player) || flight || s.time<hurt[player] || s.flash[player]>0) return false;
         hurt[player]=s.time+protection;
-        if(!s.TakeHit(Hero(player),damage)) return true;
+        if(!s.TakeHit(Hero(player),damage)) { Tone(1.36f); return false; }
         s.victim=player;
         s.injury=.42f;
         Tone(.53f);
@@ -54,6 +54,7 @@ public partial class KnotGame
         for(int i=0;i<party;i++) {
             var skin=skins[i];
             skin.color=s.Enraged(Hero(i))?RageTint(s.time):Color.Lerp(Color.white,new Color(1,.08f,.17f),s.victim==i?strike:0);
+            if(Hero(i)==1 && s.tonicLeft>0) skin.color=Color.Lerp(skin.color,Ink("72CFFF"),.26f);
             if(s.transition==0) continue;
             float progress=Mathf.SmoothStep(0,1,PassageTime/(s.transition<0?.69f:.94f));
             var tr=skin.transform;

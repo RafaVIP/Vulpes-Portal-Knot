@@ -8,16 +8,17 @@ public class RulesTests
     {
         var state=new GameState();
         Assert.AreEqual(0,KnotGame.NextSkill(state,0,1,15,false,false,4));
+        state.tonicCharges=1;
         state.cooldown[0]=1;
         Assert.AreEqual(-1,KnotGame.NextSkill(state,0,1,15,false,false,1));
         Assert.AreEqual(1,KnotGame.NextSkill(state,0,1,15,false,false,4));
-        state.bottleEnd=.3f;
+        state.rubLeft=.3f;
         Assert.AreEqual(-1,KnotGame.NextSkill(state,0,1,15,false,false,4));
         Assert.AreEqual(0,KnotGame.NextSkill(state,1,2,15,false,false,4));
         Assert.AreEqual(-1,KnotGame.NextSkill(state,1,2,15,false,true,4));
         state.arts[2].left=.1f;
         Assert.AreEqual(-1,KnotGame.NextSkill(state,1,2,15,false,false,4));
-        state.time=.4f;
+        state.time=.4f; state.rubLeft=0;
         state.rageLeft=2;
         Assert.AreEqual(1,KnotGame.NextSkill(state,0,1,15,false,false,4));
     }
@@ -327,22 +328,19 @@ public class RulesTests
         Assert.False(KnotGame.DoctorHit(f,Vector2.right*3,.5f));
     }
     [Test]
-    public void BottleInterruptsOnlyNearestLivingTargetInFrontWithoutDamage() {
-        var near=new Foe{hp=4,pos=Vector2.left,cycle=2,reflected=true};
-        var far=new Foe{hp=2,pos=Vector2.left*1.4f};
-        var behind=new Foe{hp=1,pos=Vector2.right*.7f};
-        var dead=new Foe{hp=0,pos=Vector2.left*.2f};
-        var state=new GameState{time=12,foes=new[]{far,near,behind,dead}};
-        state.BottleStrike(Vector2.zero,-1);
-        Assert.True(state.bottleHit);
-        Assert.AreEqual(4,near.hp);
-        Assert.False(near.reflected);
-        Assert.AreNotEqual(2,near.cycle);
-        Assert.True(near.Stunned(12.99f));
-        Assert.False(near.Stunned(13));
-        Assert.Zero(far.stunnedUntil+behind.stunnedUntil+dead.stunnedUntil+state.freeze);
-        var copy=state.Copy();
-        Assert.True(copy.foes[1].Stunned(12.5f));
+    public void TonicHealsHalfPerKillAndBoostsOnlyPanda() {
+        var s=new GameState();
+        Assert.AreEqual(-1,KnotGame.NextSkill(s,0,1,2,false,false,4));
+        s.TakeHit(1,2);
+        s.DamageFoe(new Foe{hp=1},1,1);
+        Assert.AreEqual(1,s.tonicCharges);
+        s.UseTonic();
+        Assert.AreEqual(3.5f,s.Hearts(1));
+        Assert.Zero(s.tonicCharges);
+        Assert.Greater(s.JumpBonus(1),1);
+        Assert.AreEqual(1,s.JumpBonus(0));
+        s.TickRage(3);
+        Assert.AreEqual(1,s.JumpBonus(1));
     }
 
     [TestCase(true)]
@@ -376,36 +374,70 @@ public class RulesTests
     }
 
     [Test]
-    public void BottleChecksRangeOnceAtImpact() {
-        var enemy=new Foe{hp=3,pos=Vector2.right};
-        var state=new GameState{foes=new[]{enemy}};
-        state.DrawBottle(0,1);
-        state.time=GameState.BottleContact-.02f;
-        Assert.False(state.TickBottle(Vector2.zero));
-        Assert.Zero(enemy.stunnedUntil);
-        enemy.pos=Vector2.right*3;
-        state.time=GameState.BottleContact;
-        Assert.True(state.TickBottle(Vector2.zero));
-        Assert.False(state.bottleHit);
-        Assert.False(state.TickBottle(Vector2.right*2));
-        Assert.Zero(enemy.stunnedUntil);
-        state.time=4;
-        state.DrawBottle(0,-1);
-        state.time+=GameState.BottleContact;
-        Assert.True(state.TickBottle(Vector2.right*4));
-        Assert.True(state.bottleHit);
-        Assert.AreEqual(state.time+1,enemy.stunnedUntil);
+    public void JadeSurvivesRageAndIsPrivateToPanda() {
+        var s=new GameState();
+        for(int i=0;i<3;i++) s.DamageFoe(new Foe{hp=1},1,1);
+        s.StartRage(); s.TickRage(GameState.NoseRub);
+        Assert.AreEqual(1,s.jadeGuards);
+        Assert.AreEqual(1,s.jadeHalves);
+        Assert.True(s.TakeHit(0));
+        Assert.False(s.TakeHit(1));
+        Assert.AreEqual(1,s.rubyGuards);
+        s.TickRage(5);
+        Assert.Zero(s.rubyGuards);
+        Assert.AreEqual(1,Rules.ArenaStart(s).jadeGuards);
+        Assert.False(s.TakeHit(1));
+        Assert.True(s.TakeHit(1));
     }
-
-    [Test]
-    public void BottleMissesOutOfReachAndAbove() {
-        var state=new GameState{foes=new[]{new Foe{hp=2,pos=Vector2.right*1.7f},
-            new Foe{hp=1,pos=Vector2.up*1.2f}}};
-        state.BottleStrike(Vector2.zero,1);
-        Assert.False(state.bottleHit);
-        Assert.Zero(state.foes[0].stunnedUntil+state.foes[1].stunnedUntil);
+    [Test] public void ExtendedRageDefersCooldown() {
+        var s=new GameState();
+        s.StartRage(); s.TickRage(GameState.NoseRub);
+        var foe=new Foe{hp=3};
+        s.DamageFoe(foe,s.AttackDamage(1,2),1);
+        Assert.AreEqual(.5f,foe.hp);
+        s.DamageFoe(foe,1,1);
+        s.TickRage(6);
+        Assert.Zero(s.rageDelay);
+        s.TickRage(1);
+        Assert.AreEqual(10,s.rageDelay);
+        Assert.AreEqual(-1,KnotGame.NextSkill(s,0,1,8,false,false,4));
+        s.TickRage(10);
+        Assert.AreEqual(3,KnotGame.NextSkill(s,0,1,8,false,false,4));
     }
-
+    [TestCase(1)]
+    [TestCase(2)]
+    public void HalfLifeTriggersExactlyOneCollapse(int players) {
+        var s=new GameState();
+        var f=new Foe{mesifer=true,hp=KnotGame.MesiferLife(players)};
+        s.DamageFoe(f,f.hp/2-.5f,1);
+        Assert.False(KnotGame.StartCollapse(f,players,1));
+        s.DamageFoe(f,.5f,1);
+        Assert.True(KnotGame.StartCollapse(f,players,2));
+        Assert.False(KnotGame.DeckGone(f,2));
+        Assert.True(KnotGame.DeckGone(f,4));
+        Assert.False(KnotGame.StartCollapse(f,players,4));
+        f.Regenerate(20);
+        Assert.AreEqual(KnotGame.MesiferLife(players)/2,f.hp);
+        f.hp=0;
+        Assert.False(KnotGame.DeckGone(f,5));
+    }
+    [Test] public void CollapseRestoresOnDefeatAndWingsAreNotTargets() {
+        var f=new Foe{hp=15,mesifer=true,collapseAt=8};
+        Assert.False(KnotGame.DeckGone(f,7));
+        Assert.True(KnotGame.DeckGone(f,8));
+        Assert.Less(KnotGame.HurtPoint(f,Vector2.right*3).x,1);
+        Assert.AreEqual(2,KnotGame.HurtPoint(f,Vector2.up*2).y);
+        f.hp=0;
+        Assert.False(KnotGame.DeckGone(f,9));
+    }
+    [Test] public void FloralPullKeepsHeightAndSnowLastsTwoSeconds() {
+        foreach(float x in new[]{-4f,4f}) {
+            var p=KnotGame.FloralPull(new Vector2(x,1),Vector2.zero,.1f);
+            Assert.AreEqual(1,p.y);
+            Assert.Less(Mathf.Abs(p.x),4);
+        }
+        Assert.AreEqual(2,KnotGame.SnowDuration);
+    }
     [Test]
     public void BerserkerProtectsOnlyPandaForFiveSeconds() {
         var state=new GameState{shield=true};
@@ -415,13 +447,13 @@ public class RulesTests
             state.TickRage(.02f);
         }
         Assert.AreEqual(1.5f,state.SpeedFactor(1));
-        Assert.AreEqual(4,state.AttackDamage(1,2));
+        Assert.AreEqual(2.5f,state.AttackDamage(1,2));
         Assert.IsFalse(state.Enraged(0));
         Assert.IsFalse(state.Enraged(2));
         Assert.AreEqual(0,new SavePoint(state).snapshot.rageLeft);
         for(int i=0;i<250;i++) {
             Assert.IsTrue(state.Enraged(1));
-            Assert.IsFalse(state.TakeHit(1,2));
+            if(i<2) Assert.IsFalse(state.TakeHit(1,2));
             state.TickRage(.02f);
         }
         Assert.IsTrue(state.shield);

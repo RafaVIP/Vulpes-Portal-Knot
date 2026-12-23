@@ -22,10 +22,28 @@ public partial class KnotGame
             Stamp(hudIcons[14],center+half-11,y,21,21);
             center-=11;
         }
+        if(hero==1) {
+            float x=player==0?HealthInset:uiWidth-HealthInset-184;
+            Box(new Rect(x,y-57,184,39),InkBlue,.9f,10);
+            Stamp(tonicFlask,x+17,y-38,26,26);
+            TextAt(new Rect(x+30,y-51,50,26),s.tonicLeft>0?$"{s.tonicLeft:0.0}s":$"×{s.tonicCharges}",13,"8DEFFF",true);
+            for(int k=0;k<2;k++) {
+                float px=x+91+k*50;
+                string tint=k==0?"63FFD2":"FF4149";
+                GUI.color=Ink(tint);
+                Stamp(hudIcons[14],px,y-38,22,22);
+                GUI.color=Color.white;
+                string value=k==1?s.rubyGuards.ToString():s.jadeGuards.ToString();
+                TextAt(new Rect(px+10,y-51,30,26),value,14,tint,true);
+            }
+            if(s.jadeHalves>0)
+                TextAt(new Rect(x,y-79,184,21),$"Jade en reserva  {s.jadeHalves*.5f:0.#}",12,Mint,true);
+        }
         for(int j=0;j<max;j++) {
             float x=center+(j-(max-1)*.5f)*22;
-            bool full=j<s.Hearts(hero);
-            Stamp(full?heart:hudIcons[13],x,y,21,21);
+            float fill=s.Hearts(hero)-j;
+            Stamp(fill>=1?heart:hudIcons[13],x,y,21,21);
+            if(fill>0 && fill<1) GUI.DrawTextureWithTexCoords(new Rect(x-10.5f,y-10.5f,10.5f,21),heart.texture,new Rect(0,0,.5f,1));
         }
     }
     float objectiveStart;
@@ -50,9 +68,10 @@ public partial class KnotGame
         Box(new Rect(mid-163,y+31,326,10),"443449",1,5);
         Box(new Rect(mid-163,y+31,326*health,10),Cathedral?"E23654":"9FD947",1,5);
         Box(new Rect(mid-161,y+32,322*health,3),Cathedral?"FFBA60":"DEFF95",.85f,2);
-        if(Cathedral) {
+        string alert=FloorAlert();
+        if(Cathedral || alert.Length>0) {
             Box(new Rect(mid-166,y+54,332,26),InkBlue,.85f,10);
-            TextAt(new Rect(mid-166,y+54,332,26),MesiferHint(s.foes[0]),14,Cream,true,true);
+            TextAt(new Rect(mid-166,y+54,332,26),alert.Length>0?alert:MesiferHint(s.foes[0]),14,Cream,true,true);
         }
         for(int side=-1;side<=1;side+=2) {
             Jewel(mid+side*174,y+36,8,Gold);

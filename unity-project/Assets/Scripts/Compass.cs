@@ -9,13 +9,13 @@ public partial class KnotGame
         "Devuelve proyectiles y protege al dúo durante 1,4 s.",
         "Carga un rayo hasta el borde de la pantalla en la dirección elegida.",
         "Desenvaina una espada de bambú y corta hacia delante.",
-        "Rompe una botella sobre un enemigo cercano. Aturde 1 s sin hacer daño. Recarga de 3 s.",
-        "Gira y golpea a todos los enemigos a tu alrededor.",
-        "5 s de furia y +2 s por baja propia. +50 % de velocidad, daño doble e inmunidad a golpes.",
+        "Cada baja carga el tónico. Consume todas las cargas para curar ½ corazón por carga y saltar más alto 3 s.",
+        "Atrae a los enemigos cercanos por ambos lados y golpéalos al girar.",
+        "Furia 5 s, +2 s por baja, +0,5 daño y dos escudos rojos. Cada dos bajas normales otorgan un escudo de jade.",
         "Lanza un bloque de hielo en la dirección elegida.",
-        $"Dash de 3 m cada {HeroStats.DashCooldown:0.0} s. Cruza sin hacer ni recibir daño. Ralentiza a los enemigos.",
+        $"Dash de 3 m cada {HeroStats.DashCooldown:0.0} s. Cruza sin hacer ni recibir daño.",
         "Actívalo en el aire para saltar otra vez y volar 1 s. Dirige con el movimiento. Recarga de 4 s.",
-        "Lanza un muñeco de nieve y congela el mapa durante 1 segundo."
+        "Lanza un muñeco de nieve y congela el mapa durante 2 segundos."
     };
     static readonly int[] unlock={1,3,6,8};
     // Rows 0–2 contain four skills per hero. Row 3 holds health, shield and map art.
@@ -106,6 +106,7 @@ public partial class KnotGame
             Vector2 q=p+compass[k]*60;
             if(k>=Slots) { Jewel(q.x,q.y,8,"9987A9"); continue; }
             float cd=hero==0 && k==1?s.portalDelay:s.cooldown[4*i+k];
+            if(hero==1 && k==3) cd=Mathf.Max(cd,s.rageDelay);
             Box(new Rect(q.x-22,q.y-22,44,44),cd>0?"796487":Gold,1,22);
             Box(new Rect(q.x-20,q.y-20,40,40),InkBlue,1,20);
             if(cd>0) TextAt(new Rect(q.x-20,q.y-18,40,33),(Mathf.Ceil(cd*10)/10).ToString("0.0"),13,tint,true);

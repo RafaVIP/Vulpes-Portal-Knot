@@ -28,6 +28,16 @@ public partial class KnotGame
     {
         f.start=f.pos;
         f.target=AltarLanding(f.perchIndex++);
+        if(f.collapseAt>0) {
+            var prey=s.position[f.invocation%party];
+            float best=float.MaxValue;
+            foreach(var step in altarSteps) {
+                Vector2 dest=step+Vector2.up*BossFoot;
+                if((dest-f.pos).sqrMagnitude<2) continue;
+                float distance=(dest-prey).sqrMagnitude;
+                if(distance<best) { best=distance; f.target=dest; }
+            }
+        }
         f.emberA=s.position[0];
         f.emberB=party==2?s.position[1]:f.emberA;
         f.perchDamage=f.hitMask=0;
@@ -49,7 +59,8 @@ public partial class KnotGame
             if((f.hitMask&(1<<i))!=0 || IceDashing(i) || flight) continue;
             for(int j=0;j<party;j++) {
                 var bolt=ChaseBolt(f,j,u);
-                if((s.position[i]-bolt).sqrMagnitude>.28f) continue;
+                var before=ChaseBolt(f,j,Mathf.Max(0,u-Time.fixedDeltaTime*2/Crossing));
+                if(SegmentDistance(s.position[i],before,bolt)>.51f) continue;
                 f.hitMask|=1<<i;
                 if(s.reflect<=0) Damage(i,Mathf.Sign(bolt.x-f.start.x));
                 break;
@@ -77,13 +88,19 @@ public partial class KnotGame
         Rock(0,0,BridgeWidth);
         surfaces[0].tile.enabled=false;
         if(!masonry) Stonework();
+        deckRoot=new GameObject("Suelo fracturable").transform;
+        deckRoot.SetParent(world.transform,false);
         for(int j=-5;j<=5;j++) {
             var stone=Shape("Sello de basalto",new Vector2(j*2,-.47f),.94f,.94f,"D18C68",-1);
+            stone.transform.SetParent(deckRoot,true);
             stone.sprite=ledges[9];
             stone.transform.localScale=new Vector3(2.02f/stone.sprite.bounds.size.x,.94f,1);
-            Shape("Incrustación",new Vector2(j*2,-.57f),.26f,.26f,"FFBB56",0).sprite=prism;
+            var inlay=Shape("Incrustación",new Vector2(j*2,-.57f),.26f,.26f,"FFBB56",0);
+            inlay.sprite=prism;
+            inlay.transform.SetParent(deckRoot,true);
         }
         var rim=Shape("Friso del altar",new Vector2(0,-.33f),1,1,"DB8856",-2);
+        rim.transform.SetParent(deckRoot,true);
         rim.sprite=masonry;
         rim.transform.localScale=new Vector3(22/masonry.bounds.size.x,.67f,1);
         for(int side=-1;side<=1;side+=2) {
@@ -136,7 +153,10 @@ public partial class KnotGame
                 if(Mathf.Abs(pos.x-Vent(f,j))<.69f && pos.y<6.3f && u>.07f && u<.86f) return true;
             return false;
         }
-        if(f.attack==Swoop) return Mathf.Abs(pos.y-Mathf.Max(BossFoot,f.pos.y))<=.95f && Mathf.Abs(pos.x-f.pos.x)<2.32f;
+        if(f.attack==Swoop) {
+            Vector2 d=pos-new Vector2(f.pos.x,f.pos.y+.16f);
+            return d.x*d.x/(2.28f*2.28f)+d.y*d.y/(1.17f*1.17f)<1;
+        }
         if(Mathf.Abs(pos.y-WaveHeight(f))>.77f) return false;
         return Mathf.Min(Mathf.Abs(pos.x-WaveX(f,-1,u)),Mathf.Abs(pos.x-WaveX(f,1,u)))<.65f;
     }
@@ -145,7 +165,7 @@ public partial class KnotGame
     {
         if(f.Warded) { PatrolSky(f,dt); return; }
         bool broken=f.hp<=MesiferLife(party)/2;
-        f.timer-=AttackClock(f,dt);
+        f.timer-=AttackClock(f,dt)*(broken?1.51f:1.17f);
         if(f.cycle==Airborne || f.cycle==Descending) {
             f.pos=f.cycle==Descending?Vector2.Lerp(f.start,f.target,Mathf.SmoothStep(0,1,1-f.timer/Crossing)):FlightPath(f.start,f.target,1-f.timer/Crossing);
             if(f.cycle==Airborne) ChaseHazards(f);

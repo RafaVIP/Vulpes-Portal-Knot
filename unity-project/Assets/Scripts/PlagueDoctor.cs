@@ -74,7 +74,7 @@ public partial class KnotGame
         if(party==2 && (s.position[1]-f.pos).sqrMagnitude<(target-f.pos).sqrMagnitude)
             target=s.position[1];
         if(flight || !s.arena && Vector2.Distance(f.pos,target)>11) { Enter(f,Patrol,.6f); return; }
-        float step=dt*(s.freeze>0?.55f:1);
+        float step=dt*1.14f;
         f.dodgeCooldown=Mathf.Max(0,f.dodgeCooldown-step);
         if(s.arena) PursueDoctor(f,target,step);
         float range=Vector2.Distance(f.pos,target);

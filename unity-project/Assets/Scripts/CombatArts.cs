@@ -20,7 +20,8 @@ public partial class KnotGame
     SpriteRenderer flare;
     readonly Sprite[] lightRays=new Sprite[4];
     Texture2D spells,frost;
-    static readonly float[] specialTime={BeamDuration,2.12f,1f};
+    public const float SnowDuration=2f;
+    static readonly float[] specialTime={BeamDuration,2.12f,SnowDuration};
     const float Swing=.46f;
     bool Blizzard=>s.arts[2].special && s.arts[2].left>0;
     Sprite snowMascot;
@@ -121,6 +122,23 @@ public partial class KnotGame
         s.flash[i]=special && hero==1?specialTime[1]:.14f;
         if(hero==2 && special) Tone(2.1f);
     }
+    public static Vector2 FloralPull(Vector2 enemy,Vector2 centre,float dt)
+    {
+        if(Mathf.Abs(enemy.y-centre.y)<1.55f && Mathf.Abs(enemy.x-centre.x)<5.1f)
+            enemy.x=Mathf.MoveTowards(enemy.x,centre.x,dt*6.4f);
+        return enemy;
+    }
+    // Exclude the wings and sweeping hair. The vulnerable region spans feet to head.
+    public static Vector2 HurtPoint(Foe f,Vector2 point) => !f.mesifer?f.pos:
+        f.pos+new Vector2(Mathf.Clamp(point.x-f.pos.x,-.46f,.46f),Mathf.Clamp(point.y-f.pos.y,-.66f,2.56f));
+    static bool HitsBody(Foe f,Vector2 from,Vector2 to,float radius)
+    {
+        if(!f.mesifer) return SegmentDistance(f.pos,from,to)<radius;
+        var path=to-from;
+        var bounds=new Bounds(f.pos+Vector2.up*.95f,new Vector3(1.42f,3.68f,1));
+        return bounds.Contains(from) || bounds.IntersectRay(new Ray(from,path),out float distance) && distance<=path.magnitude;
+    }
+
     void CombatStep(float dt)
     {
         for(int h=0;h<3;h++) {
@@ -146,10 +164,16 @@ public partial class KnotGame
             float reach=beam?BeamLength(a.origin,a.dir,age):0;
             for(int j=0;j<pack.Length;j++) {
                 var f=s.foes[j];
-                if(f.hp<=0 || f.Warded || (a.hit&(1<<j))!=0) continue;
-                var delta=f.pos-a.origin;
+                if(f.hp<=0 || f.Warded) continue;
+                if(spin && !f.mesifer && !f.memory && !f.doctor && !Blizzard) {
+                    var pulled=FloralPull(f.pos,a.origin,dt);
+                    if(pulled.x!=f.pos.x && (a.hit&(1<<j))==0) Enter(f,Stagger,.86f);
+                    f.pos=pulled;
+                }
+                if((a.hit&(1<<j))!=0) continue;
+                var delta=HurtPoint(f,a.origin)-a.origin;
                 bool hit=beam?reach>0 && Vector2.Dot(delta,a.dir)<=reach &&
-                    SegmentDistance(f.pos,a.origin,a.origin+a.dir*reach)<.84f:
+                    HitsBody(f,a.origin,a.origin+a.dir*reach,.84f):
                     spin?delta.magnitude<2.38f:delta.magnitude<HeroStats.For(h).reach &&
                     (h==0 || Vector2.Dot(a.dir,delta)>-.12f);
                 if(!hit) continue;
@@ -163,7 +187,7 @@ public partial class KnotGame
         s.iceLife-=dt;
         for(int j=0;j<pack.Length;j++) {
             var f=s.foes[j];
-            if(f.hp<=0 || f.Warded || SegmentDistance(f.pos,old,s.icePos)>.83f) continue;
+            if(f.hp<=0 || f.Warded || !HitsBody(f,old,s.icePos,.83f)) continue;
             Wound(f,HeroStats.For(2).damage,2); s.iceLife=0; Tone(.76f); break;
         }
     }
@@ -230,7 +254,7 @@ public partial class KnotGame
     {
         if(!Blizzard) return;
         float left=s.arts[2].left;
-        float power=Mathf.Clamp01(Mathf.Min(1-left,left)*7);
+        float power=Mathf.Clamp01(Mathf.Min(SnowDuration-left,left)*7);
         GUI.color=new Color(1,1,1,power);
         GUI.DrawTexture(new Rect(0,0,uiWidth,uiHeight),frost);
         for(int j=0;j<65;j++) {

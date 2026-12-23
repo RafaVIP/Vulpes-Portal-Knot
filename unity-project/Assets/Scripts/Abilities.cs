@@ -22,8 +22,9 @@ public partial class KnotGame
             return;
         }
         if(hero==1 && slot==1) {
-            s.DrawBottle(i,facing[i]);
-            Tone(.83f);
+            s.UseTonic();
+            Tone(1.72f);
+            BossHit(1,1);
             return;
         }
         s.flash[i]=.36f;
@@ -44,7 +45,7 @@ public partial class KnotGame
 
 
             case 9: // Estela
-                s.freeze=2; s.flash[i]=HeroStats.DashSeconds;
+                s.flash[i]=HeroStats.DashSeconds;
                 v.x=HeroStats.DashVelocity(input.move.x,facing[i]);
                 coast[i]=0;
                 iceBurst[i]=v.x;

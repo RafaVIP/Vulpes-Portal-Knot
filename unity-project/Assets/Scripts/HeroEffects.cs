@@ -16,8 +16,9 @@ public partial class KnotGame
         return Sprite.Create(tex,new Rect(0,0,w,h),Vector2.one*.5f,h,0,SpriteMeshType.FullRect);
     }
 
-    Sprite jadeBlade,roseSpin,iceWake,prism,glassBurst;
-    SpriteRenderer iceTail,bottleArc;
+    Sprite jadeBlade,roseSpin,iceWake,prism,tonicFlask,bubble;
+    SpriteRenderer iceTail,flask;
+    readonly SpriteRenderer[] foam=new SpriteRenderer[9];
     readonly SpriteRenderer[,] heroMotes=new SpriteRenderer[2,12];
 
     static Color Ribbon(float distance,Color rim,Color inner)
@@ -65,12 +66,18 @@ public partial class KnotGame
             c.a=Mathf.Clamp01((1-d)*28);
             return c;
         });
-        glassBurst=Effect(320,320,(x,y)=>{
-            var p=new Vector2(x-159.5f,y-159.5f)/160;
-            float r=p.magnitude,a=Mathf.Atan2(p.y,p.x);
-            float spike=Mathf.Pow(Mathf.Abs(Mathf.Cos(6*a)),12);
-            float ray=r/(.25f+spike*(.48f+.22f*Mathf.Cos(4*a)));
-            return Ribbon(Mathf.Min(ray*1.55f,Mathf.Abs(r-.52f)*32),new Color(0,.8f,.74f),new Color(.94f,1,.64f));
+        tonicFlask=Effect(96,96,(x,y)=>{
+            float dx=Mathf.Abs(x-48);
+            float r=new Vector2(x-48,y-60).magnitude;
+            if(y<6 || (r>32 && (y>37 || dx>14))) return Color.clear;
+            if(y<15) return Ink("E5A358");
+            if(r>28 && (y>33 || dx>10) || (x-36)*(x-36)+(y-48)*(y-48)<24) return Color.white;
+            return y<52+3*Mathf.Sin(x*.15f)?Ink("A0ECFF"):Color.Lerp(Ink("32FFFF"),Ink("354DD6"),(y-52)/40f);
+        });
+        bubble=Effect(48,48,(x,y)=>{
+            float r=new Vector2(x-24,y-24).magnitude;
+            if(r>22) return Color.clear;
+            return r>18 || (x-16)*(x-16)+(y-15)*(y-15)<17?Ink("D5FFFF"):new Color(.22f,.75f,1,.29f);
         });
         iceWake=Effect(512,192,(x,y)=>{
             float u=x/512f,v=(y-95.5f)/96;
@@ -87,7 +94,12 @@ public partial class KnotGame
     {
         iceTail=Shape("Estela glacial",default,1,1,"FFFFFF",6);
         iceTail.sprite=iceWake;
-        bottleArc=Shape("Golpe de botella",default,1,1,"FFFFFF",8);
+        flask=Shape("Tónico",default,.45f,.45f,"FFFFFF",10);
+        flask.sprite=tonicFlask;
+        for(int j=0;j<foam.Length;j++) {
+            foam[j]=Shape("Burbuja",default,1,1,"FFFFFF",9);
+            foam[j].sprite=bubble;
+        }
         for(int i=0;i<party;i++)
             for(int j=0;j<12;j++) {
                 var part=heroMotes[i,j]=Shape("Destello",default,1,1,"FFFFFF",j%3==0?8:4);
@@ -104,17 +116,20 @@ public partial class KnotGame
             iceTail.transform.rotation=Quaternion.Euler(0,0,Bearing(s.iceDir));
             iceTail.transform.localScale=new Vector3(len*192/512,.93f+.1f*Mathf.Sin(s.time*42),1);
         }
-        float contact=s.BottleAge-GameState.BottleContact;
-        bottleArc.enabled=s.bottleEnd>s.time && contact>=-.14f && contact<.19f && Hero(s.bottleOwner)==1;
-        if(bottleArc.enabled) {
-            bool hit=contact>=0 && s.bottleHit;
-            float side=s.bottleSide;
-            float u=Mathf.InverseLerp(-.14f,.19f,contact);
-            bottleArc.sprite=hit?glassBurst:jadeBlade;
-            bottleArc.transform.position=hit?s.bottleImpact:bodies[s.bottleOwner].position+Vector2.up*.34f;
-            bottleArc.transform.rotation=Quaternion.Euler(0,0,(side<0?180:0)+side*(84-165*u));
-            bottleArc.transform.localScale=Vector3.one*(hit?1.1f+contact*6:2.86f);
-            bottleArc.color=new Color(.75f,1,1,Mathf.Sin(u*Mathf.PI)*(hit?1:.64f));
+        int panda=Hero(0)==1?0:party==2 && Hero(1)==1?1:-1;
+        bool active=panda>=0 && s.tonicLeft>0 && s.transition==0;
+        flask.enabled=active;
+        if(active) {
+            float side=skins[panda].flipX?-1:1;
+            flask.transform.position=skins[panda].transform.TransformPoint(new Vector3(side*.18f,-.11f,0));
+            flask.transform.rotation=Quaternion.Euler(0,0,side*(14+8*Mathf.Sin(s.time*8)));
+        }
+        for(int j=0;j<foam.Length;j++) {
+            var b=foam[j]; b.enabled=active;
+            if(!active) continue;
+            float u=Mathf.Repeat(j*.38f+s.time*.9f,1);
+            b.transform.position=bodies[panda].position+new Vector2(.8f*Mathf.Sin(j*7+u*2),u*2-.2f);
+            b.transform.localScale=Vector3.one*(.16f*Mathf.Sin(u*Mathf.PI));
         }
         for(int i=0;i<party;i++) DrawMotes(i);
     }
