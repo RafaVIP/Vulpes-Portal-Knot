@@ -75,6 +75,41 @@ public class RulesTests
         Assert.AreEqual(0,f.hp);
     }
 
+    [Test]
+    public void DoctorAcceleratesBelowHalfWithoutSpeedingUpHits()
+    {
+        Assert.AreEqual(18,KnotGame.EnemyHealth(3,5));
+        var f=new Foe{doctor=true,hp=9};
+        Assert.AreEqual(1,KnotGame.AttackClock(f,1));
+        f.hp=8;
+        Assert.AreEqual(1.3f,KnotGame.AttackClock(f,1));
+        f.aggressive=true;
+        Assert.AreEqual(1.5f,KnotGame.AttackClock(f,1));
+        f.cycle=2;
+        Assert.AreEqual(1,KnotGame.AttackClock(f,1));
+    }
+
+    [TestCase(1.65f)]
+    [TestCase(9f)]
+    [TestCase(-9f)]
+    public void DoctorEscapesPressureAfterStrikeInsideBridge(float x)
+    {
+        var state=new GameState();
+        var start=new Vector2(x,.85f);
+        var target=start-Vector2.right*Mathf.Sign(x)*1.65f;
+        var f=new Foe{doctor=true,hp=18,pos=start,cycle=2};
+        state.DamageFoe(f,2,1);
+        state.DamageFoe(f,2,1);
+        KnotGame.PursueDoctor(f,target,.02f);
+        Assert.AreEqual(start,f.pos);
+        f.cycle=3;
+        for(int i=0;i<16;i++) KnotGame.PursueDoctor(f,target,.02f);
+        Assert.Greater(Vector2.Distance(f.pos,target),3);
+        Assert.LessOrEqual(Mathf.Abs(f.pos.x),10);
+        Assert.Zero(f.doctorPressure);
+        Assert.Greater(f.dodgeCooldown,0);
+    }
+
     [TestCase(1,.3f,1,0)]
     [TestCase(-1,.4f,-1,0)]
     [TestCase(.4f,1,0,1)]
@@ -200,20 +235,20 @@ public class RulesTests
     }
     [Test]
     public void DoctorBarTracksNearbyPlayersDamageAndDefeat() {
-        var doctor=new Foe{doctor=true,hp=12,pos=Vector2.right*10};
+        var doctor=new Foe{doctor=true,hp=18,pos=Vector2.right*10};
         var state=new GameState{levelId=3,foes=new[]{new Foe{hp=2},doctor},
             position=new[]{Vector2.zero,Vector2.right*2}};
         Assert.Zero(KnotGame.DoctorHealth(state,1));
         Assert.AreEqual(1f,KnotGame.DoctorHealth(state,2));
         state.position[0]=doctor.pos;
-        state.DamageFoe(doctor,6,0);
+        state.DamageFoe(doctor,9,0);
         Assert.AreEqual(.5f,KnotGame.DoctorHealth(state,1));
-        state.DamageFoe(doctor,6,0);
+        state.DamageFoe(doctor,9,0);
         Assert.Zero(KnotGame.DoctorHealth(state,2));
     }
     [Test]
     public void DoctorGuardsOnlyThirdGate() {
-        var f=new Foe{doctor=true,hp=12};
+        var f=new Foe{doctor=true,hp=18};
         var route=new GameState{levelId=3,nodes=Rules.Mask(3),roster=2,shield=true};
         Assert.True(Rules.ExitOpen(route));
         Assert.True(Rules.HasArena(7));
@@ -225,7 +260,7 @@ public class RulesTests
         Assert.AreEqual(2,saved.roster);
         state.foes=new[]{f};
         Assert.False(Rules.ExitOpen(state.Copy()));
-        state.DamageFoe(f,12,1);
+        state.DamageFoe(f,18,1);
         Assert.True(Rules.ExitOpen(state));
         route.nodes=0;
         Assert.False(Rules.ExitOpen(route));

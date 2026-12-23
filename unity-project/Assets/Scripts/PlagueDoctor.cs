@@ -3,7 +3,8 @@ using UnityEngine;
 public partial class KnotGame
 {
     public const int PlagueWave=1, PlagueVolley=2, PlagueSlash=3;
-    const float DoctorRange=8f;
+    public const int DoctorLife=18;
+    const float DoctorRange=8f, DodgeDuration=.32f;
     public static float DoctorHealth(GameState state,int players)
     {
         if(state.levelId!=3 || state.foes==null || state.transition!=0) return 0;
@@ -43,7 +44,26 @@ public partial class KnotGame
         // Keep the origin fixed while telegraphing or firing a volley or wave.
         if(f.cycle!=Patrol && f.cycle!=Recover) return;
         f.target=target;
-        var destination=target+new Vector2(Mathf.Sign(f.pos.x-target.x)*1.65f,.35f);
+        float side=Mathf.Sign(f.pos.x-target.x);
+        const float limit=BridgeWidth/2-1;
+        // Retreat between attacks only. Near a wall, change height instead of crossing the player.
+        if(f.dodgeLeft<=0 && f.dodgeCooldown<=0 && f.doctorPressure>=4 &&
+           Vector2.Distance(f.pos,target)<3f) {
+            f.doctorPressure=0;
+            f.dodgeCooldown=3f;
+            f.dodgeLeft=DodgeDuration;
+            f.dodgeEnd=f.pos+Vector2.right*(side*3.5f);
+            if(Mathf.Abs(f.dodgeEnd.x)>limit)
+                f.dodgeEnd=new Vector2(f.pos.x,target.y<2?4.5f:.85f);
+            f.timer=DodgeDuration+.04f;
+        }
+        if(f.dodgeLeft>0) {
+            f.pos=Vector2.Lerp(f.pos,f.dodgeEnd,step/f.dodgeLeft);
+            f.dodgeLeft=Mathf.Max(0,f.dodgeLeft-step);
+            return;
+        }
+        var destination=target+new Vector2(side*1.65f,.35f);
+        destination.x=Mathf.Clamp(destination.x,-limit,limit);
         destination.y=Mathf.Max(.85f,destination.y);
         f.pos=Vector2.MoveTowards(f.pos,destination,step*4.6f);
     }
@@ -55,9 +75,11 @@ public partial class KnotGame
             target=s.position[1];
         if(flight || !s.arena && Vector2.Distance(f.pos,target)>11) { Enter(f,Patrol,.6f); return; }
         float step=dt*(s.freeze>0?.55f:1);
+        f.dodgeCooldown=Mathf.Max(0,f.dodgeCooldown-step);
         if(s.arena) PursueDoctor(f,target,step);
         float range=Vector2.Distance(f.pos,target);
-        f.timer-=AttackClock(f,step);
+        if(f.dodgeLeft>0) f.timer=f.dodgeLeft+.04f;
+        else f.timer-=AttackClock(f,step);
         if(f.timer<=0) {
             if(f.cycle==Warning) {
                 f.hitMask=0;

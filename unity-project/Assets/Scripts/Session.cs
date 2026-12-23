@@ -95,6 +95,7 @@ public class GameState
             return true;
         }
         foe.hp=Mathf.Max(0,foe.hp-amount);
+        if(foe.doctor) foe.doctorPressure+=amount;
         if(foe.hp==0 && Enraged(attacker)) {
             rageLeft+=RageBonus;
             bonusNotice=BonusNotice;

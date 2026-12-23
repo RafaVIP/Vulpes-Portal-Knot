@@ -14,6 +14,9 @@ public class Foe
     public bool Warded => mesifer && (wave==1 || wave==2);
     public int attack,hitMask;
     public int recoveryCap;
+    public int doctorPressure;
+    public float dodgeCooldown,dodgeLeft;
+    public Vector2 dodgeEnd;
     public float nextHeal;
     public bool aggressive;
 
@@ -56,7 +59,7 @@ public partial class KnotGame
     static readonly string[] decks={"000","10101","2021102","012210120","33013023130",
         "4201420421124","030201324024012","41042301432410124","24301243120431420312","4132403241032412034102"};
     public static int EnemyHealth(int level,int type) =>
-        type==(int)Species.Doctor?12:1+(level-1)/3+(type==(int)Species.Boar || type==(int)Species.Wolf?1:0);
+        type==(int)Species.Doctor?DoctorLife:1+(level-1)/3+(type==(int)Species.Boar || type==(int)Species.Wolf?1:0);
     public static int EnemyDamage(int level) => level>=6?2:1;
     public static float EnemySpeed(int level) => 1f+.05f*(level-1);
     float StrikeDuration(Species kind) => durations[(int)kind]/EnemySpeed(s.levelId);
@@ -157,7 +160,9 @@ public partial class KnotGame
     }
     // Shorten idle and wind-up time only. Preserve hit windows, movement and stun.
     public static float AttackClock(Foe f,float step) =>
-        f.aggressive && (f.cycle==Patrol || f.cycle==Warning || f.cycle==Recover) ? step*1.25f : step;
+        f.cycle!=Patrol && f.cycle!=Warning && f.cycle!=Recover ? step :
+        f.doctor && f.hp<DoctorLife/2 ? step*(f.aggressive?1.5f:1.3f) :
+        f.aggressive ? step*1.25f : step;
 
     void BlockContact(int i,Vector2 enemy,bool harmful=true)
     {
