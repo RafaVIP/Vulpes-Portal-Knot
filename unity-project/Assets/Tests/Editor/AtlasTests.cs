@@ -27,14 +27,39 @@ public class AtlasTests
     [Test]
     public void FoxTailSwingsIndependently()
     {
-        foreach(bool running in new[]{false,true}) {
-            var tip=new Vector2(.2f,.72f);
-            var a=new KnotGame.HeroPose(0,running?0:3.1f,false,running);
-            var b=new KnotGame.HeroPose(0,running?.51f:1.25f,false,running);
-            Assert.Greater(Vector2.Distance(a.Point(tip),b.Point(tip)),.02f);
-        }
+        var tip=new Vector2(.2f,.72f);
+        var a=new KnotGame.HeroPose(0,3.1f);
+        var b=new KnotGame.HeroPose(0,1.25f);
+        Assert.Greater(Vector2.Distance(a.Point(tip),b.Point(tip)),.02f);
+        var travel=new KnotGame.GaitState();
+        for(int i=0;i<18;i++) travel.Step(0,new Vector2(6,10),6,true,false,1f/60);
+        var up=new KnotGame.HeroPose(0,0,false,true,travel,6);
+        for(int i=0;i<24;i++) travel.Step(0,new Vector2(6,-10),6,true,false,1f/60);
+        var down=new KnotGame.HeroPose(0,0,false,true,travel,7);
+        Assert.Greater(down.Point(tip).y,up.Point(tip).y+.025f);
+        travel.Step(0,new Vector2(-6,0),6,false,true,1f/60);
+        Assert.Greater(travel.turn,.5f);
+        Assert.AreEqual(1f,travel.force);
     }
 
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(2)]
+    public void StepsFollowSpeedAndFrameTime(int hero)
+    {
+        float walk=KnotGame.GaitState.Advance(0,2,6,hero,.2f);
+        float run=KnotGame.GaitState.Advance(0,6,6,hero,.2f);
+        Assert.Greater(run,walk);
+        float phase=0;
+        for(int i=0;i<24;i++) phase=KnotGame.GaitState.Advance(phase,-6,6,hero,1f/120);
+        Assert.AreEqual(run,phase,.001f);
+        Assert.AreEqual(run,KnotGame.GaitState.Advance(run,6,6,hero,0));
+        var travel=new KnotGame.GaitState { force=1 };
+        var head=new Vector2(.7f,.78f);
+        var contact=new KnotGame.HeroPose(hero,0,false,true,travel,8);
+        var bend=new KnotGame.HeroPose(hero,0,false,true,travel,8,0,KnotGame.GaitState.Recovery/2);
+        Assert.Less(bend.Point(head).y,contact.Point(head).y);
+    }
     [Test]
     public void FoxTailClearsCheekThroughoutIdle()
     {

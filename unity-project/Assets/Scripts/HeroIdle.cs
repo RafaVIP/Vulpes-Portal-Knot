@@ -7,18 +7,48 @@ public partial class KnotGame
     {
         readonly int hero;
         readonly bool pair, moving;
+        readonly GaitState travel;
+        readonly float step, roll, reach, angle, lag, compression;
+        readonly Vector2 align;
+
+        // Eye positions relative to the foot line in each stride cell. Align
+        // the upper body to a continuous arc without shifting the planted foot.
+        static readonly Vector2[,] eyes={
+            {new(.156f,.56f),new(.19f,.57f),new(.17f,.598f),new(.153f,.55f),new(.19f,.58f),new(.18f,.6f)},
+            {new(.28f,.68f),new(.26f,.74f),new(.26f,.73f),new(.23f,.76f),new(.26f,.74f),new(.26f,.73f)},
+            {new(.264f,.64f),new(.26f,.66f),new(.26f,.64f),new(.27f,.64f),new(.27f,.65f),new(.27f,.64f)}
+        };
         readonly float breath, sway, wave, tip, flick;
 
-        public HeroPose(int hero,float time,bool pair=false,bool moving=false)
+        public HeroPose(int hero,float time,bool pair=false,bool moving=false,GaitState travel=default,int frame=-1,float stride=0,float recovery=0)
         {
             this.hero=hero;
             this.pair=pair;
             this.moving=moving;
-            float phase=time*(moving?3.2f:hero==1?1.65f:hero==2?2.25f:1.9f);
+            this.travel=travel;
+            float cycleAngle=(stride-.5f)*Mathf.PI/3;
+            bool walking=frame>=0 && frame<6;
+            step=walking?Mathf.Sin(cycleAngle):0;
+            roll=walking?Mathf.Cos(cycleAngle*2):0;
+            reach=walking?(stride-frame-.5f)*Mathf.Lerp(.045f,.094f,travel.pace):0;
+            compression=Mathf.Sin(Mathf.PI*Mathf.Clamp01(recovery/GaitState.Recovery))*
+                (.012f+.032f*travel.force);
+            align=walking?(hero==0?new Vector2(.17f,.574f):hero==1?new Vector2(.26f,.73f):
+                new Vector2(.265f,.65f))-eyes[hero,frame]:Vector2.zero;
+            if(frame==6 || frame==7) {
+                // Ease from the tucked ascent to the open falling pose at the apex.
+                float blend=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.56f,-.32f,travel.flight));
+                Vector2 delta=hero==0?new Vector2(.058f,-.073f):
+                    hero==1?new Vector2(-.056f,-.044f):new Vector2(-.05f,-.04f);
+                align=delta*(frame==6?blend:blend-1);
+            }
+            angle=travel.tail+.063f*step+.034f*roll-compression*2;
+            lag=travel.tip*.7f+(walking?.076f*Mathf.Sin(cycleAngle-.94f):0);
+            float phase=time*(hero==1?1.65f:hero==2?2.25f:1.9f);
             float cycle=phase+.09f*Mathf.Sin(phase*.47f);
             breath=.5f-.5f*Mathf.Cos(cycle);
             sway=Mathf.Sin(cycle*.53f);
-            float swing=moving?phase*2.7f:cycle*.89f;
+            float swing=cycle*.89f;
             wave=Mathf.Sin(swing);
             tip=Mathf.Sin(swing-.76f);
             flick=Mathf.Pow(Mathf.Max(0,Mathf.Cos(phase*.75f)),18)*Mathf.Sin(phase*5);
@@ -42,12 +72,28 @@ public partial class KnotGame
         public Vector2 Point(Vector2 p)
         {
             float x=p.x,y=p.y;
-            if(y<=.08f) return p;
             if(moving) {
-                if(hero!=0) return p;
-                return p+Bend(p,.45f,.35f,.105f*wave*W(.48f,.2f,x)*W(.15f,.42f,y))
-                    +Bend(p,.26f,.52f,.14f*tip*W(.35f,.12f,x)*W(.32f,.55f,y));
+                float upper=W(.09f,.64f,y);
+                float low=W(.38f,.1f,y);
+                float amplitude=hero==1?.012f:hero==2?.021f:.016f;
+                float bounce=roll*amplitude*(.4f+.6f*travel.pace);
+                float lean=.03f*travel.pace+.045f*travel.turn-.021f*travel.flight;
+                Vector2 body=p+upper*(align+new Vector2(lean,bounce-compression));
+                body.x-=low*(reach+(x-.55f)*(.18f*(1-travel.pace)*Mathf.Abs(roll)));
+                body.y+=upper*.024f*travel.flight;
+                float arm=W(.68f,.49f,y)*W(.2f,.4f,y);
+                body+=Bend(p,.66f,.56f,(.08f*step+.12f*travel.flight)*arm*W(.64f,.88f,x));
+                float trailing=W(.49f,.22f,x)*W(.1f,.35f,y);
+                if(hero==0) {
+                    body+=Bend(p,.48f,.34f,angle*trailing);
+                    body+=Bend(p,.26f,.49f,lag*trailing*W(.32f,.61f,y));
+                } else {
+                    float cloth=(hero==1?.06f:.10f)*step+.12f*travel.flight;
+                    body+=Bend(p,.51f,.6f,cloth*trailing);
+                }
+                return body;
             }
+            if(y<=.08f) return p;
             float torso=W(.08f,.62f,y);
             Vector2 q=p+torso*new Vector2((hero==1?.009f:.004f)*sway,-(hero==2?.012f:.009f)*breath);
             float head=W(.56f,.84f,y)*W(.45f,.54f,x);
@@ -59,6 +105,7 @@ public partial class KnotGame
                 float side=x<Seam(y)?1:0;
                 float tail=Mathf.Lerp(W(.38f,.28f,x),side,split)*W(.09f,.27f,y);
                 q.x+=split*Mathf.Lerp(.009f,-.029f,side);
+                q.y-=tail*Mathf.Clamp(travel.tip,-.16f,.16f)*.12f;
                 q+=Bend(p,.38f,.26f,.018f*wave*tail);
                 q+=Bend(p,.18f,.47f,.025f*tip*tail*W(.43f,.75f,y));
                 q+=Bend(p,.58f,.82f,.046f*flick*W(.82f,.98f,y)*W(.44f,.48f,x));
@@ -195,10 +242,10 @@ public partial class KnotGame
         var skin=skins[i];
         var rig=rigs[i];
         int hero=Hero(i),frame=-1;
-        if(hero==0) for(int k=0;k<9;k++) if(skin.sprite==poses[0,k]) {frame=k;break;}
+        for(int k=0;k<9;k++) if(skin.sprite==poses[hero,k]) {frame=k;break;}
         bool active=skin.enabled && skin.sprite && (skin.sprite==cast[hero] || frame>=0);
         rig.actor.enabled=skin.forceRenderingOff=active;
-        var pose=new HeroPose(hero,s.time+i,false,frame>=0);
+        var pose=new HeroPose(hero,s.time+i,false,frame>=0,travel[i],frame,stride[i],landing[i]);
         if(active) {
             rig.actor.sortingOrder=skin.sortingOrder;
             rig.UpdatePose(pose,skin.sprite.texture,skin.color,skin.sprite,skin.flipX);

@@ -45,9 +45,47 @@ public partial class KnotGame
         }
     }
 
+    // A separate filter per player keeps visual inertia out of the simulation.
+    readonly GaitState[] travel=new GaitState[2];
+    public struct GaitState
+    {
+        public const float Recovery=.16f;
+        public float pace, flight, force, tail, tip, turn;
+        float previousFall, previousSpeed;
+        int owner;
+
+        public static float Advance(float phase,float speed,float maxSpeed,int hero,float dt)
+        {
+            float rate=hero==1?13.5f:hero==2?17f:16f;
+            float fraction=Mathf.Clamp01(Mathf.Abs(speed)/maxSpeed);
+            return Mathf.Repeat(phase+dt*rate*Mathf.Sqrt(fraction),6);
+        }
+
+        public void Step(int hero,Vector2 velocity,float maxSpeed,bool air,bool touched,float dt)
+        {
+            if(owner!=hero+1) { this=default; owner=hero+1; }
+            if(dt<=0) return;
+            float vx=Mathf.Clamp(velocity.x/maxSpeed,-1,1);
+            float speed=Mathf.Abs(vx);
+            if(previousSpeed*vx<0) turn=1;
+            if(air) previousFall=Mathf.Max(previousFall,-velocity.y);
+            if(touched) force=Mathf.Clamp01(previousFall/10);
+            if(!air) previousFall=0;
+            pace=Mathf.Lerp(pace,speed,1-Mathf.Exp(-13*dt));
+            flight=Mathf.Lerp(flight,air?Mathf.Clamp(velocity.y/10,-1,1):0,1-Mathf.Exp(-18*dt));
+            turn*=Mathf.Exp(-8*dt);
+            // Rising pulls the tail down, descent lets it float above the hips.
+            float target=.19f*flight+.055f*pace+.12f*(speed-pace)+.15f*turn;
+            tail=Mathf.Lerp(tail,target,1-Mathf.Exp(-14*dt));
+            tip=Mathf.Lerp(tip,tail,1-Mathf.Exp(-9*dt));
+            previousSpeed=vx;
+        }
+    }
+
     void ResetMotion(int i)
     {
         airborne[i]=false;
+        travel[i]=default;
         stride[i]=landing[i]=0;
         lastTrail[i]=-1;
         for(int j=0;j<4;j++) {
@@ -64,19 +102,23 @@ public partial class KnotGame
         var speed=s.velocity[i];
         var skin=skins[i];
         var art=skin.transform;
-        float dt=(lost||saving||s.campaignComplete)?0:Time.deltaTime;
+        float dt=(paused||lost||saving||s.campaignComplete)?0:Time.deltaTime;
         if(Mathf.Abs(speed.x)>.15f) left[i]=speed.x<0;
         skin.flipX=left[i];
         bool inAir=Mathf.Abs(speed.y)>.1f || !Physics2D.Raycast(bodies[i].position,Vector2.down,.58f,1<<Ground);
-        if(airborne[i] && !inAir) landing[i]=.115f;
+        bool touched=airborne[i] && !inAir;
+        float maxSpeed=Mathf.Max(.1f,tuning.speed*HeroStats.For(hero).speedFactor);
+        travel[i].Step(hero,speed,maxSpeed,inAir,touched,dt);
+        if(touched) landing[i]=GaitState.Recovery;
+        if(inAir) landing[i]=0;
         airborne[i]=inAir;
         landing[i]=Mathf.Max(0,landing[i]-dt);
         float run=Mathf.Abs(speed.x);
         int pose=-1;
         if(inAir) pose=speed.y>0?6:7;
-        else if(landing[i]>0) pose=8;
+        else if(landing[i]>(run>.15f?.09f:0)) pose=8;
         else if(run>.15f) {
-            stride[i]=Mathf.Repeat(stride[i]+dt*Mathf.Clamp(run*2.55f,7,21),6);
+            stride[i]=GaitState.Advance(stride[i],run,maxSpeed,hero,dt);
             pose=(int)stride[i];
         } else stride[i]=0;
         bool burst=run>8 && s.flash[i]>0;
@@ -89,7 +131,7 @@ public partial class KnotGame
         skin.sprite=pose<0?cast[hero]:poses[hero,pose];
         float height=pose<0?1.73f:1.89f;
         float lift=0;
-        if(!inAir && (pose==0 || pose==3)) lift=.055f;
+
         float tilt=0;
         if(burst && hero==1) tilt=360*Mathf.Clamp01((.4f-s.flash[i])/.38f)*(left[i]?1:-1);
         if(sliding) {
