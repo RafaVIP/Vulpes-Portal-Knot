@@ -16,6 +16,14 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.34.0 · 23 de diciembre de 2026 · HUD y minimapa
+
+- Las doce habilidades comparten iconos de 256 × 256 entre el menú y la partida. El [archivo vectorial editable](docs/game/HudIcons.svg) incluye los corazones llenos y vacíos y el escudo.
+- El minimapa incorpora un borde graduado, referencias centrales y más contraste para plataformas y marcadores. Los círculos, rombos y retratos del HUD usan filtrado trilineal.
+- Para GitHub Pages, el publicador divide los datos superiores a 90 MiB en partes de hasta 40 MiB y comprueba que al reunirlas se recupera el archivo original. El navegador las carga antes de iniciar Unity.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/c739b93) · 75/75 pruebas EditMode · WebGL compilado.
+
 ### 0.33.0 · 23 de diciembre de 2026 · La mano de Vulpes
 
 - Apunta con el ratón o el stick derecho. Vulpes prepara la mano y lanza el portal hacia la izquierda, la derecha, arriba o abajo. La mira y el disparo parten de la palma. El láser definitivo conserva la puntería libre.
