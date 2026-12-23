@@ -101,6 +101,7 @@ public partial class KnotGame
                 }
             }
         if(!Blizzard) { Encounter(dt); Spikes(true); }
+        if(s.arena && !Blizzard) BridgeActivity(true);
         CombatStep(dt);
         float length=Vector2.Distance(s.position[0],s.position[1]);
         float abyss=s.levelId==5?-21:-3;

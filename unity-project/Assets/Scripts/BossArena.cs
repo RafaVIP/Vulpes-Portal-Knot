@@ -19,7 +19,8 @@ public partial class KnotGame
         // The illustrated deck is 67% of the way down the image.
         if(!quarantine) quarantine=Illustration("Quarantine");
         float height=BridgeWidth/quarantine.bounds.size.x;
-        Decorate("Puente de cuarentena",Vector2.down*(height*.33f),height,quarantine,-5);
+        var bridge=Decorate("Puente de cuarentena",Vector2.down*(height*.33f),height,quarantine,-5);
+        EquipBridge(bridge.GetComponent<SpriteRenderer>());
         for(int j=0;j<2;j++) {
             float side=j==0?-1:1;
             var light=lanterns[j]=Shape("Farol de peste",new Vector2(side*8.2f,3.77f),2,2,"BCFF51",-4);
@@ -61,6 +62,7 @@ public partial class KnotGame
             gateCore.transform.localRotation=Quaternion.Euler(0,0,t*300);
         }
         if(!s.arena) return;
+        BridgeActivity(false);
         for(int j=0;j<2;j++) {
             lanterns[j].transform.localScale=Vector3.one*(1.85f+.24f*Mathf.Sin(s.time*5+j));
             lanterns[j].color=open?Ink("57E6FF"):Ink("BAF543");

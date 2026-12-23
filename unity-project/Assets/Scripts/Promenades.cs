@@ -77,24 +77,28 @@ public partial class KnotGame
             int count=width>=19 || s.levelId>=7?2:1;
             for(int i=0;i<count;i++) {
                 var p=new Vector2(min+width*(i+1)/(count+1),y);
-                Shape("Base",p,1.65f,.14f,"632541",3);
-                Shape("Ascua",p,1.55f,.044f,"FF9165",4);
-                for(int k=-1;k<=1;k+=2) Shape("Remache",p+Vector2.right*k*.78f,.17f,.17f,"FFD27F",4).sprite=prism;
-                var spike=Shape("Espinas",p,1,1,"FFFFFF",4);
-                spike.sprite=thorns;
-                var pivot=new GameObject("Mecanismo").transform;
-                pivot.SetParent(world.transform); pivot.position=p;
-                spike.transform.SetParent(pivot,true);
-                traps.Add(spike);
+                AddSpikes(p);
             }
         }
+    }
+    void AddSpikes(Vector2 p)
+    {
+        Shape("Base",p,1.65f,.14f,"632541",3);
+        Shape("Ascua",p,1.55f,.044f,"FF9165",4);
+        for(int k=-1;k<=1;k+=2) Shape("Remache",p+Vector2.right*k*.78f,.17f,.17f,"FFD27F",4).sprite=prism;
+        var spike=Shape("Espinas",p,1,1,"FFFFFF",4);
+        spike.sprite=thorns;
+        var pivot=new GameObject("Mecanismo").transform;
+        pivot.SetParent(world.transform); pivot.position=p;
+        spike.transform.SetParent(pivot,true);
+        traps.Add(spike);
     }
     float Height(int j)=>.08f+.82f*Mathf.SmoothStep(0,1,Mathf.Clamp01(.5f+1.8f*Mathf.Sin(s.foeTime*(1.55f+.13f*s.levelId)+j*2.7f)));
     void Spikes(bool simulate)
     {
         for(int j=0;j<traps.Count;j++) {
             var tr=traps[j].transform;
-            float h=Height(j);
+            float h=s.arena ? (Full ? 0 : BridgeSpikes(s.weatherTime,j)) : Height(j);
             var foot=tr.parent.position;
             if(!simulate) {
                 tr.localScale=new Vector3(1,h,1);

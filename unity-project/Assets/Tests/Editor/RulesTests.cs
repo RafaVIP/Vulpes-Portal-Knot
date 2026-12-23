@@ -4,6 +4,18 @@ using UnityEngine;
 public class RulesTests
 {
     [Test]
+    public void BridgeAlternatesSpikesAndDropsOre() {
+        Assert.Less(KnotGame.BridgeSpikes(0,0),.3f);
+        Assert.Greater(KnotGame.BridgeSpikes(4,0),.75f);
+        Assert.Less(KnotGame.BridgeSpikes(4,1),.3f);
+        var start=KnotGame.OrePosition(3.55f,out float age);
+        Assert.AreEqual(0,age,.001f);
+        var end=KnotGame.OrePosition(4.4f,out _);
+        Assert.Greater(start.y,5);
+        Assert.Less(end.y,.4f);
+        Assert.Greater(end.x-KnotGame.OrePosition(11.15f,out _).x,5);
+    }
+    [Test]
     public void DoctorBarTracksNearbyPlayersDamageAndDefeat() {
         var doctor=new Foe{doctor=true,hp=12,pos=Vector2.right*10};
         var state=new GameState{levelId=3,foes=new[]{new Foe{hp=2},doctor},
