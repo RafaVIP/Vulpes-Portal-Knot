@@ -16,6 +16,12 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.19.1 · 22 de diciembre de 2026 · Ataques enemigos
+
+- Los enemigos ya no dibujan el destino ni la trayectoria mientras preparan un ataque. Se conservan la animación del enemigo, el sonido, los proyectiles, los rayos activos y los impactos.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/b90902b) · 57/57 pruebas EditMode · WebGL compilado.
+
 ### 0.19.0 · 22 de diciembre de 2026 · Teclado y ratón interactivos
 
 - Al elegir una acción, la imagen ampliada resalta en dorado el control asignado y en verde el que está bajo el cursor. Haz clic en una tecla o botón para guardar el cambio. R4 y R5 representan los botones laterales. Esc cancela.
