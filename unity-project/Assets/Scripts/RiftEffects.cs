@@ -59,15 +59,15 @@ public partial class KnotGame
     static Color EnergyBand(float d,Color edge,Color light)
     {
         if(d>=2) return Color.clear;
-        if(d<.32f) return Color.white;
-        if(d<1) return Color.Lerp(light,edge,(d-.32f)*1.48f);
-        edge.a=.55f*(2-d)*(2-d);
+        if(d<.32f) return Color.Lerp(Color.white,light,Mathf.SmoothStep(0,1,(d-.16f)/.16f));
+        if(d<1) return Color.Lerp(light,edge,(d-.32f)/.68f);
+        edge.a=(2-d)*(2-d);
         return edge;
     }
     Sprite Comet(Color edge,Color light,float phase)
     {
-        return Paint(160,64,(x,y)=>{
-            float a=(x-127)/32f,b=(y-31.5f)/32f;
+        return Effect(400,160,(x,y)=>{
+            float a=(x-319.5f)/80f,b=(y-79.5f)/80f;
             float d=Mathf.Sqrt(a*a+b*b)/.68f;
             if(a<0) {
                 float w=1+a*.25f;
@@ -87,8 +87,12 @@ public partial class KnotGame
             float phase=j*Mathf.PI*.5f;
             fireball[j]=Comet(Ink("F62308"),Ink("FFCA28"),phase);
             venom[j]=Comet(acid,lime,phase);
-            acidWave[j]=Paint(192,192,(x,y)=>{
-                float a=Mathf.Atan2(y-96,x-96),r=new Vector2(x-96,y-96).magnitude;
+            acidWave[j]=Effect(768,768,(x,y)=>{
+                // Work in the original 192-unit space to preserve the collision radius.
+                var p=new Vector2(x-383.5f,y-383.5f)*.25f;
+                float r=p.magnitude;
+                if(r<64 || r>96) return Color.clear;
+                float a=Mathf.Atan2(p.y,p.x);
                 float teeth=Mathf.Pow(.5f+.5f*Mathf.Sin(27*a+phase),6);
                 float band=r-82+1.6f*Mathf.Sin(9*a+phase);
                 return EnergyBand(Mathf.Min(Mathf.Abs(band)/(3+3*teeth),
@@ -98,7 +102,8 @@ public partial class KnotGame
                 if(k==2) continue;
                 Color edge=Ink(rim[k]),light=k==5?lime:Ink(energy[k]);
                 if(k==4) {
-                    hostileArt[k,j]=Paint(384,48,(x,y)=>{
+                    hostileArt[k,j]=Effect(1024,128,(px,py)=>{
+                        float x=(px+.5f)*.375f,y=(py+.5f)*.375f;
                         float arc=8*Mathf.Sin(x*.052f+phase)+4*Mathf.Sin(x*.19f-phase);
                         float a=y-24-2*Mathf.Sin(x*.12f+phase);
                         float jag=3*Mathf.Sin(x*.51f+phase);
@@ -107,9 +112,12 @@ public partial class KnotGame
                     });
                     continue;
                 }
-                hostileArt[k,j]=Paint(112,112,(x,y)=>{
-                    float a=Mathf.Atan2(y-56,x-56);
-                    float r=new Vector2(x-56,y-56).magnitude;
+                int size=k==(int)Species.Doctor?512:320;
+                hostileArt[k,j]=Effect(size,size,(x,y)=>{
+                    var p=new Vector2(x+.5f-size*.5f,y+.5f-size*.5f)*(112f/size);
+                    float r=p.magnitude;
+                    if(r<12 || r>56) return Color.clear;
+                    float a=Mathf.Atan2(p.y,p.x);
                     float taper=Mathf.Clamp01(1-Mathf.Abs(a)/(k==5?1.88f:1.52f));
                     if(taper==0) return Color.clear;
                     float notch=Mathf.Sin(19*a+phase)+.6f*Mathf.Sin(37*a-phase);
@@ -191,7 +199,7 @@ public partial class KnotGame
                 p=(impact?f.target:f.pos)+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(impact?age*3:.6f);
                 size=impact?.38f*(1-age/.35f):.21f;
             } else if(fire && t.kind==Species.Boar) p.y-=.45f;
-            part.sprite=impact || t.kind!=Species.Lantern?crystal:ember;
+            part.sprite=impact || t.kind!=Species.Lantern?prism:ember;
             part.transform.position=p;
             part.transform.localScale=new Vector3(size,size*.52f,1);
             part.transform.rotation=Quaternion.Euler(0,0,impact?(i*2.4f+s.weatherTime*4)*Mathf.Rad2Deg:Bearing(dir));
