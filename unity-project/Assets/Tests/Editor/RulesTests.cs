@@ -117,6 +117,16 @@ public class RulesTests
         Assert.Greater(end.x-KnotGame.OrePosition(11.15f,out _).x,5);
     }
     [Test]
+    public void HudAtlasKeepsFourRowsOfHighResolutionIcons() {
+        var atlas=Resources.Load<Texture2D>("HudIcons");
+        Assert.IsNotNull(atlas);
+        Assert.AreEqual(atlas.width,atlas.height);
+        Assert.Zero(atlas.width%4);
+        Assert.GreaterOrEqual(atlas.width/4,256);
+        Assert.Greater(atlas.mipmapCount,1);
+        Assert.AreEqual(FilterMode.Trilinear,atlas.filterMode);
+    }
+    [Test]
     public void DoctorBarTracksNearbyPlayersDamageAndDefeat() {
         var doctor=new Foe{doctor=true,hp=12,pos=Vector2.right*10};
         var state=new GameState{levelId=3,foes=new[]{new Foe{hp=2},doctor},

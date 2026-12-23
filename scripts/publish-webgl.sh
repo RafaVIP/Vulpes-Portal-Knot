@@ -21,6 +21,43 @@ sed -e 's/\.gz"/"/g' -e "s|webgl-local\.\([a-z.]*\)\"|webgl-local.\1?v=$rev\"|g"
 for path in "$site"/Build/*; do
   grep -Fq "/$(basename "$path")?v=$rev\"" "$site/index.html" || exit 1
 done
+# GitHub refuses individual objects above 100 MiB. Keep the original Unity
+# bytes and use the same revision for the HTML and every part.
+data="$site/Build/webgl-local.data"
+if (( $(wc -c < "$data") > 90*1024*1024 )); then
+  split -b 40M -d -a 3 "$data" "$data.part"
+  parts=("$data".part*)
+  cat "${parts[@]}" | cmp - "$data"
+  rm "$data"
+  grep -Fq 'script.onload = () => {' "$site/index.html"
+  grep -Fq 'createUnityInstance(canvas, config,' "$site/index.html"
+  cat > "$site/parts.js" <<'JS'
+        loadingContainer.style.display = "block";
+        const bar = value => progressBarFull.style.width = value + "%";
+        let done = 0;
+        try {
+          const chunks = await Promise.all(Array.from({length: PART_COUNT}, async (_, i) => {
+            const url = new URL(config.dataUrl, document.baseURI);
+            url.pathname += ".part" + String(i).padStart(3, "0");
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            const chunk = await response.blob();
+            bar(65 * ++done / PART_COUNT);
+            return chunk;
+          }));
+          config.dataUrl = URL.createObjectURL(new Blob(chunks, {type:"application/octet-stream"}));
+        } catch (error) {
+          unityShowBanner("No se pudo cargar el juego. Recarga la página. " + error, "error");
+          return;
+        }
+JS
+  sed -i "s/PART_COUNT/${#parts[@]}/g" "$site/parts.js"
+  sed -i -e 's/script.onload = () => {/script.onload = async () => {/' \
+    -e "/const progressBarFull =/r $site/parts.js" \
+    -e 's/100 \* progress/(65 + 35 * progress)/' \
+    -e '/then((unityInstance) => {/a\                URL.revokeObjectURL(config.dataUrl);' "$site/index.html"
+  grep -Fq 'URL.createObjectURL' "$site/index.html"
+fi
 echo "WebGL verificado: $rev"
 if [[ "${1:-}" == --check ]]; then exit 0; fi
 [[ $# -eq 0 ]] || exit 2

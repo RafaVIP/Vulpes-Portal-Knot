@@ -11,15 +11,6 @@ public partial class KnotGame
     const float WheelOffset=100;
     const float WheelInset=98;
     const float HealthInset=196;
-    static void ShieldIcon(float x,float y)
-    {
-        // Taper the base to a point and leave a bright rim around the face.
-        Jewel(x,y+2,11,"9BFFF4");
-        Box(new Rect(x-8,y-8,16,12),"9BFFF4",1,3);
-        Jewel(x,y+2,7,"26769D");
-        Box(new Rect(x-6,y-6,12,9),"26769D",1,2);
-        Box(new Rect(x-5,y-5,5,8),"56DFEA",1,2);
-    }
     void DrawHearts(int player)
     {
         int hero=Hero(player), max=GameState.MaxHearts(hero);
@@ -28,17 +19,13 @@ public partial class KnotGame
         float y=uiHeight-38;
         Box(new Rect(center-half-6,y-13,half*2+12,27),InkBlue,.9f,13);
         if(s.shield) {
-            ShieldIcon(center+half-11,y);
+            Stamp(hudIcons[14],center+half-11,y,21,21);
             center-=11;
         }
         for(int j=0;j<max;j++) {
             float x=center+(j-(max-1)*.5f)*22;
             bool full=j<s.Hearts(hero);
-            string color=full?"FF5471":"634866";
-            Jewel(x,y+1,11,color);
-            Box(new Rect(x-9,y-7,10,10),color,1,5);
-            Box(new Rect(x-1,y-7,10,10),color,1,5);
-            if(full) Box(new Rect(x-6,y-5,3,2),"FFCED4",1,1);
+            Stamp(full?heart:hudIcons[13],x,y,21,21);
         }
     }
     float objectiveStart;

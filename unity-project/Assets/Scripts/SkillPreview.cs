@@ -93,22 +93,6 @@ public partial class KnotGame
         GUI.color=old;
         Stamp(image,x,foot-height*.5f-(frame==0?size*.05f:0),width,height,0,dir<0);
     }
-    static void Bottle(Vector2 centre,float h,float angle)
-    {
-        var matrix=GUI.matrix;
-        RotateHud(angle,centre);
-        void Glass(float x,float y,float w,float height,string color) =>
-            Box(new Rect(centre.x+h*x,centre.y+h*y,h*w,h*height),color,1,h*.05f);
-        Glass(-.09f,-.49f,.18f,.16f,"E89F53");
-        Glass(-.12f,-.39f,.24f,.36f,"39BAAC");
-        Glass(-.15f,-.41f,.30f,.08f,"CAFFF1");
-        Glass(-.23f,-.17f,.46f,.66f,"C7FFF0");
-        Glass(-.19f,-.13f,.38f,.58f,"147569");
-        Glass(-.16f,-.1f,.08f,.48f,"60EAD1");
-        Glass(-.22f,.04f,.44f,.25f,"FFE199");
-        Jewel(centre.x,centre.y+h*.165f,h*.14f,"B33153");
-        GUI.matrix=matrix;
-    }
     static void ShatterBottle(Vector2 to,float size,float age)
     {
         float t=(age-GameState.BottleContact)/.36f;

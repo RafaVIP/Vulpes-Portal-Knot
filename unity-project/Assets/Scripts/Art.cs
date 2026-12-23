@@ -29,15 +29,7 @@ public partial class KnotGame
         horizons[4]=Illustration("Ice");
         horizons[9]=Illustration("Eclipse");
         for(int n=2;n<=9;n++) if(n!=5) horizons[n-1]=Illustration("Sky"+n);
-        heart=Paint(48,48,(x,y)=>{
-            float u=(x-23.5f)/19f, v=(24-y)/18f+.1f;
-            float r=u*u+v*v-1;
-            float edge=r*r*r-u*u*v*v*v;
-            if(edge>0) return Color.clear;
-            if(edge>-.025f) return Ink("FFE5CE");
-            if((x-14)*(x-14)+(y-10)*(y-10)<10) return Color.white;
-            return Color.Lerp(Ink("FF7594"),Ink("D8174C"),y/44f);
-        });
+        LoadHudArt();
         crystal=Paint(18,18,(x,y)=>x<2||y<2||x>15||y>15?Color.white:x+y<15?Ink("FFD865"):Ink("EF8148"));
         arch=Effect(256,384,(x,y)=>{
             float r=Mathf.Sqrt(Mathf.Pow((x-127.5f)/112f,2)+Mathf.Pow((y-191.5f)/181f,2));

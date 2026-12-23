@@ -40,7 +40,7 @@ public partial class KnotGame
         duo[2]=Resources.Load<Texture2D>("PenguinDuo");
         display=Resources.Load<Font>("LiberationSerif-Regular");
         veil=Paint(128,2,(x,y)=>new Color(.047f,.031f,.12f,Mathf.SmoothStep(.98f,0,x/127f))).texture;
-        orbit=Paint(512,512,(x,y)=>{
+        orbit=Effect(512,512,(x,y)=>{
             var p=new Vector2(x-255.5f,y-255.5f);
             float r=p.magnitude, a=Mathf.Atan2(p.y,p.x);
             float alpha=Mathf.Max(Mathf.Clamp01(1.5f-Mathf.Abs(r-240)),.65f*Mathf.Clamp01(1.5f-Mathf.Abs(r-232)));
@@ -48,12 +48,14 @@ public partial class KnotGame
             if(Mathf.Abs(r-240)+Mathf.Abs(Mathf.Sin(a*6))*28<11) alpha=1;
             return new Color(1,.84f,.6f,alpha);
         }).texture;
-        orbit.filterMode=veil.filterMode=FilterMode.Bilinear;
+        veil.filterMode=FilterMode.Bilinear;
     }
+    static Texture2D hudDisc,hudGem;
     static void Box(Rect r,string color,float opacity=1,float radius=0)
     {
         var c=Ink(color); c.a=opacity;
-        GUI.DrawTexture(r,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,c,0,radius);
+        bool disc=r.width==r.height && radius>=r.width*.5f && hudDisc;
+        GUI.DrawTexture(r,disc?hudDisc:Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,c,0,disc?0:radius);
     }
     // Apply local transforms before the screen scale, including nested icon details.
     public static Matrix4x4 AroundHudPoint(Matrix4x4 parent,Vector2 pivot,float angle,float scale=1)
@@ -67,10 +69,9 @@ public partial class KnotGame
     }
     static void Jewel(float x,float y,float size,string color)
     {
-        var m=GUI.matrix;
-        RotateHud(45,new Vector2(x,y));
-        Box(new Rect(x-size/2,y-size/2,size,size),color);
-        GUI.matrix=m;
+        float half=size*.707107f;
+        GUI.DrawTexture(new Rect(x-half,y-half,2*half,2*half),hudGem,
+            ScaleMode.StretchToFill,true,0,Ink(color),0,0);
     }
     void TextAt(Rect r,string text,int size,string color=Cream,bool center=false,bool title=false)
     {
@@ -197,7 +198,7 @@ public partial class KnotGame
             float speed=tuning.speed*stats.speedFactor, jump=tuning.jump*stats.jumpFactor;
             TextAt(new Rect(x,y+147,100,21),"Salud",13,Cream);
             for(int n=0;n<stats.hearts;n++)
-                GUI.DrawTexture(new Rect(x+196-21*n,y+147,20,20),heart.texture);
+                Stamp(heart,x+206-21*n,y+157,20,20);
             StatLine(x,y+177,"Marcha",speed.ToString("0.0#")+" m/s",speed,tuning.speed*HeroStats.For(0).speedFactor,tint);
             StatLine(x,y+218,"Daño básico",stats.damage+" por golpe",stats.damage,HeroStats.For(1).damage,tint);
             StatLine(x,y+259,"Impulso de salto",jump.ToString("0.0")+" m/s",jump,tuning.jump*HeroStats.For(2).jumpFactor,tint);

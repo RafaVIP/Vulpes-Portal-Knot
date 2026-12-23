@@ -18,43 +18,42 @@ public partial class KnotGame
         "Lanza un muñeco de nieve y congela el mapa durante 1 segundo."
     };
     static readonly int[] unlock={1,3,6,8};
-    Texture2D sigils;
+    // Rows 0–2 contain four skills per hero. Row 3 holds health, shield and map art.
+    readonly Sprite[] hudIcons=new Sprite[16];
+    Texture2D radarGlass;
+    void LoadHudArt()
+    {
+        var atlas=Resources.Load<Texture2D>("HudIcons");
+        int cell=atlas.width/4;
+        for(int i=0;i<hudIcons.Length;i++)
+            hudIcons[i]=Sprite.Create(atlas,new Rect(i%4*cell,(3-i/4)*cell,cell,cell),
+                Vector2.one*.5f,cell,0,SpriteMeshType.FullRect);
+        heart=hudIcons[12];
+        hudDisc=Effect(256,256,(x,y)=>{
+            float d=new Vector2(x-127.5f,y-127.5f).magnitude;
+            return new Color(1,1,1,Mathf.Clamp01(128-d));
+        }).texture;
+        hudGem=Effect(96,96,(x,y)=>new Color(1,1,1,
+            Mathf.Clamp01(48-Mathf.Abs(x-47.5f)-Mathf.Abs(y-47.5f)))).texture;
+        radarGlass=Effect(512,512,(x,y)=>{
+            var p=new Vector2(x-255.5f,y-255.5f);
+            float r=p.magnitude;
+            if(r>255) return Color.clear;
+            float a=Mathf.Atan2(p.y,p.x);
+            float tick=Mathf.Abs(Mathf.Sin(a*24))*r/24;
+            float edge=Mathf.Clamp01(2.4f-Mathf.Abs(r-252));
+            if(r>239 && r<248 && tick<1.45f) edge=.67f;
+            if(r>232 && Mathf.Abs(Mathf.Sin(a*2))*r<4) edge=.95f;
+            if(edge>0) return new Color(1,.85f,.59f,.92f*edge);
+            float ring=Mathf.Abs(r-155);
+            float line=Mathf.Min(Mathf.Abs(p.x),Mathf.Abs(p.y));
+            if(r<230 && (ring<1 || line<.95f)) return new Color(.63f,.77f,1,.16f);
+            return new Color(.045f,.038f,.13f,.55f+.19f*r*r/(255*255));
+        }).texture;
+    }
     void Sigil(Rect r,int hero,int k)
     {
-        if(hero==0 && k==1) {
-            for(int j=0;j<2;j++) {
-                float cx=r.x+r.width*(j==0?.27f:.73f);
-                GUI.color=Ink(j==0?"62FAFF":"FF9858");
-                Stamp(arch,cx,r.center.y,r.width*.42f,r.height*.85f,0);
-                GUI.color=Color.white;
-                Stamp(whirl,cx,r.center.y,r.width*.28f,r.height*.54f);
-            }
-            return;
-        }
-        if(hero==1 && k==1) {
-            Bottle(r.center,r.height*.93f,32);
-            return;
-        }
-        if(hero==1 && k==3) {
-            var old=GUI.color;
-            GUI.color=Ink("FF554B");
-            GUI.DrawTextureWithTexCoords(r,rageFrames[3].texture,new Rect(.64f,.215f,.285f,.28f));
-            GUI.color=old;
-            return;
-        }
-        if(hero==2 && k==2) {
-            Stamp(poses[2,7],r.center.x,r.center.y,r.width,r.height);
-            return;
-        }
-        if(hero==2 && k==3) { GUI.DrawTexture(r,snowMascot.texture); return; }
-        if(k==0 || k==3 || hero==1 && k==2) {
-            int column=hero;
-            float y=k==0?.5f:0;
-            GUI.DrawTextureWithTexCoords(r,spells,new Rect(column*.25f,y,.25f,.5f));
-            return;
-        }
-        if(!sigils) sigils=Resources.Load<Texture2D>("Sigils");
-        GUI.DrawTextureWithTexCoords(r,sigils,new Rect(k*.25f,(3-hero)*.25f,.25f,.25f));
+        Stamp(hudIcons[hero*4+k],r.center.x,r.center.y,r.width,r.height);
     }
     void Guide(float x,float y)
     {
@@ -113,7 +112,7 @@ public partial class KnotGame
             else Sigil(new Rect(q.x-15,q.y-15,30,30),hero,k);
             var badge=new Rect(q.x+8,q.y+8,20,20);
             Box(badge,tint,1,10);
-            if(!sigils) sigils=Resources.Load<Texture2D>("Sigils");
+
             if(pads[PadIndex(i)].connected && (!online || i==(host?0:1))) TextAt(badge,XboxButton(online?0:i,k),11,InkBlue,true);
             else {
                 string label=KeyLabel((online?0:i)*PlayerStride+k,true);
@@ -128,9 +127,7 @@ public partial class KnotGame
         const float radius=62, scale=3.6f, inner=radius-4;
         var center=new Vector2(uiWidth-82,121);
         var r=new Rect(center.x-radius,center.y-radius,radius*2,radius*2);
-        Box(r,InkBlue,.58f,radius);
-        GUI.DrawTexture(r,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,
-            new Color(1,.87f,.65f,.6f),1,radius);
+        GUI.DrawTexture(r,radarGlass);
         Vector2 focus=transform.position;
         Vector2 Point(Vector2 v)=>center+Vector2.Scale(v-focus,new Vector2(scale,-scale));
         void Dot(Vector2 v,string color,float size) {
@@ -147,17 +144,19 @@ public partial class KnotGame
             float half=f.width*scale*.5f;
             float from=Mathf.Max(center.x-span,p.x-half);
             float to=Mathf.Min(center.x+span,p.x+half);
-            if(to>from) Box(new Rect(from,p.y-1,to-from,2),palettes[s.levelId-1],f.solid.enabled?.9f:.3f,1);
+            if(to-from<.5f) continue;
+            Box(new Rect(from-.4f,p.y-1.45f,to-from+.8f,3.1f),InkBlue,.85f,1.5f);
+            Box(new Rect(from,p.y-1,to-from,2),palettes[s.levelId-1],f.solid.enabled?1:.32f,1);
         }
         if(s.bonus<=0) {
             for(int j=0;j<relics.Length;j++) if(relics[j].enabled) {
                 var p=Point(HeartPosition(j));
                 if(Vector2.Distance(p,center)<inner-5)
-                    GUI.DrawTexture(new Rect(p.x-4,p.y-4,8,8),heart.texture);
+                    Stamp(heart,p.x,p.y,9,9);
             }
-            foreach(var f in s.foes) if(f.hp>0) Dot(f.pos,"FF658A",3);
+            foreach(var f in s.foes) if(f.hp>0) Dot(f.pos,"FF658A",4);
             for(int j=0;j<Count(Rules.Mask(s.levelId));j++) if((s.nodes&(1<<j))==0) Dot(targets[j],Gold,5);
-            foreach(var spike in traps) Dot(spike.transform.position,"F28455",2);
+            foreach(var spike in traps) Dot(spike.transform.position,"F28455",3);
         }
         Dot(gate.transform.position,Full?"3BFFDF":"97899C",6);
         for(int i=0;i<party;i++) {

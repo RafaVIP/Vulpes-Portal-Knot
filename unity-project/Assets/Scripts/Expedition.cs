@@ -96,7 +96,7 @@ public partial class KnotGame
         if(s.bonus<=0) {
             for(int i=0;i<relics.Length;i++) if(relics[i].enabled) {
                 var p=Plot(HeartPosition(i));
-                GUI.DrawTexture(new Rect(p.x-7,p.y-7,14,14),heart.texture);
+                Stamp(heart,p.x,p.y,14,14);
             }
             foreach(var f in s.foes) if(f.hp>0) Mark(f.pos,"FF7796",6,3);
             for(int j=0;j<Count(Rules.Mask(s.levelId));j++)
