@@ -16,6 +16,14 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.26.0 · 23 de diciembre de 2026 · La noche del ruido
+
+- El santuario del nivel 10 abre un portal a una catedral sobre el cráter de Monserrate. El grupo conserva sus personajes y tiene un punto de reaparición en la sala.
+- Mesifer sustituye al búho. Salta el estruendo, esquiva las grietas de azufre y evita su embestida. Al perder la mitad de la vida acelera el ritmo e invoca ondas desde ambas campanas. Aprovecha sus pausas para atacar.
+- Al derrotarlo, cruza el portal dorado para sellar la montaña y concluir la campaña.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/bc9c74b) · 63/63 pruebas EditMode · WebGL verificado en exploración individual con la panda, desde la activación de los dos nodos hasta el final. Se comprobaron los cuatro ataques en varias partidas. Quedan por probar el dúo, la reaparición y los otros dos personajes en la catedral.
+
 ### 0.25.0 · 23 de diciembre de 2026 · Trampas de la cantera
 
 - Dos plataformas permiten saltar sobre los pinchos alternos del puente. Los montacargas sueltan piedras cada 6,75 segundos con una señal previa. Al vencer al Médico cesan ambos peligros.
