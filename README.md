@@ -16,6 +16,13 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.44.1 · 23 de diciembre de 2026 · Reposo más sutil
+
+- Los tres héroes respiran y se balancean más despacio, con gestos más pequeños.
+- La cola de Vulpes se mueve independientemente de la mejilla y mantiene una separación visible en el menú y en partida.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/a5d48ba) · 105/105 pruebas EditMode · WebGL compilado.
+
 ### 0.44.0 · 23 de diciembre de 2026 · Animaciones de reposo
 
 - Vulpes mueve la cola, las orejas y las manos. Las chispas violetas acompañan la cola y ambas manos en reposo y durante la carrera, el salto y el aterrizaje.
