@@ -57,14 +57,33 @@ public partial class KnotGame
 
         return sprite;
     }
+    const float FoxCell=1254f/4, FoxScale=1.94f;
+    // Rows: tail strike, twin portals, mirror guard and dimensional beam.
+    public static Sprite FoxFrame(Texture2D atlas,int row,int col,Vector2 foot)
+    {
+        float cell=atlas.width/4f;
+        int x=Mathf.RoundToInt(col*cell),top=Mathf.RoundToInt(row*cell);
+        int side=Mathf.FloorToInt(cell);
+        return Sprite.Create(atlas,new Rect(x,atlas.height-top-side,side,side),
+            new Vector2(foot.x/FoxCell,1-foot.y/FoxCell),side,0,SpriteMeshType.FullRect);
+    }
+
     void InitCombatArt()
     {
-        for(int h=0;h<3;h++) {
+        var fox=Resources.Load<Texture2D>("Cast0");
+        Vector2[] sweepFeet={new(173,302),new(133,295),new(140,295),new(153,302)};
+        for(int j=0;j<4;j++) {
+            strikes[0,j]=FoxFrame(fox,0,j,sweepFeet[j]);
+            linkPoses[j]=FoxFrame(fox,1,j,bootPixel[j]);
+            guardFrames[j]=FoxFrame(fox,2,j,new Vector2(168,294));
+            casting[j]=FoxFrame(fox,3,j,new Vector2(164,292));
+        }
+        for(int h=1;h<3;h++) {
             var t=Resources.Load<Texture2D>("Cast"+h);
             for(int j=0;j<4;j++) strikes[h,j]=Sprite.Create(t,new Rect(j%2*256,(1-j/2)*256,256,256),
                 new Vector2(.5f,0),256,0,SpriteMeshType.FullRect);
         }
-        LoadBeam();
+
         snowMascot=MakeSnowMascot();
         spells=Resources.Load<Texture2D>("Spells");
         HeroArt();
@@ -228,7 +247,7 @@ public partial class KnotGame
                 skin.sprite=strikes[h,pose];
                 skin.flipX=a.dir.x<0;
                 tr.localPosition=Vector3.down*.51f;
-                tr.localScale=Vector3.one*(h==1 && pose==1?2.45f:2.04f);
+                tr.localScale=Vector3.one*(h==0?FoxScale:h==1 && pose==1?2.45f:2.04f);
                 if(spin && age>.5f) {
                     float turn=(age-.5f)*20;
                     skin.flipX=Mathf.Cos(turn)<0;

@@ -35,7 +35,7 @@ public partial class KnotGame
     };
     void InitInterface()
     {
-        duo[0]=Resources.Load<Texture2D>("FoxDuo");
+        duo[0]=cast[0].texture;
         duo[1]=Resources.Load<Texture2D>("PandaDuo");
         duo[2]=Resources.Load<Texture2D>("PenguinDuo");
         display=Resources.Load<Font>("LiberationSerif-Regular");
@@ -100,7 +100,7 @@ public partial class KnotGame
     }
     readonly Texture2D[] duo=new Texture2D[3];
     // Shoulder contact point measured from the back edge of each transparent sprite.
-    static readonly float[] shoulder={.17f,.21f,.20f};
+    static readonly float[] shoulder={.35f,.21f,.20f};
     void DrawPair(float x,float foot,float height)
     {
         for(int i=0;i<2;i++) {

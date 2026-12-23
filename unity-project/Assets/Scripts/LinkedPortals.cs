@@ -6,20 +6,10 @@ public partial class KnotGame
     SpriteRenderer pointer,reticle,shotLine,castGlow;
     const float LinkDuration=.43f,LinkWindup=.12f;
     readonly Sprite[] linkPoses=new Sprite[4];
-    // Local pixel coordinates in each 627 px cell, relative to the boots.
-    static readonly Vector2[] bootPixel={new(360,582),new(362,582),new(370,581),new(339,581)};
-    static readonly Vector2[] glovePixel={new(487,322),new(592,298),new(447,41),new(402,560)};
-    const float LinkPixels=345;
-    void LoadLinkPoses()
-    {
-        var tex=Resources.Load<Texture2D>("FoxPortal");
-        int cell=tex.width/2;
-        for(int j=0;j<4;j++) {
-            var rect=new Rect(j%2*cell,(1-j/2)*cell,cell,cell);
-            var pivot=new Vector2(bootPixel[j].x/cell,1-bootPixel[j].y/cell);
-            linkPoses[j]=Sprite.Create(tex,rect,pivot,LinkPixels,0,SpriteMeshType.FullRect);
-        }
-    }
+    // Portal row of Cast0, in local pixels measured from each top-left corner.
+    static readonly Vector2[] bootPixel={new(177,294),new(171,294),new(165,294),new(167,294)};
+    static readonly Vector2[] glovePixel={new(210,137),new(292,111),new(222,32),new(254,280)};
+    const float LinkPixels=FoxCell/FoxScale;
     public static Vector2 PortalAxis(Vector2 aim) =>
         Mathf.Abs(aim.y)>Mathf.Abs(aim.x)?Vector2.up*Mathf.Sign(aim.y):Vector2.right*Mathf.Sign(aim.x);
     static int LinkFrame(Vector2 axis) => axis.y>0?2:axis.y<0?3:1;
@@ -56,7 +46,7 @@ public partial class KnotGame
         skin.sprite=linkPoses[frame];
         skin.flipX=s.castSide<0;
         skin.transform.localRotation=Quaternion.identity;
-        skin.transform.localScale=Vector3.one;
+        skin.transform.localScale=Vector3.one*FoxScale;
         skin.transform.localPosition=Vector3.down*.51f;
         var point=bodies[i].position+LinkPalm(frame,s.castSide);
         castGlow.transform.position=point;

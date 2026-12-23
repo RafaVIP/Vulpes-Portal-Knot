@@ -17,7 +17,9 @@ public partial class KnotGame
     static int RageFrame(float age) => age<.12f?0:age<.24f?1:age<.35f?0:age<.46f?1:age<GameState.NoseRub?2:3;
     void LoadPoses()
     {
-        LoadLinkPoses();
+        // Origins in the 418 px stride cells, measured at the supporting foot.
+        Vector2[] foxFeet={new(257,374),new(243,384),new(258,386),new(264,366),new(244,386),
+            new(256,386),new(247,366),new(244,370),new(252,386)};
         var rage=Resources.Load<Texture2D>("PandaRage");
         int cellSize=rage.width/2;
         for(int j=0;j<4;j++)
@@ -37,7 +39,8 @@ public partial class KnotGame
             int cell=atlas.width/3;
             for(int f=0;f<9;f++) {
                 var frame=new Rect(f%3*cell,(2-f/3)*cell,cell,cell);
-                poses[h,f]=Sprite.Create(atlas,frame,new Vector2(.5f,.5f),cell,0,SpriteMeshType.FullRect);
+                var pivot=h==0?new Vector2(foxFeet[f].x/418,1-foxFeet[f].y/418):Vector2.one*.5f;
+                poses[h,f]=Sprite.Create(atlas,frame,pivot,cell,0,SpriteMeshType.FullRect);
             }
         }
     }
@@ -82,7 +85,7 @@ public partial class KnotGame
         bool sliding=hero==2 && elapsed>=0 && elapsed<HeroStats.DashSeconds+.1f &&
             (Mathf.Abs(run-HeroStats.DashSpeed)<.1f || elapsed>=HeroStats.DashSeconds-.001f && !inAir);
         if(hero==2 && s.Gliding(i)) pose=WingPose(s.wingLeft);
-        if(MirrorActive(i)) pose=MirrorPose;
+        bool guarding=MirrorActive(i);
         skin.sprite=pose<0?cast[hero]:poses[hero,pose];
         float height=pose<0?1.73f:1.89f;
         float lift=pose<0?.013f*Mathf.Sin(s.time*3+i):0;
@@ -98,6 +101,13 @@ public partial class KnotGame
         if(hero==1 && (s.WindingUp || s.Enraged(hero) && pose<0)) {
             skin.sprite=rageFrames[RageFrame(GameState.NoseRub-s.rubLeft)];
             height=1.83f; lift=-.04f;
+        }
+        if(hero==0) {
+            if(guarding) skin.sprite=guardFrames[GuardFrame(1.4f-s.mirror)];
+            if(guarding || pose>=0) {
+                height=guarding?FoxScale:2.08f;
+                lift=-height*.5f;
+            }
         }
         art.localScale=Vector3.one*height;
         art.localPosition=new Vector3(0,height*.5f-.52f+lift,0);

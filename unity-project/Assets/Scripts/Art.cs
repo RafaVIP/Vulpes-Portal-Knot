@@ -19,7 +19,8 @@ public partial class KnotGame
     }
     void InitArt()
     {
-        cast[0]=Illustration("Fox");
+        var fox=Resources.Load<Texture2D>("Fox");
+        cast[0]=Sprite.Create(fox,new Rect(0,0,fox.width,fox.height),new Vector2(.60f,.52f),fox.height,0,SpriteMeshType.FullRect);
         cast[1]=Illustration("Panda");
         cast[2]=Illustration("Penguin");
         tree=Illustration("Tree");

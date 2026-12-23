@@ -29,6 +29,11 @@ public partial class KnotGame
         GUI.DrawTextureWithTexCoords(new Rect(x-w*.5f,y-h*.5f,w,h),t,uv);
         GUI.matrix=old;
     }
+    static void StampFox(Sprite frame,float x,float foot,float width,bool flip)
+    {
+        Vector2 pivot=frame.pivot/frame.rect.width;
+        Stamp(frame,x+(flip?-1:1)*(.5f-pivot.x)*width,foot-(.5f-pivot.y)*width,width,width,0,flip);
+    }
     void ShowLinkDemo(float centre,float foot,float size,float dir,float age)
     {
         float near=centre-dir*size*.17f,far=centre+dir*size*.48f;
@@ -48,7 +53,7 @@ public partial class KnotGame
             float open=Mathf.SmoothStep(0,1,(t-.15f)/.24f)*Mathf.Clamp01((cross+.24f-age)/.24f);
             GUI.color=Ink(tint);
             if(t<.2f) {
-                float palmX=start+(j==0?dir:-dir)*size*.54f*(glovePixel[1].x-bootPixel[1].x)/627;
+                float palmX=start+(j==0?dir:-dir)*size*.54f*(glovePixel[1].x-bootPixel[1].x)/FoxCell;
                 float beam=(dest-palmX)*t/.2f;
                 Box(new Rect(palmX+Mathf.Min(0,beam),y-2,Mathf.Abs(beam),4),tint);
                 Stamp(halo,palmX+beam,y,46,46);
@@ -63,8 +68,7 @@ public partial class KnotGame
         if(release>=-LinkWindup && release<.31f) {
             int frame=release<-.035f || release>.235f?0:1;
             float w=size*.54f;
-            float shift=(313.5f-bootPixel[frame].x)*w/627;
-            Stamp(linkPoses[frame],x+(left?-shift:shift),y+(313.5f-glovePixel[1].y)*w/627,w,w,0,left);
+            StampFox(linkPoses[frame],x,y+(bootPixel[1].y-glovePixel[1].y)*w/FoxCell,w,left);
         } else Stamp(poses[0,pose],x,y,size*.54f*scale,size*.54f*scale,0,left);
         float remaining=second+Rules.PortalCooldown-age;
         if(age>=second && remaining>0) {
@@ -189,7 +193,8 @@ public partial class KnotGame
                 PreviewBeam(centre-dir*size*.09f,foot,size,dir,age,flip);
                 return;
             }
-            Stamp(strikes[hero,pose],centre,y,w,size,0,spin?turn<0:flip);
+            if(hero==0) StampFox(strikes[0,pose],centre,foot,w,flip);
+            else Stamp(strikes[hero,pose],centre,y,w,size,0,spin?turn<0:flip);
             if(hero==2) {
                 float t=Mathf.Clamp01((u-(ultimate?0:.41f))/(ultimate?.3f:.56f));
                 if(ultimate || t>0) {

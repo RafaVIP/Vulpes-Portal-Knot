@@ -114,6 +114,26 @@ public class AtlasTests
         }
     }
 
+    [Test]
+    public void VulpesHasFourSeparateFramesForEachSkill()
+    {
+        var atlas=Resources.Load<Texture2D>("Cast0");
+        Assert.AreEqual(1254,atlas.width);
+        Assert.AreEqual(atlas.width,atlas.height);
+        var regions=new System.Collections.Generic.List<Rect>();
+        for(int row=0;row<4;row++) for(int col=0;col<4;col++) {
+            var frame=KnotGame.FoxFrame(atlas,row,col,new Vector2(164,292));
+            try {
+                Assert.AreEqual(313,frame.rect.width);
+                Assert.AreEqual(1,frame.bounds.size.y,.001f);
+                Assert.LessOrEqual(frame.rect.xMax,atlas.width);
+                Assert.GreaterOrEqual(frame.rect.yMin,0);
+                foreach(var region in regions) Assert.False(frame.rect.Overlaps(region));
+                regions.Add(frame.rect);
+            } finally { Object.DestroyImmediate(frame); }
+        }
+    }
+
     [TestCase("FoxMotion")]
     [TestCase("PandaMotion")]
     [TestCase("PenguinMotion")]

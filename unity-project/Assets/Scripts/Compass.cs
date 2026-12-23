@@ -100,7 +100,7 @@ public partial class KnotGame
         GUI.DrawTexture(new Rect(p.x-61,p.y-61,122,122),orbit);
         Box(new Rect(p.x-36,p.y-36,72,72),tint,1,36);
         Box(new Rect(p.x-34,p.y-34,68,68),InkBlue,1,34);
-        float left=hero==0?.49f:hero==1?.39f:.28f;
+        float left=hero==0?.38f:hero==1?.39f:.28f;
         GUI.DrawTextureWithTexCoords(new Rect(p.x-27,p.y-28,54,51),cast[hero].texture,new Rect(left,.55f,.46f,.45f));
         for(int k=0;k<4;k++) {
             Vector2 q=p+compass[k]*60;

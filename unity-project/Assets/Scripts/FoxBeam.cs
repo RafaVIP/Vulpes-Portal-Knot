@@ -6,9 +6,8 @@ public partial class KnotGame
     readonly Sprite[] casting=new Sprite[4];
     readonly SpriteRenderer[] sparks=new SpriteRenderer[14];
     SpriteRenderer core;
-    // Local coordinates in the four 310-unit cells, measured from the feet.
-    static readonly Vector2[] palm={new(-81,90),new(10,123),new(74,135),new(106,147)};
-    static readonly float[] heel={285,285,290,290};
+    // Beam row of Cast0. Hand offsets are relative to the sprite pivots at the feet.
+    static readonly Vector2[] palm={new(-3,97),new(12,139),new(54,177),new(108,184)};
     static int BeamPose(float time)=>time<.24f?0:time<.61f?1:time<Release?2:3;
     // Ray against the two forward edges of the orthographic viewport.
     public static float BeamReach(Vector2 hand,Vector2 dir,Vector2 half)
@@ -27,7 +26,7 @@ public partial class KnotGame
     static Vector2 Palm(float age,float sign)
     {
         var pt=palm[BeamPose(age)];
-        return new Vector2((pt.x-Kick(age))*sign,pt.y)/310;
+        return new Vector2((pt.x-Kick(age))*sign,pt.y)/FoxCell;
     }
     static Vector2 Spark(int j,float age)
     {
@@ -36,16 +35,9 @@ public partial class KnotGame
         return new Vector2(Mathf.Cos(a),Mathf.Sin(a))*r;
     }
     static Vector2 HandWorld(Vector2 body,float age,float sign)
-        =>body-Vector2.up*.51f+Palm(age,sign)*2.08f;
+        =>body-Vector2.up*.51f+Palm(age,sign)*FoxScale;
 
-    void LoadBeam()
-    {
-        var t=Resources.Load<Texture2D>("FoxBeam");
-        int cell=t.width/2;
-        for(int i=0;i<4;i++)
-            casting[i]=Sprite.Create(t,new Rect(i%2*cell,(1-i/2)*cell,cell,cell),
-                new Vector2(182f/310,1-heel[i]/310),cell,0,SpriteMeshType.FullRect);
-    }
+
     void MakeBeam()
     {
         core=Shape("Núcleo astral",default,1,1,"FFFFFF",10);
@@ -63,8 +55,8 @@ public partial class KnotGame
         skin.sprite=casting[BeamPose(age)];
         skin.flipX=sign<0;
         skin.transform.localRotation=Quaternion.identity;
-        skin.transform.localScale=Vector3.one*2.08f;
-        skin.transform.localPosition=new Vector3(-Kick(age)*sign*2.08f/310,-.51f,0);
+        skin.transform.localScale=Vector3.one*FoxScale;
+        skin.transform.localPosition=new Vector3(-Kick(age)*sign*FoxScale/FoxCell,-.51f,0);
         Vector2 hand=HandWorld(bodies[i].position,age,sign);
         float power=BeamPower(age),length=BeamLength(hand,a.dir,age);
         var rotation=Quaternion.Euler(0,0,Mathf.Atan2(a.dir.y,a.dir.x)*Mathf.Rad2Deg);
@@ -94,8 +86,7 @@ public partial class KnotGame
     {
         int pose=BeamPose(age);
         float power=BeamPower(age);
-        float x=centre+sign*(155-182-Kick(age))*size/310;
-        Stamp(casting[pose],x,foot-(heel[pose]-155)*size/310,size,size,0,flip);
+        StampFox(casting[pose],centre-sign*Kick(age)*size/FoxCell,foot,size,flip);
         var hand=Palm(age,sign)*size;
         float hx=centre+hand.x,hy=foot-hand.y;
         if(age>=Release) {
