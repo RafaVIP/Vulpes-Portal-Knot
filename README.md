@@ -16,6 +16,13 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.21.0 · 22 de diciembre de 2026 · Ataques enemigos
+
+- El murciélago corta en magenta, el jabalí carga con un filo dentado y el lobo deja tres marcas de garra. El farol lanza fuego con una cola ondulante y la medusa descarga rayos violetas ramificados.
+- El Médico de la Peste combina un tajo verde, tres proyectiles con estela y una onda expansiva dentada. Los efectos respetan el alcance y los tiempos originales y mantienen oculta la trayectoria durante la preparación.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/105923d) · 60/60 pruebas EditMode · WebGL compilado.
+
 ### 0.20.1 · 22 de diciembre de 2026 · Vida del Médico de la Peste
 
 - La barra superior aparece si un jugador está a 8 m o menos del minijefe del nivel 3. Sustituye el indicador sobre su cabeza y desaparece al derrotarlo o al salir del alcance. En dúo se sitúa debajo del hilo.
