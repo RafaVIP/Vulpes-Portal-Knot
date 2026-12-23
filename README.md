@@ -16,6 +16,14 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.27.0 · 23 de diciembre de 2026 · El aura de Mesifer
+
+- El Médico de la Peste y Mesifer mueven hombros y codos durante la preparación, el lanzamiento y la recuperación. La guadaña y los hechizos siguen las manos. Se animan capas, pelo, plumas y alas.
+- En la catedral, las campanas oscilan y se enrojecen antes de las ondas. La lava fluye y expulsa brasas bajo el altar.
+- Al llegar al último tercio de vida, Mesifer se eleva bajo un aura roja. Derrota dos oleadas de murciélagos y lobos para romper su protección y poder rematarlo.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/5d8d8d8) · 63/63 pruebas EditMode · WebGL verificado en solitario con la panda. Se comprobó el paso al nivel 4, las dos oleadas y la victoria final. Quedan por probar el dúo y los otros personajes en ambos encuentros.
+
 ### 0.26.0 · 23 de diciembre de 2026 · La noche del ruido
 
 - El santuario del nivel 10 abre un portal a una catedral sobre el cráter de Monserrate. El grupo conserva sus personajes y tiene un punto de reaparición en la sala.
