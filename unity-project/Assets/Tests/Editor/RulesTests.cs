@@ -3,6 +3,19 @@ using UnityEngine;
 
 public class RulesTests
 {
+    [TestCase(1,.3f,1,0)]
+    [TestCase(-1,.4f,-1,0)]
+    [TestCase(.4f,1,0,1)]
+    [TestCase(.3f,-1,0,-1)]
+    public void PortalShotUsesOnlyCardinalDirections(float x,float y,int dx,int dy) {
+        Assert.AreEqual(new Vector2(dx,dy),KnotGame.PortalAxis(new Vector2(x,y)));
+    }
+    [Test] public void PortalHandsMatchPoseAndFacing() {
+        Assert.Greater(KnotGame.LinkPalm(1,1).x,.5f);
+        Assert.AreEqual(-KnotGame.LinkPalm(1,1).x,KnotGame.LinkPalm(1,-1).x);
+        Assert.Greater(KnotGame.LinkPalm(2,1).y,1);
+        Assert.Less(KnotGame.LinkPalm(3,1).y,-.4f);
+    }
     [Test]
     public void NodesOnlyRequireContact() {
         Assert.True(KnotGame.TouchesNode(Vector2.zero,Vector2.up));

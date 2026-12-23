@@ -128,7 +128,9 @@ public class GameState
         return true;
     }
     public float[] flash=new float[2];
-    public Vector2 sight,rayFrom,rayTo;
+    public Vector2 sight,rayFrom,rayTo,castAxis;
+    public float linkPoseLeft,castSide;
+    public int castOwner,castSlot;
     public int[] floorId=new int[2];
     public float[] offset=new float[2];
     public int nextLink,transition,victim;
@@ -258,7 +260,7 @@ public class SavePoint
         snapshot.iceLife=snapshot.portalDelay=snapshot.portalProtection=0;
         snapshot.floorId=new int[2]; snapshot.offset=new float[2];
         snapshot.nextLink=snapshot.transition=0;
-        snapshot.fadeIn=snapshot.injury=snapshot.rayLife=snapshot.elapsed=0;
+        snapshot.linkPoseLeft=snapshot.fadeIn=snapshot.injury=snapshot.rayLife=snapshot.elapsed=0;
         snapshot.mirror=snapshot.projectileLife=snapshot.stun=0; snapshot.returning=false;
         snapshot.flash=new float[2];
         snapshot.reflect=snapshot.clearMist=snapshot.echo=snapshot.freeze=0;
@@ -286,7 +288,7 @@ public class SavePoint
             if(s.wounds.Length!=3) return null;
             for(int h=0;h<3;h++) if(s.wounds[h]<0 || s.Hearts(h)<=0) return null;
             if(s.foes!=null && Array.Exists(s.foes,f=>f==null)) return null;
-            s.ClearRage(); s.wingLeft=0; s.arts=CombatArt.Empty(); s.iceLife=s.portalDelay=s.portalProtection=0;
+            s.ClearRage(); s.linkPoseLeft=s.rayLife=0; s.wingLeft=0; s.arts=CombatArt.Empty(); s.iceLife=s.portalDelay=s.portalProtection=0;
             s.floorId=new int[2]; s.offset=new float[2]; s.nextLink=s.transition=0;
             if(s.flash?.Length!=2) s.flash=new float[2];
             foreach (var pos in s.position) if (!(pos.sqrMagnitude < 40000)) return null;

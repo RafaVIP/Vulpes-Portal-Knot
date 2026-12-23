@@ -28,6 +28,7 @@ public partial class KnotGame
     }
     void LoadPoses()
     {
+        LoadLinkPoses();
         var bottle=Resources.Load<Texture2D>("PandaBottle");
         int cellWidth=bottle.width/2;
         for(int j=0;j<4;j++) {

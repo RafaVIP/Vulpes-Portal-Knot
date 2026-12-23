@@ -3,13 +3,76 @@ using UnityEngine;
 public partial class KnotGame
 {
     readonly SpriteRenderer[] mouths=new SpriteRenderer[2];
-    SpriteRenderer pointer,reticle,shotLine;
+    SpriteRenderer pointer,reticle,shotLine,castGlow;
+    const float LinkDuration=.43f,LinkWindup=.12f;
+    readonly Sprite[] linkPoses=new Sprite[4];
+    // Local pixel coordinates in each 627 px cell, relative to the boots.
+    static readonly Vector2[] bootPixel={new(360,582),new(362,582),new(370,581),new(339,581)};
+    static readonly Vector2[] glovePixel={new(487,322),new(592,298),new(447,41),new(402,560)};
+    const float LinkPixels=345;
+    void LoadLinkPoses()
+    {
+        var tex=Resources.Load<Texture2D>("FoxPortal");
+        int cell=tex.width/2;
+        for(int j=0;j<4;j++) {
+            var rect=new Rect(j%2*cell,(1-j/2)*cell,cell,cell);
+            var pivot=new Vector2(bootPixel[j].x/cell,1-bootPixel[j].y/cell);
+            linkPoses[j]=Sprite.Create(tex,rect,pivot,LinkPixels,0,SpriteMeshType.FullRect);
+        }
+    }
+    public static Vector2 PortalAxis(Vector2 aim) =>
+        Mathf.Abs(aim.y)>Mathf.Abs(aim.x)?Vector2.up*Mathf.Sign(aim.y):Vector2.right*Mathf.Sign(aim.x);
+    static int LinkFrame(Vector2 axis) => axis.y>0?2:axis.y<0?3:1;
+    public static Vector2 LinkPalm(int frame,float side) =>
+        Vector2.down*.51f+Vector2.Scale(glovePixel[frame]-bootPixel[frame],new Vector2(side,-1))/LinkPixels;
+    static string LinkInk(int slot) => slot==0?"65FFFF":"FFB565";
+    bool CastingLink(int i) => s.linkPoseLeft>0 && i==s.castOwner && Hero(i)==0 &&
+        s.transition==0 && s.arts[0].left<=0;
+    int CurrentGlove => s.linkPoseLeft>LinkDuration-LinkWindup+.035f || s.linkPoseLeft<.075f?0:LinkFrame(s.castAxis);
+    void BeginLinkPose(int i)
+    {
+        s.castOwner=i;
+        s.castAxis=PortalAxis(s.sight);
+        s.castSide=s.castAxis.x!=0?s.castAxis.x:(left[i]?-1:1);
+        s.castSlot=s.nextLink;
+        s.linkPoseLeft=LinkDuration;
+        s.rayLife=0;
+        s.flash[i]=.09f;
+    }
+    void AdvanceLinkPose(float dt)
+    {
+        if(s.linkPoseLeft<=0) return;
+        if(!CastingLink(s.castOwner)) { s.linkPoseLeft=s.rayLife=0; return; }
+        bool winding=s.linkPoseLeft>LinkDuration-LinkWindup;
+        s.linkPoseLeft=Mathf.Max(0,s.linkPoseLeft-dt);
+        if(winding && s.linkPoseLeft<=LinkDuration-LinkWindup)
+            Shoot(s.castOwner,s.castAxis);
+    }
+    void DrawLinkPose(int i)
+    {
+        int frame=CurrentGlove;
+        float age=LinkDuration-s.linkPoseLeft;
+        var skin=skins[i];
+        skin.sprite=linkPoses[frame];
+        skin.flipX=s.castSide<0;
+        skin.transform.localRotation=Quaternion.identity;
+        skin.transform.localScale=Vector3.one;
+        skin.transform.localPosition=Vector3.down*.51f;
+        var point=bodies[i].position+LinkPalm(frame,s.castSide);
+        castGlow.transform.position=point;
+        castGlow.transform.localScale=Vector3.one*(.38f+.65f*Mathf.Exp(-Mathf.Abs(age-LinkWindup)*11));
+        var tint=Ink(LinkInk(s.castSlot));
+        tint.a=Mathf.Clamp01((s.linkPoseLeft-.07f)*8);
+        castGlow.color=tint;
+    }
     void MakeLinks()
     {
         for(int i=0;i<2;i++) {
             var r=mouths[i]=Shape("Enlace",default,2.25f,2.2f,i==0?"62FAFF":"FF9858",2);
             r.sprite=arch; Vortex(r);
         }
+        castGlow=Shape("Luz de la palma",default,1,1,"FFFFFF",9);
+        castGlow.sprite=halo;
         pointer=Shape("Orbe guía",default,.43f,.43f,"67EFFF",9);
         pointer.sprite=ember;
         reticle=Shape("Punto de impacto",default,.55f,.55f,"FFFFFF",8);
@@ -45,7 +108,7 @@ public partial class KnotGame
     Vector2 Mouth(int j)=>Base(s.floorId[j]-1)+new Vector2(s.offset[j],1.02f);
     void Shoot(int i,Vector2 dir)
     {
-        var start=bodies[i].position;
+        var start=bodies[i].position+LinkPalm(LinkFrame(dir),s.castSide);
         int id=Trace(start,dir,out var point);
         s.rayFrom=start; s.rayTo=point; s.rayLife=.16f;
         s.flash[i]=.09f;
@@ -71,6 +134,7 @@ public partial class KnotGame
             velocity.y=Mathf.Max(0,velocity.y);
             bodies[i].linearVelocity=s.velocity[i]=velocity;
             s.flash[i]=.29f;
+            s.linkPoseLeft=s.rayLife=0;
             s.ConsumePortalPair();
             Tone(1.65f);
             return;
@@ -83,22 +147,28 @@ public partial class KnotGame
             if(mouths[j].enabled) mouths[j].transform.position=Mouth(j);
         }
         int fox=Hero(0)==0?0:party==2 && Hero(1)==0?1:-1;
-        pointer.enabled=Slots>=2 && fox>=0 && !(s.arts[0].special && s.arts[0].left>0) && s.phase==0 && s.transition==0;
+        castGlow.enabled=fox>=0 && CastingLink(fox);
+        if(castGlow.enabled) DrawLinkPose(fox);
+        pointer.enabled=!castGlow.enabled && Slots>=2 && fox>=0 && !(s.arts[0].special && s.arts[0].left>0) && s.phase==0 && s.transition==0;
         reticle.enabled=false;
         if(pointer.enabled) {
             Vector2 p=bodies[fox].position;
-            Vector2 dir=s.sight.sqrMagnitude>.1f?s.sight:Vector2.right;
-            int id=Trace(p,dir,out var target);
-            pointer.transform.position=p+dir*(1.22f+.04f*Mathf.Sin(s.time*7));
+            Vector2 dir=PortalAxis(s.sight);
+            float side=dir.x!=0?dir.x:(left[fox]?-1:1);
+            Vector2 palm=p+LinkPalm(LinkFrame(dir),side);
+            int id=Trace(palm,dir,out var target);
+            pointer.transform.position=palm+dir*(.42f+.04f*Mathf.Sin(s.time*7));
             reticle.enabled=id!=NoTarget;
             reticle.transform.position=target;
-            reticle.color=pointer.color=Ink(s.nextLink==0?"65FFFF":"FFB565");
+            reticle.color=pointer.color=Ink(LinkInk(s.nextLink));
         }
-        shotLine.enabled=s.rayLife>0;
+        shotLine.enabled=castGlow.enabled && s.rayLife>0;
         if(shotLine.enabled) {
+            Vector2 start=bodies[fox].position+LinkPalm(CurrentGlove,s.castSide);
             Vector2 d=s.rayTo-s.rayFrom;
+            shotLine.color=Ink(LinkInk(s.castSlot));
             shotLine.sprite=bolts[(int)(s.time*30)%4];
-            shotLine.transform.position=(s.rayFrom+s.rayTo)*.5f;
+            shotLine.transform.position=start+d*.5f;
             shotLine.transform.rotation=Quaternion.Euler(0,0,Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg);
             shotLine.transform.localScale=new Vector3(d.magnitude/8,s.rayLife*4,1);
         }

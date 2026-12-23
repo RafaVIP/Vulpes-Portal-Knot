@@ -64,6 +64,10 @@ public partial class KnotGame
             float side=skin.flipX?-1:1;
             Vector2 dir=Vector2.right*side;
             Vector2 wrist=art.TransformPoint(new Vector3(side*(h==2?.21f:.14f),h==2?-.09f:-.105f));
+            if(CastingLink(i)) {
+                dir=s.castAxis;
+                wrist=bodies[i].position+LinkPalm(CurrentGlove,s.castSide)-dir*.095f;
+            }
             if(striking) {
                 float t=s.elapsed;
                 float wind=Mathf.SmoothStep(0,1,t/.21f);

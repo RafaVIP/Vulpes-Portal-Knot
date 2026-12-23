@@ -36,7 +36,7 @@ public partial class KnotGame
         switch(hero*4+slot) {
 
             case 1: // Portales gemelos
-                Shoot(i,s.sight);
+                BeginLinkPose(i);
                 break;
             case 2: // Espejo
                 s.mirror=s.reflect=1.4f; s.flash[i]=1.4f;

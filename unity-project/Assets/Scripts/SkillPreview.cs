@@ -48,9 +48,10 @@ public partial class KnotGame
             float open=Mathf.SmoothStep(0,1,(t-.15f)/.24f)*Mathf.Clamp01((cross+.24f-age)/.24f);
             GUI.color=Ink(tint);
             if(t<.2f) {
-                float beam=(dest-start)*t/.2f;
-                Box(new Rect(start+Mathf.Min(0,beam),y-2,Mathf.Abs(beam),4),tint);
-                Stamp(halo,start+beam,y,46,46);
+                float palmX=start+(j==0?dir:-dir)*size*.54f*(glovePixel[1].x-bootPixel[1].x)/627;
+                float beam=(dest-palmX)*t/.2f;
+                Box(new Rect(palmX+Mathf.Min(0,beam),y-2,Mathf.Abs(beam),4),tint);
+                Stamp(halo,palmX+beam,y,46,46);
             }
             Stamp(arch,dest,y,size*.31f*open,size*.59f*open);
             GUI.color=Color.white;
@@ -58,7 +59,13 @@ public partial class KnotGame
         }
         bool left=age<.64f?dir<0:dir>0;
         int pose=age>1.2f && age<2.48f?(int)(age*12)%6:0;
-        Stamp(poses[0,pose],x,y,size*.54f*scale,size*.54f*scale,0,left);
+        float release=age-(age<.64f?first:second);
+        if(release>=-LinkWindup && release<.31f) {
+            int frame=release<-.035f || release>.235f?0:1;
+            float w=size*.54f;
+            float shift=(313.5f-bootPixel[frame].x)*w/627;
+            Stamp(linkPoses[frame],x+(left?-shift:shift),y+(313.5f-glovePixel[1].y)*w/627,w,w,0,left);
+        } else Stamp(poses[0,pose],x,y,size*.54f*scale,size*.54f*scale,0,left);
         float remaining=second+Rules.PortalCooldown-age;
         if(age>=second && remaining>0) {
             Box(new Rect(centre-size*.28f,foot-size*.8f,size*.56f,25),InkBlue,.94f,9);

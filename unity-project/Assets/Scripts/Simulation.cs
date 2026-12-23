@@ -18,6 +18,7 @@ public partial class KnotGame
         s.portalProtection=Rules.TickPortal(s.portalProtection,dt);
         if(!Blizzard) { s.weatherTime+=dt; MoveSurfaces(); }
         if(FreeExplore) Travel();
+        AdvanceLinkPose(dt);
         for(int k=0;k<8;k++) s.cooldown[k]=s.cooldown[k]<=dt+.00001f?0:s.cooldown[k]-dt;
         int crouching=0;
         for(int i=0;i<party;i++) {
@@ -62,6 +63,7 @@ public partial class KnotGame
                 int k=i*4+j;
                 bool portal=Hero(i)==0 && j==1;
                 if((f.pressed&(1<<j))==0 || (portal?s.portalDelay:s.cooldown[k])>0) continue;
+                if(portal && (s.linkPoseLeft>LinkDuration-LinkWindup || s.arts[0].left>0)) continue;
                 if(Hero(i)==2 && j==2 && (grounded || flight)) continue;
                 bool panda=Hero(i)==1;
                 if(panda && (s.WindingUp || s.bottlePending || j==3 && s.rageLeft>0)) continue;
