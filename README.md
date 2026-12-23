@@ -16,6 +16,13 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.45.0 · 23 de diciembre de 2026 · Movimiento de los protagonistas
+
+- El ritmo de los pasos y el balanceo acompañan la velocidad de cada héroe. El cuerpo cambia de postura al subir y caer, y se flexiona según la intensidad del aterrizaje.
+- La cola de Vulpes sigue la zancada y los cambios de dirección. La punta reacciona con un pequeño retraso al saltar, caer y frenar.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/1c5a516) · 108/108 pruebas EditMode · WebGL compilado.
+
 ### 0.44.1 · 23 de diciembre de 2026 · Reposo más sutil
 
 - Los tres héroes respiran y se balancean más despacio, con gestos más pequeños.
