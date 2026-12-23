@@ -16,6 +16,15 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.32.0 · 23 de diciembre de 2026 · La página recuperada
+
+- Toca los nodos para recogerlos. El hilo de la muñeca solo se extiende al activar la salida. Desaparecen el balanceo, el impulso, el desgaste y la derrota por separación en dúo.
+- La salida apagada brilla en dorado cuando se puede activar. Acércate a pie para abrir el remolino azul. En dúo deben llegar ambos. El rojo anuncia la entrada a una arena. La bruma de la salida ya no causa daño.
+- Vulpes coloca portales en superficies a 6 m como máximo. El disparo atraviesa enemigos sin herirlos. El láser final llega al borde de la cámara.
+- Cada capítulo termina con una ilustración y un recuerdo. En exploración el libro indica que la página se ha visitado sin guardar progreso.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/e3f9d9f) · 69/69 pruebas EditMode · WebGL probado en exploración individual en los niveles 1, 4 y 10 con paso al nivel 5.
+
 ### 0.31.0 · 23 de diciembre de 2026 · Paisajes en movimiento
 
 - El jardín tiene faroles de papel. Las norias del acueducto giran según el sentido de las cintas y los montacargas de la cantera transportan brasas.
