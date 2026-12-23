@@ -4,7 +4,7 @@ using static LastPursuit;
 public partial class KnotGame
 {
     Sprite inferno;
-    void Firewall(float t) {
+    void PrepareFlames() {
         if(!inferno) inferno=Effect(128,384,(x,y)=>{
             // Periodic tongues wrap seamlessly as the two layers rise at different speeds.
             float a=y*Mathf.PI/192;
@@ -17,6 +17,9 @@ public partial class KnotGame
             color.a=Mathf.Clamp01(heat*6+.9f);
             return color;
         });
+    }
+    void Firewall(float t) {
+        PrepareFlames();
         Box(new Rect(0,0,65,560),"9E133F");
         for(int layer=0;layer<2;layer++) {
             float step=layer==0?560:350;
@@ -80,7 +83,8 @@ public partial class KnotGame
         float scroll=Mathf.Repeat(left*.23f,960);
         bool mirror=(Mathf.FloorToInt(left*.23f/960)&1)!=0;
         for(int n=0;n<=1;n++) Stamp(cathedralSky,480-scroll+n*960,280,961,560,0,(n==1)!=mirror);
-        Box(new Rect(0,0,960,560),"110C27",.4f);
+        int wing=Wing(c.team[0].x);
+        Box(new Rect(0,0,960,560),wing==0?"110C27":wing==1?"0A244F":"580B1A",.42f);
         for(int k=0;k<56;k++){
             float x=Mathf.Repeat(k*137-left*.49f-t*27,960);
             Jewel(x,560-Mathf.Repeat(t*(52+k%13)+k*113,560),2+k%4,"FF8650");
@@ -117,12 +121,51 @@ public partial class KnotGame
             }
             Box(new Rect(x,floor+36,10.5f,2),"92506B");
         }
+        foreach(int entry in Thresholds) {
+            float x=entry-left;
+            if(x< -300 || x>1050) continue;
+            for(int k=0;k<2;k++) {
+                float at=x+k*190;
+                Ember(at,354,242,"FFBC48");
+                Stamp(arch,at,354,126,198);
+                for(int j=0;j<22;j++) {
+                    float a=t*2+j*Mathf.PI/11;
+                    Jewel(at+41*Mathf.Cos(a),354+85*Mathf.Sin(a),7,Gold);
+                }
+            }
+        }
         for(int j=0;j<Pits.Length;j++){
-            float x=Pits[j]+126-left;
-            if(x<0||x>1010) continue;
-            float dt=c.fall[j]==0?0:Mathf.Max(0,t-c.fall[j]-.68f);
-            Box(new Rect(x-61,floor+dt*dt*850,122,19),c.fall[j]==0?"D07947":"FF3357",1,4);
-            for(int k=-1;k<=1;k++) Jewel(x+k*25,floor+9+dt*dt*850,10,Cream);
+            float start=Pits[j]-left;
+            if(start< -850 || start>990) continue;
+            for(int k=0;k<Heights[j].Length;k++){
+                int id=j*5+k;
+                float x=Landing(j,k)-left;
+                float dt=c.fall[id]==0?0:Mathf.Max(0,t-c.fall[id]-.86f);
+                float y=floor-Heights[j][k]+850*dt*dt;
+                if(y>580) continue;
+                if(c.fall[id]>0) x+=Mathf.Sin(t*53)*3;
+                string trim=c.fall[id]>0?"FF354A":Fragile(j,k)?"F2A257":"FBEAC5";
+                Box(new Rect(x-75,y,150,28),"311D37",1,6);
+                Box(new Rect(x-75,y,150,5),trim,1,2);
+                for(int n=-2;n<=2;n++) Jewel(x+30*n,y+16,9,trim);
+                if(Fragile(j,k)) {
+                    for(int n=-1;n<=1;n++) Jewel(x+n*32,y+27,11,"E76D4B");
+                } else {
+                    Box(new Rect(x-43,y+28,86,350),"190E22",.87f);
+                    for(int side=-1;side<=1;side+=2) Box(new Rect(x+side*38,y+27,3,350),"BD824F",.7f);
+                }
+            }
+        }
+        foreach(int wheel in Saws) {
+            float x=wheel-left,y=floor-23-11*Mathf.Sin(t*5+wheel);
+            if(x< -50 || x>1030) continue;
+            Ember(x,y,148,"FF3446");
+            for(int k=0;k<12;k++){
+                float a=t*6+k*Mathf.PI/6;
+                Jewel(x+28*Mathf.Cos(a),y+28*Mathf.Sin(a),15,"FFDFB0");
+            }
+            Box(new Rect(x-25,y-25,50,50),"831736",1,25);
+            Jewel(x,y,22,Cream);
         }
         foreach(int spike in LastPursuit.Spikes)
             if(spike-left>0 && spike-left<1010)
@@ -131,28 +174,55 @@ public partial class KnotGame
                     Jewel(x,floor-11,22,"FF395D");Jewel(x,floor-19,12,Cream);
                 }
         for(int j=0;j<Foes.Length;j++){
-            float x=Monster(j,t)-left;
+            float x=c.Monster(j)-left;
             if(x<0 || x>1040 || (c.slain&(1<<j))!=0) continue;
-            Stamp(enemies[j%2,(int)(t*7)%4],x,floor-29+4*Mathf.Sin(j+7*t),79,79,0,true);
+            bool warning=c.alert[j]>0 && c.alert[j]<.36f;
+            bool right=c.facingRight[j];
+            if(warning) {
+                Ember(x,floor-40,140,"FF1733");
+                TextAt(new Rect(x-16,floor-112,32,42),"!",26,Gold,true);
+            }
+            Stamp(enemies[j%2,warning?1:c.alert[j]>.36f?2+(int)(t*10)%2:(int)(t*7)%4],x,floor-29+4*Mathf.Sin(j+7*t),79,79,warning?-10:0,!right);
         }
         for(int j=0;j<Gates.Length;j++){
             float x=Gates[j]-left;
             if(x< -470 || x>1010 || (c.broken&(1<<j))!=0) continue;
             int h=Keys[j];
+            string tint=WeaveColor(h);
             if(h==0) {
-                HellGate(x-16,floor-56,118,t); HellGate(x+Rift+16,floor-56,118,-t);
-                for(int k=0;k<12;k++) Jewel(x+Mathf.Repeat(t*145+k*35,Rift),floor-55+7*Mathf.Sin(t*6+k),6,"FF69AB");
+                for(int k=0;k<2;k++) {
+                    float lip=x+(k==0?-16:Rift+16);
+                    Ember(lip,floor-12,142,tint);
+                    Box(new Rect(lip-17,floor-5,34,8),tint);
+                    for(int n=0;n<8;n++) Jewel(lip+9*Mathf.Sin(n+t*3),floor-Mathf.Repeat(t*69+n*12,96),6,tint);
+                }
+                for(int k=0;k<12;k++) Jewel(x+Mathf.Repeat(t*145+k*35,Rift),floor-55+7*Mathf.Sin(t*6+k),6,tint);
+            } else if(Flame(j)) {
+                PrepareFlames();
+                Box(new Rect(x,0,Tunnel,floor-34),"FF3E61",.2f);
+                for(int k=0;k<4;k++) {
+                    float at=x+16+k*32;
+                    float reach=floor-77+14*Mathf.Sin(t*12+k*4);
+                    Box(new Rect(at-16,0,32,reach),"D42653",.86f);
+                    Box(new Rect(at-10,0,20,reach),"FF982F",.81f);
+                    Stamp(inferno,at,reach,112,33,90);
+                }
+                Box(new Rect(x-12,floor-4,Tunnel+24,4),tint);
+                for(int k=0;k<9;k++)
+                    Jewel(x+Mathf.Repeat(t*168+k*15,Tunnel),floor-16,7,tint);
+                for(int side=0;side<2;side++) {
+                    float edge=x+side*Tunnel;
+                    Ember(edge,floor-32,86,tint);
+                    Box(new Rect(edge-4,0,8,floor-34),tint);
+                }
             } else {
-                float width=h==1?42:Tunnel, height=h==1?218:185;
-                Box(new Rect(x,226,width,height),"291D3B",1,6);
+                float width=h==1?52:Tunnel, height=h==1?218:185;
+                Box(new Rect(x,226,width,height),tint,1,5);
                 for(int k=0;k<5;k++){
-                    Box(new Rect(x+2,228+height*k/5,width-4,height/5-4),h==1?"853743":"374065",1,5);
-                    Jewel(x+width/2,226+height*(k+.5f)/5,14,WeaveColor(h));
+                    Box(new Rect(x+3,228+height*k/5,width-6,height/5-4),h==1?"144836":"143E5A",1,5);
+                    Jewel(x+width/2,226+height*(k+.5f)/5,14,tint);
                 }
             }
-            float sign=h==0?floor-171:188;
-            Ember(x+18,sign,109,WeaveColor(h));
-            Stamp(cast[h],x+18,sign+5*Mathf.Sin(t*4),71,71);
         }
         if(end<1050){
             if(!codex) codex=Resources.Load<Texture2D>("Book");
@@ -165,7 +235,12 @@ public partial class KnotGame
             var p=c.team[i];
             float x=p.x-left,y=floor-p.y-34;
             if(p.warp>0) {
-                HellGate(p.origin-left,floor-55,117,t);
+                if(Wing(p.origin)==Wing(p.x)) {
+                    GUI.color=Ink(WeaveColor(0));
+                    Stamp(arch,p.origin-left,floor-55,82,120);
+                    Stamp(arch,p.x-left,floor-55,82,120);
+                    GUI.color=Color.white;
+                }
                 x=Mathf.Lerp(x,p.origin-left,p.warp/.29f);Ember(x,y,148,"F877FC");
             }
             if(x>910 && !solo) {
@@ -193,21 +268,7 @@ public partial class KnotGame
         Box(new Rect(182,51,596,4),"52324C");
         Box(new Rect(182,51,596*progress,4),"FF6776");
         Jewel(182+596*progress,53,12,Cream);
-        for(int i=0;i<party;i++){
-            var p=c.team[i];float x=solo?480:255+i*444;
-            int local=online?0:i;
-            string Key(int k)=>usingPad?XboxButton(local,k):KeyLabel(k==5 && solo?ChangeHero:local*PlayerStride+k,true);
-            string action=p.x>12870?"Esquiva el fuego y toma el libro":Key(4)+"   Salta";
-            foreach(int pit in Pits) if(p.x>pit-320 && p.x<pit+165) action=Key(4)+"   Salta dos veces · Puente frágil";
-            for(int j=0;j<Gates.Length;j++){
-                float d=Gates[j]-p.x;
-                if(d< -1 || d>450 || (c.broken&(1<<j))!=0) continue;
-                int h=Keys[j];
-                action=heroes[h]+"   ·   "+(h==1?Key(0)+"   Rompe":h==2?Key(1)+"   Desliza":Key(1)+"   Abre portales");
-                break;
-            }
-            TextAt(new Rect(x-218,488,436,30),(solo?"":"P"+(i+1)+"   ")+heroes[p.hero]+"    /    "+Key(5)+"   Cambiar",14,WeaveColor(p.hero),true);
-            TextAt(new Rect(x-218,516,436,33),p.done?"Esperando al equipo":action,17,Cream,true);
-        }
+        foreach(int gateX in Thresholds)
+            Jewel(182+596*gateX/Altar,53,9,Gold);
     }
 }

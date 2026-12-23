@@ -20,7 +20,7 @@ public partial class KnotGame
             if(c.age>=1.7f) { s.elapsed=6; AdvanceTransition(0); }
             return;
         } else {
-            c.Advance(dt);
+            c.players=party;c.Advance(dt);
             bool finished=true;
             float leader=0;
             for(int i=0;i<party;i++) {
@@ -32,7 +32,7 @@ public partial class KnotGame
                     c.stage=Burned;c.age=0;s.transition=-1;Tone(.32f);return;
                 }
                 if(p.dash>0 && (f.pressed&2)!=0) Tone(1.34f);
-                if(before!=p.hero || p.warp==.29f) Tone(1.64f);
+                if(before!=p.hero || p.warp==.29f || p.warp==.32f) Tone(1.64f);
                 if(wall!=c.broken) Tone(.62f);
                 leader=Mathf.Max(leader,p.x);
                 finished&=p.done;

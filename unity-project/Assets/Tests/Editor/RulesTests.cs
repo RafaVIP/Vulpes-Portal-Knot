@@ -4,6 +4,29 @@ using UnityEngine;
 public class RulesTests
 {
     [Test]
+    public void WingTransitionsPreserveAllHeroes() {
+        for(int h=0;h<3;h++) foreach(int gate in LastPursuit.Thresholds) {
+            var c=new LastPursuit();c.StartRun(h,1);
+            c.team[0].x=gate-2;
+            Assert.True(c.Step(0,new InputFrame{move=Vector2.right},1f/60));
+            Assert.AreEqual(h,c.team[0].hero);
+            Assert.Greater(c.team[0].x,gate+100);
+        }
+    }
+    [Test]
+    public void HunterTargetsCloserRunnerAndFireDemandsSlide() {
+        var c=new LastPursuit{players=2}; c.StartRun(0,1);
+        c.team[0].x=LastPursuit.Foes[0]-190;
+        c.team[1].x=LastPursuit.Foes[0]+80;
+        for(int n=0;n<30;n++) c.Advance(1f/60);
+        Assert.Greater(c.hunt[0],0);
+        for(int h=0;h<3;h++){
+            c.StartRun(h,1);
+            c.team[0].x=LastPursuit.Gates[4]-19;
+            Assert.AreEqual(h==2,c.Step(0,new InputFrame{move=Vector2.right,pressed=2},1f/60));
+        }
+    }
+    [Test]
     public void PursuitGatesRequireTheMatchingHero() {
         var c=new LastPursuit();
         var input=new InputFrame{pressed=2,move=Vector2.right};
@@ -32,10 +55,10 @@ public class RulesTests
         c.team[0].dash=.25f;c.fire=-15;
         Assert.False(c.Step(0,default,.02f));
         c.StartRun(0,1);c.Advance(.02f);
-        c.team[0].x=LastPursuit.Pits[0]+115;
+        c.team[0].x=LastPursuit.Pits[0]+115; c.team[0].y=60;
         Assert.True(c.Step(0,default,.02f));
-        c.Advance(.7f);
-        Assert.False(c.Floor(c.team[0].x));
+        c.Advance(.9f);
+        Assert.False(c.Bridge(0));
         c.StartRun(1,2);
         Assert.True(c.Bridge(0));
     }
@@ -46,7 +69,7 @@ public class RulesTests
     public void ReachBookUsingRealMovement(int hero) {
         var c=new LastPursuit();c.StartRun(hero,0);
         var p=c.team[0];
-        for(int n=0;n<4500 && !p.done;n++){
+        for(int n=0;n<6000 && !p.done;n++){
             const float dt=1f/60;
             c.Advance(dt);
             var f=new InputFrame{move=Vector2.right};
@@ -57,10 +80,18 @@ public class RulesTests
                 if(h!=p.hero) f.pressed=32;
                 else if(d<((h==0)?110:(h==1)?80:35)) f.pressed=h==1?1:2;
             }
-            foreach(int x in LastPursuit.Pits)
-                if(x>p.x && x-p.x<90 && x-p.x>64 || x+210>p.x && x+210-p.x<64 && x+210-p.x>24) f.pressed|=16;
+            for(int j=0;j<LastPursuit.Pits.Length;j++) {
+                float d=LastPursuit.Pits[j]-p.x;
+                if(d>0 && d<65) f.pressed|=16;
+                if(p.ground && p.y>0 && d<0 && d> -800) {
+                    for(int k=0;k<LastPursuit.Heights[j].Length;k++)
+                        if(p.x>=LastPursuit.Landing(j,k)+8 && p.x<=LastPursuit.Landing(j,k)+75) f.pressed|=16;
+                }
+            }
             foreach(int x in LastPursuit.Spikes) if(x-p.x>0 && x-p.x<100) f.pressed|=16;
-            foreach(int x in LastPursuit.Foes) if(x-p.x>0 && x-p.x<100) f.pressed|=16;
+            foreach(int x in LastPursuit.Saws) if(x-p.x>0 && x-p.x<100) f.pressed|=16;
+            for(int j=0;j<LastPursuit.Foes.Length;j++)
+                if(c.Monster(j)-p.x>0 && c.Monster(j)-p.x<124) f.pressed|=16;
             for(int j=0;j<LastPursuit.Bolts.Length;j++){
                 float d=LastPursuit.Bolts[j]-p.x;
                 float phase=LastPursuit.Drop(j,c.clock);
