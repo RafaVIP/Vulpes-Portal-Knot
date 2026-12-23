@@ -66,7 +66,7 @@ public partial class KnotGame
         float u=1-Mathf.Clamp01(f.timer/StrikeDuration(t.kind));
         var color=Ink(f.reflected?"65FFFF":energy[(int)t.kind]);
         var dir=f.target-f.start;
-        if(fire && t.kind==Species.Eye) {
+        if(fire && t.kind==Species.Jelly) {
             t.aim.enabled=true;
             t.aim.sprite=bolts[(int)(s.weatherTime*30)%4];
             t.aim.transform.position=(f.start+f.target)*.5f;
@@ -90,11 +90,11 @@ public partial class KnotGame
             if(t.kind==Species.Wolf) p.y+=8*v*(1-v);
             if(t.kind==Species.Lantern) p=Shot(f,v);
             float size=.55f*(1-z);
-            if(fire && t.kind==Species.Eye || impact) {
+            if(fire && t.kind==Species.Jelly || impact) {
                 float a=i*2.4f+s.weatherTime*4;
                 p=(impact?f.target:f.pos)+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(impact?age*3:.6f);
                 size=.17f;
-            } else if(fire && t.kind==Species.Beetle) p.y-=.45f;
+            } else if(fire && t.kind==Species.Boar) p.y-=.45f;
             part.sprite=t.kind==Species.Wolf?crystal:ember;
             part.transform.position=p;
             part.transform.localScale=Vector3.one*size;

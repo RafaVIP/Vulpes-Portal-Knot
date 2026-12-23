@@ -4,6 +4,39 @@ using UnityEngine;
 public class RulesTests
 {
     [Test]
+    public void DoctorGuardsOnlyThirdGate() {
+        var f=new Foe{doctor=true,hp=12};
+        var state=new GameState{levelId=3,nodes=Rules.Mask(3),foes=new[]{f}};
+        Assert.False(Rules.ExitOpen(state.Copy()));
+        state.DamageFoe(f,12,1);
+        Assert.True(Rules.ExitOpen(state));
+        state.nodes=0;
+        Assert.False(Rules.ExitOpen(state));
+    }
+    [Test]
+    public void PlagueAttacksMatchRangeAndDirection() {
+        var f=new Foe{pos=Vector2.zero,target=Vector2.right*4};
+        f.attack=KnotGame.DoctorAttack(0,4);
+        Assert.AreEqual(KnotGame.PlagueVolley,f.attack);
+        var shots=new Vector2[3];
+        for(int i=0;i<3;i++) {
+            shots[i]=KnotGame.PlagueShot(f,i,.5f);
+            Assert.True(KnotGame.DoctorHit(f,shots[i],.5f));
+        }
+        CollectionAssert.AllItemsAreUnique(shots);
+        Assert.False(KnotGame.DoctorHit(f,Vector2.left*5,.5f));
+        f.attack=KnotGame.DoctorAttack(f.attack,4);
+        Assert.AreEqual(KnotGame.PlagueWave,f.attack);
+        Assert.False(KnotGame.DoctorHit(f,Vector2.left*2.7f,.2f));
+        Assert.True(KnotGame.DoctorHit(f,Vector2.left*2.7f,.5f));
+        Assert.False(KnotGame.DoctorHit(f,Vector2.left*2.7f,.9f));
+        f.attack=KnotGame.DoctorAttack(f.attack,1);
+        Assert.AreEqual(KnotGame.PlagueSlash,f.attack);
+        Assert.True(KnotGame.DoctorHit(f,Vector2.right,.5f));
+        Assert.False(KnotGame.DoctorHit(f,Vector2.left,.5f));
+        Assert.False(KnotGame.DoctorHit(f,Vector2.right*3,.5f));
+    }
+    [Test]
     public void BottleInterruptsOnlyNearestLivingTargetInFrontWithoutDamage() {
         var near=new Foe{hp=4,pos=Vector2.left,cycle=2,reflected=true};
         var far=new Foe{hp=2,pos=Vector2.left*1.4f};

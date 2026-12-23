@@ -52,7 +52,7 @@ public partial class KnotGame
         float y=(solo && !flight?24:77)-6*(1-opacity);
         Box(new Rect(mid-190,y,380,60),InkBlue,.84f,20);
         TextAt(new Rect(mid-185,y+5,370,25),"Encuentra todos los nodos",19,Gold,true,true);
-        TextAt(new Rect(mid-185,y+29,370,23),"Solo así se abrirá el portal para completar el nivel.",13,Cream,true);
+        TextAt(new Rect(mid-185,y+29,370,23),s.levelId==3?"Derrota también al Médico de la peste para abrir el portal.":"Solo así se abrirá el portal para completar el nivel.",13,Cream,true);
         GUI.color=original;
     }
     void Hud()

@@ -276,7 +276,8 @@ public static class Rules
         => portalDelay<=0 && distance>radius;
     public static int Slots(int n) => n >= 8 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : 1;
     public static bool ExitOpen(GameState state) =>
-        state.bonus>0 || state.nodes==Mask(state.levelId);
+        state.bonus>0 || state.nodes==Mask(state.levelId) &&
+        !(state.levelId==3 && state.foes!=null && Array.Exists(state.foes,f=>f.doctor && f.hp>0));
     public static int Mask(int n) => n switch {4 or 6 or 7 or 8 => 7, 9 => 15, _ => 3};
     public static int Tension(float d, Tuning t) => d > t.radius ? 3 : d >= t.warning ? 2 : d >= t.tension ? 1 : 0;
     public static int Hero(int roster,int i) {

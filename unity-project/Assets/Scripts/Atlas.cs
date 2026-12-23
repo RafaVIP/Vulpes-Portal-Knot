@@ -38,7 +38,7 @@ public partial class KnotGame
             new(-20.25f,17f,3.75f),new(-24f,17f,3.75f),new(-21,19,3),new(-18,20.5f,3),new(-15,22,3),
             new(-12,23.5f,3),new(-15,25,3),new(-18,26.5f,3),new(-21,28,3),new(-24,29.5f,3,1),
             new(-21,31,3),new(-18,32.5f,3),new(-15,34,3),new(-9,7,3),new(-12,8.5f,3),
-            new(-9,10,3),new(-5,11,3),new(-16,12,3),new(-12,13,3),new(-11,35,3)},
+            new(-9,10,3),new(-5,11,3),new(-16,12,3),new(-12,13,3),new(-8,35,9)},
         // Las agujas del reloj
         new Island[]{
             new(-5f,1f,4f),new(-9f,1f,4f),new(-13f,1f,4f),new(-17f,1f,4f),new(-21,2,4,0),

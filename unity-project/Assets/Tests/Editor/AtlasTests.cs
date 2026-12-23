@@ -54,12 +54,18 @@ public class AtlasTests
     }
 
     [Test] public void BestiaryProgression() {
-        for(int k=0;k<5;k++) Assert.AreEqual(448,Resources.Load<Texture2D>("Enemy"+k).width);
+        for(int k=0;k<6;k++) {
+            var sheet=Resources.Load<Texture2D>("Enemy"+k);
+            Assert.GreaterOrEqual(sheet.width,1024);
+            Assert.AreEqual(sheet.width,sheet.height);
+            Assert.Zero(sheet.width%2);
+        }
         for(int n=1;n<=10;n++) {
             if(n>1) Assert.Greater(KnotGame.EnemyCount(n),KnotGame.EnemyCount(n-1));
             for(int i=0;i<KnotGame.EnemyCount(n);i++) {
-                Assert.That(KnotGame.Nest(n,i),Is.InRange(1,KnotGame.Layout(n).Count-1));
-                Assert.That(KnotGame.EnemyType(n,i),Is.InRange(0,4));
+                Assert.That(KnotGame.Nest(n,i),Is.InRange(1,KnotGame.Layout(n).Count-(n==3 && i==7?0:1)));
+                if(n==3 && i==7) Assert.AreEqual(5,KnotGame.EnemyType(n,i));
+                else Assert.That(KnotGame.EnemyType(n,i),Is.InRange(0,4));
             }
         }
     }

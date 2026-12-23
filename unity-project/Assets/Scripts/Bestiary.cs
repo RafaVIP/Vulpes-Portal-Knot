@@ -9,21 +9,22 @@ public class Foe
     public float timer,impactAt,stunnedUntil;
     public bool Stunned(float now) => now<stunnedUntil-.00001f;
     public Vector2 pos, target, start;
-    public bool reflected;
+    public bool reflected,doctor;
+    public int attack,hitMask;
 }
 
 public partial class KnotGame
 {
-    enum Species { Bat, Beetle, Lantern, Wolf, Eye }
+    enum Species { Bat, Boar, Lantern, Wolf, Jelly, Doctor }
     const int Patrol=0, Warning=1, Strike=2, Recover=3, Stagger=4;
-    static readonly string[] monsters={"Ala umbría","Ariete de jade","Farol errante","Lobo de hielo","Ojo astral"};
-    static readonly string[] advice={"Picado · Esquiva y pisa al aterrizar","Carga · Salta el cuerno y ataca por detrás",
-        "Bola de fuego · Salta o devuelve el proyectil","Salto glacial · Evita su trayectoria y contraataca","Rayo · Sal de la línea antes del destello"};
+    static readonly string[] monsters={"Ala umbría","Jabalí volcánico","Farol errante","Lobo de hielo","Medusa abisal","Médico de la peste"};
+    static readonly string[] advice={"Picado · Esquiva y pisa al aterrizar","Carga · Salta los colmillos y ataca por detrás",
+        "Bola de fuego · Salta o devuelve el proyectil","Salto glacial · Evita su trayectoria y contraataca","Rayo · Esquiva el destello","Evita su guadaña y salta la onda"};
     // Platform numbers are one-based. A room may combine several threats at high levels.
     static readonly int[][] nests={
         new[]{1,10,13},
         new[]{1,3,7,13,20},
-        new[]{1,5,9,14,20,25,29},
+        new[]{1,5,9,14,20,25,29,35},
         new[]{1,5,9,13,19,22,24,28,34},
         new[]{1,4,6,10,14,17,21,24,28,34,40},
         new[]{1,4,8,11,14,18,22,26,30,34,37,42,46},
@@ -32,10 +33,10 @@ public partial class KnotGame
         new[]{1,3,6,8,11,13,16,18,21,23,26,29,32,35,37,40,43,46,49,53},
         new[]{1,3,5,8,10,12,15,18,20,22,24,26,28,31,34,38,40,42,45,47,50,52}
     };
-    static readonly string[] decks={"000","10101","2021102","012210120","33013023130",
+    static readonly string[] decks={"000","10101","20211025","012210120","33013023130",
         "4201420421124","030201324024012","41042301432410124","24301243120431420312","4132403241032412034102"};
     public static int EnemyHealth(int level,int type) =>
-        1+(level-1)/3+(type==(int)Species.Beetle || type==(int)Species.Wolf?1:0);
+        type==(int)Species.Doctor?12:1+(level-1)/3+(type==(int)Species.Boar || type==(int)Species.Wolf?1:0);
     public static int EnemyDamage(int level) => level>=6?2:1;
     public static float EnemySpeed(int level) => 1f+.05f*(level-1);
     float StrikeDuration(Species kind) => durations[(int)kind]/EnemySpeed(s.levelId);
@@ -44,7 +45,7 @@ public partial class KnotGame
     public static int EnemyType(int n,int i)=>decks[n-1][i]-'0';
     public static float WarningSeconds(int n)=>1.42f-.08f*(n-1);
     static readonly float[] durations={.62f,.58f,1.65f,.83f,.42f};
-    readonly Sprite[,] enemies=new Sprite[5,4];
+    readonly Sprite[,] enemies=new Sprite[6,4];
     sealed class Threat
     {
         public Species kind;
@@ -55,7 +56,7 @@ public partial class KnotGame
     Threat[] pack=Array.Empty<Threat>();
     void LoadMonsters()
     {
-        for(int k=0;k<5;k++) {
+        for(int k=0;k<6;k++) {
             var tex=Resources.Load<Texture2D>("Enemy"+k);
             int z=tex.width/2;
             for(int j=0;j<4;j++) enemies[k,j]=Sprite.Create(tex,new Rect(j%2*z,(1-j/2)*z,z,z),
@@ -64,7 +65,7 @@ public partial class KnotGame
     }
     Vector2 Perch(Threat t)
     {
-        float lift=t.kind switch {Species.Bat=>2.45f,Species.Lantern=>1.85f,Species.Eye=>2.8f,_=>.63f};
+        float lift=t.kind switch {Species.Bat=>2.45f,Species.Lantern=>1.85f,Species.Jelly=>2.8f,_=>.63f};
         return (Vector2)surfaces[t.index].root.position+Vector2.up*lift;
     }
     void SpawnMonsters()
@@ -76,14 +77,15 @@ public partial class KnotGame
         if(create) s.foes=new Foe[count];
         for(int j=0;j<count;j++) {
             var t=pack[j]=new Threat{kind=(Species)EnemyType(s.levelId,j),index=Nest(s.levelId,j)};
-            var home=Perch(t);
-            float size=t.kind==Species.Wolf?1.95f:t.kind==Species.Beetle?1.63f:1.42f;
+            var home=t.kind==Species.Doctor?new Vector2(exit,finishHeight+.85f):Perch(t);
+            float size=t.kind==Species.Doctor?3.8f:t.kind==Species.Wolf?2f:t.kind==Species.Boar?1.85f:1.65f;
             t.body=Shape(monsters[(int)t.kind],home,size,size,"FFFFFF",5);
             t.aim=Shape("Trayectoria",home,1,.055f,"FFCC80",4);
             t.shot=Shape("Fuego",home,.52f,.52f,"FF773D",6);
             for(int k=0;k<t.trail.Length;k++) t.trail[k]=Shape("Estela",home,1,1,"FFFFFF",5);
             t.bar=Shape("Defensa",home,.7f,.065f,"FAD38A",6);
             if(create) s.foes[j]=new Foe{pos=home,hp=EnemyHealth(s.levelId,(int)t.kind),timer=1+j%4*.37f};
+            if(t.kind==Species.Doctor) s.foes[j].doctor=true;
         }
     }
     static void Enter(Foe f,int action,float seconds) { f.cycle=action; f.timer=seconds; }
@@ -91,7 +93,7 @@ public partial class KnotGame
     void Wound(Foe f,int amount,int attacker)
     {
         if(!s.DamageFoe(f,amount,attacker)) return;
-        Enter(f,Stagger,1);
+        if(!f.doctor) Enter(f,Stagger,1);
         if(f.hp==0) { s.integrity=Mathf.Min(100,s.integrity+4); Tone(1.7f); }
         else Tone(.75f);
     }
@@ -147,6 +149,7 @@ public partial class KnotGame
                     if(!IceDashing(i)) BlockContact(i,f.pos,false);
                 continue;
             }
+            if(f.doctor) { FightDoctor(f,dt); continue; }
             Vector2 home=Perch(t);
             int who=party==2 && (home-s.position[1]).sqrMagnitude<(home-s.position[0]).sqrMagnitude?1:0;
             Vector2 target=s.position[who];
@@ -157,14 +160,14 @@ public partial class KnotGame
             float duration=StrikeDuration(t.kind);
             if(f.cycle==Patrol) {
                 f.pos=home+new Vector2(.7f*Mathf.Sin(s.foeTime*EnemySpeed(s.levelId)*1.8f+j),
-                    t.kind==Species.Beetle || t.kind==Species.Wolf?0:.35f*Mathf.Sin(s.foeTime*EnemySpeed(s.levelId)*3+j));
+                    t.kind==Species.Boar || t.kind==Species.Wolf?0:.35f*Mathf.Sin(s.foeTime*EnemySpeed(s.levelId)*3+j));
                 if(f.timer<=0 && range<7 && active<1+(s.levelId>=4?1:0)+(s.levelId>=8?1:0) &&
-                    !flight && (t.kind!=Species.Beetle || Mathf.Abs(home.y-target.y)<1.3f)) {
+                    !flight && (t.kind!=Species.Boar || Mathf.Abs(home.y-target.y)<1.3f)) {
                     f.start=f.pos;
                     f.target=target;
                     float dir=Mathf.Sign(target.x-home.x);
-                    if(t.kind==Species.Beetle) f.target=new Vector2(home.x+dir*5.6f,home.y);
-                    if(t.kind==Species.Eye) f.target=f.start+(target-f.start).normalized*11;
+                    if(t.kind==Species.Boar) f.target=new Vector2(home.x+dir*5.6f,home.y);
+                    if(t.kind==Species.Jelly) f.target=f.start+(target-f.start).normalized*11;
                     f.reflected=false;
                     Enter(f,Warning,WarningSeconds(s.levelId)); active++;
                     if(range<5) Tone(.66f);
@@ -173,7 +176,7 @@ public partial class KnotGame
                 if(f.timer<=0) Enter(f,Strike,duration);
             } else if(f.cycle==Strike) {
                 float u=Mathf.Clamp01(1-f.timer/duration);
-                if(t.kind==Species.Bat || t.kind==Species.Beetle) f.pos=Vector2.Lerp(f.start,f.target,u);
+                if(t.kind==Species.Bat || t.kind==Species.Boar) f.pos=Vector2.Lerp(f.start,f.target,u);
                 if(t.kind==Species.Wolf) f.pos=Vector2.Lerp(f.start,f.target,u)+Vector2.up*(8*u*(1-u));
                 if(f.timer<=0) {
                     if(f.reflected) { Wound(f,2,f.reflectedBy); f.impactAt=s.time; continue; }
@@ -188,7 +191,7 @@ public partial class KnotGame
                 if(IceDashing(i)) continue;
                 var p=bodies[i].position;
                 bool stomp=bodies[i].linearVelocity.y< -1.5f && p.y>f.pos.y+.18f;
-                bool armored=t.kind==Species.Beetle && f.cycle!=Recover && f.cycle!=Stagger &&
+                bool armored=t.kind==Species.Boar && f.cycle!=Recover && f.cycle!=Stagger &&
                     Mathf.Sign(p.x-f.pos.x)==Mathf.Sign(f.target.x-f.pos.x);
                 if(f.cycle!=Stagger && Vector2.Distance(p,f.pos)<.99f &&
                     (stomp || (s.flash[i]>0 && s.arts[Hero(i)].left<=0 && !armored))) {
@@ -204,7 +207,7 @@ public partial class KnotGame
                 if(t.kind==Species.Lantern && f.reflected) { BlockContact(i,f.pos); continue; }
                 float distance=t.kind switch {
                     Species.Lantern=>Vector2.Distance(p,Shot(f,u)),
-                    Species.Eye=>SegmentDistance(p,f.start,f.target),
+                    Species.Jelly=>SegmentDistance(p,f.start,f.target),
                     _=>Vector2.Distance(p,f.pos)
                 };
                 if(s.reflect>0 && distance<1.45f) {
@@ -214,7 +217,7 @@ public partial class KnotGame
                     break;
                 }
                 BlockContact(i,f.pos);
-                if(distance<(t.kind==Species.Eye?.52f:.71f))
+                if(distance<(t.kind==Species.Jelly?.52f:.71f))
                     Damage(i,Mathf.Sign(p.x-f.start.x),EnemyDamage(s.levelId));
             }
         }
@@ -228,6 +231,7 @@ public partial class KnotGame
             t.aim.enabled=t.shot.enabled=t.bar.enabled=false;
             bool burst=f.impactAt>0 && s.time-f.impactAt<.4f;
             if(f.hp<=0 && !burst) { foreach(var part in t.trail) part.enabled=false; continue; }
+            if(t.kind==Species.Doctor) { DrawDoctor(t,f); continue; }
             bool warning=f.cycle==Warning;
             int pose=f.cycle switch {Patrol=>((int)(s.foeTime*6)+j)%2,Warning=>1,Strike=>2,_=>3};
             t.body.sprite=enemies[(int)t.kind,pose];
