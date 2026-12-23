@@ -16,6 +16,14 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.30.0 · 23 de diciembre de 2026 · El golpe del vínculo
+
+- Los tres héroes llevan el hilo recogido en la muñeca. El ancla conserva el balanceo y el impulso.
+- Tras reunir todos los nodos o vencer al jefe, acércate a la salida. El héroe prepara el puño, conecta el hilo y enciende el portal antes de entrar. En dúo deben acercarse ambos y el primer jugador da el golpe.
+- Mesifer camina hacia su objetivo al iniciar el combate y tras aterrizar. El paso coordina las botas, las rodillas, el torso, la túnica y los brazos.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/203ab0e) · 67/67 pruebas EditMode · WebGL probado en solitario en el nivel 10.
+
 ### 0.29.0 · 23 de diciembre de 2026 · El Libro de los Nudos
 
 - La campaña recupera el color de diez páginas ilustradas y guarda el progreso local. Explorar mapas permite practicar por separado.
