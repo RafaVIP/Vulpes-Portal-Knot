@@ -17,7 +17,9 @@ public partial class KnotGame
             if(c.age<1.2f) return;
         } else if(c.stage==Taken) {
             c.age+=dt;
-            if(c.age>=1.7f) { s.elapsed=6; AdvanceTransition(0); }
+            if(c.age>=1.02f && c.age-dt<1.02f) Tone(1.69f);
+            if(c.age>=1.22f && c.age-dt<1.22f) Tone(2.01f);
+            if(c.age>=3.65f) { s.elapsed=6; AdvanceTransition(0); }
             return;
         } else {
             c.players=party;c.Advance(dt);

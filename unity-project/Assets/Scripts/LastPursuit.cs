@@ -15,7 +15,7 @@ public class LastPursuit
     [System.Serializable]
     public class Runner {
         public float x,y,vy,dash,slash,warp,buffer,grace,change,origin;
-        public int hero;
+        public int hero,ride=-1;
         public bool up,ground=true,done;
     }
     public Runner[] team={new Runner(),new Runner()};
@@ -31,7 +31,7 @@ public class LastPursuit
         2,2,0,1,0,2,2,
         1,0,0,2,2,1,2};
     public static bool Flame(int j)=>j==4 || j==11 || j==17 || j==19;
-    public static readonly int[] Spikes={380,3350,4760,5850,7660,9950,13400,15200,17250,18980};
+    public static readonly int[] Spikes={380,3350,4760,7660,15200,17250,18980};
     public static readonly int[] Saws={3620,7390,17850};
     public static readonly int[] Foes={700,3900,5310,6510,7890,10860,12440,12870};
     public static readonly int[] Pits={1570,8600,11670,16280,18070};
@@ -39,6 +39,52 @@ public class LastPursuit
         new[]{60,129,74},new[]{72,146,205,117},
         new[]{64,110},new[]{76,148,98},new[]{70,138,204}};
     public static float Landing(int j,int k)=>Pits[j]+110+190*k;
+    public static readonly int[] Casters={515,5985,10085,13535,15335};
+    public const float AimTime=.32f;
+    public float[] volley=new float[Casters.Length];
+    public static readonly int[] Rams={180,3190,5630,13220,15010};
+    public static float RamTip(int j,float time) {
+        float wave=Mathf.Sin(3.8f*time+j*2.4f);
+        return 18+202*Mathf.SmoothStep(0,1,(wave+.84f)*1.23f);
+    }
+    public static float DeckX(int j,int k,float t)=>Landing(j,k)+18*Mathf.Sin(t*2.4f+j+k);
+    public static float DeckY(int j,int k,float t)=>Heights[j][k]+(k==0?8:14)*Mathf.Sin(2*t+j+k*.38f);
+    public static Vector2 Orb(int j,float age) {
+        float t=Mathf.Max(0,age-AimTime);
+        return new Vector2(Casters[j]-310*t,32+152*(1-Mathf.SmoothStep(0,1,t/.36f)));
+    }
+    void Shoot(float dt) {
+        for(int j=0;j<Casters.Length;j++){
+            if(volley[j]>0) {
+                volley[j]+=dt;
+                if(volley[j]>1.98f) volley[j]=0;
+                continue;
+            }
+            for(int i=0;i<players;i++){
+                float range=Casters[j]-team[i].x;
+                if(range>0 && range<340 && !team[i].done) volley[j]=dt;
+            }
+        }
+    }
+    public bool Hazard(Runner p) {
+        for(int j=0;j<Casters.Length;j++){
+            if(volley[j]<AimTime) continue;
+            Vector2 shot=Orb(j,volley[j]);
+            if(Mathf.Abs(shot.x-p.x)<28 && shot.y>p.y-10 && shot.y<p.y+59 && p.dash<=0) return true;
+        }
+        for(int j=0;j<Rams.Length;j++)
+            if(Mathf.Abs(p.x-Rams[j])<46 && p.y+(p.dash>0?23:50)>RamTip(j,clock)) return true;
+        for(int j=0;j<Pits.Length;j++){
+            if(p.x<Pits[j] || p.x>Landing(j,Heights[j].Length-1)+105) continue;
+            if(p.y<15) return true;
+            for(int k=0;k<Heights[j].Length;k++){
+                float dx=Mathf.Abs(p.x-DeckX(j,k,clock));
+                float below=DeckY(j,k,clock)-p.y;
+                if(Bridge(j*5+k) && dx>67 && dx<104 && below>8 && below<68) return true;
+            }
+        }
+        return false;
+    }
     public static bool Fragile(int j,int k)=>k==0 || (k+j)%3==0;
     public static readonly int[] Bolts={19270,19470};
     public float Monster(int j)=>Foes[j]+hunt[j];
@@ -65,6 +111,7 @@ public class LastPursuit
     public void StartRun(int a,int b) {
         stage=Running; age=clock=0; fire=-380; broken=slain=0;
         team[0]=new Runner{hero=a}; team[1]=new Runner{hero=b,x=-50};
+        System.Array.Clear(volley,0,volley.Length);
         System.Array.Clear(fall,0,fall.Length);
         System.Array.Clear(hunt,0,hunt.Length);
         System.Array.Clear(alert,0,alert.Length);
@@ -79,16 +126,16 @@ public class LastPursuit
         return true;
     }
     void Land(Runner p,float old) {
-        p.ground=false;
+        p.ground=false;p.ride=-1;
         if(p.vy>0) return;
         float ground=Floor(p.x)?0:-1000;
         for(int j=0;j<Pits.Length;j++){
             if(p.x<Pits[j] || p.x>Pits[j]+800) continue;
             for(int k=0;k<Heights[j].Length;k++){
                 int id=j*5+k;
-                float h=Heights[j][k];
-                if(!Bridge(id) || Mathf.Abs(p.x-Landing(j,k))>75 || old<h || p.y>h) continue;
-                ground=h;
+                float h=DeckY(j,k,clock);
+                if(!Bridge(id) || Mathf.Abs(p.x-DeckX(j,k,clock))>75 || old<h-1 || p.y>h) continue;
+                ground=h;p.ride=id;
                 if(Fragile(j,k) && fall[id]==0) fall[id]=clock;
             }
         }
@@ -96,13 +143,18 @@ public class LastPursuit
         p.ground=true;p.y=ground;p.vy=0;
     }
     public void Advance(float dt) {
-        age+=dt; clock+=dt; Attack(dt);
+        age+=dt; clock+=dt; Attack(dt); Shoot(dt);
         fire+=dt*Mathf.Lerp(126,178,Mathf.Clamp01((fire+380)/Altar));
     }
     public bool Step(int i,InputFrame f,float dt) {
         Runner p=team[i];
         if(p.done) return true;
         if(p.x<=fire+16) return false;
+        if(p.ride>=0 && Bridge(p.ride)){
+            int bank=p.ride/5,slot=p.ride%5;
+            p.x+=DeckX(bank,slot,clock)-DeckX(bank,slot,clock-dt);
+            p.y=DeckY(bank,slot,clock);
+        }
         bool up=f.move.y>.55f;
         p.buffer=(up&&!p.up || (f.pressed&16)!=0)?.13f:p.buffer-dt;
         p.up=up;
@@ -142,6 +194,7 @@ public class LastPursuit
         float old=p.y;
         p.vy-=1350*dt;p.y+=p.vy*dt;
         Land(p,old);
+        if(Hazard(p)) return false;
         foreach(int saw in Saws)
             if(Mathf.Abs(x-saw)<42 && p.y<52+11*Mathf.Sin(clock*5+saw)) return false;
         if(x<=fire+16 || p.y< -86) return false;

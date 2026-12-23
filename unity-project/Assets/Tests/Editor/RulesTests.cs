@@ -4,6 +4,39 @@ using UnityEngine;
 public class RulesTests
 {
     [Test]
+    public void NaveShotsHaveWarningAndCanBeJumped() {
+        var c=new LastPursuit();
+        c.StartRun(0,2);
+        var p=c.team[0];
+        p.x=LastPursuit.Casters[0]-225;
+        c.Advance(.1f);
+        Assert.Greater(c.volley[0],0);
+        Assert.False(c.Hazard(p));
+        c.Advance(LastPursuit.AimTime+.45f);
+        p.x=LastPursuit.Orb(0,c.volley[0]).x;
+        Assert.True(c.Hazard(p));
+        p.y=90;
+        Assert.False(c.Hazard(p));
+        c.StartRun(0,2);
+        Assert.Zero(c.volley[0]);
+    }
+    [Test]
+    public void NaveSpinesSeparateLandingFromSideHits() {
+        var c=new LastPursuit();
+        c.StartRun(1,0);
+        var p=c.team[0];
+        p.x=LastPursuit.DeckX(0,0,0);
+        Assert.True(c.Hazard(p));
+        p.y=LastPursuit.DeckY(0,0,0);
+        Assert.False(c.Hazard(p));
+        p.x+=87;p.y-=19;
+        Assert.True(c.Hazard(p));
+        p.y+=80;
+        Assert.False(c.Hazard(p));
+        Assert.AreNotEqual(LastPursuit.DeckX(0,0,0),LastPursuit.DeckX(0,0,.4f));
+    }
+
+    [Test]
     public void WingTransitionsPreserveAllHeroes() {
         for(int h=0;h<3;h++) foreach(int gate in LastPursuit.Thresholds) {
             var c=new LastPursuit();c.StartRun(h,1);
@@ -55,7 +88,7 @@ public class RulesTests
         c.team[0].dash=.25f;c.fire=-15;
         Assert.False(c.Step(0,default,.02f));
         c.StartRun(0,1);c.Advance(.02f);
-        c.team[0].x=LastPursuit.Pits[0]+115; c.team[0].y=60;
+        c.team[0].x=LastPursuit.Pits[0]+115; c.team[0].y=LastPursuit.DeckY(0,0,c.clock);
         Assert.True(c.Step(0,default,.02f));
         c.Advance(.9f);
         Assert.False(c.Bridge(0));
@@ -87,6 +120,13 @@ public class RulesTests
                     for(int k=0;k<LastPursuit.Heights[j].Length;k++)
                         if(p.x>=LastPursuit.Landing(j,k)+8 && p.x<=LastPursuit.Landing(j,k)+75) f.pressed|=16;
                 }
+            }
+            foreach(int x in LastPursuit.Casters)
+                if(x-p.x>205 && x-p.x<235) f.pressed|=16;
+            for(int j=0;j<LastPursuit.Rams.Length;j++) {
+                float d=LastPursuit.Rams[j]-p.x;
+                if(d>54 && d<62 && (LastPursuit.RamTip(j,c.clock+.05f)<65 || LastPursuit.RamTip(j,c.clock+.22f)<65 ||
+                    LastPursuit.RamTip(j,c.clock+.42f)<60)) f.move=Vector2.zero;
             }
             foreach(int x in LastPursuit.Spikes) if(x-p.x>0 && x-p.x<100) f.pressed|=16;
             foreach(int x in LastPursuit.Saws) if(x-p.x>0 && x-p.x<100) f.pressed|=16;

@@ -4,6 +4,55 @@ using static LastPursuit;
 public partial class KnotGame
 {
     Sprite inferno;
+    Sprite naveThorn;
+    void Thorn(float x,float y,float angle) {
+        if(!naveThorn) naveThorn=Effect(32,48,(u,v)=>{
+            float d=Mathf.Abs(u-15.5f);
+            if(d>v*.33f+.5f) return Color.clear;
+            if(d>v*.33f-2 || v<9) return Ink("FFF4BA");
+            return u<16?Ink("FFB65B"):Ink("D83A33");
+        });
+        Stamp(naveThorn,x+10*Mathf.Sin(angle*Mathf.Deg2Rad),y-10*Mathf.Cos(angle*Mathf.Deg2Rad),17,24,angle);
+    }
+    void DrawNaveHazards(LastPursuit c,float left,float t,float floor) {
+        for(int j=0;j<Rams.Length;j++) {
+            float x=Rams[j]-left;
+            if(x< -60 || x>1020) continue;
+            float y=floor-RamTip(j,t)-22;
+            Box(new Rect(x-22,0,44,y),"22162E");
+            for(float v=y-126;v>0;v-=26) Box(new Rect(x-24,v,48,7),"8F5754");
+            Box(new Rect(x-45,y-119,90,119),"3D223A",1,8);
+            Box(new Rect(x-39,y-108,78,96),"7B3C45",1,7);
+            Box(new Rect(x-34,y-101,68,82),"29172D",1,4);
+            for(int k=0;k<2;k++) Box(new Rect(x-47,y-116+k*106,94,10),"F1AD61",1,3);
+            Jewel(x,y-61,49,"AC4952");Jewel(x,y-61,37,"33142B");
+            bool down=RamTip(j,t+.05f)<RamTip(j,t);
+            Ember(x,y-61,78,down?"FF2E39":"D88332");
+            Jewel(x,y-61,down?24:12,Cream);
+            for(int k=-2;k<=2;k++) Thorn(x+k*17,y,180);
+            if(down) Box(new Rect(x-45,floor-4,90,4),"FF4343");
+        }
+        for(int j=0;j<Casters.Length;j++) {
+            float x=Casters[j]-left;
+            if(x< -50 || x>1500) continue;
+            float age=c.volley[j], y=floor-184+7*Mathf.Sin(4*t+j);
+            bool charging=age>0 && age<AimTime;
+            if(charging) {
+                Ember(x,y,150,"F0297B");
+                for(int n=1;n<=12;n++) {
+                    var dot=Orb(j,AimTime+n*.046f);
+                    Jewel(dot.x-left,floor-dot.y,4,"FF8499");
+                }
+            }
+            Stamp(enemies[2,charging?1:(int)(t*6)%4],x,y,83,83,4*Mathf.Sin(t*3),true);
+            if(age<AimTime) continue;
+            for(int n=5;n>=0;n--) {
+                var q=Orb(j,Mathf.Max(AimTime,age-n*.017f));
+                Ember(q.x-left,floor-q.y,82-9*n,"FD1E59");
+                Jewel(q.x-left,floor-q.y,17-2*n,n==0?Cream:"F35757");
+            }
+        }
+    }
     void PrepareFlames() {
         if(!inferno) inferno=Effect(128,384,(x,y)=>{
             // Periodic tongues wrap seamlessly as the two layers rise at different speeds.
@@ -45,25 +94,80 @@ public partial class KnotGame
             Jewel(x+h*.235f*Mathf.Cos(a),y+h*.43f*Mathf.Sin(a),h*(.014f+i*.001f),i%3==0?Cream:"FF457F");
         }
     }
+    Sprite mesiferCasting;
+    readonly Sprite[,] victory=new Sprite[3,2];
+
     void Colossus(float x,float y,float t) {
-        float lift=10*Mathf.Sin(t*2.7f);
-        Ember(x,y,650,"B70F48");
-        Stamp(rigArt[1,0],x,y+lift,468,675,5);
-        Stamp(rigArt[1,3],x-37,y-84+lift,214,179,7+lift);
-        Stamp(rigArt[1,1],x-83,y-68+lift,102,209,19);
-        Stamp(rigArt[1,2],x-140,y+68+lift,97,227,18+lift*.6f);
-        Ember(x-187,y+140+lift,148,"FF3366");
-        Stamp(fireball[(int)(t*11)%4],x-187,y+140+lift,82,82,-90);
+        if(!mesiferCasting) {
+            var atlas=Resources.Load<Texture2D>("Mesifer");
+            int z=atlas.width/2;
+            mesiferCasting=Sprite.Create(atlas,new Rect(z,z,z,z),Vector2.one*.5f,z,0,SpriteMeshType.FullRect);
+        }
+        float bob=9*Mathf.Sin(t*2.3f);
+        Ember(x,y,690,"B70F48");
+        Stamp(mesiferCasting,x,y+bob,547,547,1.6f*Mathf.Sin(t*1.4f));
+        for(int side=-1;side<=1;side+=2) {
+            float palm=x+side*148,py=y+bob-171;
+            Ember(palm,py,148+28*Mathf.Sin(t*7+side),"FF417E");
+            for(int j=0;j<12;j++) {
+                float v=Mathf.Repeat(t*.9f+j/12f,1);
+                Jewel(palm+30*Mathf.Cos(j*5+t*4),py-62*v,7*(1-v),j%2==0?Cream:Rose);
+            }
+        }
+    }
+    void RaiseBook(LastPursuit c,float altar) {
+        if(!victory[0,0]) {
+            var atlas=Resources.Load<Texture2D>("BookVictory");
+            for(int h=0;h<3;h++) for(int frame=0;frame<2;frame++) {
+                var cell=new Rect(h*512,frame==0?556:0,512,frame==0?468:556);
+                victory[h,frame]=Sprite.Create(atlas,cell,Vector2.one*.5f,512,0,SpriteMeshType.FullRect);
+            }
+        }
+        float t=c.age, zoom=Mathf.SmoothStep(0,1,t/.82f);
+        float lift=Mathf.SmoothStep(0,1,(t-.82f)/.42f);
+        float x=Mathf.Lerp(altar,480,zoom);
+        float bounce=Mathf.Max(0,Mathf.Sin((t-1.02f)*8))*Mathf.Exp(-Mathf.Max(0,t-1.02f)*1.65f);
+        if(t<1.02f) bounce=0;
+        float foot=444-31*zoom-72*bounce;
+        Box(new Rect(0,0,960,560),"120822",.78f*zoom);
+        Ember(x,foot-147,580*zoom,"B26831");
+        for(int j=0;j<60;j++) {
+            float u=Mathf.Repeat(j*.319f+t*.28f,1);
+            float spread=(120+310*u)*Mathf.Sin(j*139.3f);
+            Jewel(x+spread,442-u*425,zoom*(2+6*Mathf.Sin(u*3.14f)),j%4==0?Gold:WeaveColor(j%3));
+        }
+        for(int i=0;i<party;i++) {
+            int h=c.team[i].hero;
+            float cx=x+(solo?0:(i==0?-1:1)*Mathf.Lerp(42,138,zoom));
+            float w=82+176*zoom;
+            float height=w*(t<1.02f?468:556)/512;
+            float tilt=lift*3*Mathf.Sin(t*6+i);
+            float cy=foot-height*.5f+15*Mathf.Sin(Mathf.PI*lift);
+            Ember(cx,foot-height*(.34f+.52f*lift),195+110*lift,"FFCF64");
+            Stamp(victory[h,t<1.02f?0:1],cx,cy,w,height,tilt);
+        }
+        if(t>1.05f) {
+            float burst=Mathf.Min(1,(t-1.05f)/1.35f);
+            for(int j=0;j<54;j++) {
+                float a=j*2.4f,r=burst*(230+j%6*36);
+                Jewel(x+r*Mathf.Cos(a),210+r*Mathf.Sin(a)+128*burst*burst,11*(1-burst),j%2==0?Gold:Cream);
+            }
+            TextAt(new Rect(0,445,960,54),"¡Recuperaste el Libro de los Nudos!",25,Gold,true,true);
+        }
+        Box(new Rect(0,0,960,560),"10091D",Mathf.Clamp01((t-3.1f)*2));
     }
     void Abduction(float t) {
         float grab=Mathf.SmoothStep(0,1,(t-1.1f)/1.3f),pull=Mathf.SmoothStep(0,1,(t-2.65f)/1.45f);
         float y=-240+354*grab-125*pull;
-        Colossus(783,320,t);
-        Stamp(rigArt[1,2],516,y,211,493,-5+6*Mathf.Sin(t));
+        Colossus(719,302,t);
+        float hand=343+12*Mathf.Sin(t*1.9f);
+        Ember(hand,y+144,260*grab,"FF356B");
+        Stamp(rigArt[1,2],hand,y,200,468,-5+4*Mathf.Sin(t));
+        float center=hand-36;
         float size=192*Mathf.SmoothStep(0,1,(t-1.85f)/.82f);
-        if(size>1) HellGate(462,y+174,size,t);
+        if(size>1) HellGate(center,y+191,size,t);
         for(int i=0;i<party;i++){
-            float x=Mathf.Lerp(400-i*90,462,pull),py=Mathf.Lerp(436,y+174,pull);
+            float x=Mathf.Lerp(330-i*95,center,pull),py=Mathf.Lerp(424,y+191,pull);
             Ember(x,py,146,"FF9254");
             Stamp(poses[Hero(i),6],x,py,92*(1-pull),92*(1-pull),pull*480);
         }
@@ -96,7 +200,7 @@ public partial class KnotGame
     void ChaseRoad(LastPursuit c,float t,float left) {
         const float floor=444;
         float end=Altar-left;
-        if(end<1220) {
+        if(end<1220 && c.stage!=Taken) {
             Colossus(end+152,304,t);
             for(int j=0;j<Bolts.Length;j++) {
                 float phase=Drop(j,t),x=Bolts[j]-left;
@@ -134,20 +238,28 @@ public partial class KnotGame
                 }
             }
         }
+        DrawNaveHazards(c,left,t,floor);
         for(int j=0;j<Pits.Length;j++){
             float start=Pits[j]-left;
             if(start< -850 || start>990) continue;
+            float width=Landing(j,Heights[j].Length-1)+105-Pits[j];
+            Box(new Rect(start,floor,width,116),"6B122C");
+            for(float u=9;u<width;u+=18) {
+                Thorn(start+u,floor+3,0);
+                Jewel(start+u,floor+19+3*Mathf.Sin(t*7+u),11,"FF582F");
+            }
             for(int k=0;k<Heights[j].Length;k++){
                 int id=j*5+k;
-                float x=Landing(j,k)-left;
+                float x=DeckX(j,k,t)-left;
                 float dt=c.fall[id]==0?0:Mathf.Max(0,t-c.fall[id]-.86f);
-                float y=floor-Heights[j][k]+850*dt*dt;
+                float y=floor-DeckY(j,k,t)+850*dt*dt;
                 if(y>580) continue;
                 if(c.fall[id]>0) x+=Mathf.Sin(t*53)*3;
                 string trim=c.fall[id]>0?"FF354A":Fragile(j,k)?"F2A257":"FBEAC5";
                 Box(new Rect(x-75,y,150,28),"311D37",1,6);
                 Box(new Rect(x-75,y,150,5),trim,1,2);
                 for(int n=-2;n<=2;n++) Jewel(x+30*n,y+16,9,trim);
+                Thorn(x-75,y+15,-90);Thorn(x+75,y+15,90);
                 if(Fragile(j,k)) {
                     for(int n=-1;n<=1;n++) Jewel(x+n*32,y+27,11,"E76D4B");
                 } else {
@@ -227,6 +339,7 @@ public partial class KnotGame
         if(end<1050){
             if(!codex) codex=Resources.Load<Texture2D>("Book");
             for(int k=0;k<4;k++) Box(new Rect(end-64+9*k,floor-15*(k+1),128-18*k,14),"BA7C43",1,3);
+            if(c.stage==Taken) { RaiseBook(c,end); return; }
             float y=floor-108+7*Mathf.Sin(t*4);
             Ember(end,y,250,"FFF077");
             GUI.DrawTexture(new Rect(end-58,y-33,116,66),codex);
@@ -256,9 +369,9 @@ public partial class KnotGame
         }
         Firewall(t);
         ChaseGuide(c);
-        if(c.stage==Burned || c.stage==Taken) {
+        if(c.stage==Burned) {
             Box(new Rect(0,0,960,560),"120822",Mathf.Clamp01(c.age*1.7f));
-            TextAt(new Rect(0,239,960,80),c.stage==Taken?"Recuperaste el Libro de los Nudos":"La página vuelve a empezar",25,Gold,true,true);
+            TextAt(new Rect(0,239,960,80),"La página vuelve a empezar",25,Gold,true,true);
         }
     }
     void ChaseGuide(LastPursuit c) {

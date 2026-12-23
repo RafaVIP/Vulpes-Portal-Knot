@@ -145,7 +145,7 @@ public partial class KnotGame
         if(!codex) codex=Resources.Load<Texture2D>("Book");
         float time=Time.unscaledTime-endingStart, cx=uiWidth/2,cy=uiHeight/2;
         float close=Mathf.SmoothStep(0,1,(time-4.6f)/1.25f);
-        Box(new Rect(0,0,uiWidth,uiHeight),"10091D",Mathf.Clamp01(time*.65f));
+        Box(new Rect(0,0,uiWidth,uiHeight),"10091D",s.chase.stage==LastPursuit.Taken?1:Mathf.Clamp01(time*.65f));
         if(close<1) {
             for(int i=0;i<3;i++) {
                 float x=cx+220*(i-1);
@@ -165,7 +165,7 @@ public partial class KnotGame
                     Jewel(px,py,6,WeaveColor(i));
                 }
             }
-            if(time>2.6f) TextAt(new Rect(cx-400,cy+142,800,47),"Monserrate vuelve a dormir   ·   Bogotá está a salvo",22,Gold,true,true);
+            if(time>2.6f) TextAt(new Rect(cx-400,cy+142,800,47),"Diez mundos, tres amigos y un hilo que vuelve a unirlos.",22,Gold,true,true);
             if(close>0) {
                 var book=new Rect(cx-328*(1-close),cy-190,656*(1-close),380);
                 GUI.DrawTexture(book,codex);
