@@ -57,12 +57,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/webgl-local.loader.js?v=2b03df4200eed709";
+      var loaderUrl = buildUrl + "/webgl-local.loader.js?v=6051cb84ca88f8ae";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/webgl-local.data?v=2b03df4200eed709",
-        frameworkUrl: buildUrl + "/webgl-local.framework.js?v=2b03df4200eed709",
-        codeUrl: buildUrl + "/webgl-local.wasm?v=2b03df4200eed709",
+        dataUrl: buildUrl + "/webgl-local.data?v=6051cb84ca88f8ae",
+        frameworkUrl: buildUrl + "/webgl-local.framework.js?v=6051cb84ca88f8ae",
+        codeUrl: buildUrl + "/webgl-local.wasm?v=6051cb84ca88f8ae",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
@@ -122,18 +122,37 @@
 
       var script = document.createElement("script");
       script.src = loaderUrl;
-      script.onload = () => {
+      script.onload = async () => {
         const loadingContainer = document.querySelector("#unity-loading-container");
         const progressBarFull = document.querySelector("#unity-progress-bar-full");
+        loadingContainer.style.display = "block";
+        const bar = value => progressBarFull.style.width = value + "%";
+        let done = 0;
+        try {
+          const chunks = await Promise.all(Array.from({length: 3}, async (_, i) => {
+            const url = new URL(config.dataUrl, document.baseURI);
+            url.pathname += ".part" + String(i).padStart(3, "0");
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            const chunk = await response.blob();
+            bar(65 * ++done / 3);
+            return chunk;
+          }));
+          config.dataUrl = URL.createObjectURL(new Blob(chunks, {type:"application/octet-stream"}));
+        } catch (error) {
+          unityShowBanner("No se pudo cargar el juego. Recarga la página. " + error, "error");
+          return;
+        }
 
         createUnityInstance(canvas, config, (progress) => {
           if (progress < 1) {
             loadingContainer.style.display = "block";
-            progressBarFull.style.width = 100 * progress + "%";
+            progressBarFull.style.width = (65 + 35 * progress) + "%";
           } else {
             loadingContainer.style.display = "none";
           }
         }).then((unityInstance) => {
+                URL.revokeObjectURL(config.dataUrl);
                 document.querySelector("#unity-fullscreen-button").onclick = () => {
                   unityInstance.SetFullscreen(1);
                 };
