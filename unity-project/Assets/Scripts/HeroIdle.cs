@@ -14,13 +14,21 @@ public partial class KnotGame
             this.hero=hero;
             this.pair=pair;
             this.moving=moving;
-            float phase=time*(hero==1?2.35f:hero==2?4.4f:3.2f);
-            breath=.5f-.5f*Mathf.Cos(phase);
-            sway=Mathf.Sin(phase*.53f);
-            wave=Mathf.Sin(phase*(moving?2.7f:1.23f));
-            tip=Mathf.Sin(phase*(moving?2.7f:1.23f)-1.2f);
+            float phase=time*(moving?3.2f:hero==1?1.65f:hero==2?2.25f:1.9f);
+            float cycle=phase+.09f*Mathf.Sin(phase*.47f);
+            breath=.5f-.5f*Mathf.Cos(cycle);
+            sway=Mathf.Sin(cycle*.53f);
+            float swing=moving?phase*2.7f:cycle*.89f;
+            wave=Mathf.Sin(swing);
+            tip=Mathf.Sin(swing-.76f);
             flick=Mathf.Pow(Mathf.Max(0,Mathf.Cos(phase*.75f)),18)*Mathf.Sin(phase*5);
         }
+
+        public bool SplitTail => hero==0 && !moving;
+
+        // Trace the transparent channel between the flame and the cheek in Fox.png.
+        public static float Seam(float y) =>
+            .445f-.022f*W(.66f,.70f,y)+.018f*W(.70f,.74f,y)-.005f*W(.74f,.79f,y);
 
         static float W(float a,float b,float x) => Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,x));
 
@@ -41,21 +49,27 @@ public partial class KnotGame
                     +Bend(p,.26f,.52f,.14f*tip*W(.35f,.12f,x)*W(.32f,.55f,y));
             }
             float torso=W(.08f,.62f,y);
-            Vector2 q=p+torso*new Vector2((hero==1?.032f:.014f)*sway,-(hero==2?.037f:.022f)*breath);
-            q+=Bend(p,.6f,.58f,.042f*wave*W(.56f,.84f,y)*W(.33f,.5f,x));
+            Vector2 q=p+torso*new Vector2((hero==1?.009f:.004f)*sway,-(hero==2?.012f:.009f)*breath);
+            float head=W(.56f,.84f,y)*W(.45f,.54f,x);
+            q+=Bend(p,.6f,.58f,.011f*wave*head);
             if(hero==0) {
-                float tail=W(.44f,.32f,x)*W(.09f,.27f,y);
-                q+=Bend(p,.38f,.26f,.105f*wave*tail);
-                q+=Bend(p,.18f,.47f,.19f*tip*tail*W(.43f,.75f,y));
-                q+=Bend(p,.58f,.82f,.16f*flick*W(.82f,.98f,y)*W(.42f,.48f,x));
+                // Separate the silhouettes above the shoulder. Below it the tail
+                // blends back into the hips so the belt stays in place.
+                float split=W(.53f,.64f,y);
+                float side=x<Seam(y)?1:0;
+                float tail=Mathf.Lerp(W(.38f,.28f,x),side,split)*W(.09f,.27f,y);
+                q.x+=split*Mathf.Lerp(.009f,-.029f,side);
+                q+=Bend(p,.38f,.26f,.018f*wave*tail);
+                q+=Bend(p,.18f,.47f,.025f*tip*tail*W(.43f,.75f,y));
+                q+=Bend(p,.58f,.82f,.046f*flick*W(.82f,.98f,y)*W(.44f,.48f,x));
                 float wrist=W(.23f,.43f,y)*W(.67f,.54f,y);
-                q+=Bend(p,.71f,.45f,.19f*tip*wrist*W(.72f,.86f,x));
-                q.y+=.018f*wave*wrist*W(.38f,.46f,x)*W(.58f,.49f,x);
+                q+=Bend(p,.71f,.45f,.054f*tip*wrist*W(.72f,.86f,x));
+                q.y+=.005f*wave*wrist*W(.38f,.46f,x)*W(.58f,.49f,x);
             } else if(!pair) {
                 float cloth=W(.42f,.15f,x)*W(.29f,.54f,y);
-                q+=Bend(p,.46f,.6f,.13f*tip*cloth);
+                q+=Bend(p,.46f,.6f,.036f*tip*cloth);
                 float arm=W(.1f,.27f,y)*W(.56f,.4f,y);
-                float swing=arm*(hero==2?.21f:.09f)*wave;
+                float swing=arm*(hero==2?.06f:.027f)*wave;
                 q+=Bend(p,.77f,.46f,swing*W(.75f,.92f,x));
                 q+=Bend(p,.43f,.46f,-swing*W(.46f,.31f,x));
             }
@@ -67,6 +81,7 @@ public partial class KnotGame
     {
         const int N=32, Row=N+1;
         readonly Vector3[] points=new Vector3[Row*Row];
+        readonly Vector2[] edge=new Vector2[Row*Row];
         readonly Vector2[] uv=new Vector2[Row*Row];
         public readonly Mesh mesh=new Mesh { name="Hero joints" };
         public readonly Material material=new Material(Resources.Load<Shader>("HeroPose"));
@@ -100,12 +115,23 @@ public partial class KnotGame
             Vector2 scale=new Vector2(1f/image.width,1f/image.height);
             for(int j=0;j<points.Length;j++) {
                 Vector2 p=new Vector2((j%Row)/(float)N,(j/Row)/(float)N);
+                // Keep a dedicated strip of transparent triangles between the two
+                // contours. Its UVs track the notch even at low mip levels.
+                edge[j]=Vector2.right;
+                if(pose.SplitTail && p.y>=.5625f) {
+                    int col=j%Row;
+                    float seam=HeroPose.Seam(p.y);
+                    if(col<=13) p.x=(seam-.004f)*col/13;
+                    else p.x=Mathf.Lerp(seam+.004f,1,(col-14f)/(N-14));
+                    edge[j]=new Vector2(p.x-seam,Mathf.InverseLerp(.5625f,.625f,p.y));
+                }
                 uv[j]=Vector2.Scale(rect.min+Vector2.Scale(p,rect.size),scale);
                 var q=pose.Point(p);
                 points[j]=frame?LocalSocket(frame,q,flip):q;
             }
             mesh.vertices=points;
             mesh.uv=uv;
+            mesh.uv2=edge;
             mesh.RecalculateBounds();
         }
     }

@@ -11,7 +11,12 @@ public class AtlasTests
         var start=new KnotGame.HeroPose(hero,0);
         var end=new KnotGame.HeroPose(hero,.61f);
         var head=new Vector2(.6f,.78f);
-        Assert.Greater(Vector2.Distance(start.Point(head),end.Point(head)),.01f);
+        float peak=0;
+        for(int tick=0;tick<600;tick++) {
+            var pose=new KnotGame.HeroPose(hero,tick/30f);
+            peak=Mathf.Max(peak,Vector2.Distance(start.Point(head),pose.Point(head)));
+        }
+        Assert.That(peak,Is.InRange(.006f,.019f));
         foreach(float x in new[]{.38f,.78f}) {
             var foot=new Vector2(x,.05f);
             Assert.AreEqual(foot,end.Point(foot));
@@ -24,10 +29,25 @@ public class AtlasTests
     {
         foreach(bool running in new[]{false,true}) {
             var tip=new Vector2(.2f,.72f);
-            var a=new KnotGame.HeroPose(0,0,false,running);
-            var b=new KnotGame.HeroPose(0,.51f,false,running);
+            var a=new KnotGame.HeroPose(0,running?0:3.1f,false,running);
+            var b=new KnotGame.HeroPose(0,running?.51f:1.25f,false,running);
             Assert.Greater(Vector2.Distance(a.Point(tip),b.Point(tip)),.02f);
         }
+    }
+
+    [Test]
+    public void FoxTailClearsCheekThroughoutIdle()
+    {
+        float gap=1;
+        for(int tick=0;tick<600;tick++) {
+            var pose=new KnotGame.HeroPose(0,tick/30f);
+            for(int row=21;row<=27;row++) {
+                float y=row/32f,x=KnotGame.HeroPose.Seam(y);
+                gap=Mathf.Min(gap,pose.Point(new Vector2(x+.004f,y)).x-
+                    pose.Point(new Vector2(x-.004f,y)).x);
+            }
+        }
+        Assert.Greater(gap,.025f);
     }
 
     [TestCase(960,600)]

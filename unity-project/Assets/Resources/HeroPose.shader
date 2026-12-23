@@ -16,15 +16,19 @@ Shader "Knot/HeroPose" {
             #include "UnityCG.cginc"
             sampler2D _MainTex;
             fixed4 _Tint;
-            struct PoseInput { float4 vertex:POSITION; float2 uv:TEXCOORD0; };
-            struct PoseOutput { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; };
+            struct PoseInput { float4 vertex:POSITION; float2 uv:TEXCOORD0; float2 edge:TEXCOORD1; };
+            struct PoseOutput { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float2 edge:TEXCOORD1; };
             PoseOutput vert(PoseInput v) {
                 PoseOutput o;
                 o.pos=UnityObjectToClipPos(v.vertex);
-                o.uv=v.uv;
+                o.uv=v.uv; o.edge=v.edge;
                 return o;
             }
-            fixed4 frag(PoseOutput i):SV_Target { return tex2D(_MainTex,i.uv)*_Tint; }
+            fixed4 frag(PoseOutput i):SV_Target {
+                fixed4 pixel=tex2D(_MainTex,i.uv)*_Tint;
+                pixel.a*=lerp(1.0,smoothstep(.004,.007,abs(i.edge.x)),i.edge.y);
+                return pixel;
+            }
             ENDCG
         }
     }
