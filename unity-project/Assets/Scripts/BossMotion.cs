@@ -127,7 +127,7 @@ public partial class KnotGame
     {
         bool bat=j==1;
         Vector2 target=s.position[party==2 && Vector2.Distance(s.position[1],f.pos)<Vector2.Distance(s.position[0],f.pos)?1:0];
-        f.timer-=dt;
+        f.timer-=AttackClock(f,dt);
         if(f.cycle==Patrol) {
             float speed=s.foes[0].wave==1?2.7f:3.4f;
             f.pos.x=Mathf.MoveTowards(f.pos.x,target.x,dt*speed);

@@ -91,7 +91,7 @@ public partial class KnotGame
     {
         if(f.Warded) { PatrolSky(f,dt); return; }
         bool broken=f.hp<=MesiferLife(party)/2;
-        f.timer-=dt;
+        f.timer-=AttackClock(f,dt);
         if(f.cycle==Airborne || f.cycle==Descending) {
             f.pos=f.cycle==Descending?Vector2.Lerp(f.start,f.target,Mathf.SmoothStep(0,1,1-f.timer/Crossing)):FlightPath(f.start,f.target,1-f.timer/Crossing);
             if(f.timer>0) return;

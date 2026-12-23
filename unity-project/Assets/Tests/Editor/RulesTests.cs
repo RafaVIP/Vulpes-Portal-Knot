@@ -39,6 +39,42 @@ public class RulesTests
         Assert.AreEqual(KnotGame.PlagueVolley,KnotGame.DoctorAttack(KnotGame.PlagueVolley,7));
     }
 
+    [Test]
+    public void RecoveryRestartsOnlyOnDamageAndNeverRevives()
+    {
+        var state=new GameState();
+        var f=new Foe{hp=5};
+        f.Regenerate(30);
+        Assert.False(f.aggressive);
+        state.DamageFoe(f,3,0);
+        f.Regenerate(5.9f);
+        Assert.AreEqual(2,f.hp);
+        f.Regenerate(6);
+        Assert.AreEqual(3,f.hp);
+        Assert.AreEqual(1.25f,KnotGame.AttackClock(f,1));
+        f.cycle=2;
+        Assert.AreEqual(1,KnotGame.AttackClock(f,1));
+        state.time=7;
+        state.DamageFoe(f,0,0);
+        f.Regenerate(7.99f);
+        Assert.AreEqual(3,f.hp);
+        f.Regenerate(8);
+        Assert.AreEqual(4,f.hp);
+        state.time=9;
+        state.DamageFoe(f,1,0);
+        Assert.False(f.aggressive);
+        f.Regenerate(14);
+        Assert.AreEqual(3,f.hp);
+        f.Regenerate(15);
+        f.Regenerate(17);
+        f.Regenerate(19);
+        Assert.AreEqual(5,f.hp);
+        state.time=20;
+        state.DamageFoe(f,5,0);
+        f.Regenerate(40);
+        Assert.AreEqual(0,f.hp);
+    }
+
     [TestCase(1,.3f,1,0)]
     [TestCase(-1,.4f,-1,0)]
     [TestCase(.4f,1,0,1)]

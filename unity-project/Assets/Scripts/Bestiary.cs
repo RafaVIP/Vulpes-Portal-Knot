@@ -13,6 +13,24 @@ public class Foe
     public int invocation,sealLife,wave;
     public bool Warded => mesifer && (wave==1 || wave==2);
     public int attack,hitMask;
+    public int recoveryCap;
+    public float nextHeal;
+    public bool aggressive;
+
+    public void StartRecovery(float now)
+    {
+        recoveryCap=Mathf.Max(recoveryCap,hp);
+        nextHeal=now+6f;
+        aggressive=false;
+    }
+
+    public void Regenerate(float now)
+    {
+        if(hp<=0 || Warded || hp>=recoveryCap || now<nextHeal) return;
+        hp++;
+        nextHeal=now+2f;
+        aggressive=true;
+    }
 }
 
 public partial class KnotGame
@@ -137,6 +155,10 @@ public partial class KnotGame
         float limit=Mathf.Sqrt(radius*radius-delta.y*delta.y);
         return Mathf.Sign(delta.x)*limit-delta.x;
     }
+    // Shorten idle and wind-up time only. Preserve hit windows, movement and stun.
+    public static float AttackClock(Foe f,float step) =>
+        f.aggressive && (f.cycle==Patrol || f.cycle==Warning || f.cycle==Recover) ? step*1.25f : step;
+
     void BlockContact(int i,Vector2 enemy,bool harmful=true)
     {
         var body=bodies[i];
@@ -156,6 +178,7 @@ public partial class KnotGame
         for(int j=0;j<pack.Length;j++) {
             var t=pack[j]; var f=s.foes[j];
             if(f.hp==0) continue;
+            f.Regenerate(s.time);
             if(f.Stunned(s.time)) {
                 for(int i=0;i<party;i++)
                     if(!IceDashing(i)) BlockContact(i,f.pos,false);
@@ -171,7 +194,7 @@ public partial class KnotGame
             float range=Vector2.Distance(home,target);
             if(range>17) { f.pos=home; Enter(f,Patrol,.8f); continue; }
             float step=s.freeze>0?dt*.22f:dt;
-            f.timer-=step;
+            f.timer-=AttackClock(f,step);
             float duration=StrikeDuration(t.kind);
             if(f.cycle==Patrol) {
                 f.pos=home+new Vector2(.7f*Mathf.Sin(s.foeTime*EnemySpeed(s.levelId)*1.8f+j),

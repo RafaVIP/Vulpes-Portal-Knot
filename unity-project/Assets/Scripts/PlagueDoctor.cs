@@ -57,7 +57,7 @@ public partial class KnotGame
         float step=dt*(s.freeze>0?.55f:1);
         if(s.arena) PursueDoctor(f,target,step);
         float range=Vector2.Distance(f.pos,target);
-        f.timer-=step;
+        f.timer-=AttackClock(f,step);
         if(f.timer<=0) {
             if(f.cycle==Warning) {
                 f.hitMask=0;

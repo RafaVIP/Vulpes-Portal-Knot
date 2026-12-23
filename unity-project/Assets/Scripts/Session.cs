@@ -82,8 +82,10 @@ public class GameState
     public bool DamageFoe(Foe foe,int amount,int attacker)
     {
         if(foe.hp<=0 || amount<=0 || foe.Warded) return false;
+        foe.StartRecovery(time);
         if(foe.mesifer && foe.wave==0 && foe.sealLife>0 && foe.hp-amount<=foe.sealLife) {
             foe.hp=foe.sealLife;
+            foe.recoveryCap=foe.sealLife;
             foe.wave=1;
             foe.stunnedUntil=0;
             foe.timer=0;
