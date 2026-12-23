@@ -13,7 +13,7 @@ public partial class KnotGame
         "Recuerdos congelados","Identidades perdidas","El nudo del olvido","El libro se deshace",
         "El primer hilo","La noche del ruido"};
     static readonly string[] tales={
-        "El Libro de los Nudos guarda diez mundos. Mesifer ha rasgado la costura. Tres amigos comparten ahora un solo hilo para volver a unirlos.",
+        "El Libro de los Nudos guarda diez mundos. Messifer ha rasgado la costura. Tres amigos comparten ahora un solo hilo para volver a unirlos.",
         "Entre las terrazas, el viento conserva tres voces. Vulpes sigue una hebra de jade hasta la siguiente página perdida.",
         "La tinta de la cantera se ha vuelto verde. En el puente, el Médico de la Peste envenena hasta los hilos del libro.",
         "Dos extremos de una misma costura sostienen las ruinas. En cada rombo duerme una palabra que el tiempo arrancó del libro.",

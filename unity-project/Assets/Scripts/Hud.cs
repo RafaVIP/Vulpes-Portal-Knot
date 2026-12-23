@@ -64,7 +64,7 @@ public partial class KnotGame
     {
         float y=solo && !flight?14:72;
         Box(new Rect(mid-193,y,386,52),InkBlue,.93f,16);
-        TextAt(new Rect(mid-160,y+3,320,26),Cathedral?(s.foes[0].Warded?"Mesifer   ·   Aura invulnerable":s.foes[0].wave==3?"Mesifer   ·   Último aliento":health<=.5f?"Mesifer   ·   El sello roto":"Mesifer   ·   La noche del ruido"):Grove?"Madremonte   ·   El olvido":"Médico de la Peste",18,Gold,true,true);
+        TextAt(new Rect(mid-160,y+3,320,26),Cathedral?(s.foes[0].Warded?"Messifer   ·   Aura invulnerable":s.foes[0].wave==3?"Messifer   ·   Último aliento":health<=.5f?"Messifer   ·   El sello roto":"Messifer   ·   La noche del ruido"):Grove?"Madremonte   ·   El olvido":"Médico de la Peste",18,Gold,true,true);
         Box(new Rect(mid-163,y+31,326,10),"443449",1,5);
         Box(new Rect(mid-163,y+31,326*health,10),Cathedral?"E23654":"9FD947",1,5);
         Box(new Rect(mid-161,y+32,322*health,3),Cathedral?"FFBA60":"DEFF95",.85f,2);

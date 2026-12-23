@@ -66,7 +66,7 @@ public partial class KnotGame
         if(Button(new Rect(uiWidth-169,55,110,33),usingPad?"Vista  Cerrar":"M   Cerrar")) { ToggleChart(); return; }
         int alive=0;
         if(s.bonus<=0) foreach(var f in s.foes) if(f.hp>0) alive++;
-        if(s.arena) TextAt(new Rect(62,93,300,24),Full?"ACTIVA LA SALIDA":Cathedral?"DERROTA A MESIFER":Grove?"VENCE A MADREMONTE":"DERROTA AL MÉDICO",13,Gold);
+        if(s.arena) TextAt(new Rect(62,93,300,24),Full?"ACTIVA LA SALIDA":Cathedral?"DERROTA A MESSIFER":Grove?"VENCE A MADREMONTE":"DERROTA AL MÉDICO",13,Gold);
         else TextAt(new Rect(62,93,210,24),"NODOS   "+Count(s.nodes)+" / "+Count(Rules.Mask(s.levelId)),13,Gold);
         if(!s.arena) TextAt(new Rect(222,93,210,24),"CORAZONES   "+Count(s.shards)+" / "+relics.Length,13,"FF91AC");
         TextAt(new Rect(405,93,210,24),"ENEMIGOS   "+alive,13,"FF7796");

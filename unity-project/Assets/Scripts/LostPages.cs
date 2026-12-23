@@ -115,7 +115,7 @@ public partial class KnotGame
             if(u<.08f || v<-.15f || r>.72f || cut<.66f) return Color.clear;
             return r>.686f || cut<.69f?Color.white:Color.Lerp(Ink("930732"),Ink("FF75A6"),r);
         });
-        reaper=Shape("Guadaña de Mesifer",default,5.8f,5.8f,"FFFFFF",10);
+        reaper=Shape("Guadaña de Messifer",default,5.8f,5.8f,"FFFFFF",10);
         reaper.sprite=sickle;
         slashRing=Shape("Filo",default,5,5,"FF70AC",9);
     }

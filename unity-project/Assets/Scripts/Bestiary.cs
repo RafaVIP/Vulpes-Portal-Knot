@@ -42,7 +42,7 @@ public class Foe
 
 public partial class KnotGame
 {
-    enum Species { Bat, Boar, Lantern, Wolf, Jelly, Doctor, Mesifer }
+    enum Species { Bat, Boar, Lantern, Wolf, Jelly, Doctor, Messifer }
     const int Patrol=0, Warning=1, Strike=2, Recover=3, Stagger=4;
     static readonly string[] monsters={"Ala umbría","Jabalí volcánico","Farol errante","Lobo de hielo","Medusa abisal","Médico de la peste"};
     static readonly string[] advice={"Picado · Esquiva y pisa al aterrizar","Carga · Salta los colmillos y ataca por detrás",
@@ -104,10 +104,10 @@ public partial class KnotGame
         bool create=s.foes==null || s.foes.Length!=count;
         if(create) s.foes=new Foe[count];
         for(int j=0;j<count;j++) {
-            var t=pack[j]=new Threat{kind=Cathedral?(j==0?Species.Mesifer:j==1?Species.Bat:Species.Wolf):s.arena?Species.Doctor:(Species)EnemyType(s.levelId,j),index=s.arena?0:Nest(s.levelId,j)};
+            var t=pack[j]=new Threat{kind=Cathedral?(j==0?Species.Messifer:j==1?Species.Bat:Species.Wolf):s.arena?Species.Doctor:(Species)EnemyType(s.levelId,j),index=s.arena?0:Nest(s.levelId,j)};
             var home=Cathedral?new Vector2(1,.95f):t.kind==Species.Doctor?new Vector2(1.4f,.85f):Perch(t);
             float size=t.kind==Species.Doctor?3.8f:t.kind==Species.Wolf?2f:t.kind==Species.Boar?1.85f:1.65f;
-            t.body=Shape(Cathedral && j==0?"Mesifer":monsters[(int)t.kind],home,size,size,"FFFFFF",5);
+            t.body=Shape(Cathedral && j==0?"Messifer":monsters[(int)t.kind],home,size,size,"FFFFFF",5);
             t.aim=Shape("Trayectoria",home,1,.055f,"FFCC80",4);
             t.shot=Shape("Fuego",home,.52f,.52f,"FF773D",6);
             for(int k=0;k<t.trail.Length;k++) t.trail[k]=Shape("Estela",home,1,1,"FFFFFF",5);
