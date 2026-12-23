@@ -83,7 +83,7 @@ public partial class KnotGame
             sky.transform.localPosition=new Vector3(-Mathf.Clamp(transform.position.x*.04f,-1,1),-.45f*Mathf.Sin(transform.position.y*.15f),12);
             sky.color=playing && s.bonus>0 ? Ink("FFA3E5") : playing ? Color.white : Ink("877698");
         }
-        music.pitch=playing && s.bonus>0 ? 1.25f:1;
+        music.pitch=!playing?1:s.transition==EnterArena?Mathf.Lerp(1,.52f,s.elapsed):s.arena && !Full?.87f:s.bonus>0?1.25f:1;
         if(!playing) return;
         int tension=solo || s.portalProtection>0?0:Rules.Tension(Vector2.Distance(s.position[0],s.position[1]),tuning);
         if(s.nodes>oldNodes) Tone(1.5f);

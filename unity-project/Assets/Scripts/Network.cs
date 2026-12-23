@@ -90,7 +90,7 @@ public partial class KnotGame : IPlayerInputSource, IGameStateReceiver
                     frame.arts?.Length!=3 || System.Array.Exists(frame.arts,a=>a==null || a.owner<0 || a.owner>1) ||
                     frame.floorId?.Length!=2 || frame.offset?.Length!=2 || frame.nextLink<0 || frame.nextLink>1 ||
                     frame.roster<0 || frame.roster>5 || frame.phase<0 || frame.phase>6 || frame.levelId<1 || frame.levelId>10 ||
-                    frame.foes?.Length!=EnemyCount(frame.levelId) || System.Array.Exists(frame.foes,f=>f==null) ||
+                    frame.arena && !Rules.HasArena(frame.levelId) || frame.foes?.Length!=RoomEnemyCount(frame) || System.Array.Exists(frame.foes,f=>f==null) ||
                     frame.nodes<0 || frame.nodes>Rules.Mask(frame.levelId)) return;
                 frames.Enqueue(frame);
                 while(frames.Count>4) frames.Dequeue();
@@ -116,7 +116,7 @@ public partial class KnotGame : IPlayerInputSource, IGameStateReceiver
         KnotSend(JsonUtility.ToJson(new Message<InputFrame>{type="input",tick=sent,payload=input}));
         if(frames.Count==0) return;
         var next=frames.Peek();
-        if(next.levelId!=s.levelId || (next.bonus>0)!=(s.bonus>0)) Build(next);
+        if(next.levelId!=s.levelId || next.arena!=s.arena || (next.bonus>0)!=(s.bonus>0)) Build(next);
         s=next;
         for(int i=0;i<2;i++) bodies[i].position=Vector2.Lerp(bodies[i].position,s.position[i],.5f);
     }

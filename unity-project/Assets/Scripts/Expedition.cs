@@ -66,11 +66,12 @@ public partial class KnotGame
         if(Button(new Rect(uiWidth-169,55,110,33),usingPad?"Vista  Cerrar":"M   Cerrar")) { ToggleChart(); return; }
         int alive=0;
         if(s.bonus<=0) foreach(var f in s.foes) if(f.hp>0) alive++;
-        TextAt(new Rect(62,93,210,24),"NODOS   "+Count(s.nodes)+" / "+Count(Rules.Mask(s.levelId)),13,Gold);
-        TextAt(new Rect(222,93,210,24),"CORAZONES   "+Count(s.shards)+" / "+relics.Length,13,"FF91AC");
+        if(s.arena) TextAt(new Rect(62,93,300,24),Full?"SALIDA ABIERTA":"DERROTA AL MÉDICO",13,Gold);
+        else TextAt(new Rect(62,93,210,24),"NODOS   "+Count(s.nodes)+" / "+Count(Rules.Mask(s.levelId)),13,Gold);
+        if(!s.arena) TextAt(new Rect(222,93,210,24),"CORAZONES   "+Count(s.shards)+" / "+relics.Length,13,"FF91AC");
         TextAt(new Rect(405,93,210,24),"ENEMIGOS   "+alive,13,"FF7796");
         TextAt(new Rect(575,93,210,24),"SANTUARIO",13,"99F590");
-        var min=Vector2.zero; var max=Vector2.zero;
+        var min=s.arena?Vector2.left*BridgeWidth/2:Vector2.zero; var max=-min;
         foreach(var floor in surfaces) {
             min=Vector2.Min(min,floor.origin);
             max=Vector2.Max(max,floor.origin);

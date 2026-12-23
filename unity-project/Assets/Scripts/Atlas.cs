@@ -136,6 +136,7 @@ public partial class KnotGame
     void PlaceMap()
     {
         traps.Clear(); anchors.Clear(); surfaces.Clear();
+        if(s.arena) { PlaceArena(); return; }
         Rock(0,0,5.8f);
         exit=16; finishHeight=0;
         if(s.bonus>0) {
@@ -179,7 +180,7 @@ public partial class KnotGame
     bool At(Vector2 target) => Vector2.Distance(s.position[0],target)<1.75f && (solo || Vector2.Distance(s.position[1],target)<1.75f);
     void PulseNodes()
     {
-        if(s.bonus>0) return;
+        if(s.bonus>0 || s.arena) return;
         for(int j=0;j<Count(Rules.Mask(s.levelId));j++) {
             var n=nodes[j];
             n.enabled=glows[j].enabled=(s.nodes&(1<<j))==0;

@@ -10,7 +10,7 @@ public partial class KnotGame
         foreach(var foe in state.foes) {
             if(!foe.doctor || foe.hp<=0) continue;
             for(int i=0;i<players;i++)
-                if((state.position[i]-foe.pos).sqrMagnitude<=DoctorRange*DoctorRange)
+                if(state.arena || (state.position[i]-foe.pos).sqrMagnitude<=DoctorRange*DoctorRange)
                     return Mathf.Clamp01((float)foe.hp/EnemyHealth(3,(int)Species.Doctor));
         }
         return 0;
@@ -43,7 +43,11 @@ public partial class KnotGame
         if(party==2 && (s.position[1]-f.pos).sqrMagnitude<(target-f.pos).sqrMagnitude)
             target=s.position[1];
         float range=Vector2.Distance(f.pos,target);
-        if(range>11 || flight) { Enter(f,Patrol,.6f); return; }
+        if(s.arena && !flight && f.cycle==Patrol && range>5.5f) {
+            f.pos.x=Mathf.MoveTowards(f.pos.x,target.x,dt*2.1f);
+            f.target=target;
+        }
+        if(!s.arena && range>11 || flight) { Enter(f,Patrol,.6f); return; }
         f.timer-=dt*(s.freeze>0?.55f:1);
         if(f.timer<=0) {
             if(f.cycle==Warning) {

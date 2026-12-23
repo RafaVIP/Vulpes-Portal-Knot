@@ -50,7 +50,7 @@ public partial class KnotGame
                 Tone(1.2f); v.y=tuning.jump*stats.jumpFactor; grace[i]=jump[i]=0;
 
             }
-            if(!solo && (f.pressed&32)!=0 && (s.phase==3 || s.phase==5 || (s.phase==0 && Together(0) && s.bonus<=0))) {
+            if(!solo && (f.pressed&32)!=0 && (s.phase==3 || s.phase==5 || (!s.arena && s.phase==0 && Together(0) && s.bonus<=0))) {
                 Rules.Vote(s,i);
                 if(s.phase==3 && s.roster==1) s.phase=4;
                 if(s.phase==5 && s.roster==0) s.phase=6;
@@ -75,7 +75,7 @@ public partial class KnotGame
             if(iceBurst[i]!=0) v.x=iceBurst[i];
             if(flight) v=f.move*9;
             s.velocity[i]=rb.linearVelocity=v;
-            if(s.bonus>0) continue;
+            if(s.bonus>0 || s.arena) continue;
             for(int m=0;m<Count(Rules.Mask(s.levelId));m++)
                 if((solo || !NeedsChord || Vector2.Distance(pos,bodies[1-i].position)>=6) && Vector2.Distance(pos,targets[m])<1.2f && (s.nodes&(1<<m))==0) {
                     s.nodes|=1<<m; s.integrity=Mathf.Min(100,s.integrity+20);
@@ -120,7 +120,7 @@ public partial class KnotGame
         if(fail) { BeginTransition(-1); return; }
         if(!solo && Together(0) && s.time>Mathf.Max(hurt[0],hurt[1])+1) s.integrity=Mathf.Min(100,s.integrity+tuning.recovery*dt);
         CollectShards();
-        if(s.arches && s.levelId>=3 && s.phase==0)
+        if(!s.arena && s.arches && s.levelId>=3 && s.phase==0)
         for(int j=0;j<Count(Rules.Mask(s.levelId));j++) {
             if((s.rests&(1<<j))!=0 || !At(targets[j])) continue;
             s.rests|=1<<j; s.integrity=100; System.Array.Clear(s.wounds,0,3);
@@ -134,6 +134,7 @@ public partial class KnotGame
             sprint.velocity=new Vector2[2]; sprint.bonus=s.levelId==4?35:45; sprint.floorId=new int[2]; Build(sprint); return;
         }
         if(!Full || flight || s.phase!=0 || !At(new Vector2(exit,finishHeight+.5f))) return;
+        if(!s.arena && Rules.HasArena(s.levelId)) { BeginTransition(EnterArena); return; }
         if(FreeExplore) { BeginTransition(1); return; }
         if(s.levelId==10) { s.phase=1; s.roster=0; hurt[0]=hurt[1]=s.time+3; return; }
         BeginTransition(1);

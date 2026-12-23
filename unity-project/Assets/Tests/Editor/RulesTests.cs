@@ -19,12 +19,21 @@ public class RulesTests
     [Test]
     public void DoctorGuardsOnlyThirdGate() {
         var f=new Foe{doctor=true,hp=12};
-        var state=new GameState{levelId=3,nodes=Rules.Mask(3),foes=new[]{f}};
+        var route=new GameState{levelId=3,nodes=Rules.Mask(3),roster=2,shield=true};
+        Assert.True(Rules.ExitOpen(route));
+        Assert.False(Rules.HasArena(7));
+        var state=Rules.ArenaStart(route);
+        Assert.AreEqual(1,KnotGame.RoomEnemyCount(state));
+        Assert.IsFalse(Rules.ExitOpen(state));
+        var saved=SavePoint.Read(JsonUtility.ToJson(new SavePoint(state))).snapshot;
+        Assert.IsTrue(saved.arena && saved.shield);
+        Assert.AreEqual(2,saved.roster);
+        state.foes=new[]{f};
         Assert.False(Rules.ExitOpen(state.Copy()));
         state.DamageFoe(f,12,1);
         Assert.True(Rules.ExitOpen(state));
-        state.nodes=0;
-        Assert.False(Rules.ExitOpen(state));
+        route.nodes=0;
+        Assert.False(Rules.ExitOpen(route));
     }
     [Test]
     public void PlagueAttacksMatchRangeAndDirection() {

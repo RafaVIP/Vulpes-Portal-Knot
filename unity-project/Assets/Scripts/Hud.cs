@@ -52,7 +52,7 @@ public partial class KnotGame
         float y=(solo && !flight?24:77)-6*(1-opacity);
         Box(new Rect(mid-190,y,380,60),InkBlue,.84f,20);
         TextAt(new Rect(mid-185,y+5,370,25),"Encuentra todos los nodos",19,Gold,true,true);
-        TextAt(new Rect(mid-185,y+29,370,23),s.levelId==3?"Derrota también al Médico de la peste para abrir el portal.":"Solo así se abrirá el portal para completar el nivel.",13,Cream,true);
+        TextAt(new Rect(mid-185,y+29,370,23),s.levelId==3?"Entra al santuario cuando hayas reunido todos los nodos.":"Solo así se abrirá el portal para completar el nivel.",13,Cream,true);
         GUI.color=original;
     }
     void DoctorBar(float mid,float health)
@@ -71,10 +71,10 @@ public partial class KnotGame
     void Hud()
     {
         float mid=uiWidth*.5f;
-        int total=Count(Rules.Mask(s.levelId));
+        int total=s.arena?0:Count(Rules.Mask(s.levelId));
         float width=141+total*11;
         Box(new Rect(14,14,width,28),InkBlue,.57f,14);
-        TextAt(new Rect(24,14,118,28),titles[s.levelId-1],12,Cream,true,true);
+        TextAt(new Rect(24,14,118,28),s.arena?"Cuarentena":titles[s.levelId-1],12,Cream,true,true);
         for(int i=0;i<total;i++) {
             float x=148+i*11;
             Jewel(x,28,6,Gold);
@@ -83,7 +83,13 @@ public partial class KnotGame
         Face(21+width,13,30,s.levelId);
         float doctor=DoctorHealth(s,party);
         if(doctor>0 && !paused && !lost && !chart) DoctorBar(mid,doctor);
-        else ObjectiveNotice(mid);
+        else if(s.arena) {
+            if(Full && !paused && !chart && s.transition==0) {
+                var banner=new Rect(mid-165,solo?20:76,330,38);
+                Box(banner,InkBlue,.94f,16);
+                TextAt(banner,"Portal abierto   ·   Avanza a la derecha",15,"95FFDF",true,true);
+            }
+        } else ObjectiveNotice(mid);
         if(solo && !paused && s.phase>0 && !s.campaignComplete) TextAt(new Rect(mid-240,16,480,34),DeviceHint(),15,Gold,true);
         if(solo) {
             if(flight) {

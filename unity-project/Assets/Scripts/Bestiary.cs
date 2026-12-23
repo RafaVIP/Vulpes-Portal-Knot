@@ -24,7 +24,7 @@ public partial class KnotGame
     static readonly int[][] nests={
         new[]{1,10,13},
         new[]{1,3,7,13,20},
-        new[]{1,5,9,14,20,25,29,35},
+        new[]{1,5,9,14,20,25,29},
         new[]{1,5,9,13,19,22,24,28,34},
         new[]{1,4,6,10,14,17,21,24,28,34,40},
         new[]{1,4,8,11,14,18,22,26,30,34,37,42,46},
@@ -33,7 +33,7 @@ public partial class KnotGame
         new[]{1,3,6,8,11,13,16,18,21,23,26,29,32,35,37,40,43,46,49,53},
         new[]{1,3,5,8,10,12,15,18,20,22,24,26,28,31,34,38,40,42,45,47,50,52}
     };
-    static readonly string[] decks={"000","10101","20211025","012210120","33013023130",
+    static readonly string[] decks={"000","10101","2021102","012210120","33013023130",
         "4201420421124","030201324024012","41042301432410124","24301243120431420312","4132403241032412034102"};
     public static int EnemyHealth(int level,int type) =>
         type==(int)Species.Doctor?12:1+(level-1)/3+(type==(int)Species.Boar || type==(int)Species.Wolf?1:0);
@@ -68,16 +68,17 @@ public partial class KnotGame
         float lift=t.kind switch {Species.Bat=>2.45f,Species.Lantern=>1.85f,Species.Jelly=>2.8f,_=>.63f};
         return (Vector2)surfaces[t.index].root.position+Vector2.up*lift;
     }
+    public static int RoomEnemyCount(GameState state) => state.bonus>0?0:state.arena?1:EnemyCount(state.levelId);
     void SpawnMonsters()
     {
-        int count=s.bonus>0?0:EnemyCount(s.levelId);
+        int count=RoomEnemyCount(s);
         pack=new Threat[count];
         if(count==0) return;
         bool create=s.foes==null || s.foes.Length!=count;
         if(create) s.foes=new Foe[count];
         for(int j=0;j<count;j++) {
-            var t=pack[j]=new Threat{kind=(Species)EnemyType(s.levelId,j),index=Nest(s.levelId,j)};
-            var home=t.kind==Species.Doctor?new Vector2(exit,finishHeight+.85f):Perch(t);
+            var t=pack[j]=new Threat{kind=s.arena?Species.Doctor:(Species)EnemyType(s.levelId,j),index=s.arena?0:Nest(s.levelId,j)};
+            var home=t.kind==Species.Doctor?new Vector2(1.4f,.85f):Perch(t);
             float size=t.kind==Species.Doctor?3.8f:t.kind==Species.Wolf?2f:t.kind==Species.Boar?1.85f:1.65f;
             t.body=Shape(monsters[(int)t.kind],home,size,size,"FFFFFF",5);
             t.aim=Shape("Trayectoria",home,1,.055f,"FFCC80",4);

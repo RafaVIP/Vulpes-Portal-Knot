@@ -10,7 +10,7 @@ public partial class KnotGame
         s.phase!=0 && s.phase!=3 && s.phase!=5 && s.stun<=0;
     void SetPieces()
     {
-        if(s.bonus>0) return;
+        if(s.bonus>0 || s.arena) return;
         if(s.levelId==3 || s.levelId==4 || s.levelId==7 || s.levelId==10) {
             rail=Shape("Riel",RailPosition,1,1,"CEB3FF",2);
             rail.sprite=island;

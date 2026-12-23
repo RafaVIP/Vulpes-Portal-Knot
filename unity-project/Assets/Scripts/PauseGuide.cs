@@ -151,7 +151,7 @@ public partial class KnotGame
         DrawBindings(x,y);
         if(!lost && Button(new Rect(x+27,y+395,206,41),"Volver al juego",true)) TogglePause();
         var r=new Rect(x+246,y+395,245,41);
-        if(!practice && (!online || host) && !saving && Button(r,"Guardar y salir   ·   "+(safe.snapshot.checkpoint?"Arco":"Inicio"))) Save();
+        if(!practice && (!online || host) && !saving && Button(r,"Guardar y salir   ·   "+(safe.snapshot.arena?"Puente":safe.snapshot.checkpoint?"Arco":"Inicio"))) Save();
         if(practice && Button(r,"Cambiar de mapa")) { Lobby(); practice=true; }
         AudioButton(x+506,y+400);
         if(!saving && Button(new Rect(x+639,y+395,234,41),"Salir sin guardar")) Lobby();

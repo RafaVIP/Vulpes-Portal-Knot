@@ -16,7 +16,7 @@ public partial class KnotGame
     {
         s.transition=mode;
         s.elapsed=0;
-        Tone(mode<0?.38f:1.85f);
+        Tone(mode==EnterArena?.32f:mode<0?.38f:1.85f);
         for(int i=0;i<party;i++) bodies[i].simulated=false;
     }
     void AdvanceTransition(float dt)
@@ -25,7 +25,10 @@ public partial class KnotGame
         if(s.elapsed<(s.transition<0?1.25f:2.15f)) return;
         GameState next;
         if(s.transition<0) next=s.bonus>0 && exterior!=null?exterior:safe.snapshot.Copy();
-        else {
+        else if(s.transition==EnterArena) {
+            next=Rules.ArenaStart(s);
+            safe=new SavePoint(next);
+        } else {
             next=new GameState{levelId=s.levelId%10+1,roster=s.roster,arches=s.arches,rewards=s.rewards,shield=s.shield};
             if(practice) page=next.levelId;
             safe=new SavePoint(next);
@@ -61,6 +64,7 @@ public partial class KnotGame
     }
     void Feedback()
     {
+        if(s.transition==EnterArena) { ArenaCut(); return; }
         if(s.injury>0 && s.transition==0)
             Box(new Rect(0,0,uiWidth,uiHeight),"FF123A",s.injury*.45f);
         if(s.fadeIn>0) Box(new Rect(0,0,uiWidth,uiHeight),"070616",s.fadeIn/.48f);
@@ -75,7 +79,7 @@ public partial class KnotGame
         string title=death?(solo?"Has caído":"Vínculo roto"):s.campaignComplete?"Vínculo restaurado":"Nivel completado";
         var col=death?"FF8D9C":Gold;
         TextAt(new Rect(0,y-58,uiWidth,70),title,43,col,true,true);
-        TextAt(new Rect(0,y+14,uiWidth,38),death?(s.checkpoint?"Regresando al arco":"Regresando al inicio"):titles[s.levelId-1],17,Cream,true);
+        TextAt(new Rect(0,y+14,uiWidth,38),death?(s.arena?"Regresando al puente":s.checkpoint?"Regresando al arco":"Regresando al inicio"):titles[s.levelId-1],17,Cream,true);
         for(int i=-1;i<=1;i++) Jewel(uiWidth/2+i*24,y+67,i==0?11:5,col);
     }
     string DeviceHint()

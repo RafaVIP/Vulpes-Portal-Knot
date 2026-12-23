@@ -57,6 +57,7 @@ public partial class KnotGame
         world=new GameObject("Mapa");
         DontDestroyOnLoad(world);
         rifts.Clear(); PlaceMap(); Vortex(gate);
+        gateCore=rifts[rifts.Count-1].core;
         Landscape();
         echo=Shape("Umbral",default,2,2,"FFA969",3); echo.sprite=arch; Vortex(echo);
         thread=Shape("Hilo",default,1,.1f,"BC79FF",4);
@@ -129,10 +130,14 @@ public partial class KnotGame
         thread.transform.localScale=new Vector3(d.magnitude,.12f/(1+tension),1);
         thread.color=Ink(s.portalProtection>0?"70F8FF":tension>=2 && Mathf.Sin(Time.time*20)>0?"FF3857":"C771FF");
         PulseNodes();
-        gate.enabled=Full;
-        gate.color=Ink("5FE7AD");
-        transform.position=Vector3.Lerp(transform.position,new Vector3(mid.x,mid.y+1,-10),1-Mathf.Exp(-9*Time.deltaTime));
+        DrawGate();
+        if(s.arena) {
+            view.orthographicSize=Mathf.Max(7.15f,11.3f/view.aspect);
+            transform.position=new Vector3(0,2.65f,-10);
+        } else {
+            transform.position=Vector3.Lerp(transform.position,new Vector3(mid.x,mid.y+1,-10),1-Mathf.Exp(-9*Time.deltaTime));
+            view.orthographicSize=Mathf.Max(4.45f,(d.magnitude*.5f+4)/view.aspect,Mathf.Abs(d.y)*.5f+3);
+        }
         Present();
-        view.orthographicSize=Mathf.Max(4.45f,(d.magnitude*.5f+4)/view.aspect,Mathf.Abs(d.y)*.5f+3);
     }
 }

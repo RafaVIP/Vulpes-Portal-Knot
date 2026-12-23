@@ -210,6 +210,7 @@ public class GameState
         return true;
     }
     public int levelId = 1, nodes, phase, hits, rewards, roster, votes;
+    public bool arena;
     public bool shield, collected, checkpoint, arches, campaignComplete;
     public float integrity = 100, bonus, time, railTime, freeze;
     public Vector2[] position = { new(-1,1), new(1,1) };
@@ -255,6 +256,7 @@ public class SavePoint
                 s.phase < 0 || s.phase > 6 || s.roster < 0 || s.roster > 5 || s.nodes < 0 || s.nodes > Rules.Mask(s.levelId) ||
                 s.bonus != 0 || !(s.integrity > 0 && s.integrity <= 100)) return null;
             // Saves from before individual health have no wounds.
+            if(s.arena && !Rules.HasArena(s.levelId)) return null;
             if(s.wounds==null) s.wounds=new int[3];
             if(s.wounds.Length!=3) return null;
             for(int h=0;h<3;h++) if(s.wounds[h]<0 || s.Hearts(h)<=0) return null;
@@ -275,9 +277,16 @@ public static class Rules
     public static bool OverLimit(float distance,float radius,float portalDelay)
         => portalDelay<=0 && distance>radius;
     public static int Slots(int n) => n >= 8 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : 1;
-    public static bool ExitOpen(GameState state) =>
-        state.bonus>0 || state.nodes==Mask(state.levelId) &&
-        !(state.levelId==3 && state.foes!=null && Array.Exists(state.foes,f=>f.doctor && f.hp>0));
+    // N7 stays on the normal route until its own encounter is available.
+    public static bool HasArena(int level) => level==3;
+    public static bool ExitOpen(GameState state) => state.arena
+        ? HasArena(state.levelId) && state.foes?.Length==1 && state.foes[0].doctor && state.foes[0].hp==0
+        : state.bonus>0 || state.nodes==Mask(state.levelId);
+    public static GameState ArenaStart(GameState route) => new GameState {
+        arena=true,levelId=route.levelId,nodes=Mask(route.levelId),roster=route.roster,
+        arches=route.arches,rewards=route.rewards,shield=route.shield,
+        position=new[]{new Vector2(-6,.6f),new Vector2(-4.5f,.6f)}
+    };
     public static int Mask(int n) => n switch {4 or 6 or 7 or 8 => 7, 9 => 15, _ => 3};
     public static int Tension(float d, Tuning t) => d > t.radius ? 3 : d >= t.warning ? 2 : d >= t.tension ? 1 : 0;
     public static int Hero(int roster,int i) {
