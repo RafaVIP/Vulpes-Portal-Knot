@@ -3,6 +3,18 @@ using UnityEngine;
 public partial class KnotGame
 {
     public const int PlagueWave=1, PlagueVolley=2, PlagueSlash=3;
+    const float DoctorRange=8f;
+    public static float DoctorHealth(GameState state,int players)
+    {
+        if(state.levelId!=3 || state.foes==null || state.transition!=0) return 0;
+        foreach(var foe in state.foes) {
+            if(!foe.doctor || foe.hp<=0) continue;
+            for(int i=0;i<players;i++)
+                if((state.position[i]-foe.pos).sqrMagnitude<=DoctorRange*DoctorRange)
+                    return Mathf.Clamp01((float)foe.hp/EnemyHealth(3,(int)Species.Doctor));
+        }
+        return 0;
+    }
     public static int DoctorAttack(int last,float distance)
     {
         if(distance<=2.15f && last!=PlagueSlash) return PlagueSlash;
@@ -39,7 +51,7 @@ public partial class KnotGame
                 Enter(f,Strike,DoctorDuration(f.attack));
                 Tone(.48f);
             } else if(f.cycle==Strike) Enter(f,Recover,1.1f);
-            else if(range<=8) {
+            else if(range<=DoctorRange) {
                 f.target=target;
                 f.attack=DoctorAttack(f.attack,range);
                 Enter(f,Warning,f.attack==PlagueSlash?.55f:.92f);
@@ -65,10 +77,6 @@ public partial class KnotGame
         t.body.sprite=enemies[(int)Species.Doctor,active || preparing?f.attack:0];
         t.body.transform.position=f.pos+Vector2.up*(.89f+.045f*Mathf.Sin(s.time*3));
         t.body.color=f.Stunned(s.time)?Ink("FFDB76"):preparing?Color.Lerp(Color.white,Ink("ACFF62"),.55f+.4f*Mathf.Sin(s.time*17)):Color.white;
-        t.bar.enabled=true;
-        t.bar.color=Ink("C8FA65");
-        t.bar.transform.position=f.pos+Vector2.up*2.96f;
-        t.bar.transform.localScale=new Vector3(3.4f*f.hp/EnemyHealth(3,(int)Species.Doctor),.105f,1);
         float u=DoctorProgress(f);
         for(int j=0;j<t.trail.Length;j++) {
             var orb=t.trail[j];

@@ -4,6 +4,19 @@ using UnityEngine;
 public class RulesTests
 {
     [Test]
+    public void DoctorBarTracksNearbyPlayersDamageAndDefeat() {
+        var doctor=new Foe{doctor=true,hp=12,pos=Vector2.right*10};
+        var state=new GameState{levelId=3,foes=new[]{new Foe{hp=2},doctor},
+            position=new[]{Vector2.zero,Vector2.right*2}};
+        Assert.Zero(KnotGame.DoctorHealth(state,1));
+        Assert.AreEqual(1f,KnotGame.DoctorHealth(state,2));
+        state.position[0]=doctor.pos;
+        state.DamageFoe(doctor,6,0);
+        Assert.AreEqual(.5f,KnotGame.DoctorHealth(state,1));
+        state.DamageFoe(doctor,6,0);
+        Assert.Zero(KnotGame.DoctorHealth(state,2));
+    }
+    [Test]
     public void DoctorGuardsOnlyThirdGate() {
         var f=new Foe{doctor=true,hp=12};
         var state=new GameState{levelId=3,nodes=Rules.Mask(3),foes=new[]{f}};

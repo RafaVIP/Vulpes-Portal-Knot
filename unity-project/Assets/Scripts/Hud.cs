@@ -55,6 +55,19 @@ public partial class KnotGame
         TextAt(new Rect(mid-185,y+29,370,23),s.levelId==3?"Derrota también al Médico de la peste para abrir el portal.":"Solo así se abrirá el portal para completar el nivel.",13,Cream,true);
         GUI.color=original;
     }
+    void DoctorBar(float mid,float health)
+    {
+        float y=solo && !flight?14:72;
+        Box(new Rect(mid-193,y,386,52),InkBlue,.93f,16);
+        TextAt(new Rect(mid-160,y+3,320,26),"Médico de la Peste",18,Gold,true,true);
+        Box(new Rect(mid-163,y+31,326,10),"443449",1,5);
+        Box(new Rect(mid-163,y+31,326*health,10),"9FD947",1,5);
+        Box(new Rect(mid-161,y+32,322*health,3),"DEFF95",.85f,2);
+        for(int side=-1;side<=1;side+=2) {
+            Jewel(mid+side*174,y+36,8,Gold);
+            Jewel(mid+side*174,y+36,4,InkBlue);
+        }
+    }
     void Hud()
     {
         float mid=uiWidth*.5f;
@@ -68,7 +81,9 @@ public partial class KnotGame
             if((s.nodes&(1<<i))==0) Jewel(x,28,3.5f,InkBlue);
         }
         Face(21+width,13,30,s.levelId);
-        ObjectiveNotice(mid);
+        float doctor=DoctorHealth(s,party);
+        if(doctor>0 && !paused && !lost && !chart) DoctorBar(mid,doctor);
+        else ObjectiveNotice(mid);
         if(solo && !paused && s.phase>0 && !s.campaignComplete) TextAt(new Rect(mid-240,16,480,34),DeviceHint(),15,Gold,true);
         if(solo) {
             if(flight) {
