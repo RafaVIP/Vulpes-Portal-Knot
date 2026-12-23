@@ -16,6 +16,15 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.22.0 · 22 de diciembre de 2026 · Habilidades de los personajes
+
+- Zorro · Barrido violeta, portales con destellos, espejo hexagonal y rayo de energía entrelazado.
+- Panda · Filo de jade, destello al romper la botella, giro de dos arcos y brasas durante la furia.
+- Pingüino · Estela del bloque de hielo, ráfagas al deslizarse, plumas al planear y cristales que giran en la ventisca.
+- Los efectos usan texturas de hasta 1024 píxeles de ancho. El filtrado trilineal y los niveles de detalle suavizan los bordes en movimiento. Se conservan los tiempos, el daño y el alcance.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/491ee29) · 60/60 pruebas EditMode · WebGL compilado.
+
 ### 0.21.0 · 22 de diciembre de 2026 · Ataques enemigos
 
 - El murciélago corta en magenta, el jabalí carga con un filo dentado y el lobo deja tres marcas de garra. El farol lanza fuego con una cola ondulante y la medusa descarga rayos violetas ramificados.
