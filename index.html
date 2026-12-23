@@ -57,12 +57,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/webgl-local.loader.js?v=145d586837501bef";
+      var loaderUrl = buildUrl + "/webgl-local.loader.js?v=30cf607f06b92611";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/webgl-local.data?v=145d586837501bef",
-        frameworkUrl: buildUrl + "/webgl-local.framework.js?v=145d586837501bef",
-        codeUrl: buildUrl + "/webgl-local.wasm?v=145d586837501bef",
+        dataUrl: buildUrl + "/webgl-local.data?v=30cf607f06b92611",
+        frameworkUrl: buildUrl + "/webgl-local.framework.js?v=30cf607f06b92611",
+        codeUrl: buildUrl + "/webgl-local.wasm?v=30cf607f06b92611",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
@@ -129,13 +129,13 @@
         const bar = value => progressBarFull.style.width = value + "%";
         let done = 0;
         try {
-          const chunks = await Promise.all(Array.from({length: 3}, async (_, i) => {
+          const chunks = await Promise.all(Array.from({length: 4}, async (_, i) => {
             const url = new URL(config.dataUrl, document.baseURI);
             url.pathname += ".part" + String(i).padStart(3, "0");
             const response = await fetch(url);
             if (!response.ok) throw new Error("HTTP " + response.status);
             const chunk = await response.blob();
-            bar(65 * ++done / 3);
+            bar(65 * ++done / 4);
             return chunk;
           }));
           config.dataUrl = URL.createObjectURL(new Blob(chunks, {type:"application/octet-stream"}));
