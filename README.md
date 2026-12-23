@@ -16,6 +16,13 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.36.0 · 23 de diciembre de 2026 · Médico de la Peste
+
+- El Médico pasa de 12 a 18 puntos de vida. Con 8 o menos, prepara ataques y se recupera más rápido. Mantiene su daño, la duración de los impactos y la regeneración.
+- Tras acumular 4 puntos de daño puede esquivar entre ataques si el jugador sigue cerca. Retrocede durante 0,32 s o cambia de altura junto al borde del puente. Deben pasar 3 s entre evasiones.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/0ec60dc) · 82/82 pruebas EditMode · WebGL compilado.
+
 ### 0.35.0 · 23 de diciembre de 2026 · Persecución y recuperación
 
 - Cada jugador ejecuta una habilidad a la vez. Si se pulsan varias, se activa la primera disponible en orden de ranura. Las demás conservan su recarga.
