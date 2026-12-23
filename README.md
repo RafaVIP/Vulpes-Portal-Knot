@@ -16,6 +16,15 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.29.0 · 23 de diciembre de 2026 · El Libro de los Nudos
+
+- La campaña recupera el color de diez páginas ilustradas y guarda el progreso local. Explorar mapas permite practicar por separado.
+- En solitario, mantén Enter o LT para fijar el ancla, muévete para balancearte y suelta para impulsarte. En los niveles 4, 6 y 9, toca los rombos con el hilo extendido desde un lado. Cambia de héroe con Tab o LB. En exploración, activa el vuelo libre con V o LT + LB.
+- El Médico envenena el hilo. Madremonte custodia la séptima página y puede bloquear una habilidad y hacer desaparecer plataformas temporalmente.
+- Mesifer enlaza dos oleadas de invocaciones y gira con su guadaña durante la embestida. El golpe cuesta dos corazones. Los tres héroes cierran el libro al restaurar el nudo.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/7744787) · 67/67 pruebas EditMode · WebGL probado en solitario. Quedan pendientes una partida completa de principio a fin y una sesión de dúo en red.
+
 ### 0.28.0 · 23 de diciembre de 2026 · Vuelo sobre el cráter
 
 - Mesifer cruza la catedral entre ataques, patrulla en vuelo durante las invocaciones y desciende tras la segunda oleada. Las alas baten a distinto ritmo según la maniobra. La cabeza sigue al jugador y el pelo y la túnica acompañan los giros.
