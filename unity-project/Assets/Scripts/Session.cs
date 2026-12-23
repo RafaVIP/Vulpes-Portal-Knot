@@ -88,7 +88,7 @@ public class GameState
             foe.stunnedUntil=0;
             foe.timer=0;
             foe.cycle=0;
-            foe.pos=new Vector2(0,1);
+            foe.start=foe.pos;
             RaiseWave();
             return true;
         }

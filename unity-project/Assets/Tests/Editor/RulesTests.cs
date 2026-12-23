@@ -4,6 +4,14 @@ using UnityEngine;
 public class RulesTests
 {
     [Test]
+    public void MesiferCrossesAboveTheArenaAndLandsInMeleeRange() {
+        var a=new Vector2(-5,.95f);
+        var b=new Vector2(6,.95f);
+        Assert.AreEqual(a,KnotGame.FlightPath(a,b,0));
+        Assert.Greater(KnotGame.FlightPath(a,b,.5f).y,3);
+        Assert.Less(Vector2.Distance(b,KnotGame.FlightPath(a,b,1)),.001f);
+    }
+    [Test]
     public void CathedralRequiresMesiferAndPreservesParty() {
         Assert.True(Rules.HasArena(10));
         var state=Rules.ArenaStart(new GameState{levelId=10,roster=3});

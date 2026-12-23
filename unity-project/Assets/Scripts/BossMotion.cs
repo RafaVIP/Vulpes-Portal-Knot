@@ -37,9 +37,10 @@ public partial class KnotGame
         Part(0,0,5,rigRoot).sharedMaterial=cloth;
         for(int j=0;j<2;j++) {
             var upper=Part(1+j,1,j==0?4:6,rigRoot);
+            upper.transform.localScale=Vector3.one*(m?.69f:.72f);
             var fore=Part(3+j,2,j==0?4:7,upper.transform);
-            fore.transform.localPosition=new Vector2(m?.022f:-.006f,-.177f);
-            var light=handFire[j]=Shape("Conjuro",default,1,1,m?"FF430F":"B8FF27",9);
+            fore.transform.localPosition=new Vector2(m?.021f:-.006f,-.157f);
+            var light=handFire[j]=Shape("Conjuro",default,1,1,m?"FF629C":"B8FF27",9);
             light.sprite=halo;
             light.transform.SetParent(fore.transform,false);
             light.transform.localPosition=new Vector2(-.037f,-.199f);
@@ -47,6 +48,7 @@ public partial class KnotGame
             core.transform.SetParent(light.transform,false);
         }
         Part(5,3,m?6:8,m?rigRoot:limbs[3].transform);
+        if(m) SetFlightArt();
         cloth.SetFloat("_Demon",id);
     }
 
@@ -65,16 +67,22 @@ public partial class KnotGame
         bend=Ease(bend,low?1:preparing?.32f:0,6);
         guard=Ease(guard,f.Warded?1:0,7);
         float look=preparing || active?f.target.x-f.start.x:s.position[0].x-f.pos.x;
+        if(m) {
+            bool flying=f.cycle==Airborne || f.cycle==Descending || f.Warded;
+            airLift=Ease(airLift,flying?1:0,6);
+            wingPhase+=dt*(3.1f+6.7f*airLift);
+            if(flying) look=f.Warded?s.position[0].x-f.pos.x:f.target.x-f.pos.x;
+        }
         if(!m) look=f.target.x-f.pos.x;
-        if(!f.Warded && Mathf.Abs(look)>.25f) rigSide=look>0?-1:1;
+        if(Mathf.Abs(look)>.39f) rigSide=look>0?-1:1;
         turn=Ease(turn,rigSide,12);
         float height=m?4.82f:3.82f;
         float lean=bend*10+reach*(thrust?16:6)-lift*5+breathing*1.4f;
-        rigRoot.position=new Vector2(f.pos.x,(m?.12f+.12f*breathing+guard*1.84f:0)+.035f*breathing);
+        rigRoot.position=new Vector2(f.pos.x,.035f*breathing);
         rigRoot.localScale=new Vector3(height*Mathf.Sign(turn)*(.63f+.37f*Mathf.Abs(turn)),height*(1-.13f*bend+.012f*breathing),1);
         rigRoot.rotation=Quaternion.Euler(0,0,Mathf.Sign(turn)*lean);
         cloth.SetFloat("_Clock",time);
-        cloth.SetFloat("_Power",lift+reach);
+        cloth.SetFloat("_Power",lift+reach+(m?airLift:0));
         cloth.SetFloat("_Bend",bend);
         foreach(var piece in limbs) piece.color=tint;
         for(int j=0;j<2;j++) {
@@ -86,23 +94,35 @@ public partial class KnotGame
             upper.localRotation=Quaternion.Euler(0,0,angle);
             var fore=limbs[j+3].transform;
             fore.localRotation=Quaternion.Euler(0,0,side*(18+lift*32+4*breathing)-12*(1-reach));
-            float size=(lift+.7f*reach)*(.38f+.06f*Mathf.Sin(time*20+j));
+            float size=(lift+.7f*reach)*((m?.44f:.38f)+.06f*Mathf.Sin(time*20+j));
             handFire[j].transform.localScale=Vector3.one*size;
             handFire[j].enabled=f.hp>0;
             ritualSparks[j].enabled=f.hp>0 && size>.02f;
-            ritualSparks[j].sprite=m?fireball[(EnergyFrame+j)&3]:venom[(EnergyFrame+j)&3];
+            if(m) {
+                var fire=ritualSparks[j];
+                fire.sprite=square;
+                fire.sharedMaterial=roseFire;
+                fire.transform.localScale=Vector3.one*1.42f;
+                fire.transform.rotation=Quaternion.identity;
+                continue;
+            }
+            ritualSparks[j].sprite=venom[(EnergyFrame+j)&3];
             ritualSparks[j].transform.localScale=Vector3.one*.32f;
             ritualSparks[j].transform.rotation=Quaternion.Euler(0,0,time*215+180*j);
         }
+        if(m) { FlyRig(f,dt,tint); return; }
         var extra=limbs[5].transform;
-        extra.localPosition=m?new Vector2(.064f,.65f-.057f*bend):new Vector2(-.032f,-.2f);
-        if(!m) extra.localScale=Vector3.one*1.4f;
-        extra.localRotation=Quaternion.Euler(0,0,m?10*Mathf.Sin(time*3)+17*lift:
-            -33+91*lift+128*reach);
+        extra.localPosition=new Vector2(-.032f,-.2f);
+        extra.localScale=Vector3.one*1.85f;
+        extra.localRotation=Quaternion.Euler(0,0,-33+91*lift+128*reach);
     }
 
     public static int SummonLife(int wave) => wave==1?2:3;
-    public static void BreakSeal(Foe f) => Enter(f,Recover,2.35f);
+    public static void BreakSeal(Foe f) {
+        f.start=f.pos;
+        f.target=new Vector2(0,.95f);
+        Enter(f,Descending,Crossing);
+    }
     void HuntSummon(Foe f,int j,float dt)
     {
         bool bat=j==1;

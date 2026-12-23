@@ -61,6 +61,7 @@ public partial class KnotGame
     static float Vent(Foe f,int j) => f.target.x+(j-1)*3.7f;
     static string MesiferHint(Foe f) {
         if(f.Warded) return f.wave==1?"Oleada 1 / 2   ·   Derrota a los invocados":"Oleada 2 / 2   ·   Rompe el aura";
+        if(f.cycle==Airborne || f.cycle==Descending) return "Vuelo   ·   Busca dónde aterriza";
         if(f.cycle==Recover) return "El sello lo retiene   ·   ¡Ataca!";
         if(f.cycle==Patrol) return "La montaña despierta";
         return f.attack switch {
@@ -87,9 +88,29 @@ public partial class KnotGame
 
     void FightMesifer(Foe f,float dt)
     {
-        if(f.Warded) { s.AdvanceWave(); return; }
+        if(f.Warded) { PatrolSky(f,dt); return; }
         bool broken=f.hp<=MesiferLife(party)/2;
         f.timer-=dt;
+        if(f.cycle==Airborne || f.cycle==Descending) {
+            f.pos=f.cycle==Descending?Vector2.Lerp(f.start,f.target,Mathf.SmoothStep(0,1,1-f.timer/Crossing)):FlightPath(f.start,f.target,1-f.timer/Crossing);
+            if(f.timer>0) return;
+            f.pos=f.target;
+            if(f.wave==3 && f.cycle==Descending) {
+
+                Enter(f,Recover,2.35f);
+                return;
+            }
+        }
+        if(f.cycle==Recover && f.timer<=0) {
+            f.start=f.pos;
+            var quarry=s.position[f.invocation%party];
+            float side=quarry.x>f.pos.x?1:-1;
+            float landing=Mathf.Clamp(quarry.x+side*2.35f,-7.6f,7.6f);
+            if(Mathf.Abs(landing-f.pos.x)<3) landing=f.pos.x>0?-3.7f:3.7f;
+            f.target=new Vector2(landing,.95f);
+            Enter(f,Airborne,Crossing);
+            return;
+        }
         if(f.cycle==Strike) {
             float u=RitualAge(f);
             if(f.attack==Swoop) f.pos=Vector2.Lerp(f.start,f.target,u);

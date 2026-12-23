@@ -2,6 +2,7 @@ Shader "Knot/BossSilk" {
  Properties {
   [PerRendererData] _MainTex ("Sprite", 2D) = "white" {}
   _Clock ("Arena seconds", Float) = 0
+  _Hair ("Hair", Float) = 0
   _Demon ("_Demon", Float) = 0
   _Bend ("Bend", Float) = 0
   _Power ("_Power", Float) = 0
@@ -15,7 +16,7 @@ Shader "Knot/BossSilk" {
    #pragma fragment frag
    #include "UnityCG.cginc"
    sampler2D _MainTex;
-   float _Clock, _Demon,_Power,_Bend;
+   float _Clock, _Demon,_Power,_Bend,_Hair;
    struct V { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; fixed4 color:COLOR; };
    V vert(appdata_full v) {
     V o;
@@ -31,6 +32,20 @@ Shader "Knot/BossSilk" {
     float x=uv.x,y=uv.y;
     float wind=sin(5*t+y*18-x*12)+.4*sin(8*t+y*30+x*9);
     float hem=(1-smoothstep(.04,.43,y))*smoothstep(0,.06,y);
+    if(_Hair>.5) {
+     float v=smoothstep(.52,.94,x);
+     uv.y+=v*(.016+.014*_Power)*wind;
+     uv.x+=v*.01*sin(5*t-y*15);
+     if(uv.y>.502 || uv.y<0 || uv.x>1) discard;
+     return tex2D(_MainTex,uv)*i.color;
+    }
+    if(_Demon>.5) {
+     float fold=(1-smoothstep(.04,.43,y));
+     uv.x+=fold*(.009+.009*_Power)*wind;
+     uv.y+=.035*_Bend*smoothstep(.05,.35,y)+.007*fold*wind;
+     if(uv.y>.52 || uv.x>.49) discard;
+     return tex2D(_MainTex,uv)*i.color;
+    }
     float hair=smoothstep(.31,.49,x)*smoothstep(.23,.39,y)*(1-smoothstep(.61,.72,y));
     float feather=smoothstep(.29,.49,x)*smoothstep(.73,.9,y)*(1-smoothstep(.94,1,y));
     float wing=smoothstep(.08,.25,abs(x-.31))*smoothstep(.32,.58,y)*(1-smoothstep(.78,.87,y));
@@ -45,7 +60,7 @@ Shader "Knot/BossSilk" {
     if(uv.y>1) discard;
     fixed4 col=tex2D(_MainTex,uv)*i.color;
     col.a*=1-step(lerp(.535,.692,_Demon),uv.x);
-    if(_Demon>.5 && uv.x>.63 && uv.y<.309) col.a=0;
+
     return col;
    }
    ENDCG

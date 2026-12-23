@@ -35,13 +35,21 @@ Shader "Knot/Belfry" {
     float2 q=float2(b.x*cs-b.y*sn,b.y*cs+b.x*sn)-b;
     uv+=q/float2(1586,-992);
     float x=uv.x, y=uv.y;
-    float wave=sin(t*4+x*79)+.53*sin(t*8+x*180+y*34);
-    float lava=1-smoothstep(.06,.32,y);
-    uv.y+=lava*.009*wave;
-    uv.x+=lava*.003*sin(y*105+t*4);
     fixed4 col=tex2D(_MainTex,uv)*i.color;
     float red=bell*_Heat*smoothstep(.012,.12,col.r-col.b);
-    col.rgb*=1+lava*(.23*wave+.19*sin(y*117-t*9));
+    if(y<.29) {
+     // Carry the painted highlights downhill, leaving the dark basalt fixed.
+     float mask=smoothstep(.48,.97,col.r)*smoothstep(.09,.44,col.g)*(1-smoothstep(.19,.29,y));
+     float falls=smoothstep(.04,.105,y);
+     float2 upstream=float2(side*lerp(.05,.009,falls),lerp(.009,.064,falls));
+     float phase=frac(t*1.14+x*.86);
+     float other=frac(phase+.5);
+     float3 a=tex2D(_MainTex,uv+upstream*phase).rgb;
+     float3 b=tex2D(_MainTex,uv+upstream*other).rgb;
+     float3 current=lerp(a,b,abs(2*phase-1));
+     float flow=tex2D(_MainTex,float2(frac(x*4),.032+frac(y*9+t*1.3)*.106)).g;
+     col.rgb=lerp(col.rgb,col.rgb*float3(.83,.51,.4)+current*float3(.26,.63,.7)+flow*float3(.12,.32,.08),mask);
+    }
     col.rgb+=float3(.88,.025,0)*red;
     col.gb*=1-.75*red;
     float rose=1-smoothstep(90,212,length(p-float2(793,175)));
