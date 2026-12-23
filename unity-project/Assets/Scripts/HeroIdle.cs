@@ -1,0 +1,228 @@
+using UnityEngine;
+
+public partial class KnotGame
+{
+    // Coordinates are measured from the lower left of each illustration.
+    public readonly struct HeroPose
+    {
+        readonly int hero;
+        readonly bool pair, moving;
+        readonly float breath, sway, wave, tip, flick;
+
+        public HeroPose(int hero,float time,bool pair=false,bool moving=false)
+        {
+            this.hero=hero;
+            this.pair=pair;
+            this.moving=moving;
+            float phase=time*(hero==1?2.35f:hero==2?4.4f:3.2f);
+            breath=.5f-.5f*Mathf.Cos(phase);
+            sway=Mathf.Sin(phase*.53f);
+            wave=Mathf.Sin(phase*(moving?2.7f:1.23f));
+            tip=Mathf.Sin(phase*(moving?2.7f:1.23f)-1.2f);
+            flick=Mathf.Pow(Mathf.Max(0,Mathf.Cos(phase*.75f)),18)*Mathf.Sin(phase*5);
+        }
+
+        static float W(float a,float b,float x) => Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,x));
+
+        // Second order rotation for the small angles of secondary joints.
+        static Vector2 Bend(Vector2 p,float x,float y,float angle)
+        {
+            Vector2 d=p-new Vector2(x,y);
+            return angle*(new Vector2(-d.y,d.x)-.5f*angle*d);
+        }
+
+        public Vector2 Point(Vector2 p)
+        {
+            float x=p.x,y=p.y;
+            if(y<=.08f) return p;
+            if(moving) {
+                if(hero!=0) return p;
+                return p+Bend(p,.45f,.35f,.105f*wave*W(.48f,.2f,x)*W(.15f,.42f,y))
+                    +Bend(p,.26f,.52f,.14f*tip*W(.35f,.12f,x)*W(.32f,.55f,y));
+            }
+            float torso=W(.08f,.62f,y);
+            Vector2 q=p+torso*new Vector2((hero==1?.032f:.014f)*sway,-(hero==2?.037f:.022f)*breath);
+            q+=Bend(p,.6f,.58f,.042f*wave*W(.56f,.84f,y)*W(.33f,.5f,x));
+            if(hero==0) {
+                float tail=W(.44f,.32f,x)*W(.09f,.27f,y);
+                q+=Bend(p,.38f,.26f,.105f*wave*tail);
+                q+=Bend(p,.18f,.47f,.19f*tip*tail*W(.43f,.75f,y));
+                q+=Bend(p,.58f,.82f,.16f*flick*W(.82f,.98f,y)*W(.42f,.48f,x));
+                float wrist=W(.23f,.43f,y)*W(.67f,.54f,y);
+                q+=Bend(p,.71f,.45f,.19f*tip*wrist*W(.72f,.86f,x));
+                q.y+=.018f*wave*wrist*W(.38f,.46f,x)*W(.58f,.49f,x);
+            } else if(!pair) {
+                float cloth=W(.42f,.15f,x)*W(.29f,.54f,y);
+                q+=Bend(p,.46f,.6f,.13f*tip*cloth);
+                float arm=W(.1f,.27f,y)*W(.56f,.4f,y);
+                float swing=arm*(hero==2?.21f:.09f)*wave;
+                q+=Bend(p,.77f,.46f,swing*W(.75f,.92f,x));
+                q+=Bend(p,.43f,.46f,-swing*W(.46f,.31f,x));
+            }
+            return q;
+        }
+    }
+
+    sealed class PoseMesh
+    {
+        const int N=32, Row=N+1;
+        readonly Vector3[] points=new Vector3[Row*Row];
+        readonly Vector2[] uv=new Vector2[Row*Row];
+        public readonly Mesh mesh=new Mesh { name="Hero joints" };
+        public readonly Material material=new Material(Resources.Load<Shader>("HeroPose"));
+        public RenderTexture buffer;
+        public MeshRenderer actor;
+
+        public PoseMesh(bool menu)
+        {
+            var indices=new int[N*N*6];
+            int k=0;
+            for(int y=0;y<N;y++) for(int x=0;x<N;x++) {
+                int a=y*Row+x;
+                indices[k++]=a; indices[k++]=a+Row; indices[k++]=a+1;
+                indices[k++]=a+1; indices[k++]=a+Row; indices[k++]=a+Row+1;
+            }
+            mesh.MarkDynamic();
+            mesh.vertices=points;
+            mesh.triangles=indices;
+            if(menu) {
+                buffer=new RenderTexture(640,640,0);
+                material.SetInt("_Src",1);
+                material.SetInt("_Dst",0);
+            }
+        }
+
+        public void UpdatePose(HeroPose pose,Texture image,Color tint,Sprite frame=null,bool flip=false)
+        {
+            material.mainTexture=image;
+            material.SetColor("_Tint",tint);
+            Rect rect=frame?frame.rect:new Rect(0,0,image.width,image.height);
+            Vector2 scale=new Vector2(1f/image.width,1f/image.height);
+            for(int j=0;j<points.Length;j++) {
+                Vector2 p=new Vector2((j%Row)/(float)N,(j/Row)/(float)N);
+                uv[j]=Vector2.Scale(rect.min+Vector2.Scale(p,rect.size),scale);
+                var q=pose.Point(p);
+                points[j]=frame?LocalSocket(frame,q,flip):q;
+            }
+            mesh.vertices=points;
+            mesh.uv=uv;
+            mesh.RecalculateBounds();
+        }
+    }
+
+    static Vector2 LocalSocket(Sprite frame,Vector2 point,bool flip)
+    {
+        var local=(Vector2.Scale(point,frame.rect.size)-frame.pivot)/frame.pixelsPerUnit;
+        if(flip) local.x=-local.x;
+        return local;
+    }
+
+    readonly PoseMesh[] rigs=new PoseMesh[4];
+    const int EmberCount=21;
+    readonly SpriteRenderer[,] foxEmbers=new SpriteRenderer[2,EmberCount];
+    Sprite emberStar;
+
+    Sprite EmberStar()
+    {
+        if(!emberStar) emberStar=Effect(64,64,(x,y)=>{
+            float a=Mathf.Abs(x-31.5f)/32,b=Mathf.Abs(y-31.5f)/32;
+            float r=a*a+b*b;
+            float core=Mathf.Exp(-90*r)+Mathf.Exp(-130*a*b-4*r);
+            var c=Color.Lerp(new Color(.58f,.12f,1),new Color(1,.92f,1),core);
+            c.a=Mathf.Clamp01(core+.68f*Mathf.Exp(-5*r));
+            return c;
+        });
+        return emberStar;
+    }
+
+    void PreparePose(int i)
+    {
+        var rig=rigs[i]??(rigs[i]=new PoseMesh(false));
+        var obj=new GameObject("Articulaciones");
+        obj.transform.SetParent(skins[i].transform,false);
+        obj.AddComponent<MeshFilter>().sharedMesh=rig.mesh;
+        rig.actor=obj.AddComponent<MeshRenderer>();
+        rig.actor.sharedMaterial=rig.material;
+        rig.actor.enabled=false;
+        for(int j=0;j<EmberCount;j++) {
+            var spark=foxEmbers[i,j]=Shape("Ascua",default,1,1,"FFFFFF",6);
+            spark.sprite=EmberStar();
+            spark.enabled=false;
+        }
+    }
+
+    static Vector2 Ember(HeroPose pose,int frame,int j,float time,out float size)
+    {
+        float age=Mathf.Repeat(time*(1.1f+.13f*(j%5))+j*.618034f,1);
+        bool tail=j<11;
+        Vector2 root=tail?new Vector2(.213f,.69f):j<17?new Vector2(.87f,.55f):new Vector2(.46f,.45f);
+        if(frame>=0) root=tail?new Vector2(.18f,frame<6?.63f:frame==8?.44f:.53f)
+            :new Vector2(j<17?.8f:.53f,.45f);
+        float phase=j*2.4f+age*4;
+        size=(tail?.099f:.074f)*Mathf.Sin(age*Mathf.PI)*(1+.24f*Mathf.Cos(phase*3));
+        return pose.Point(root)+new Vector2(Mathf.Cos(phase)*(tail?.081f:.041f)-age*(frame>=0?.13f:.025f),
+            age*(tail?.215f:.124f)+Mathf.Sin(phase)*.023f);
+    }
+
+    void DrawPose(int i)
+    {
+        var skin=skins[i];
+        var rig=rigs[i];
+        int hero=Hero(i),frame=-1;
+        if(hero==0) for(int k=0;k<9;k++) if(skin.sprite==poses[0,k]) {frame=k;break;}
+        bool active=skin.enabled && skin.sprite && (skin.sprite==cast[hero] || frame>=0);
+        rig.actor.enabled=skin.forceRenderingOff=active;
+        var pose=new HeroPose(hero,s.time+i,false,frame>=0);
+        if(active) {
+            rig.actor.sortingOrder=skin.sortingOrder;
+            rig.UpdatePose(pose,skin.sprite.texture,skin.color,skin.sprite,skin.flipX);
+        }
+        for(int j=0;j<EmberCount;j++) {
+            var spark=foxEmbers[i,j];
+            spark.enabled=active && hero==0 && s.transition==0;
+            if(!spark.enabled) continue;
+            var p=Ember(pose,frame,j,s.time,out float size);
+            spark.transform.position=skin.transform.TransformPoint(LocalSocket(skin.sprite,p,skin.flipX));
+            spark.transform.localScale=Vector3.one*(size*skin.transform.lossyScale.y);
+        }
+    }
+
+    void IdlePortrait(int hero,Texture image,Rect area,bool flip,int slot,bool pair)
+    {
+        if(Event.current.type!=EventType.Repaint) return;
+        float time=Time.unscaledTime+slot;
+        var pose=new HeroPose(hero,time,pair);
+        var rig=rigs[slot+2]??(rigs[slot+2]=new PoseMesh(true));
+        rig.UpdatePose(pose,image,Color.white);
+        var previous=RenderTexture.active;
+        GL.PushMatrix();
+        try {
+            RenderTexture.active=rig.buffer;
+            GL.Clear(false,true,Color.clear);
+            GL.LoadOrtho();
+            rig.material.SetPass(0);
+            Graphics.DrawMeshNow(rig.mesh,Matrix4x4.identity);
+        } finally {
+            GL.PopMatrix();
+            RenderTexture.active=previous;
+        }
+        GUI.DrawTextureWithTexCoords(area,rig.buffer,flip?new Rect(1,0,-1,1):new Rect(0,0,1,1));
+        if(hero!=0) return;
+        for(int j=0;j<EmberCount;j++) {
+            var p=Ember(pose,-1,j,time,out float size);
+            float d=size*area.height;
+            GUI.DrawTexture(new Rect(area.x+(flip?1-p.x:p.x)*area.width-d/2,
+                area.y+(1-p.y)*area.height-d/2,d,d),EmberStar().texture);
+        }
+    }
+
+    void OnDestroy()
+    {
+        foreach(var rig in rigs) if(rig!=null) {
+            Destroy(rig.mesh);
+            Destroy(rig.material);
+            if(rig.buffer) Destroy(rig.buffer);
+        }
+        if(emberStar) { Destroy(emberStar.texture); Destroy(emberStar); }
+    }
+}

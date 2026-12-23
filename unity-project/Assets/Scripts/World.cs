@@ -78,7 +78,7 @@ public partial class KnotGame
             shells[i]=Shape("Cúpula espejo",default,3,3,"FFFFFF",7);
             shells[i].sprite=dome;
             skin.sprite=cast[Hero(i)];
-            ResetMotion(i);
+            ResetMotion(i); PreparePose(i);
         }
         if(!solo) Physics2D.IgnoreCollision(bodies[0].GetComponent<Collider2D>(),bodies[1].GetComponent<Collider2D>());
         SetPieces(); MakeLinks(); MakeCombatArt(); SpawnMonsters(); MakeArenaFloor(); PlantShards(); MakeSpirit(); MakeBossThreads();
@@ -136,5 +136,6 @@ public partial class KnotGame
             view.orthographicSize=Mathf.Max(4.45f,(d.magnitude*.5f+4)/view.aspect,Mathf.Abs(d.y)*.5f+3);
         }
         Present(); DrawSpirit(); DrawBossThreads();
+        for(int i=0;i<party;i++) DrawPose(i);
     }
 }

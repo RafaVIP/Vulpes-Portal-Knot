@@ -3,6 +3,33 @@ using UnityEngine;
 
 public class AtlasTests
 {
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(2)]
+    public void IdleMovesUpperBodyAndPlantsFeet(int hero)
+    {
+        var start=new KnotGame.HeroPose(hero,0);
+        var end=new KnotGame.HeroPose(hero,.61f);
+        var head=new Vector2(.6f,.78f);
+        Assert.Greater(Vector2.Distance(start.Point(head),end.Point(head)),.01f);
+        foreach(float x in new[]{.38f,.78f}) {
+            var foot=new Vector2(x,.05f);
+            Assert.AreEqual(foot,end.Point(foot));
+        }
+        Assert.IsNotNull(Resources.Load<Shader>("HeroPose"));
+    }
+
+    [Test]
+    public void FoxTailSwingsIndependently()
+    {
+        foreach(bool running in new[]{false,true}) {
+            var tip=new Vector2(.2f,.72f);
+            var a=new KnotGame.HeroPose(0,0,false,running);
+            var b=new KnotGame.HeroPose(0,.51f,false,running);
+            Assert.Greater(Vector2.Distance(a.Point(tip),b.Point(tip)),.02f);
+        }
+    }
+
     [TestCase(960,600)]
     [TestCase(1909,1079)]
     [TestCase(1920,1080)]

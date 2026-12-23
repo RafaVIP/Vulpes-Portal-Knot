@@ -88,7 +88,7 @@ public partial class KnotGame
         bool guarding=MirrorActive(i);
         skin.sprite=pose<0?cast[hero]:poses[hero,pose];
         float height=pose<0?1.73f:1.89f;
-        float lift=pose<0?.013f*Mathf.Sin(s.time*3+i):0;
+        float lift=0;
         if(!inAir && (pose==0 || pose==3)) lift=.055f;
         float tilt=0;
         if(burst && hero==1) tilt=360*Mathf.Clamp01((.4f-s.flash[i])/.38f)*(left[i]?1:-1);

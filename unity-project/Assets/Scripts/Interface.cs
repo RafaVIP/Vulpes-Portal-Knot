@@ -109,8 +109,7 @@ public partial class KnotGame
             float h=height*(hero==2?.92f:1);
             float w=h*image.width/image.height;
             float start=i==0?x-w*(1-shoulder[hero]):x-w*shoulder[hero];
-            GUI.DrawTextureWithTexCoords(new Rect(start,foot-h,w,h),image,
-                i==0?new Rect(1,0,-1,1):new Rect(0,0,1,1));
+            IdlePortrait(hero,image,new Rect(start,foot-h,w,h),i==0,i,true);
         }
     }
     void Gallery()
@@ -150,7 +149,7 @@ public partial class KnotGame
                 TextAt(new Rect(cx-69,foot+29,138,21),roles[hero],11,accents[hero],true);
             }
         } else {
-            if(!Previewing) GUI.DrawTexture(new Rect(x-h/2,y-h/2+Mathf.Sin(t*2)*3,h,h),cast[portrait].texture,ScaleMode.ScaleToFit);
+            if(!Previewing) IdlePortrait(portrait,cast[portrait].texture,new Rect(x-h/2,y-h/2,h,h),false,0,false);
             Box(new Rect(x-121,foot,242,57),InkBlue,.88f,22);
             TextAt(new Rect(x-110,foot,220,34),heroes[portrait],26,Gold,true,true);
             TextAt(new Rect(x-112,foot+29,224,22),roles[portrait],12,accents[portrait],true);
