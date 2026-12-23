@@ -110,6 +110,44 @@ public class RulesTests
         Assert.Greater(f.dodgeCooldown,0);
     }
 
+    [Test]
+    public void CathedralPursuitReachesBothTowersAndDescends()
+    {
+        var low=KnotGame.AltarLanding(7);
+        var high=KnotGame.AltarLanding(1);
+        Assert.AreEqual(low.x,high.x);
+        Assert.Less(high.y-low.y,KnotGame.PortalRange);
+        Assert.True(KnotGame.PandaLaunch(low-Vector2.up*.44f));
+        Assert.False(KnotGame.PandaLaunch(high-Vector2.up*.44f));
+        Assert.Greater(13.6f*13.6f/48,high.y-low.y);
+        Assert.Greater(KnotGame.DashLift(1)*KnotGame.DashLift(1)/48,1.52f);
+        Assert.Less(KnotGame.DashLift(-1),0);
+        Assert.Greater(KnotGame.AltarLanding(4).x,0);
+        Assert.Less(KnotGame.AltarLanding(2).y,high.y);
+        Assert.AreEqual(KnotGame.AltarLanding(0),KnotGame.AltarLanding(8));
+        Assert.Greater(KnotGame.PerchLimit(2),KnotGame.PerchLimit(1));
+    }
+
+    [Test]
+    public void CathedralBoltsCrossEachPlayersOriginalPosition()
+    {
+        var f=new Foe{start=Vector2.up,emberA=new Vector2(-4,2),emberB=new Vector2(5,4)};
+        var copy=new GameState{foes=new[]{f}}.Copy().foes[0];
+        Assert.Less(Vector2.Distance(f.emberA,KnotGame.ChaseBolt(copy,0,1/1.32f)),.001f);
+        Assert.Less(Vector2.Distance(f.emberB,KnotGame.ChaseBolt(copy,1,1/1.32f)),.001f);
+    }
+
+    [Test]
+    public void ElevatedAttacksOnlyHitTheirVisibleHeight()
+    {
+        var f=new Foe{start=new Vector2(0,4),pos=new Vector2(0,4)};
+        Assert.True(KnotGame.RitualHit(f,new Vector2(9,3.53f),.5f));
+        Assert.False(KnotGame.RitualHit(f,new Vector2(9,.5f),.5f));
+        f.attack=2;
+        Assert.True(KnotGame.RitualHit(f,new Vector2(1,3.5f),.5f));
+        Assert.False(KnotGame.RitualHit(f,Vector2.zero,.5f));
+    }
+
     [TestCase(1,.3f,1,0)]
     [TestCase(-1,.4f,-1,0)]
     [TestCase(.4f,1,0,1)]

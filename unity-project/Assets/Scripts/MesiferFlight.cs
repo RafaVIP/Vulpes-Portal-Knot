@@ -13,7 +13,7 @@ public partial class KnotGame
     public static Vector2 FlightPath(Vector2 a,Vector2 b,float progress)
     {
         float u=Mathf.Clamp01(progress);
-        return Vector2.Lerp(a,b,Mathf.SmoothStep(0,1,u))+Vector2.up*(2.85f*Mathf.Sin(Mathf.PI*u));
+        return Vector2.Lerp(a,b,Mathf.SmoothStep(0,1,u))+Vector2.up*(Mathf.Min(2.85f,6.7f-Mathf.Max(a.y,b.y))*Mathf.Sin(Mathf.PI*u));
     }
 
     void PatrolSky(Foe f,float dt)
@@ -73,7 +73,7 @@ public partial class KnotGame
             float liftFoot=Mathf.Max(0,sign*Mathf.Sin(gait))*walking;
             float spread=Mathf.Lerp(.34f,.04f,walking);
             var hip=(Vector2)rigRoot.TransformPoint(new Vector2(-sign*.038f,.29f));
-            var ankle=new Vector2(f.pos.x+forward*sign*(spread-.47f*sway),.17f+.28f*liftFoot);
+            var ankle=new Vector2(f.pos.x+forward*sign*(spread-.47f*sway),f.pos.y-BossFoot+.17f+.28f*liftFoot);
             ankle=Vector2.Lerp(ankle,(Vector2)rigRoot.position+new Vector2(sign*.06f,.24f),airLift);
             var knee=Vector2.Lerp(hip,ankle,.49f)+new Vector2(forward*(.08f+.21f*liftFoot),0);
             limbs[j+1].transform.Rotate(0,0,-sign*24*sway);

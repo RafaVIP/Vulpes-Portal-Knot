@@ -66,7 +66,7 @@ public partial class KnotGame
             }
             Terrain(i,ref v,pos,ground,f,dt);
             if(grace[i]>0 && jump[i]>0 && v.y<=.2f) {
-                Tone(1.2f); v.y=tuning.jump*stats.jumpFactor; grace[i]=jump[i]=0;
+                Tone(1.2f); v.y=Cathedral && Hero(i)==1 && PandaLaunch(pos)?13.6f:tuning.jump*stats.jumpFactor; grace[i]=jump[i]=0;
 
             }
             if(!solo && (f.pressed&32)!=0 && (s.phase==3 || s.phase==5 || (!s.arena && s.phase==0 && Together(0) && s.bonus<=0))) {

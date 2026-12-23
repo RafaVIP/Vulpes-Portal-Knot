@@ -125,8 +125,8 @@ public partial class KnotGame
         PulseNodes();
         DrawGate();
         if(s.arena) {
-            view.orthographicSize=Mathf.Max(7.15f,11.3f/view.aspect);
-            transform.position=new Vector3(0,2.65f,-10);
+            view.orthographicSize=Mathf.Max(Cathedral?8.2f:7.15f,11.3f/view.aspect);
+            transform.position=new Vector3(0,Cathedral?5.1f:2.65f,-10);
         } else {
             transform.position=Vector3.Lerp(transform.position,new Vector3(mid.x,mid.y+1,-10),1-Mathf.Exp(-9*Time.deltaTime));
             view.orthographicSize=Mathf.Max(4.45f,(d.magnitude*.5f+4)/view.aspect,Mathf.Abs(d.y)*.5f+3);

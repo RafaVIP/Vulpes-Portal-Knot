@@ -11,6 +11,8 @@ public class Foe
     public Vector2 pos, target, start;
     public bool reflected,doctor,mesifer,memory;
     public int invocation,sealLife,wave;
+    public int perchIndex,perchDamage;
+    public Vector2 emberA,emberB;
     public bool Warded => mesifer && (wave==1 || wave==2);
     public int attack,hitMask;
     public int recoveryCap;
@@ -124,7 +126,12 @@ public partial class KnotGame
     public static void InterruptAttack(Foe f) => Enter(f,Recover,.5f);
     void Wound(Foe f,int amount,int attacker)
     {
+        if(f.mesifer && (f.cycle==Airborne || f.cycle==Descending)) return;
         if(!s.DamageFoe(f,amount,attacker)) return;
+        if(f.mesifer && !f.Warded && f.hp>0) {
+            f.perchDamage+=amount;
+            if(f.perchDamage>=PerchLimit(party)) LeavePerch(f);
+        }
         if(f.mesifer) f.impactAt=s.weatherTime;
         if(!f.doctor && !f.mesifer && !f.memory) Enter(f,Stagger,1);
         if(f.hp==0) Tone(1.7f);

@@ -8,6 +8,54 @@ public partial class KnotGame
     readonly SpriteRenderer[] cathedralLights=new SpriteRenderer[3];
     Sprite fissure;
     int lastInvocation;
+    const float StepHeight=1.52f, Outer=6.6f, Inner=3.3f;
+    const float BossFoot=.95f;
+    // Mirrored staircases share the centre. Each outer pair is a vertical portal lane.
+    static readonly Vector2[] altarSteps={
+        new(-Outer,StepHeight), new(-Inner,2*StepHeight), new(-Outer,3*StepHeight),
+        new(0,StepHeight), new(Inner,2*StepHeight), new(Outer,StepHeight),
+        new(Outer,3*StepHeight)
+    };
+    static readonly int[] chaseOrder={1,2,3,4,6,5,3,0};
+    public static Vector2 AltarLanding(int index) =>
+        altarSteps[chaseOrder[index%chaseOrder.Length]]+Vector2.up*BossFoot;
+    public static int PerchLimit(int players) => players==1?5:8;
+    public static bool PandaLaunch(Vector2 p) =>
+        Mathf.Abs(Mathf.Abs(p.x)-Outer)<1.35f && Mathf.Abs(p.y-StepHeight-.51f)<.28f;
+    public static float DashLift(float vertical) => vertical>.45f?9.6f:vertical<-.45f?-8:0;
+
+    void LeavePerch(Foe f)
+    {
+        f.start=f.pos;
+        f.target=AltarLanding(f.perchIndex++);
+        f.emberA=s.position[0];
+        f.emberB=party==2?s.position[1]:f.emberA;
+        f.perchDamage=f.hitMask=0;
+        Enter(f,Airborne,Crossing);
+    }
+
+    // A single snapshot per player. Bolts pass through the original position, never home.
+    public static Vector2 ChaseBolt(Foe f,int index,float u)
+    {
+        var source=f.start+Vector2.up*2.1f;
+        var aim=index==0?f.emberA:f.emberB;
+        return Vector2.LerpUnclamped(source,aim,u*1.32f);
+    }
+
+    void ChaseHazards(Foe f)
+    {
+        float u=1-f.timer/Crossing;
+        for(int i=0;i<party;i++) {
+            if((f.hitMask&(1<<i))!=0 || IceDashing(i) || flight) continue;
+            for(int j=0;j<party;j++) {
+                var bolt=ChaseBolt(f,j,u);
+                if((s.position[i]-bolt).sqrMagnitude>.28f) continue;
+                f.hitMask|=1<<i;
+                if(s.reflect<=0) Damage(i,Mathf.Sign(bolt.x-f.start.x));
+                break;
+            }
+        }
+    }
 
     void PlaceCathedral()
     {
@@ -39,11 +87,15 @@ public partial class KnotGame
         rim.sprite=masonry;
         rim.transform.localScale=new Vector3(22/masonry.bounds.size.x,.67f,1);
         for(int side=-1;side<=1;side+=2) {
-            Rock(side*5.2f,1.64f,3);
+            var pad=Shape("Resorte de jade",new Vector2(side*Outer,StepHeight+.09f),2.7f,.12f,"6EFFE2",2);
+            pad.sprite=halo;
+            for(int k=0;k<3;k++)
+                Shape("Ascenso",new Vector2(side*Outer,StepHeight+.2f+k*.2f),.23f,.23f,"83FFE7",2).sprite=prism;
             var wall=Shape("Contrafuerte",new Vector2(side*10.54f,5),.4f,12,"FFFFFF");
             wall.enabled=false;
             wall.gameObject.AddComponent<BoxCollider2D>();
         }
+        foreach(var step in altarSteps) Rock(step.x,step.y,2.85f);
         for(int i=0;i<3;i++) {
             var glow=cathedralLights[i]=Shape("Resonancia",new Vector2((i-1)*5.76f,6),4,4,"FF802A",-12);
             glow.sprite=halo;
@@ -53,7 +105,7 @@ public partial class KnotGame
         announcedVictory=false;
     }
 
-    public static int MesiferLife(int players) => players==1?26:42;
+    public static int MesiferLife(int players) => players==1?30:48;
     public static int Invocation(int sequence,bool broken) =>
         broken && sequence%2==0 ? Convergence : sequence%3;
     static float RitualLength(int attack) => attack switch {Toll=>1.75f,Sulfur=>.85f,Swoop=>.68f,_=>1.52f};
@@ -61,9 +113,10 @@ public partial class KnotGame
     static float Vent(Foe f,int j) => f.target.x+(j-1)*3.7f;
     static string MesiferHint(Foe f) {
         if(f.Warded) return f.wave==1?"Oleada 1 / 2   ·   Derrota a los invocados":"Oleada 2 / 2   ·   Rompe el aura";
-        if(f.cycle==Airborne || f.cycle==Descending) return "Vuelo   ·   Busca dónde aterriza";
+        if(f.cycle==Airborne) return "Esquiva el fuego y sigue el sello dorado";
+        if(f.cycle==Descending) return "Descenso   ·   Busca dónde aterriza";
         if(f.cycle==Recover) return "El sello lo retiene   ·   ¡Ataca!";
-        if(f.cycle==Patrol) return "La montaña despierta";
+        if(f.cycle==Patrol) return "Portales ↑   ·   Dash ↑   ·   Salto en jade";
         return f.attack switch {
             Toll=>"Estruendo   ·   Salta la onda",
             Sulfur=>"Azufre   ·   Sal de las grietas",
@@ -71,6 +124,7 @@ public partial class KnotGame
             _=>"Campanas   ·   Salta al cerrarse el cerco"
         };
     }
+    static float WaveHeight(Foe f) => Mathf.Max(.48f,f.start.y-.47f);
     static float WaveX(Foe f,int side,float u) => f.attack==Toll?
         f.start.x+side*18*u:side*(10.5f-13*u);
 
@@ -79,11 +133,11 @@ public partial class KnotGame
     {
         if(f.attack==Sulfur) {
             for(int j=0;j<3;j++)
-                if(Mathf.Abs(pos.x-Vent(f,j))<.69f && pos.y<4.3f && u>.07f && u<.86f) return true;
+                if(Mathf.Abs(pos.x-Vent(f,j))<.69f && pos.y<6.3f && u>.07f && u<.86f) return true;
             return false;
         }
-        if(f.attack==Swoop) return pos.y<1.9f && Mathf.Abs(pos.x-f.pos.x)<2.32f;
-        if(pos.y>1.25f) return false;
+        if(f.attack==Swoop) return Mathf.Abs(pos.y-Mathf.Max(BossFoot,f.pos.y))<=.95f && Mathf.Abs(pos.x-f.pos.x)<2.32f;
+        if(Mathf.Abs(pos.y-WaveHeight(f))>.77f) return false;
         return Mathf.Min(Mathf.Abs(pos.x-WaveX(f,-1,u)),Mathf.Abs(pos.x-WaveX(f,1,u)))<.65f;
     }
 
@@ -94,42 +148,35 @@ public partial class KnotGame
         f.timer-=AttackClock(f,dt);
         if(f.cycle==Airborne || f.cycle==Descending) {
             f.pos=f.cycle==Descending?Vector2.Lerp(f.start,f.target,Mathf.SmoothStep(0,1,1-f.timer/Crossing)):FlightPath(f.start,f.target,1-f.timer/Crossing);
+            if(f.cycle==Airborne) ChaseHazards(f);
             if(f.timer>0) return;
             f.pos=f.target;
             if(f.wave==3 && f.cycle==Descending) {
 
-                Enter(f,Recover,2.35f);
+                f.perchDamage=0;
+                Enter(f,Recover,1.4f);
                 return;
             }
         }
         if(f.cycle==Airborne) {
-            Enter(f,Patrol,.95f);
+            Enter(f,Patrol,broken?.38f:.6f);
             return;
         }
-        if(f.cycle==Patrol && f.timer>0) {
-            float gap=s.position[f.invocation%party].x-f.pos.x;
-            f.pos.x+=Mathf.Clamp(gap-Mathf.Sign(gap)*Mathf.Min(1.4f,Mathf.Abs(gap)),-2.4f*dt,2.4f*dt);
-        }
         if(f.cycle==Recover && f.timer<=0) {
-            f.start=f.pos;
-            var quarry=s.position[f.invocation%party];
-            float side=quarry.x>f.pos.x?1:-1;
-            float landing=Mathf.Clamp(quarry.x+side*2.35f,-7.6f,7.6f);
-            if(Mathf.Abs(landing-f.pos.x)<3) landing=f.pos.x>0?-3.7f:3.7f;
-            f.target=new Vector2(landing,.95f);
-            Enter(f,Airborne,Crossing);
+            LeavePerch(f);
             return;
         }
         if(f.cycle==Strike) {
             float u=RitualAge(f);
             if(f.attack==Swoop) f.pos=Vector2.Lerp(f.start,f.target,u);
             for(int i=0;i<party;i++) {
-                if((f.hitMask&(1<<i))!=0 || !RitualHit(f,s.position[i],u)) continue;
+                if(IceDashing(i) || (f.hitMask&(1<<i))!=0 || !RitualHit(f,s.position[i],u)) continue;
                 f.hitMask|=1<<i;
                 if(s.reflect>0 && f.attack!=Sulfur) Wound(f,2,Hero(i));
                 else Damage(i,Mathf.Sign(s.position[i].x-f.pos.x),RitualDamage(f));
+                if(f.cycle!=Strike || f.hp<=0) return;
             }
-            if(f.timer<=0) Enter(f,Recover,broken?1.1f:1.65f);
+            if(f.timer<=0) Enter(f,Recover,broken?.85f:1.25f);
             return;
         }
         if(f.timer>0) return;
@@ -143,7 +190,7 @@ public partial class KnotGame
         f.attack=Invocation(f.invocation++,broken);
         f.target=new Vector2(Mathf.Clamp(target.x,-9,9),.95f);
         if(f.attack==Swoop)
-            f.target.x=Mathf.Clamp(target.x+Mathf.Sign(target.x-f.start.x)*2,-8,8);
+            f.target=AltarLanding(f.perchIndex++);
         Enter(f,Warning,broken?1.03f:1.42f);
     }
 
@@ -166,6 +213,22 @@ public partial class KnotGame
             glow.transform.localScale=Vector3.one*((i==1?5:2)+(warning?pulse*3:.45f*Mathf.Sin(time*2+i)));
         }
         foreach(var part in t.trail) { part.enabled=false; part.sharedMaterial=normalSky; }
+        if(alive && f.cycle==Airborne && !f.Warded) {
+            var seal=t.trail[2];
+            seal.enabled=true;
+            seal.sprite=dial;
+            seal.color=Ink("FFE583");
+            seal.transform.position=f.target-Vector2.up*.82f;
+            seal.transform.rotation=Quaternion.identity;
+            seal.transform.localScale=new Vector3(2.6f,.42f+.2f*pulse,1);
+            for(int j=0;j<party;j++) {
+                var orb=t.trail[j];
+                orb.enabled=true;
+                var point=ChaseBolt(f,j,1-f.timer/Crossing);
+                Fly(orb,fireball[EnergyFrame],point,ChaseBolt(f,j,1)-ChaseBolt(f,j,0),1);
+            }
+            return;
+        }
         if(!warning && !strike) return;
         if(f.attack==Sulfur) {
             for(int j=0;j<3;j++) {
@@ -173,7 +236,7 @@ public partial class KnotGame
                 vent.enabled=true;
                 vent.sprite=warning?dial:fissure;
                 vent.color=warning?new Color(1,.25f+.55f*pulse,.08f):Color.white;
-                float h=warning?.47f:5*Mathf.Clamp01(Mathf.Min(u*12,(1-u)*6));
+                float h=warning?.47f:6.8f*Mathf.Clamp01(Mathf.Min(u*12,(1-u)*6));
                 vent.transform.position=new Vector2(Vent(f,j),h*.5f);
                 vent.transform.rotation=Quaternion.identity;
                 vent.transform.localScale=new Vector3(2.1f,h,1);
@@ -185,10 +248,6 @@ public partial class KnotGame
                 }
             }
         } else if(f.attack==Swoop) {
-            t.aim.enabled=true;
-            t.aim.transform.position=Vector2.Lerp(f.start,f.target,.5f);
-            t.aim.transform.localScale=new Vector3(Mathf.Abs(f.start.x-f.target.x),warning?.08f:.2f,1);
-            t.aim.color=new Color(1,.3f+.45f*pulse,.7f,warning?1:.45f);
             if(strike) for(int j=0;j<7;j++) {
                 var ember=t.trail[j]; ember.enabled=true; ember.sprite=halo; ember.color=Ink("FF4682");
                 ember.transform.position=Vector2.Lerp(f.start,f.target,u-j*.047f);
@@ -197,7 +256,7 @@ public partial class KnotGame
         } else {
             for(int side=-1;side<=1;side+=2) {
                 var wave=t.trail[side+1]; wave.enabled=true;
-                var point=new Vector2(WaveX(f,side,strike?u:0),.48f);
+                var point=new Vector2(WaveX(f,side,strike?u:0),WaveHeight(f));
 
                 wave.sprite=square; wave.sharedMaterial=roseFire;
                 wave.transform.position=point;

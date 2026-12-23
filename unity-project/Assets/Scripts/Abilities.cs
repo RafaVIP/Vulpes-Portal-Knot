@@ -48,6 +48,7 @@ public partial class KnotGame
                 v.x=HeroStats.DashVelocity(input.move.x,facing[i]);
                 coast[i]=0;
                 iceBurst[i]=v.x;
+                if(Cathedral && Mathf.Abs(input.move.y)>.45f) v.y=DashLift(input.move.y);
                 dash[i]=HeroStats.DashSeconds;
                 break;
 
