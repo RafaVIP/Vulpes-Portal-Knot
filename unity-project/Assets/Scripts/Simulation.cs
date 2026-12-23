@@ -5,6 +5,21 @@ public partial class KnotGame
     public static bool TouchesNode(Vector2 position,Vector2 node) =>
         (position-node).sqrMagnitude<1.2f*1.2f;
 
+    // Select one valid input before spending any cooldown. Persistent buffs outlive their casts.
+    public static int NextSkill(GameState state,int player,int hero,int pressed,bool wingsBlocked,bool dashing,int slots)
+    {
+        if((pressed&15)==0 || dashing || state.arts[hero].left>0) return -1;
+        if(hero==0 && (state.linkPoseLeft>0 || state.mirror>0)) return -1;
+        if(hero==1 && (state.WindingUp || state.bottlePending || state.bottleEnd>state.time)) return -1;
+        if(hero==2 && state.wingLeft>0) return -1;
+        for(int j=0;j<slots;j++) {
+            if((pressed&(1<<j))==0) continue;
+            if(hero==2 && j==2 && wingsBlocked || hero==1 && j==3 && state.rageLeft>0) continue;
+            if((hero==0 && j==1?state.portalDelay:state.cooldown[player*4+j])<=0) return j;
+        }
+        return -1;
+    }
+
     void Simulate()
     {
         float dt=Time.fixedDeltaTime;
@@ -59,17 +74,12 @@ public partial class KnotGame
                 if(s.phase==3 && s.roster==1) s.phase=4;
                 if(s.phase==5 && s.roster==0) s.phase=6;
             }
-            for(int j=0;j<Slots;j++) {
-                int k=i*4+j;
-                bool portal=Hero(i)==0 && j==1;
-                if((f.pressed&(1<<j))==0 || (portal?s.portalDelay:s.cooldown[k])>0) continue;
-                if(portal && (s.linkPoseLeft>LinkDuration-LinkWindup || s.arts[0].left>0)) continue;
-                if(Hero(i)==2 && j==2 && (grounded || flight)) continue;
-                bool panda=Hero(i)==1;
-                if(panda && (s.WindingUp || s.bottlePending || j==3 && s.rageLeft>0)) continue;
-                if((j==0 || j==3 || panda && (j==1 || j==2)) && s.arts[Hero(i)].left>0) continue;
-                if(!portal) s.cooldown[k]=HeroStats.SkillCooldown(Hero(i),j,tuning.cooldown[j]);
-                Activate(i,j,f,ref v);
+            int hero=Hero(i);
+            int slot=NextSkill(s,i,hero,f.pressed,grounded || flight,IceDashing(i),Slots);
+            if(slot>=0) {
+                if(hero!=0 || slot!=1)
+                    s.cooldown[i*4+slot]=HeroStats.SkillCooldown(hero,slot,tuning.cooldown[slot]);
+                Activate(i,slot,f,ref v);
             }
             if(s.Gliding(i)) {
                 var drift=Vector2.ClampMagnitude(f.move,1)*tuning.speed*stats.speedFactor;

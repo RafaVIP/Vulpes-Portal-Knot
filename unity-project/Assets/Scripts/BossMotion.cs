@@ -78,7 +78,7 @@ public partial class KnotGame
         turn=Ease(turn,rigSide,12);
         float height=m?4.82f:3.82f;
         float lean=bend*10+reach*(thrust?16:6)-lift*5+breathing*1.4f;
-        rigRoot.position=new Vector2(f.pos.x,.035f*breathing);
+        rigRoot.position=new Vector2(f.pos.x,(m?0:f.pos.y-.85f)+.035f*breathing);
         rigRoot.localScale=new Vector3(height*Mathf.Sign(turn)*(.63f+.37f*Mathf.Abs(turn)),height*(1-.13f*bend+.012f*breathing),1);
         rigRoot.rotation=Quaternion.Euler(0,0,Mathf.Sign(turn)*lean);
         cloth.SetFloat("_Clock",time);

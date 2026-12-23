@@ -3,6 +3,42 @@ using UnityEngine;
 
 public class RulesTests
 {
+    [Test]
+    public void OnlyOneReadySkillPerPlayer()
+    {
+        var state=new GameState();
+        Assert.AreEqual(0,KnotGame.NextSkill(state,0,1,15,false,false,4));
+        state.cooldown[0]=1;
+        Assert.AreEqual(-1,KnotGame.NextSkill(state,0,1,15,false,false,1));
+        Assert.AreEqual(1,KnotGame.NextSkill(state,0,1,15,false,false,4));
+        state.bottleEnd=.3f;
+        Assert.AreEqual(-1,KnotGame.NextSkill(state,0,1,15,false,false,4));
+        Assert.AreEqual(0,KnotGame.NextSkill(state,1,2,15,false,false,4));
+        Assert.AreEqual(-1,KnotGame.NextSkill(state,1,2,15,false,true,4));
+        state.arts[2].left=.1f;
+        Assert.AreEqual(-1,KnotGame.NextSkill(state,1,2,15,false,false,4));
+        state.time=.4f;
+        state.rageLeft=2;
+        Assert.AreEqual(1,KnotGame.NextSkill(state,0,1,15,false,false,4));
+    }
+
+    [Test]
+    public void DoctorCrossesPlatformsAndKeepsStrikeOrigin()
+    {
+        var f=new Foe{pos=Vector2.up*.85f};
+        var target=Vector2.up*7;
+        KnotGame.PursueDoctor(f,target,2);
+        Assert.Greater(f.pos.y,7);
+        var origin=f.pos;
+        f.cycle=2; // Strike
+        KnotGame.PursueDoctor(f,Vector2.zero,2);
+        Assert.AreEqual(origin,f.pos);
+        f.cycle=3; // Recover
+        KnotGame.PursueDoctor(f,Vector2.zero,2);
+        Assert.AreEqual(.85f,f.pos.y,.001f);
+        Assert.AreEqual(KnotGame.PlagueVolley,KnotGame.DoctorAttack(KnotGame.PlagueVolley,7));
+    }
+
     [TestCase(1,.3f,1,0)]
     [TestCase(-1,.4f,-1,0)]
     [TestCase(.4f,1,0,1)]

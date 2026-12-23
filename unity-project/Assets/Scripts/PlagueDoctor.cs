@@ -17,6 +17,7 @@ public partial class KnotGame
     }
     public static int DoctorAttack(int last,float distance)
     {
+        if(distance>5.4f) return PlagueVolley;
         if(distance<=2.15f && last!=PlagueSlash) return PlagueSlash;
         return last==PlagueVolley || last==PlagueSlash ? PlagueWave : PlagueVolley;
     }
@@ -37,28 +38,36 @@ public partial class KnotGame
         for(int j=0;j<3;j++) if((p-PlagueShot(f,j,u)).sqrMagnitude<.25f) return true;
         return false;
     }
+    public static void PursueDoctor(Foe f,Vector2 target,float step)
+    {
+        // Keep the origin fixed while telegraphing or firing a volley or wave.
+        if(f.cycle!=Patrol && f.cycle!=Recover) return;
+        f.target=target;
+        var destination=target+new Vector2(Mathf.Sign(f.pos.x-target.x)*1.65f,.35f);
+        destination.y=Mathf.Max(.85f,destination.y);
+        f.pos=Vector2.MoveTowards(f.pos,destination,step*4.6f);
+    }
+
     void FightDoctor(Foe f,float dt)
     {
         var target=s.position[0];
         if(party==2 && (s.position[1]-f.pos).sqrMagnitude<(target-f.pos).sqrMagnitude)
             target=s.position[1];
+        if(flight || !s.arena && Vector2.Distance(f.pos,target)>11) { Enter(f,Patrol,.6f); return; }
+        float step=dt*(s.freeze>0?.55f:1);
+        if(s.arena) PursueDoctor(f,target,step);
         float range=Vector2.Distance(f.pos,target);
-        if(s.arena && !flight && f.cycle==Patrol && range>5.5f) {
-            f.pos.x=Mathf.MoveTowards(f.pos.x,target.x,dt*2.1f);
-            f.target=target;
-        }
-        if(!s.arena && range>11 || flight) { Enter(f,Patrol,.6f); return; }
-        f.timer-=dt*(s.freeze>0?.55f:1);
+        f.timer-=step;
         if(f.timer<=0) {
             if(f.cycle==Warning) {
                 f.hitMask=0;
                 Enter(f,Strike,DoctorDuration(f.attack));
                 Tone(.48f);
-            } else if(f.cycle==Strike) Enter(f,Recover,1.1f);
+            } else if(f.cycle==Strike) Enter(f,Recover,.65f);
             else if(range<=DoctorRange) {
                 f.target=target;
                 f.attack=DoctorAttack(f.attack,range);
-                Enter(f,Warning,f.attack==PlagueSlash?.55f:.92f);
+                Enter(f,Warning,f.attack==PlagueSlash?.4f:.65f);
                 Tone(.72f);
             }
         }
