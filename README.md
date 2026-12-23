@@ -16,6 +16,14 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.43.0 · 23 de diciembre de 2026 · Nueva imagen de Vulpes
+
+- Vulpes lleva una bufanda roja y engranajes dorados en la cola de fuego violeta. El menú, la selección de dúo, el retrato del HUD y la partida comparten el diseño.
+- Nueve poses cubren la carrera, el salto, la caída y el aterrizaje. Las cuatro habilidades usan dieciséis fotogramas en total, compartidos entre la partida y las demostraciones del menú.
+- Ajustamos el apoyo de los pies y el origen de los efectos de las manos para los portales y el láser.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/ed474ae) · 100/100 pruebas EditMode · WebGL compilado.
+
 ### 0.42.1 · 23 de diciembre de 2026 · Nombre de Messifer
 
 - Corregimos el nombre de Messifer en la historia, la presentación del jefe, los objetivos del mapa y la barra de vida.
