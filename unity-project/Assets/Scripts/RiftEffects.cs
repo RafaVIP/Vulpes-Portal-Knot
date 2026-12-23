@@ -55,10 +55,15 @@ public partial class KnotGame
     static readonly string[] energy={"F969FF","FFD466","FF722E","74F8FF","BA92FF"};
     void AttackFX(Threat t,Foe f)
     {
-        bool warn=f.cycle==Warning, fire=f.cycle==Strike;
-        float u=1-Mathf.Clamp01(f.timer/StrikeDuration(t.kind));
+        bool fire=f.cycle==Strike;
         float age=1.8f-.08f*s.levelId-f.timer;
         bool impact=f.cycle==Recover && age<.35f;
+        // During wind-up only the monster itself signals the attack.
+        if(!fire && !impact) {
+            foreach(var part in t.trail) part.enabled=false;
+            return;
+        }
+        float u=1-Mathf.Clamp01(f.timer/StrikeDuration(t.kind));
         var color=Ink(f.reflected?"65FFFF":energy[(int)t.kind]);
         var dir=f.target-f.start;
         if(fire && t.kind==Species.Eye) {
@@ -68,37 +73,33 @@ public partial class KnotGame
             t.aim.transform.localScale=new Vector3(dir.magnitude/8,1.08f,1);
             t.aim.transform.rotation=Quaternion.Euler(0,0,Mathf.Atan2(dir.y,dir.x)*Mathf.Rad2Deg);
         }
-        if(fire || impact || warn) {
-            t.shot.enabled=true;
-            bool flame=t.kind==Species.Lantern;
-            t.shot.sprite=impact || warn?shock:flame?ember:halo;
-            t.shot.transform.position=warn || impact?f.target:flame?Shot(f,u):f.pos;
-            float size=impact?.6f+age*6:warn?.78f+.4f*f.timer:flame?.85f:1.9f;
-            t.shot.transform.localScale=Vector3.one*size;
-            if(!flame) color.a=.46f;
-            t.shot.color=impact?new Color(color.r,color.g,color.b,1-age/.35f):warn?Ink("FFBC6E"):flame?Color.white:color;
-        }
+        t.shot.enabled=true;
+        bool flame=t.kind==Species.Lantern;
+        t.shot.sprite=impact?shock:flame?ember:halo;
+        t.shot.transform.position=impact?f.target:flame?Shot(f,u):f.pos;
+        t.shot.transform.localScale=Vector3.one*(impact?.6f+age*6:flame?.85f:1.9f);
+        if(!flame) color.a=.46f;
+        t.shot.color=impact?new Color(color.r,color.g,color.b,1-age/.35f):flame?Color.white:color;
         color.a=1;
         for(int i=0;i<t.trail.Length;i++) {
             var part=t.trail[i];
-            part.enabled=warn || fire || impact;
-            if(!part.enabled) continue;
+            part.enabled=true;
             float z=(i+1)/10f;
-            float v=warn?z:Mathf.Max(0,u-z*.31f);
+            float v=Mathf.Max(0,u-z*.31f);
             Vector2 p=Vector2.Lerp(f.start,f.target,v);
             if(t.kind==Species.Wolf) p.y+=8*v*(1-v);
             if(t.kind==Species.Lantern) p=Shot(f,v);
-            float size=warn?.11f+.045f*Mathf.Sin(s.weatherTime*15-i):.55f*(1-z);
+            float size=.55f*(1-z);
             if(fire && t.kind==Species.Eye || impact) {
                 float a=i*2.4f+s.weatherTime*4;
                 p=(impact?f.target:f.pos)+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(impact?age*3:.6f);
                 size=.17f;
             } else if(fire && t.kind==Species.Beetle) p.y-=.45f;
-            part.sprite=warn || t.kind==Species.Wolf?crystal:ember;
+            part.sprite=t.kind==Species.Wolf?crystal:ember;
             part.transform.position=p;
             part.transform.localScale=Vector3.one*size;
             part.transform.rotation=Quaternion.Euler(0,0,45+i*90+s.weatherTime*180);
-            part.color=warn?Ink("FFC680"):color;
+            part.color=color;
         }
     }
 }
