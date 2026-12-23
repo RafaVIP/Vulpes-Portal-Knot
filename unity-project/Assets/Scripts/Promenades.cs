@@ -65,7 +65,7 @@ public partial class KnotGame
                 f.tile.transform.localScale=new Vector3(scale.x*1.1f,scale.y,1);
                 var stone=Shape("Friso",f.origin-Vector2.up*.15f,f.width/8,.31f,palettes[s.levelId-1],2);
                 stone.sprite=masonry;
-                if((i-spans[j])%2==0) {
+                if((s.levelId==1 || s.levelId==2 || s.levelId==7) && (i-spans[j])%4==2) {
                     var plant=Decorate("Jardín",f.origin,2.5f+i%3*.7f,(i+j+s.levelId)%5==0?shrine:tree,-5);
                     plant.GetComponent<SpriteRenderer>().flipX=i%4<2;
                     plant.GetComponent<SpriteRenderer>().color=Color.Lerp(Color.white,Ink(palettes[s.levelId-1]),.55f);
