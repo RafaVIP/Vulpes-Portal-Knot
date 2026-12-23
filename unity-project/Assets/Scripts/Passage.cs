@@ -31,7 +31,7 @@ public partial class KnotGame
         else if(s.transition==EnterArena) {
             next=Rules.ArenaStart(s);
             safe=new SavePoint(next);
-        } else if(Cathedral) {
+        } else if(Cathedral && s.chase.stage==LastPursuit.Taken) {
             endingStart=Time.unscaledTime;
             s.campaignComplete=true;
             s.transition=0;

@@ -24,6 +24,7 @@ public partial class KnotGame
     void Simulate()
     {
         float dt=Time.fixedDeltaTime;
+        if(s.chase.stage!=0) { ChaseStep(dt); return; }
         if(s.transition!=0) { AdvanceTransition(dt); return; }
         s.injury=Mathf.Max(0,s.injury-dt);
         s.fadeIn=Mathf.Max(0,s.fadeIn-dt);
@@ -131,6 +132,7 @@ public partial class KnotGame
         }
         if(!Full || flight || s.phase!=0 || !At(new Vector2(exit,finishHeight+.5f))) return;
         if(!s.arena && Rules.HasArena(s.levelId)) { BeginTransition(EnterArena); return; }
+        if(Cathedral) { BeginTransition(3); s.chase.stage=LastPursuit.Intro; return; }
         BeginTransition(1);
     }
 

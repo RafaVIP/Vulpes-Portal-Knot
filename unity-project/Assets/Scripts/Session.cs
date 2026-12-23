@@ -59,6 +59,7 @@ public readonly struct HeroStats
 [Serializable]
 public class GameState
 {
+    public LastPursuit chase=new LastPursuit();
 
     public const float RageDuration=5f, NoseRub=.6f, RageCooldown=10f;
     public float wingLeft;
@@ -267,6 +268,12 @@ public class SavePoint
                 s.position?.Length != 2 || s.velocity?.Length != 2 || s.cooldown?.Length != 8 ||
                 s.phase < 0 || s.phase > 6 || s.roster < 0 || s.roster > 5 || s.nodes < 0 || s.nodes > Rules.Mask(s.levelId) ||
                 s.bonus != 0 || !(s.integrity > 0 && s.integrity <= 100)) return null;
+            s.chase??=new LastPursuit();
+            if(s.chase.stage!=0 && !s.campaignComplete) {
+                if(!s.arena || s.levelId!=10 || !Rules.ExitOpen(s)) return null;
+                s.chase=new LastPursuit();
+                s.chase.StartRun(Rules.Hero(s.roster,0),Rules.Hero(s.roster,1));
+            }
             // Saves from before individual health have no wounds.
             if(s.levelId==10 && !s.arena) s.phase=0;
             if(s.arena && !Rules.HasArena(s.levelId)) return null;

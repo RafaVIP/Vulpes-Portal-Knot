@@ -118,7 +118,7 @@ public partial class KnotGame
         Row("ACCIÓN","P"+(local+1)+" · "+heroes[GuideHero(local)],duo?"P2 · "+heroes[GuideHero(1)]:"");
         Row("Mover",Movement(0)+(GuideSolo&&!GuidePad?" / "+Movement(1):""),Movement(1));
         Row("Saltar",Bind(0,4),Bind(1,4));
-        Row(GuideSolo?"Cambiar héroe":"Altar",GuideSolo&&!GuidePad?KeyLabel(ChangeHero):Bind(0,5),Bind(1,5));
+        Row(GuideSolo || playing && ChaseVisible?"Cambiar héroe":"Altar",GuideSolo&&!GuidePad?KeyLabel(ChangeHero):Bind(0,5),Bind(1,5));
         Row("Apuntar",GuidePad?"RS":"Ratón",GuidePad?"RS":"Ratón");
         if(GuideHero(local)==0 || duo && GuideHero(1)==0)
             Row(GuideSlots<2?"Portal · N3":"Portal",GuideHero(local)!=0?"—":GuidePad?XboxButton(0,PadPortal):KeyLabel(PortalKey,true)+" / "+KeyLabel(PortalAlt,true),duo && GuideHero(1)==0?(GuidePad?XboxButton(1,PadPortal):KeyLabel(PlayerStride+PortalKey,true)+" / "+KeyLabel(PortalAlt,true)):"—");

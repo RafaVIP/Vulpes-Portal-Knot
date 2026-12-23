@@ -297,6 +297,7 @@ public partial class KnotGame
         GUI.matrix=Matrix4x4.Scale(Vector3.one*scale);
         BeginNavigation();
         if(playing && s.campaignComplete) { Finale(); return; }
+        if(playing && ChaseVisible) { ChaseView(); if(paused || lost) PauseGuide(uiWidth/2); PadFocus(); return; }
         if(playing) { ShowStuns(); SnowOverlay(); Hud(); if(!paused && !lost) Feedback(); } else Menu();
         PadFocus();
     }

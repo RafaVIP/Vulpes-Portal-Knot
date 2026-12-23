@@ -99,8 +99,8 @@ public partial class KnotGame : MonoBehaviour
             down[0]=down[1]=127; return;
         }
         if(s.transition!=0) { move[0]=move[1]=Vector2.zero; edges[0]=edges[1]=0; return; }
-        if(!lost && (!paused || chart) && (Tapped(MapKey) || MapPressed())) ToggleChart();
-        if(solo && !paused) SoloControls();
+        if(s.chase.stage==0 && !lost && (!paused || chart) && (Tapped(MapKey) || MapPressed())) ToggleChart();
+        if(solo && !paused && s.chase.stage==0) SoloControls();
         if(online && !saving && !lost && Time.unscaledTime-lastPacket>2) NetworkError("Sin conexión");
         for(int i=0;i<party;i++) {
             int mask=0;
@@ -110,7 +110,9 @@ public partial class KnotGame : MonoBehaviour
             var p=pads[PadIndex(i)];
             if(p.stick.sqrMagnitude>tuning.deadZone*tuning.deadZone) axis=p.stick;
             int player=online && !host?1:i;
-            bool fox=Hero(player)==0;
+            bool chasing=s.chase.stage==LastPursuit.Running;
+            if(chasing && solo && Tapped(ChangeHero)) edges[i]|=32;
+            bool fox=(chasing?s.chase.team[player].hero:Hero(player))==0;
             if(p.connected && (!online || i==0)) mask|=XboxActions(p.held,layouts[solo || online?0:i],fox);
             Vector2 aim=axis;
             if(p.look.sqrMagnitude>.05f) aim=p.look;

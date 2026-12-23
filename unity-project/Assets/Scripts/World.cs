@@ -114,6 +114,10 @@ public partial class KnotGame
     {
         Ambience();
         if(!playing) return;
+        if(ChaseVisible) {
+            for(int i=0;i<party;i++) bodies[i].simulated=false;
+            return;
+        }
         if(online && !host && !Blizzard) MoveSurfaces();
         ArenaFloor(false); Spikes(false); DrawEncounter(); DrawMonsters(); DrawShards(); RenderEffects(); AnimateScenery(); DrawCombatArt(); DrawLinks(); Swirl();
         bool pause=lost||saving||s.campaignComplete||s.transition!=0;

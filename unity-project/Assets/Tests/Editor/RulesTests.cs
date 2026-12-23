@@ -4,6 +4,74 @@ using UnityEngine;
 public class RulesTests
 {
     [Test]
+    public void PursuitGatesRequireTheMatchingHero() {
+        var c=new LastPursuit();
+        var input=new InputFrame{pressed=2,move=Vector2.right};
+        c.StartRun(1,2);
+        var p=c.team[0];
+        p.x=LastPursuit.Gates[0]-55;
+        c.Step(0,input,.02f);
+        Assert.Zero(p.warp);
+        p.hero=0;c.Step(0,input,.02f);
+        Assert.Greater(p.x,LastPursuit.Gates[0]+LastPursuit.Rift);
+        p.warp=0;p.x=LastPursuit.Gates[1]-18;
+        c.Step(0,input,.02f);
+        Assert.AreEqual(LastPursuit.Gates[1]-18,p.x);
+        p.hero=2;c.Step(0,input,.02f);
+        Assert.Greater(p.dash,0);
+        p.dash=0;p.x=LastPursuit.Gates[2]-28;
+        input.pressed=1;c.Step(0,input,.02f);
+        Assert.Zero(c.broken);
+        p.hero=1;c.Step(0,input,.02f);
+        Assert.AreEqual(4,c.broken);
+    }
+
+    [Test]
+    public void PursuitFireIgnoresDashAndBridgesCollapse() {
+        var c=new LastPursuit(); c.StartRun(2,0);
+        c.team[0].dash=.25f;c.fire=-15;
+        Assert.False(c.Step(0,default,.02f));
+        c.StartRun(0,1);c.Advance(.02f);
+        c.team[0].x=LastPursuit.Pits[0]+115;
+        Assert.True(c.Step(0,default,.02f));
+        c.Advance(.7f);
+        Assert.False(c.Floor(c.team[0].x));
+        c.StartRun(1,2);
+        Assert.True(c.Bridge(0));
+    }
+
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(2)]
+    public void ReachBookUsingRealMovement(int hero) {
+        var c=new LastPursuit();c.StartRun(hero,0);
+        var p=c.team[0];
+        for(int n=0;n<4500 && !p.done;n++){
+            const float dt=1f/60;
+            c.Advance(dt);
+            var f=new InputFrame{move=Vector2.right};
+            for(int j=0;j<LastPursuit.Gates.Length;j++){
+                float d=LastPursuit.Gates[j]-p.x;
+                if(d<0 || d>210 || (c.broken&(1<<j))!=0) continue;
+                int h=LastPursuit.Keys[j];
+                if(h!=p.hero) f.pressed=32;
+                else if(d<((h==0)?110:(h==1)?80:35)) f.pressed=h==1?1:2;
+            }
+            foreach(int x in LastPursuit.Pits)
+                if(x>p.x && x-p.x<90 && x-p.x>64 || x+210>p.x && x+210-p.x<64 && x+210-p.x>24) f.pressed|=16;
+            foreach(int x in LastPursuit.Spikes) if(x-p.x>0 && x-p.x<100) f.pressed|=16;
+            foreach(int x in LastPursuit.Foes) if(x-p.x>0 && x-p.x<100) f.pressed|=16;
+            for(int j=0;j<LastPursuit.Bolts.Length;j++){
+                float d=LastPursuit.Bolts[j]-p.x;
+                float phase=LastPursuit.Drop(j,c.clock);
+                if(d>48 && d<60 && phase>1.05f && phase<1.94f) f.move=Vector2.zero;
+            }
+            Assert.True(c.Step(0,f,dt),"Death at "+p.x+" y "+p.y);
+            c.fire=Mathf.Max(c.fire,p.x-457);
+        }
+        Assert.True(p.done,"Blocked at "+p.x);
+    }
+    [Test]
     public void OnlyOneReadySkillPerPlayer()
     {
         var state=new GameState();
