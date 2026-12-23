@@ -8,7 +8,7 @@ public partial class KnotGame
     readonly List<(SpriteRenderer frame,SpriteRenderer core)> rifts=new();
     void RiftArt()
     {
-        whirl=Paint(144,144,(x,y)=>{
+        HostileArt(); whirl=Paint(144,144,(x,y)=>{
             var p=new Vector2(x-71.5f,y-71.5f)/71;
             float r=p.magnitude;
             if(r>1) return Color.clear;
@@ -53,9 +53,91 @@ public partial class KnotGame
         }
     }
     static readonly string[] energy={"F969FF","FFD466","FF722E","74F8FF","BA92FF"};
+    // Bake the contours once. The bright head stays on the simulated projectile.
+    readonly Sprite[,] hostileArt=new Sprite[6,4];
+    readonly Sprite[] acidWave=new Sprite[4], fireball=new Sprite[4], venom=new Sprite[4];
+    static Color EnergyBand(float d,Color edge,Color light)
+    {
+        if(d>=2) return Color.clear;
+        if(d<.32f) return Color.white;
+        if(d<1) return Color.Lerp(light,edge,(d-.32f)*1.48f);
+        edge.a=.55f*(2-d)*(2-d);
+        return edge;
+    }
+    Sprite Comet(Color edge,Color light,float phase)
+    {
+        return Paint(160,64,(x,y)=>{
+            float a=(x-127)/32f,b=(y-31.5f)/32f;
+            float d=Mathf.Sqrt(a*a+b*b)/.68f;
+            if(a<0) {
+                float w=1+a*.25f;
+                float curl=Mathf.Sin(5*a+phase)*.19f*(1-w);
+                float tail=Mathf.Abs(b-curl)/(.01f+w*w*.58f);
+                float fork=Mathf.Abs(Mathf.Abs(b+curl)-w*(.52f+.12f*Mathf.Sin(a*8+phase)))/(.01f+.12f*w);
+                d=Mathf.Min(d,Mathf.Min(tail,fork)+1-w);
+            }
+            return EnergyBand(d,edge,light);
+        });
+    }
+    void HostileArt()
+    {
+        Color lime=Ink("BDFF38"),acid=Ink("008E60");
+        string[] rim={"AC0086","EF420B","FF3800","0065EC","7320EE","008E60"};
+        for(int j=0;j<4;j++) {
+            float phase=j*Mathf.PI*.5f;
+            fireball[j]=Comet(Ink("F62308"),Ink("FFCA28"),phase);
+            venom[j]=Comet(acid,lime,phase);
+            acidWave[j]=Paint(192,192,(x,y)=>{
+                float a=Mathf.Atan2(y-96,x-96),r=new Vector2(x-96,y-96).magnitude;
+                float teeth=Mathf.Pow(.5f+.5f*Mathf.Sin(27*a+phase),6);
+                float band=r-82+1.6f*Mathf.Sin(9*a+phase);
+                return EnergyBand(Mathf.Min(Mathf.Abs(band)/(3+3*teeth),
+                    .56f+Mathf.Abs(band+7+4*Mathf.Sin(6*a-phase))/3),acid,lime);
+            });
+            for(int k=0;k<6;k++) {
+                if(k==2) continue;
+                Color edge=Ink(rim[k]),light=k==5?lime:Ink(energy[k]);
+                if(k==4) {
+                    hostileArt[k,j]=Paint(384,48,(x,y)=>{
+                        float arc=8*Mathf.Sin(x*.052f+phase)+4*Mathf.Sin(x*.19f-phase);
+                        float a=y-24-2*Mathf.Sin(x*.12f+phase);
+                        float jag=3*Mathf.Sin(x*.51f+phase);
+                        return EnergyBand(Mathf.Min(Mathf.Abs(a)/(5+jag*.6f),
+                            Mathf.Abs(Mathf.Abs(a)-10-arc*.55f-jag)/2),edge,light);
+                    });
+                    continue;
+                }
+                hostileArt[k,j]=Paint(112,112,(x,y)=>{
+                    float a=Mathf.Atan2(y-56,x-56);
+                    float r=new Vector2(x-56,y-56).magnitude;
+                    float taper=Mathf.Clamp01(1-Mathf.Abs(a)/(k==5?1.88f:1.52f));
+                    if(taper==0) return Color.clear;
+                    float notch=Mathf.Sin(19*a+phase)+.6f*Mathf.Sin(37*a-phase);
+                    float band=r-44+notch*(1-taper);
+                    float width=.1f+taper*(5+notch);
+                    float d=Mathf.Abs(band)/width;
+                    if(k==3) d=Mathf.Min(d,Mathf.Min(Mathf.Abs(band+9),Mathf.Abs(band+18))/width)*1.55f;
+                    else if(k==1) d=Mathf.Abs(band+10*Mathf.Abs(Mathf.Sin(3*a)))/width;
+                    else d=Mathf.Min(d,.38f+Mathf.Abs(band+9+3*notch)/(width*.58f));
+                    return EnergyBand(d,edge,light);
+                });
+            }
+        }
+    }
+    int EnergyFrame => (int)(s.foeTime*18)&3;
+    static float Bearing(Vector2 v) => Mathf.Atan2(v.y,v.x)*Mathf.Rad2Deg;
+    static void Fly(SpriteRenderer shot,Sprite sprite,Vector2 point,Vector2 velocity,float height)
+    {
+        shot.sprite=sprite;
+        shot.color=Color.white;
+        shot.transform.position=point-velocity.normalized*(.75f*height);
+        shot.transform.rotation=Quaternion.Euler(0,0,Bearing(velocity));
+        shot.transform.localScale=Vector3.one*height;
+    }
+
     void AttackFX(Threat t,Foe f)
     {
-        bool fire=f.cycle==Strike;
+        bool fire=f.cycle==Strike && !f.Stunned(s.time);
         float age=1.8f-.08f*s.levelId-f.timer;
         bool impact=f.cycle==Recover && age<.35f;
         // During wind-up only the monster itself signals the attack.
@@ -68,18 +150,32 @@ public partial class KnotGame
         var dir=f.target-f.start;
         if(fire && t.kind==Species.Jelly) {
             t.aim.enabled=true;
-            t.aim.sprite=bolts[(int)(s.weatherTime*30)%4];
+            t.aim.sprite=hostileArt[(int)t.kind,EnergyFrame];
+            t.aim.color=Color.white;
             t.aim.transform.position=(f.start+f.target)*.5f;
             t.aim.transform.localScale=new Vector3(dir.magnitude/8,1.08f,1);
             t.aim.transform.rotation=Quaternion.Euler(0,0,Mathf.Atan2(dir.y,dir.x)*Mathf.Rad2Deg);
         }
         t.shot.enabled=true;
         bool flame=t.kind==Species.Lantern;
-        t.shot.sprite=impact?shock:flame?ember:halo;
-        t.shot.transform.position=impact?f.target:flame?Shot(f,u):f.pos;
-        t.shot.transform.localScale=Vector3.one*(impact?.6f+age*6:flame?.85f:1.9f);
-        if(!flame) color.a=.46f;
-        t.shot.color=impact?new Color(color.r,color.g,color.b,1-age/.35f):flame?Color.white:color;
+        if(impact || t.kind==Species.Jelly) {
+            t.shot.sprite=shock;
+            t.shot.transform.position=impact?f.target:f.start;
+            t.shot.transform.localScale=Vector3.one*(impact?.6f+age*6:1.35f);
+            color.a=impact?1-age/.35f:.78f;
+            t.shot.color=color;
+        } else if(flame) {
+            Fly(t.shot,fireball[EnergyFrame],Shot(f,u),dir+Vector2.up*(4.4f*(1-2*u)),.95f);
+        } else {
+            float angle=Bearing(dir);
+            if(t.kind==Species.Wolf) angle=Bearing(dir+Vector2.up*(8*(1-2*u)));
+            if(t.kind!=Species.Boar) angle+=Mathf.Sign(dir.x)*Mathf.Lerp(38,-38,u);
+            t.shot.sprite=hostileArt[(int)t.kind,EnergyFrame];
+            t.shot.transform.position=f.pos;
+            t.shot.transform.rotation=Quaternion.Euler(0,0,angle);
+            t.shot.transform.localScale=Vector3.one*(2.05f+.32f*Mathf.Sin(u*Mathf.PI));
+            t.shot.color=Color.white;
+        }
         color.a=1;
         for(int i=0;i<t.trail.Length;i++) {
             var part=t.trail[i];
@@ -93,12 +189,12 @@ public partial class KnotGame
             if(fire && t.kind==Species.Jelly || impact) {
                 float a=i*2.4f+s.weatherTime*4;
                 p=(impact?f.target:f.pos)+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(impact?age*3:.6f);
-                size=.17f;
+                size=impact?.38f*(1-age/.35f):.21f;
             } else if(fire && t.kind==Species.Boar) p.y-=.45f;
-            part.sprite=t.kind==Species.Wolf?crystal:ember;
+            part.sprite=impact || t.kind!=Species.Lantern?crystal:ember;
             part.transform.position=p;
-            part.transform.localScale=Vector3.one*size;
-            part.transform.rotation=Quaternion.Euler(0,0,45+i*90+s.weatherTime*180);
+            part.transform.localScale=new Vector3(size,size*.52f,1);
+            part.transform.rotation=Quaternion.Euler(0,0,impact?(i*2.4f+s.weatherTime*4)*Mathf.Rad2Deg:Bearing(dir));
             part.color=color;
         }
     }

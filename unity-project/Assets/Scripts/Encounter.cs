@@ -50,11 +50,8 @@ public partial class KnotGame
             }
             bossReturn.aim.enabled=false;
             foreach(var part in bossReturn.trail) part.enabled=false;
-            orb.sprite=halo;
-            orb.transform.localScale=Vector3.one*1.35f;
             orb.enabled=Combat && s.projectileLife>0;
-            orb.transform.position=s.bolt;
-            orb.color=Ink(s.returning?"74FBE6":"FF7744");
+            if(orb.enabled) Fly(orb,fireball[EnergyFrame],s.bolt,s.boltVelocity,1.35f);
         }
     }
     void Encounter(float dt)

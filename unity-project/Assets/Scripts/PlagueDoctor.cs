@@ -82,19 +82,15 @@ public partial class KnotGame
             var orb=t.trail[j];
             orb.enabled=active && f.attack==PlagueVolley && j<3;
             if(!orb.enabled) continue;
-            orb.sprite=whirl;
-            orb.color=Ink("C3FF55");
-            orb.transform.position=PlagueShot(f,j,u);
-            orb.transform.localScale=Vector3.one*.82f;
-            orb.transform.rotation=Quaternion.Euler(0,0,u*720);
+            Fly(orb,venom[(EnergyFrame+j)&3],PlagueShot(f,j,u),PlagueShot(f,j,1)-PlagueShot(f,j,0),.91f);
         }
         if(!active || f.attack==PlagueVolley) return;
         bool wave=f.attack==PlagueWave;
         t.shot.enabled=true;
-        t.shot.sprite=wave?shock:crescent;
-        t.shot.color=wave?Ink("B5FF55"):Ink("FFE39D");
+        t.shot.sprite=wave?acidWave[EnergyFrame]:hostileArt[(int)Species.Doctor,EnergyFrame];
+        t.shot.color=Color.white;
         t.shot.transform.position=f.pos;
-        t.shot.transform.localScale=Vector3.one*(wave?u*10.8f*48/41:5.2f);
-        t.shot.transform.rotation=Quaternion.Euler(0,0,wave?0:(right?0:180)+(right?1:-1)*Mathf.Lerp(50,-50,u));
+        t.shot.transform.localScale=Vector3.one*(wave?u*10.8f*48/41:5.6f);
+        t.shot.transform.rotation=Quaternion.Euler(0,0,wave?u*105:(right?0:180)+(right?1:-1)*Mathf.Lerp(50,-50,u));
     }
 }
