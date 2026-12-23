@@ -16,6 +16,13 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.44.0 · 23 de diciembre de 2026 · Animaciones de reposo
+
+- Vulpes mueve la cola, las orejas y las manos. Las chispas violetas acompañan la cola y ambas manos en reposo y durante la carrera, el salto y el aterrizaje.
+- Panda cambia el peso de un pie a otro y el Pingüino flexiona las aletas. Cada protagonista tiene su propio ritmo de respiración en el menú y en partida.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/fd860d7) · 104/104 pruebas EditMode · WebGL compilado.
+
 ### 0.43.0 · 23 de diciembre de 2026 · Nueva imagen de Vulpes
 
 - Vulpes lleva una bufanda roja y engranajes dorados en la cola de fuego violeta. El menú, la selección de dúo, el retrato del HUD y la partida comparten el diseño.
