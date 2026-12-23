@@ -16,6 +16,13 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.28.0 · 23 de diciembre de 2026 · Vuelo sobre el cráter
+
+- Mesifer cruza la catedral entre ataques, patrulla en vuelo durante las invocaciones y desciende tras la segunda oleada. Las alas baten a distinto ritmo según la maniobra. La cabeza sigue al jugador y el pelo y la túnica acompañan los giros.
+- Ambos jefes tienen brazos más cortos y codos solapados. Las manos de Mesifer emiten un aura blanca y rosada con filamentos rojos. Los reflejos de la lava siguen los cauces de la ilustración.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/3670e3b) · 64/64 pruebas EditMode · WebGL verificado con la panda en solitario. Se comprobó el paso al nivel 4, las dos oleadas y el cierre de campaña. Quedan por probar el dúo y los demás personajes.
+
 ### 0.27.0 · 23 de diciembre de 2026 · El aura de Mesifer
 
 - El Médico de la Peste y Mesifer mueven hombros y codos durante la preparación, el lanzamiento y la recuperación. La guadaña y los hechizos siguen las manos. Se animan capas, pelo, plumas y alas.
