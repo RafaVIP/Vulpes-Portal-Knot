@@ -4,6 +4,23 @@ using UnityEngine;
 public class RulesTests
 {
     [Test]
+    public void SecretMapIsSeparateFromCampaignTen() {
+        Assert.AreEqual(KnotGame.SecretMap,KnotGame.CycleMap(10,1));
+        Assert.AreEqual(KnotGame.SecretMap,KnotGame.CycleMap(1,-1));
+        Assert.AreEqual(1,KnotGame.CycleMap(KnotGame.SecretMap,1));
+        for(int roster=0;roster<6;roster++) {
+            var ten=KnotGame.ExplorationStart(10,roster,false);
+            Assert.False(ten.arena);
+            Assert.Zero(ten.chase.stage);
+            var secret=KnotGame.ExplorationStart(KnotGame.SecretMap,roster,false).Copy();
+            Assert.AreEqual(10,secret.levelId);
+            Assert.True(secret.arena);
+            Assert.AreEqual(LastPursuit.Running,secret.chase.stage);
+            for(int i=0;i<2;i++) Assert.AreEqual(Rules.Hero(roster,i),secret.chase.team[i].hero);
+        }
+    }
+
+    [Test]
     public void NaveShotsHaveWarningAndCanBeJumped() {
         var c=new LastPursuit();
         c.StartRun(0,2);

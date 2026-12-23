@@ -6,7 +6,7 @@ public partial class KnotGame
     bool solo, flight;
     int party => solo?1:2;
     int Hero(int i) => solo?portrait:Rules.Hero(s.roster,i);
-    bool FreeExplore => solo && practice;
+    bool FreeExplore => solo && practice && !ChaseVisible;
     int Slots => FreeExplore?4:Rules.Slots(s.levelId);
     void SoloControls()
     {
@@ -58,9 +58,19 @@ public partial class KnotGame
         if(solo && resume!=null) SelectHero(Rules.Hero(resume.snapshot.roster,0));
         Play(resume?.snapshot ?? new GameState{levelId=1,arches=arches});
     }
+    public const int SecretMap=11;
+    public static int CycleMap(int current,int direction) =>
+        (current-1+direction+SecretMap)%SecretMap+1;
+    public static GameState ExplorationStart(int map,int roster,bool arches) {
+        var start=new GameState{levelId=Mathf.Min(map,10),roster=roster,arches=arches};
+        if(map!=SecretMap) return start;
+        var arena=Rules.ArenaStart(start);
+        arena.chase.StartRun(Rules.Hero(roster,0),Rules.Hero(roster,1));
+        return arena;
+    }
     void StartSolo()
     {
         solo=true;
-        Play(new GameState{levelId=page});
+        Play(ExplorationStart(page,Rules.Pair(portrait,(portrait+1)%3),false));
     }
 }

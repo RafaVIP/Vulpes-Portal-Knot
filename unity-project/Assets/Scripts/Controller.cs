@@ -138,7 +138,7 @@ public partial class KnotGame
                 return;
             }
             if(practice && !choosing && pad.Tap(L1|R1))
-                page=(page-1+(pad.Tap(L1)?9:1))%10+1;
+                page=CycleMap(page,pad.Tap(L1)?-1:1);
             if(PickingPair && pad.Tap(L1|R1)) {
                 picker=pad.Tap(L1)?0:1; SelectHero(Rules.Hero(selection,picker));
             }

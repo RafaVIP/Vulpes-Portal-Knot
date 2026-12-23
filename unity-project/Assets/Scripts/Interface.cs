@@ -228,19 +228,21 @@ public partial class KnotGame
             PickButtons(x,y+48);
             TextAt(new Rect(x,y+101,w,45),"Selecciona P1 o P2 y pulsa un retrato. Al elegir el del otro jugador, intercambian personajes.",13,Lilac,true);
             if(Button(new Rect(x,y+160,w,44),practice?"Explorar en dúo":"Comenzar aventura",true))
-                Play(new GameState{levelId=page,arches=arches,roster=selection});
+                Play(practice?ExplorationStart(page,selection,arches):new GameState{levelId=page,arches=arches,roster=selection});
             if(Button(new Rect(x,y+217,w,35),"Volver")) choosing=false;
         } else if(multiplayer) OnlineMenu(x,y);
         else if(practice) {
             TextAt(new Rect(x,y,w,24),"EXPLORACIÓN   /   SIN GUARDADO",12,Lilac,true);
-            if(Button(new Rect(x,y+38,42,45),"<")) page=page==1?10:page-1;
-            if(Button(new Rect(x+w-42,y+38,42,45),">")) page=page%10+1;
-            TextAt(new Rect(x+47,y+24,208,26),$"NIVEL  {page:00}",12,Gold,true);
-            TextAt(new Rect(x+44,y+46,214,48),titles[page-1],19,Cream,true,true);
-            Danger(x+80,y+95,page);
+            if(Button(new Rect(x,y+38,42,45),"<")) page=CycleMap(page,-1);
+            if(Button(new Rect(x+w-42,y+38,42,45),">")) page=CycleMap(page,1);
+            TextAt(new Rect(x+47,y+24,208,26),page==SecretMap?"NIVEL SECRETO":$"NIVEL  {page:00}",12,Gold,true);
+            TextAt(new Rect(x+44,y+46,214,48),page==SecretMap?"La última página":titles[page-1],19,Cream,true,true);
+            Danger(x+80,y+95,Mathf.Min(page,10));
             if(Button(new Rect(x,y+135,w,41),"Explorar en dúo")) ChoosePair();
             if(Button(new Rect(x,y+184,w,37),"Explorar en solitario   ·   "+heroes[portrait])) StartSolo();
-                    if(Button(new Rect(x,y+229,w,32),"Volver")) practice=false;
+            if(Button(new Rect(x,y+229,182,32),page==SecretMap?"Primer nivel":"Nivel secreto",true))
+                page=page==SecretMap?1:SecretMap;
+            if(Button(new Rect(x+190,y+229,w-190,32),"Volver")) practice=false;
         } else {
             ModeBar(new Rect(x,y-2,w,36));
             y+=43;

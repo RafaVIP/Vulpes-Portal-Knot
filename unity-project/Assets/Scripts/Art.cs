@@ -67,7 +67,7 @@ public partial class KnotGame
     void Ambience()
     {
         if(sky) {
-            if(!playing) sky.sprite=horizons[practice?page-1:0];
+            if(!playing) sky.sprite=horizons[practice?Mathf.Min(page,10)-1:0];
             sky.sharedMaterial=playing && s.arena && !Grove ? (Cathedral?chapel:cranes) : normalSky;
             // Allow exactly the camera drift plus a small overscan margin.
             float height=Mathf.Max(2*view.orthographicSize+1,
