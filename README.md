@@ -16,6 +16,13 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.22.1 · 22 de diciembre de 2026 · Animaciones de enemigos en pantalla completa
+
+- Las seis hojas de animación usan filtrado trilineal, niveles de detalle y bordes transparentes corregidos.
+- La onda del Médico de la Peste pasa de 192 a 768 píxeles por lado y su tajo de 112 a 512. Los demás cortes usan 320 × 320, los proyectiles 400 × 160 y la descarga eléctrica 1024 × 128. Se mantienen los tiempos y las colisiones.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/149d601) · 60/60 pruebas EditMode · WebGL compilado.
+
 ### 0.22.0 · 22 de diciembre de 2026 · Habilidades de los personajes
 
 - Zorro · Barrido violeta, portales con destellos, espejo hexagonal y rayo de energía entrelazado.
