@@ -16,6 +16,13 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.20.0 · 22 de diciembre de 2026 · Bestiario y Médico de la peste
+
+- Los cinco enemigos tienen nuevas ilustraciones. El Jabalí volcánico sustituye al Ariete de jade y la Medusa abisal al Ojo astral.
+- El Médico de la peste protege la plataforma final ampliada de Cantera del Pisotón. Tiene 12 puntos de vida y alterna una onda expansiva, tres proyectiles en abanico y un golpe de guadaña. Para abrir el portal hay que reunir los dos nodos y derrotarlo.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/99ce7b1) · 59/59 pruebas EditMode · WebGL compilado. Se verificó la aparición del minijefe en exploración individual. Las pruebas automatizadas cubren los ataques y la apertura del portal.
+
 ### 0.19.1 · 22 de diciembre de 2026 · Ataques enemigos
 
 - Los enemigos ya no dibujan el destino ni la trayectoria mientras preparan un ataque. Se conservan la animación del enemigo, el sonido, los proyectiles, los rayos activos y los impactos.
