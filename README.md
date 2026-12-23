@@ -16,6 +16,15 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.31.0 · 23 de diciembre de 2026 · Paisajes en movimiento
+
+- El jardín tiene faroles de papel. Las norias del acueducto giran según el sentido de las cintas y los montacargas de la cantera transportan brasas.
+- Los péndulos de las ruinas siguen el ritmo de las plataformas. En el valle flotan agujas de hielo y en el observatorio los astrolabios pierden luz cuando desaparecen los espejos.
+- Los hongos del pozo liberan esporas. En la fractura, las rocas acompañan los rieles. Los estandartes del santuario ondean entre corrientes y los incensarios del abismo sueltan chispas.
+- Las piezas se dibujan detrás del recorrido, sin colisiones. Las arenas de jefes y los sprints conservan su ambientación.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/33aa032) · 67/67 pruebas EditMode · Diez mapas revisados en exploración individual WebGL.
+
 ### 0.30.0 · 23 de diciembre de 2026 · El golpe del vínculo
 
 - Los tres héroes llevan el hilo recogido en la muñeca. El ancla conserva el balanceo y el impulso.
