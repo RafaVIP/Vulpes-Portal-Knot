@@ -121,8 +121,9 @@ public partial class KnotGame
         flask.enabled=active;
         if(active) {
             float side=skins[panda].flipX?-1:1;
-            flask.transform.position=skins[panda].transform.TransformPoint(new Vector3(side*.18f,-.11f,0));
-            flask.transform.rotation=Quaternion.Euler(0,0,side*(14+8*Mathf.Sin(s.time*8)));
+            float sip=Sip(3-s.tonicLeft);
+            flask.transform.position=(Vector3)bodies[panda].position+new Vector3(side*.33f,.14f+.48f*sip,0);
+            flask.transform.rotation=Quaternion.Euler(0,0,side*(14+56*sip+8*Mathf.Sin(s.time*8)));
         }
         for(int j=0;j<foam.Length;j++) {
             var b=foam[j]; b.enabled=active;
@@ -133,6 +134,8 @@ public partial class KnotGame
         }
         for(int i=0;i<party;i++) DrawMotes(i);
     }
+
+    static float Sip(float age) => Mathf.SmoothStep(0,1,age/.34f)*Mathf.SmoothStep(1,0,(age-.34f)/.4f);
 
     void DrawMotes(int i)
     {

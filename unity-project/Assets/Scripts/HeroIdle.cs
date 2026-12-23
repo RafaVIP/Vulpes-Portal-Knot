@@ -154,7 +154,7 @@ public partial class KnotGame
             }
         }
 
-        public void UpdatePose(HeroPose pose,Texture image,Color tint,Sprite frame=null,bool flip=false)
+        public void UpdatePose(HeroPose pose,Texture image,Color tint,Sprite frame=null,bool flip=false,SkillMotion skill=default,bool overlay=false)
         {
             material.mainTexture=image;
             material.SetColor("_Tint",tint);
@@ -165,7 +165,7 @@ public partial class KnotGame
                 // Keep a dedicated strip of transparent triangles between the two
                 // contours. Its UVs track the notch even at low mip levels.
                 edge[j]=Vector2.right;
-                if(pose.SplitTail && p.y>=.5625f) {
+                if(!skill.active && pose.SplitTail && p.y>=.5625f) {
                     int col=j%Row;
                     float seam=HeroPose.Seam(p.y);
                     if(col<=13) p.x=(seam-.004f)*col/13;
@@ -173,8 +173,8 @@ public partial class KnotGame
                     edge[j]=new Vector2(p.x-seam,Mathf.InverseLerp(.5625f,.625f,p.y));
                 }
                 uv[j]=Vector2.Scale(rect.min+Vector2.Scale(p,rect.size),scale);
-                var q=pose.Point(p);
-                points[j]=frame?LocalSocket(frame,q,flip):q;
+                var q=skill.Point(skill.active && !overlay?p:pose.Point(p));
+                points[j]=buffer?(skill.active?(q-Vector2.one*.5f)/1.24f+Vector2.one*.5f:q):LocalSocket(frame,q,flip);
             }
             mesh.vertices=points;
             mesh.uv=uv;
@@ -243,16 +243,18 @@ public partial class KnotGame
         var rig=rigs[i];
         int hero=Hero(i),frame=-1;
         for(int k=0;k<9;k++) if(skin.sprite==poses[hero,k]) {frame=k;break;}
-        bool active=skin.enabled && skin.sprite && (skin.sprite==cast[hero] || frame>=0);
+        bool normal=skin.sprite==cast[hero] || frame>=0;
+        var skill=CurrentSkill(i,hero,skin.sprite,frame);
+        bool active=skin.enabled && skin.sprite && (normal || skill.active);
         rig.actor.enabled=skin.forceRenderingOff=active;
         var pose=new HeroPose(hero,s.time+i,false,frame>=0,travel[i],frame,stride[i],landing[i]);
         if(active) {
             rig.actor.sortingOrder=skin.sortingOrder;
-            rig.UpdatePose(pose,skin.sprite.texture,skin.color,skin.sprite,skin.flipX);
+            rig.UpdatePose(pose,skin.sprite.texture,skin.color,skin.sprite,skin.flipX,skill,normal);
         }
         for(int j=0;j<EmberCount;j++) {
             var spark=foxEmbers[i,j];
-            spark.enabled=active && hero==0 && s.transition==0;
+            spark.enabled=active && normal && hero==0 && s.transition==0;
             if(!spark.enabled) continue;
             var p=Ember(pose,frame,j,s.time,out float size);
             spark.transform.position=skin.transform.TransformPoint(LocalSocket(skin.sprite,p,skin.flipX));
@@ -267,6 +269,26 @@ public partial class KnotGame
         var pose=new HeroPose(hero,time,pair);
         var rig=rigs[slot+2]??(rigs[slot+2]=new PoseMesh(true));
         rig.UpdatePose(pose,image,Color.white);
+        PaintPose(rig,area,flip);
+        if(hero!=0) return;
+        for(int j=0;j<EmberCount;j++) {
+            var p=Ember(pose,-1,j,time,out float size);
+            float d=size*area.height;
+            GUI.DrawTexture(new Rect(area.x+(flip?1-p.x:p.x)*area.width-d/2,
+                area.y+(1-p.y)*area.height-d/2,d,d),EmberStar().texture);
+        }
+    }
+
+    void StampSkill(Sprite frame,float x,float y,float w,float h,bool flip,SkillMotion skill)
+    {
+        if(Event.current.type!=EventType.Repaint) return;
+        var rig=rigs[2]??(rigs[2]=new PoseMesh(true));
+        rig.UpdatePose(default,frame.texture,Color.white,frame,false,skill);
+        PaintPose(rig,new Rect(x-.62f*w,y-.62f*h,w*1.24f,h*1.24f),flip);
+    }
+
+    static void PaintPose(PoseMesh rig,Rect area,bool flip)
+    {
         var previous=RenderTexture.active;
         GL.PushMatrix();
         try {
@@ -280,13 +302,6 @@ public partial class KnotGame
             RenderTexture.active=previous;
         }
         GUI.DrawTextureWithTexCoords(area,rig.buffer,flip?new Rect(1,0,-1,1):new Rect(0,0,1,1));
-        if(hero!=0) return;
-        for(int j=0;j<EmberCount;j++) {
-            var p=Ember(pose,-1,j,time,out float size);
-            float d=size*area.height;
-            GUI.DrawTexture(new Rect(area.x+(flip?1-p.x:p.x)*area.width-d/2,
-                area.y+(1-p.y)*area.height-d/2,d,d),EmberStar().texture);
-        }
     }
 
     void OnDestroy()

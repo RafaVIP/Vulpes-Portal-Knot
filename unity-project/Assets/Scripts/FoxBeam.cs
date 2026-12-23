@@ -86,7 +86,7 @@ public partial class KnotGame
     {
         int pose=BeamPose(age);
         float power=BeamPower(age);
-        StampFox(casting[pose],centre-sign*Kick(age)*size/FoxCell,foot,size,flip);
+        StampFox(casting[pose],centre-sign*Kick(age)*size/FoxCell,foot,size,flip,new SkillMotion(0,3,pose,age));
         var hand=Palm(age,sign)*size;
         float hx=centre+hand.x,hy=foot-hand.y;
         if(age>=Release) {

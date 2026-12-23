@@ -11,34 +11,46 @@ public partial class KnotGame
     const float WheelOffset=100;
     const float WheelInset=98;
     const float HealthInset=196;
+    public static Rect PandaResources(int player,float width,float height,bool reserve)
+    {
+        float w=reserve?158:130;
+        return new Rect(player==0?HealthInset-6:width-HealthInset+6-w,height-36,w,23);
+    }
+
+    void DrawPandaResources(int player)
+    {
+        var row=PandaResources(player,uiWidth,uiHeight,s.jadeHalves>0);
+        Box(row,InkBlue,.91f,11);
+        float x=row.x,y=row.center.y;
+        Stamp(tonicFlask,x+12,y,18,18);
+        string tonic=s.tonicLeft>0?$"{s.tonicLeft:0.0}s":$"×{s.tonicCharges}";
+        TextAt(new Rect(x+21,row.y,32,row.height),tonic,12,"8DEFFF",true);
+        var old=GUI.color;
+        for(int k=0;k<2;k++) {
+            float px=k==0?x+64:row.xMax-29;
+            string tint=k==0?"63FFD2":"FF555F";
+            GUI.color=Ink(tint);
+            Stamp(hudIcons[14],px,y,16,16);
+            GUI.color=old;
+            string count=k==0?s.jadeGuards.ToString():s.rubyGuards.ToString();
+            TextAt(new Rect(px+8,row.y,19,row.height),count,12,tint,true);
+        }
+        if(s.jadeHalves>0)
+            TextAt(new Rect(x+90,row.y,30,row.height),$"+{s.jadeHalves*.5f:0.#}",11,Mint,true);
+    }
+
     void DrawHearts(int player)
     {
         int hero=Hero(player), max=GameState.MaxHearts(hero);
         float half=max*11+(s.shield?11:0);
         float center=player==0?HealthInset+half:uiWidth-HealthInset-half;
-        float y=uiHeight-38;
+        float y=uiHeight-(hero==1?53:38);
         Box(new Rect(center-half-6,y-13,half*2+12,27),InkBlue,.9f,13);
         if(s.shield) {
             Stamp(hudIcons[14],center+half-11,y,21,21);
             center-=11;
         }
-        if(hero==1) {
-            float x=player==0?HealthInset:uiWidth-HealthInset-184;
-            Box(new Rect(x,y-57,184,39),InkBlue,.9f,10);
-            Stamp(tonicFlask,x+17,y-38,26,26);
-            TextAt(new Rect(x+30,y-51,50,26),s.tonicLeft>0?$"{s.tonicLeft:0.0}s":$"×{s.tonicCharges}",13,"8DEFFF",true);
-            for(int k=0;k<2;k++) {
-                float px=x+91+k*50;
-                string tint=k==0?"63FFD2":"FF4149";
-                GUI.color=Ink(tint);
-                Stamp(hudIcons[14],px,y-38,22,22);
-                GUI.color=Color.white;
-                string value=k==1?s.rubyGuards.ToString():s.jadeGuards.ToString();
-                TextAt(new Rect(px+10,y-51,30,26),value,14,tint,true);
-            }
-            if(s.jadeHalves>0)
-                TextAt(new Rect(x,y-79,184,21),$"Jade en reserva  {s.jadeHalves*.5f:0.#}",12,Mint,true);
-        }
+        if(hero==1) DrawPandaResources(player);
         for(int j=0;j<max;j++) {
             float x=center+(j-(max-1)*.5f)*22;
             float fill=s.Hearts(hero)-j;

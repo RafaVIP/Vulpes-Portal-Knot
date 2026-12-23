@@ -247,7 +247,10 @@ public partial class KnotGame
                 skin.sprite=strikes[h,pose];
                 skin.flipX=a.dir.x<0;
                 tr.localPosition=Vector3.down*.51f;
-                tr.localScale=Vector3.one*(h==0?FoxScale:h==1 && pose==1?2.45f:2.04f);
+                float size=h==0?FoxScale:2.04f;
+                if(h==1 && pose==1) size+=.41f*Mathf.SmoothStep(0,1,(age-.14f)/.07f)*
+                    Mathf.SmoothStep(0,1,a.left/.1f);
+                tr.localScale=Vector3.one*size;
                 if(spin && age>.5f) {
                     float turn=(age-.5f)*20;
                     skin.flipX=Mathf.Cos(turn)<0;

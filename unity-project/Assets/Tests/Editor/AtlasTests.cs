@@ -75,6 +75,53 @@ public class AtlasTests
         Assert.Greater(gap,.025f);
     }
 
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(2)]
+    public void SkillsMoveBodyWithoutSlidingFeet(int hero)
+    {
+        for(int slot=0;slot<4;slot++) {
+            var foot=new Vector2(.49f,.05f);
+            var torso=new Vector2(.57f,.61f);
+            float travel=0;
+            for(int i=0;i<=120;i++) {
+                var pose=new KnotGame.SkillMotion(hero,slot,0,i/60f);
+                Assert.AreEqual(foot,pose.Point(foot));
+                travel=Mathf.Max(travel,Vector2.Distance(torso,pose.Point(torso)));
+            }
+            Assert.That(travel,Is.InRange(.008f,.13f));
+        }
+    }
+
+    [Test]
+    public void FoxCastsKeepPalmAnchorsAndMoveTail()
+    {
+        var palm=new Vector2(292,313.5f-111)/313.5f;
+        Assert.AreEqual(palm,new KnotGame.SkillMotion(0,1,1,.14f).Point(palm));
+        palm=new Vector2(164+108,313.5f-292+184)/313.5f;
+        Assert.AreEqual(palm,new KnotGame.SkillMotion(0,3,3,.8f).Point(palm));
+        for(int slot=0;slot<4;slot++) {
+            var tip=new Vector2(.18f,.75f);
+            float peak=0;
+            for(int i=0;i<60;i++)
+                peak=Mathf.Max(peak,Vector2.Distance(tip,new KnotGame.SkillMotion(0,slot,0,i/60f).Point(tip)));
+            Assert.Greater(peak,.02f);
+        }
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void PandaResourcesFitBelowHeartsOnBothSides(bool reserve)
+    {
+        var a=KnotGame.PandaResources(0,800,450,reserve);
+        var b=KnotGame.PandaResources(1,800,450,reserve);
+        Assert.AreEqual(a.xMin,800-b.xMax);
+        Assert.Greater(a.yMin,450-53+14);
+        Assert.Less(a.yMax,450);
+        Assert.Less(a.width,184);
+        Assert.Less(a.xMax,b.xMin);
+    }
+
     [TestCase(960,600)]
     [TestCase(1909,1079)]
     [TestCase(1920,1080)]

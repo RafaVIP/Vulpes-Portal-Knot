@@ -89,7 +89,8 @@ public partial class KnotGame
         var contact=new Vector2(x+dir*size*.51f,y-size*.26f);
         float u=(age-1.05f)/.65f;
         var old=GUI.color;
-        StampFox(guardFrames[GuardFrame(age-.49f)],x,foot,size,dir<0);
+        int frame=GuardFrame(age-.49f);
+        StampFox(guardFrames[frame],x,foot,size,dir<0,new SkillMotion(0,2,frame,age-.49f));
         Stamp(enemies[2,u>=1?3:2],origin.x,origin.y,size*.42f,size*.42f);
         float width=size*(1.25f+.03f*Mathf.Sin(age*12));
         GUI.color=new Color(1,1,1,Mathf.Clamp01(Mathf.Min(age-.49f,1.89f-age)*6));

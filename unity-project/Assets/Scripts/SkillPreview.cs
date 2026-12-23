@@ -29,10 +29,10 @@ public partial class KnotGame
         GUI.DrawTextureWithTexCoords(new Rect(x-w*.5f,y-h*.5f,w,h),t,uv);
         GUI.matrix=old;
     }
-    static void StampFox(Sprite frame,float x,float foot,float width,bool flip)
+    void StampFox(Sprite frame,float x,float foot,float width,bool flip,SkillMotion skill)
     {
         Vector2 pivot=frame.pivot/frame.rect.width;
-        Stamp(frame,x+(flip?-1:1)*(.5f-pivot.x)*width,foot-(.5f-pivot.y)*width,width,width,0,flip);
+        StampSkill(frame,x+(flip?-1:1)*(.5f-pivot.x)*width,foot-(.5f-pivot.y)*width,width,width,flip,skill);
     }
     void ShowLinkDemo(float centre,float foot,float size,float dir,float age)
     {
@@ -68,7 +68,7 @@ public partial class KnotGame
         if(release>=-LinkWindup && release<.31f) {
             int frame=release<-.035f || release>.235f?0:1;
             float w=size*.54f;
-            StampFox(linkPoses[frame],x,y+(bootPixel[1].y-glovePixel[1].y)*w/FoxCell,w,left);
+            StampFox(linkPoses[frame],x,y+(bootPixel[1].y-glovePixel[1].y)*w/FoxCell,w,left,new SkillMotion(0,1,frame,release+LinkWindup));
         } else Stamp(poses[0,pose],x,y,size*.54f*scale,size*.54f*scale,0,left);
         float remaining=second+Rules.PortalCooldown-age;
         if(age>=second && remaining>0) {
@@ -95,7 +95,7 @@ public partial class KnotGame
             Jewel(x-dir*size*(.24f+.36f*v),foot-size*(.03f+.1f*Mathf.Sin(v*Mathf.PI)),size*.042f,"AFFAFF");
         }
         GUI.color=old;
-        Stamp(image,x,foot-height*.5f-(frame==0?size*.05f:0),width,height,0,dir<0);
+        StampSkill(image,x,foot-height*.5f-(frame==0?size*.05f:0),width,height,dir<0,new SkillMotion(2,1,frame,progress*HeroStats.DashSeconds));
     }
     void ShowStuns()
     {
@@ -150,16 +150,17 @@ public partial class KnotGame
             float py=foot-w*.5f-size*rise;
             if(t>0 && t<1) for(int j=1;j<=5;j++)
                 Jewel(px-dir*w*(.33f+j*.067f),py+w*(.13f+.06f*Mathf.Sin(age*13+j)),9-j,"8AEEFF");
-            Stamp(poses[2,t>0 && t<1?WingPose(1-t):age<1.72f?6:7],px,py,w,w,0,flip);
+            int wing=t>0 && t<1?WingPose(1-t):age<1.72f?6:7;
+            StampSkill(poses[2,wing],px,py,w,w,flip,new SkillMotion(2,2,wing,age-.52f));
             return;
         }
         if(hero==1 && k==1) {
             float w=size*.8f;
             float jump=Mathf.Abs(Mathf.Sin(age*3.14f))*size*.22f;
             GUI.color=Ink("C5ECFF");
-            Stamp(poses[1,6],centre,foot-w*.5f-jump,w,w,0,flip);
+            StampSkill(poses[1,6],centre,foot-w*.5f-jump,w,w,flip,new SkillMotion(1,1,0,age));
             GUI.color=old;
-            Stamp(tonicFlask,centre+dir*w*.18f,foot-w*.39f-jump,w*.24f,w*.24f);
+            Stamp(tonicFlask,centre+dir*w*.18f,foot-w*(.39f+.28f*Sip(age))-jump,w*.24f,w*.24f,-dir*56*Sip(age));
             for(int j=0;j<9;j++) {
                 float v=Mathf.Repeat(j*.38f+age*.9f,1),r=w*.086f*Mathf.Sin(v*Mathf.PI);
                 Stamp(bubble,centre+w*.44f*Mathf.Sin(j*7+v*2),foot-v*w-jump,r,r);
@@ -179,7 +180,7 @@ public partial class KnotGame
                 Stamp(halo,centre,y,size*1.6f,size*1.6f);
                 GUI.color=RageTint(age);
             }
-            Stamp(rageFrames[frame],centre,y,size,size,0,flip);
+            StampSkill(rageFrames[frame],centre,y,size,size,flip,new SkillMotion(1,3,frame,age));
             GUI.color=old;
             return;
         }
@@ -193,8 +194,9 @@ public partial class KnotGame
                 PreviewBeam(centre-dir*size*.09f,foot,size,dir,age,flip);
                 return;
             }
-            if(hero==0) StampFox(strikes[0,pose],centre,foot,w,flip);
-            else Stamp(strikes[hero,pose],centre,y,w,size,0,spin?turn<0:flip);
+            var gesture=new SkillMotion(hero,k,pose,ultimate?age:u*Swing);
+            if(hero==0) StampFox(strikes[0,pose],centre,foot,w,flip,gesture);
+            else StampSkill(strikes[hero,pose],centre,y,w,size,spin?turn<0:flip,gesture);
             if(hero==2) {
                 float t=Mathf.Clamp01((u-(ultimate?0:.41f))/(ultimate?.3f:.56f));
                 if(ultimate || t>0) {
