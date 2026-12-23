@@ -167,10 +167,6 @@ public partial class KnotGame
             Box(new Rect(p.x-5,p.y-5,10,10),InkBlue,1,5);
             Box(new Rect(p.x-3.5f,p.y-3.5f,7,7),c,1,4);
         }
-        var e=Event.current;
-        if(e.type==EventType.MouseDown && e.button==0 && Vector2.Distance(e.mousePosition,center)<=radius) {
-            e.Use();
-            ToggleChart();
-        }
+
     }
 }
