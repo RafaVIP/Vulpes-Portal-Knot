@@ -16,6 +16,13 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.24.0 · 23 de diciembre de 2026 · Puente de cuarentena
+
+- Tras activar los nodos del nivel 3, el santuario se tiñe de rojo y conduce al puente del Médico de la Peste. La cámara muestra toda la plataforma sobre el fondo volcánico.
+- El combate tiene su propio punto de reaparición. Al vencer al Médico, el portal se ilumina y permite avanzar al nivel 4. El nivel 7 conserva su recorrido hasta que tenga jefe.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/137f7e8) · 60/60 pruebas EditMode · WebGL compilado y verificado en exploración individual con la panda desde los nodos hasta el nivel 4. Quedan por probar en navegador la reaparición y el dúo.
+
 ### 0.23.0 · 22 de diciembre de 2026 · Plataformas y escenarios
 
 - Las plataformas de los niveles 2 a 10 pasan de 128 × 40 a 768 × 240, con biseles, juntas y patrones según el nivel. El primer nivel conserva su isla ilustrada con filtrado trilineal. Los frisos y las espinas también ganan resolución.
