@@ -16,6 +16,12 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.20.1 · 22 de diciembre de 2026 · Vida del Médico de la Peste
+
+- La barra superior aparece si un jugador está a 8 m o menos del minijefe del nivel 3. Sustituye el indicador sobre su cabeza y desaparece al derrotarlo o al salir del alcance. En dúo se sitúa debajo del hilo.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/31fa465) · 60/60 pruebas EditMode · WebGL compilado. La prueba automática cubre proximidad, daño y derrota.
+
 ### 0.20.0 · 22 de diciembre de 2026 · Bestiario y Médico de la peste
 
 - Los cinco enemigos tienen nuevas ilustraciones. El Jabalí volcánico sustituye al Ariete de jade y la Medusa abisal al Ojo astral.
