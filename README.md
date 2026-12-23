@@ -16,6 +16,13 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.25.0 · 23 de diciembre de 2026 · Trampas de la cantera
+
+- Dos plataformas permiten saltar sobre los pinchos alternos del puente. Los montacargas sueltan piedras cada 6,75 segundos con una señal previa. Al vencer al Médico cesan ambos peligros.
+- Las banderas ondean, las cargas se balancean y el líquido bajo el puente forma corrientes y reflejos.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/5969c3f) · 61/61 pruebas EditMode · WebGL verificado en solitario con la panda. Se comprobó el salto, el aviso y la caída, la victoria y el paso al nivel 4. Quedan por probar el dúo y la congelación en navegador.
+
 ### 0.24.0 · 23 de diciembre de 2026 · Puente de cuarentena
 
 - Tras activar los nodos del nivel 3, el santuario se tiñe de rojo y conduce al puente del Médico de la Peste. La cámara muestra toda la plataforma sobre el fondo volcánico.
