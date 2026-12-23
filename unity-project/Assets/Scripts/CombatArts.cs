@@ -145,7 +145,7 @@ public partial class KnotGame
             } else a.origin=bodies[a.owner].position+Vector2.up*.2f;
             for(int j=0;j<pack.Length;j++) {
                 var f=s.foes[j];
-                if(f.hp<=0 || (a.hit&(1<<j))!=0) continue;
+                if(f.hp<=0 || f.Warded || (a.hit&(1<<j))!=0) continue;
                 var delta=f.pos-a.origin;
                 bool hit=beam?SegmentDistance(f.pos,a.origin,a.origin+a.dir*(12*BeamGrowth(age)))<.84f:
                     spin?delta.magnitude<2.38f:delta.magnitude<HeroStats.For(h).reach &&
@@ -161,7 +161,7 @@ public partial class KnotGame
         s.iceLife-=dt;
         for(int j=0;j<pack.Length;j++) {
             var f=s.foes[j];
-            if(f.hp<=0 || SegmentDistance(f.pos,old,s.icePos)>.83f) continue;
+            if(f.hp<=0 || f.Warded || SegmentDistance(f.pos,old,s.icePos)>.83f) continue;
             Wound(f,HeroStats.For(2).damage,2); s.iceLife=0; Tone(.76f); break;
         }
     }

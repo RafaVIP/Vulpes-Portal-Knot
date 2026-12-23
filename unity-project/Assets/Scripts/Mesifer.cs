@@ -4,7 +4,7 @@ public partial class KnotGame
 {
     bool Cathedral => s.arena && s.levelId==10;
     const int Toll=0, Sulfur=1, Swoop=2, Convergence=3;
-    readonly Sprite[] demonFrames=new Sprite[4];
+
     readonly SpriteRenderer[] cathedralLights=new SpriteRenderer[3];
     Sprite fissure;
     int lastInvocation;
@@ -12,12 +12,9 @@ public partial class KnotGame
     void PlaceCathedral()
     {
         lastInvocation=0;
+        InitChapel();
         if(!cathedralSky) {
             cathedralSky=Illustration("Catedral");
-            var atlas=Resources.Load<Texture2D>("Mesifer");
-            int z=atlas.width/2;
-            for(int i=0;i<4;i++)
-                demonFrames[i]=Sprite.Create(atlas,new Rect(i%2*z,(1-i/2)*z,z,z),Vector2.one*.5f,z,0,SpriteMeshType.FullRect);
             fissure=Effect(128,384,(x,y)=>{
                 float h=y/384f;
                 float d=Mathf.Abs(x-64+12*Mathf.Sin(y*.06f)+6*Mathf.Cos(y*.14f));
@@ -63,6 +60,7 @@ public partial class KnotGame
     static float RitualAge(Foe f) => Mathf.Clamp01(1-f.timer/RitualLength(f.attack));
     static float Vent(Foe f,int j) => f.target.x+(j-1)*3.7f;
     static string MesiferHint(Foe f) {
+        if(f.Warded) return f.wave==1?"Oleada 1 / 2   ·   Derrota a los invocados":"Oleada 2 / 2   ·   Rompe el aura";
         if(f.cycle==Recover) return "El sello lo retiene   ·   ¡Ataca!";
         if(f.cycle==Patrol) return "La montaña despierta";
         return f.attack switch {
@@ -89,6 +87,7 @@ public partial class KnotGame
 
     void FightMesifer(Foe f,float dt)
     {
+        if(f.Warded) { s.AdvanceWave(); return; }
         bool broken=f.hp<=MesiferLife(party)/2;
         f.timer-=dt;
         if(f.cycle==Strike) {
@@ -122,21 +121,18 @@ public partial class KnotGame
     {
         float time=s.weatherTime;
         bool alive=f.hp>0, warning=alive && f.cycle==Warning, strike=alive && f.cycle==Strike;
-        bool kneel=!alive || f.cycle==Recover || f.Stunned(s.time);
         float u=RitualAge(f), pulse=.5f+.5f*Mathf.Sin(time*15);
         if(f.invocation!=lastInvocation) { lastInvocation=f.invocation; Tone(f.attack==Toll?.46f:.67f); }
         float fade=alive?1:Mathf.Clamp01(1-(time-f.impactAt)/1.6f);
-        t.body.enabled=fade>0;
-        t.body.sprite=demonFrames[kneel?3:warning?1:strike?2:0];
-        t.body.flipX=(strike || warning?f.target.x-f.start.x:s.position[0].x-f.pos.x)>0;
-        t.body.transform.position=f.pos+Vector2.up*(kneel?1.08f:1.45f+.16f*Mathf.Sin(time*3.4f));
-        t.body.transform.localScale=Vector3.one*(4.65f+.12f*Mathf.Sin(4*time));
         var tint=f.hp<=MesiferLife(party)/2?Ink("FF989B"):Color.white;
         if(f.impactAt>0 && time-f.impactAt<.16f) tint=Ink("FF5442");
         tint.a=fade; t.body.color=tint;
+        PoseBoss(f,tint,warning,strike,u);
+        AnimateChapel(f,warning,strike,u);
         for(int i=0;i<3;i++) {
             var glow=cathedralLights[i];
             glow.color=alive?Ink(warning?"FF4B24":"FFC452"):Ink("70FFE4");
+            if(i!=1) glow.transform.position=new Vector2((i-1)*5.85f,7.35f);
             glow.transform.localScale=Vector3.one*((i==1?5:2)+(warning?pulse*3:.45f*Mathf.Sin(time*2+i)));
         }
         foreach(var part in t.trail) part.enabled=false;

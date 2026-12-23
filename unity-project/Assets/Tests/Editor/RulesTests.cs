@@ -8,10 +8,25 @@ public class RulesTests
         Assert.True(Rules.HasArena(10));
         var state=Rules.ArenaStart(new GameState{levelId=10,roster=3});
         Assert.AreEqual(3,state.roster);
-        var foe=new Foe{mesifer=true,hp=KnotGame.MesiferLife(1)};
-        state.foes=new[]{foe};
+        var foe=new Foe{mesifer=true,hp=KnotGame.MesiferLife(1),sealLife=8};
+        state.foes=new[]{foe,new Foe(),new Foe()};
         Assert.False(Rules.ExitOpen(state));
         state.DamageFoe(foe,foe.hp,1);
+        Assert.AreEqual(8,foe.hp);
+        for(int wave=1;wave<=2;wave++) {
+            Assert.AreEqual(wave,foe.wave);
+            Assert.True(state.Copy().foes[0].Warded);
+            Assert.False(state.DamageFoe(foe,99,1));
+            Assert.False(Rules.ExitOpen(state));
+            state.DamageFoe(state.foes[1],99,1);
+            state.AdvanceWave();
+            Assert.AreEqual(wave,foe.wave);
+            state.DamageFoe(state.foes[2],99,1);
+            state.AdvanceWave();
+        }
+        Assert.AreEqual(3,foe.wave);
+        Assert.False(foe.Warded);
+        Assert.True(state.DamageFoe(foe,8,1));
         Assert.True(Rules.ExitOpen(state.Copy()));
         foe.mesifer=false; foe.doctor=true;
         Assert.False(Rules.ExitOpen(state));

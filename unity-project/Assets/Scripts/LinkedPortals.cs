@@ -35,7 +35,7 @@ public partial class KnotGame
         if(rail) Floor(surfaces.Count,RailPosition,2);
         for(int j=0;j<pack.Length;j++) {
             var f=s.foes[j];
-            if(f.hp<=0) continue;
+            if(f.hp<=0 || f.Warded) continue;
             var delta=f.pos-origin;
             float along=Vector2.Dot(dir,delta);
             float disc=.67f*.67f-(delta.sqrMagnitude-along*along);

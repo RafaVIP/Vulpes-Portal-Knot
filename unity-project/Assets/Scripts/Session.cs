@@ -81,7 +81,17 @@ public class GameState
     public void ClearRage() => rubLeft=rageLeft=bonusNotice=0;
     public bool DamageFoe(Foe foe,int amount,int attacker)
     {
-        if(foe.hp<=0 || amount<=0) return false;
+        if(foe.hp<=0 || amount<=0 || foe.Warded) return false;
+        if(foe.mesifer && foe.wave==0 && foe.sealLife>0 && foe.hp-amount<=foe.sealLife) {
+            foe.hp=foe.sealLife;
+            foe.wave=1;
+            foe.stunnedUntil=0;
+            foe.timer=0;
+            foe.cycle=0;
+            foe.pos=new Vector2(0,1);
+            RaiseWave();
+            return true;
+        }
         foe.hp=Mathf.Max(0,foe.hp-amount);
         if(foe.hp==0 && Enraged(attacker)) {
             rageLeft+=RageBonus;
@@ -184,7 +194,7 @@ public class GameState
         Foe victim=null;
         float nearest=1.6f*1.6f;
         if(phase==0 && bonus<=0 && foes!=null) foreach(var foe in foes) {
-            if(foe==null || foe.hp<=0) continue;
+            if(foe==null || foe.hp<=0 || foe.Warded) continue;
             Vector2 d=foe.pos-origin;
             if(d.x*side<0 || Mathf.Abs(d.y)>1 || d.sqrMagnitude>nearest) continue;
             nearest=d.sqrMagnitude;
@@ -199,6 +209,20 @@ public class GameState
     }
     public uint tick;
     public Foe[] foes;
+    void RaiseWave()
+    {
+        for(int j=1;j<=2;j++) {
+            var pos=new Vector2((j==1?-1:1)*7.4f,j==1?1.45f:.7f);
+            foes[j]=new Foe{pos=pos,start=pos,target=Vector2.zero,hp=KnotGame.SummonLife(foes[0].wave),timer=.8f+j*.28f};
+        }
+    }
+    public void AdvanceWave()
+    {
+        var boss=foes[0];
+        if(!boss.Warded || foes[1].hp>0 || foes[2].hp>0) return;
+        if(++boss.wave==2) RaiseWave();
+        else KnotGame.BreakSeal(boss);
+    }
     // Keep the original pickup mask so existing saves retain their collected items.
     public int shards, rests;
     public bool CollectHeart(int index,int hero)
@@ -281,7 +305,7 @@ public static class Rules
     // N7 stays on the normal route until its own encounter is available.
     public static bool HasArena(int level) => level==3 || level==10;
     public static bool ExitOpen(GameState state) => state.arena
-        ? HasArena(state.levelId) && state.foes?.Length==1 && (state.levelId==10 ? state.foes[0].mesifer : state.foes[0].doctor) && state.foes[0].hp==0
+        ? HasArena(state.levelId) && state.foes?.Length==KnotGame.RoomEnemyCount(state) && (state.levelId==10 ? state.foes[0].mesifer && state.foes[0].wave==3 : state.foes[0].doctor) && state.foes[0].hp==0
         : state.bonus>0 || state.nodes==Mask(state.levelId);
     public static GameState ArenaStart(GameState route) => new GameState {
         arena=true,levelId=route.levelId,nodes=Mask(route.levelId),roster=route.roster,

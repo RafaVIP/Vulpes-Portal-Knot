@@ -10,7 +10,8 @@ public class Foe
     public bool Stunned(float now) => now<stunnedUntil-.00001f;
     public Vector2 pos, target, start;
     public bool reflected,doctor,mesifer;
-    public int invocation;
+    public int invocation,sealLife,wave;
+    public bool Warded => mesifer && (wave==1 || wave==2);
     public int attack,hitMask;
 }
 
@@ -69,7 +70,7 @@ public partial class KnotGame
         float lift=t.kind switch {Species.Bat=>2.45f,Species.Lantern=>1.85f,Species.Jelly=>2.8f,_=>.63f};
         return (Vector2)surfaces[t.index].root.position+Vector2.up*lift;
     }
-    public static int RoomEnemyCount(GameState state) => state.bonus>0?0:state.arena?1:EnemyCount(state.levelId);
+    public static int RoomEnemyCount(GameState state) => state.bonus>0?0:state.arena?(state.levelId==10?3:1):EnemyCount(state.levelId);
     void SpawnMonsters()
     {
         int count=RoomEnemyCount(s);
@@ -78,16 +79,22 @@ public partial class KnotGame
         bool create=s.foes==null || s.foes.Length!=count;
         if(create) s.foes=new Foe[count];
         for(int j=0;j<count;j++) {
-            var t=pack[j]=new Threat{kind=Cathedral?Species.Mesifer:s.arena?Species.Doctor:(Species)EnemyType(s.levelId,j),index=s.arena?0:Nest(s.levelId,j)};
+            var t=pack[j]=new Threat{kind=Cathedral?(j==0?Species.Mesifer:j==1?Species.Bat:Species.Wolf):s.arena?Species.Doctor:(Species)EnemyType(s.levelId,j),index=s.arena?0:Nest(s.levelId,j)};
             var home=Cathedral?new Vector2(1,.95f):t.kind==Species.Doctor?new Vector2(1.4f,.85f):Perch(t);
             float size=t.kind==Species.Doctor?3.8f:t.kind==Species.Wolf?2f:t.kind==Species.Boar?1.85f:1.65f;
-            t.body=Shape(Cathedral?"Mesifer":monsters[(int)t.kind],home,size,size,"FFFFFF",5);
+            t.body=Shape(Cathedral && j==0?"Mesifer":monsters[(int)t.kind],home,size,size,"FFFFFF",5);
             t.aim=Shape("Trayectoria",home,1,.055f,"FFCC80",4);
             t.shot=Shape("Fuego",home,.52f,.52f,"FF773D",6);
             for(int k=0;k<t.trail.Length;k++) t.trail[k]=Shape("Estela",home,1,1,"FFFFFF",5);
             t.bar=Shape("Defensa",home,.7f,.065f,"FAD38A",6);
             if(create) s.foes[j]=new Foe{pos=home,hp=Cathedral?MesiferLife(party):EnemyHealth(s.levelId,(int)t.kind),timer=1+j%4*.37f};
-            if(Cathedral) s.foes[j].mesifer=true;
+            if(Cathedral && create) {
+                if(j==0) {
+                    s.foes[j].mesifer=true;
+                    s.foes[j].sealLife=MesiferLife(party)/3;
+                } else s.foes[j]=new Foe();
+            }
+            if(s.arena && j==0) RigBoss(t);
             if(t.kind==Species.Doctor) s.foes[j].doctor=true;
         }
     }
@@ -154,6 +161,7 @@ public partial class KnotGame
                 continue;
             }
             if(f.mesifer) { FightMesifer(f,dt); continue; }
+            if(Cathedral) { HuntSummon(f,j,dt); continue; }
             if(f.doctor) { FightDoctor(f,dt); continue; }
             Vector2 home=Perch(t);
             int who=party==2 && (home-s.position[1]).sqrMagnitude<(home-s.position[0]).sqrMagnitude?1:0;
@@ -232,9 +240,10 @@ public partial class KnotGame
         if(s.foes==null || s.foes.Length!=pack.Length) return;
         for(int j=0;j<pack.Length;j++) {
             var t=pack[j]; var f=s.foes[j];
-            t.body.enabled=f.hp>0;
+            t.body.enabled=f.hp>0 && (!s.arena || j!=0);
             t.aim.enabled=t.shot.enabled=t.bar.enabled=false;
-            if(Cathedral) { DrawMesifer(t,f); continue; }
+            if(f.mesifer) { DrawMesifer(t,f); continue; }
+            if(f.doctor) rigRoot.gameObject.SetActive(f.hp>0);
             bool burst=f.impactAt>0 && s.time-f.impactAt<.4f;
             if(f.hp<=0 && !burst) { foreach(var part in t.trail) part.enabled=false; continue; }
             if(t.kind==Species.Doctor) { DrawDoctor(t,f); continue; }
@@ -245,7 +254,7 @@ public partial class KnotGame
             t.body.flipX=f.cycle==Patrol?Mathf.Cos(s.foeTime*EnemySpeed(s.levelId)*1.8f+j)>0:f.target.x>f.start.x;
             t.body.color=warning?Color.Lerp(Color.white,Color.red,.45f+.32f*Mathf.Sin(s.weatherTime*23)):
                 f.Stunned(s.time)?Ink("FFDA78"):f.cycle==Stagger?Color.cyan:Color.white;
-            int maxHp=EnemyHealth(s.levelId,(int)t.kind);
+            int maxHp=Cathedral?SummonLife(s.foes[0].wave):EnemyHealth(s.levelId,(int)t.kind);
             t.bar.enabled=f.hp>0 && maxHp>1;
             t.bar.transform.localScale=new Vector3(.85f*Mathf.Clamp01((float)f.hp/maxHp),.065f,1);
             t.bar.transform.position=f.pos+Vector2.up*.9f;

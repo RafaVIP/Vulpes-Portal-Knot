@@ -77,11 +77,9 @@ public partial class KnotGame
         bool active=f.cycle==Strike && !f.Stunned(s.time);
         bool preparing=f.cycle==Warning;
         bool right=f.target.x>f.pos.x;
-        t.body.flipX=right;
-        t.body.sprite=enemies[(int)Species.Doctor,active || preparing?f.attack:0];
-        t.body.transform.position=f.pos+Vector2.up*(.89f+.045f*Mathf.Sin(s.time*3));
         t.body.color=f.Stunned(s.time)?Ink("FFDB76"):preparing?Color.Lerp(Color.white,Ink("ACFF62"),.55f+.4f*Mathf.Sin(s.time*17)):Color.white;
         float u=DoctorProgress(f);
+        PoseBoss(f,t.body.color,preparing,active,u);
         for(int j=0;j<t.trail.Length;j++) {
             var orb=t.trail[j];
             orb.enabled=active && f.attack==PlagueVolley && j<3;
