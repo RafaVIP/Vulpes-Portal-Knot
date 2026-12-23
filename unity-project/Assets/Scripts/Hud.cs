@@ -91,7 +91,7 @@ public partial class KnotGame
             if(Full && !paused && !chart && s.transition==0) {
                 var banner=new Rect(mid-165,solo?20:76,330,38);
                 Box(banner,InkBlue,.94f,16);
-                TextAt(banner,"Portal abierto   ·   Avanza a la derecha",15,"95FFDF",true,true);
+                TextAt(banner,"Acércate al portal para encenderlo",15,"95FFDF",true,true);
             }
         } else ObjectiveNotice(mid);
         if(solo && !paused && s.phase>0 && !s.campaignComplete) TextAt(new Rect(mid-240,16,480,34),DeviceHint(),15,Gold,true);

@@ -26,6 +26,76 @@ public partial class KnotGame
         s.AdvanceWave();
     }
 
+    readonly SpriteRenderer[,] boots=new SpriteRenderer[2,3];
+    Sprite greave,shoe;
+    float gait,walking;
+    void MakeBoots()
+    {
+        gait=walking=0;
+        if(!greave) {
+            greave=Effect(64,64,(x,y)=>{
+                float d=Mathf.Abs(x-32);
+                if(d>30-y*.18f) return Color.clear;
+                float trim=y-d*.54f;
+                if(trim>3 && trim<7 || d>27-y*.18f) return Ink("F7B980");
+                return Color.Lerp(Ink("201322"),Ink("714059"),Mathf.Clamp01(1-Mathf.Abs(x-23)/16f));
+            });
+            shoe=Effect(64,64,(x,y)=>{
+                if(x<3 || y>57 || y<Mathf.Clamp((x-23)*1.04f,0,42)) return Color.clear;
+                return y>49 || y<Mathf.Clamp((x-23)*1.04f,0,42)+5?Ink("EEA971"):y>43?Ink("1B1021"):Ink("693653");
+            });
+        }
+        for(int j=0;j<2;j++) for(int k=0;k<3;k++) {
+            var sr=boots[j,k]=Shape("Armadura",default,1,1,"FFFFFF",4);
+            sr.sprite=k==2?shoe:greave;
+            sr.transform.SetParent(rigRoot,false);
+        }
+    }
+
+    void StepRig(Foe f,float dx,float dt,Color tint)
+    {
+        bool step=f.cycle==Patrol && !f.Warded && f.hp>0;
+        walking=Mathf.MoveTowards(walking,step && Mathf.Abs(dx)>.001f?1:0,dt*6);
+        if(step) gait+=Mathf.Abs(dx)*Mathf.PI/.79f;
+        float floor=1-airLift;
+        float sway=Mathf.Cos(gait)*walking;
+        float rise=.095f*Mathf.Abs(Mathf.Sin(gait))*walking;
+        rigRoot.position+=Vector3.up*rise;
+        rigRoot.Rotate(0,0,3*sway);
+        // Keep the collar at the shoulders while lifting the hem clear of the boots.
+        var coat=limbs[0].transform;
+        coat.localScale=new Vector3(1,1-.22f*floor,1);
+        coat.localPosition=new Vector2(.012f*sway,.15f*floor);
+        coat.localRotation=Quaternion.Euler(0,0,3*sway);
+        float forward=-Mathf.Sign(turn);
+        for(int j=0;j<2;j++) {
+            float sign=j==0?1:-1;
+            float liftFoot=Mathf.Max(0,sign*Mathf.Sin(gait))*walking;
+            float spread=Mathf.Lerp(.34f,.04f,walking);
+            var hip=(Vector2)rigRoot.TransformPoint(new Vector2(-sign*.038f,.29f));
+            var ankle=new Vector2(f.pos.x+forward*sign*(spread-.47f*sway),.17f+.28f*liftFoot);
+            ankle=Vector2.Lerp(ankle,(Vector2)rigRoot.position+new Vector2(sign*.06f,.24f),airLift);
+            var knee=Vector2.Lerp(hip,ankle,.49f)+new Vector2(forward*(.08f+.21f*liftFoot),0);
+            limbs[j+1].transform.Rotate(0,0,-sign*24*sway);
+            for(int k=0;k<3;k++) {
+                var sr=boots[j,k];
+                sr.color=tint;
+                sr.enabled=floor>.18f;
+                var tr=sr.transform;
+                if(k==2) {
+                    tr.position=ankle+new Vector2(forward*.085f,0);
+                    tr.rotation=Quaternion.Euler(0,0,-forward*liftFoot*24);
+                    tr.localScale=new Vector3(-.11f,.071f,1);
+                } else {
+                    Vector2 a=k==0?hip:knee,b=k==0?knee:ankle;
+                    tr.position=(a+b)*.5f;
+                    tr.rotation=Quaternion.Euler(0,0,Bearing(b-a)+90);
+                    tr.localScale=new Vector3(.066f,((b-a).magnitude+.13f)/rigRoot.lossyScale.y,1);
+                }
+            }
+        }
+    }
+
     void SetFlightArt()
     {
         if(!flightArt[0]) {
@@ -40,6 +110,7 @@ public partial class KnotGame
             hairSilk=new Material(Resources.Load<Shader>("BossSilk"));
             hairSilk.SetFloat("_Hair",1);
         }
+        MakeBoots();
         wingPhase=airLift=neckAngle=bank=0;
         lastBossX=s.foes[0].pos.x;
         demonHead=Shape("Mirada",default,1,1,"FFFFFF",6);
@@ -64,8 +135,9 @@ public partial class KnotGame
         lastBossX=f.pos.x;
         bank=Mathf.Lerp(bank,velocity,1-Mathf.Exp(-dt*7));
         float facingSide=Mathf.Sign(turn);
-        rigRoot.position=new Vector2(f.pos.x,f.pos.y-.84f+.075f*Mathf.Sin(wingPhase-1.35f));
+        rigRoot.position=new Vector2(f.pos.x,f.pos.y-.84f+.075f*airLift*Mathf.Sin(wingPhase-1.35f));
         rigRoot.Rotate(0,0,-bank*1.05f);
+        StepRig(f,velocity*dt,dt,tint);
         var head=demonHead.transform;
         head.localPosition=new Vector2(-.009f,.692f);
         var player=s.position[0];

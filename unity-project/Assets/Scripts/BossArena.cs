@@ -38,14 +38,14 @@ public partial class KnotGame
 
     void DrawGate()
     {
-        bool open=Full;
-        bool alarm=s.transition==EnterArena;
-        gate.enabled=s.arena || open;
+        bool open=LitGate;
+        bool alarm=s.transition==EnterArena && !Punching;
+        gate.enabled=true;
         gateCore.enabled=gateLight.enabled=open;
         gate.color=Ink(open?"5FE7AD":"675673");
         gateCore.color=Color.white;
         if(alarm) {
-            float t=s.elapsed;
+            float t=PassageTime;
             float pulse=.5f+.5f*Mathf.Sin(t*16);
             gate.color=Color.Lerp(Ink("FF1639"),Ink("FFB449"),pulse);
             gateLight.color=Ink("FF1A31");
@@ -82,7 +82,7 @@ public partial class KnotGame
 
     void ArenaCut()
     {
-        float t=s.elapsed;
+        float t=PassageTime;
         float bars=Mathf.SmoothStep(0,1,t/.33f)*uiHeight*.105f;
         Box(new Rect(0,0,uiWidth,uiHeight),"7C0919",.19f+.12f*Mathf.Sin(t*16));
         Box(new Rect(0,0,uiWidth,bars),"08051A");

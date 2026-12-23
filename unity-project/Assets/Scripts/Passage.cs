@@ -23,8 +23,10 @@ public partial class KnotGame
     }
     void AdvanceTransition(float dt)
     {
+        bool wasLit=LitGate;
         s.elapsed+=dt;
-        if(s.elapsed<(s.transition<0?1.25f:2.15f)) return;
+        if(!wasLit && LitGate) Tone(2.1f);
+        if(PassageTime<(s.transition<0?1.25f:2.15f)) return;
         GameState next;
         if(s.transition<0) next=s.bonus>0 && exterior!=null?exterior:safe.snapshot.Copy();
         else if(s.transition==EnterArena) {
@@ -54,10 +56,15 @@ public partial class KnotGame
             var skin=skins[i];
             skin.color=s.Enraged(Hero(i))?RageTint(s.time):Color.Lerp(Color.white,new Color(1,.08f,.17f),s.victim==i?strike:0);
             if(s.transition==0) continue;
-            float progress=Mathf.SmoothStep(0,1,s.elapsed/(s.transition<0?.69f:.94f));
+            float progress=Mathf.SmoothStep(0,1,PassageTime/(s.transition<0?.69f:.94f));
             var tr=skin.transform;
             if(s.transition>0) {
-                tr.position=Vector3.Lerp(tr.position,gate.transform.position,progress);
+                var origin=tr.position;
+                if(i==0 && !Punching) {
+                    float side=bodies[i].position.x>gate.transform.position.x?-1:1;
+                    origin.x=bodies[i].position.x+PunchStance(side);
+                }
+                tr.position=Vector3.Lerp(origin,gate.transform.position,progress);
                 tr.Rotate(0,0,progress*300);
                 tr.localScale*=1-progress;
             } else {
@@ -68,18 +75,19 @@ public partial class KnotGame
         }
         if(s.transition!=0) {
             thread.enabled=false;
-            if(s.transition>0) gate.transform.localScale=Vector3.one*(3+1.2f*Mathf.Sin(Mathf.Clamp01(s.elapsed)*Mathf.PI));
+            if(s.transition>0) gate.transform.localScale=Vector3.one*(3+1.2f*Mathf.Sin(Mathf.Clamp01(PassageTime)*Mathf.PI));
         }
     }
     void Feedback()
     {
+        if(Punching) return;
         if(s.transition==EnterArena) { ArenaCut(); return; }
         if(s.injury>0 && s.transition==0)
             Box(new Rect(0,0,uiWidth,uiHeight),"FF123A",s.injury*.45f);
         if(s.fadeIn>0) Box(new Rect(0,0,uiWidth,uiHeight),"070616",s.fadeIn/.48f);
         if(s.transition==0 && !s.campaignComplete) return;
         bool death=s.transition<0;
-        float t=s.campaignComplete?1.5f:s.elapsed;
+        float t=s.campaignComplete?1.5f:PassageTime;
         float shade=Mathf.SmoothStep(0,1,(t-(death?0:.45f))/(death?.72f:1.05f));
         if(s.campaignComplete) shade=.8f;
         Box(new Rect(0,0,uiWidth,uiHeight),"08051A",shade);

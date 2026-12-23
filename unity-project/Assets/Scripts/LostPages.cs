@@ -8,7 +8,6 @@ public partial class KnotGame
     readonly SpriteRenderer[] bonds=new SpriteRenderer[36];
     SpriteRenderer reaper,slashRing;
     Sprite sickle;
-    float curedAt;
 
     void PlaceGrove()
     {
@@ -104,7 +103,6 @@ public partial class KnotGame
 
     void MakeBossThreads()
     {
-        curedAt=-1;
         if(!s.arena) return;
         for(int i=0;i<bonds.Length;i++)
             bonds[i]=Shape("Costura",default,1,.045f,"FF3559",3);
@@ -125,7 +123,6 @@ public partial class KnotGame
     {
         if(!s.arena) return;
         var f=s.foes[0];
-        if(Full && curedAt<0) curedAt=s.weatherTime;
         float t=s.weatherTime;
         if(Cathedral) {
             bool spin=f.hp>0 && f.attack==Swoop && f.cycle==Strike && !f.Stunned(s.time);
@@ -142,18 +139,16 @@ public partial class KnotGame
         }
         for(int j=0;j<2;j++) {
             bool corruption=Cathedral && f.Warded && s.foes[j+1].hp>0;
-            bool cleanse=Full && t-curedAt<1.65f && j==0;
             Vector2 a=corruption?(Vector2)rigRoot.position+Vector2.up*2:f.pos;
-            Vector2 b=corruption?s.foes[j+1].pos:(Vector2)gate.transform.position;
+            Vector2 b=corruption?s.foes[j+1].pos:a;
             Vector2 prev=a;
             for(int k=0;k<18;k++) {
                 var part=bonds[j*18+k];
-                part.enabled=corruption || cleanse;
+                part.enabled=corruption;
                 if(!part.enabled) continue;
                 float u=(k+1)/18f;
-                if(cleanse) u*=Mathf.Clamp01((t-curedAt)*1.7f);
-                var q=Vector2.Lerp(a,b,u)+Vector2.up*(Mathf.Sin(u*Mathf.PI)*(cleanse?2:.32f*Mathf.Sin(u*9-t*7)));
-                ThreadSegment(part,prev,q,.065f,Ink(corruption?"FF1644":"73FFB5"));
+                var q=Vector2.Lerp(a,b,u)+Vector2.up*(Mathf.Sin(u*Mathf.PI)*(.32f*Mathf.Sin(u*9-t*7)));
+                ThreadSegment(part,prev,q,.065f,Ink("FF1644"));
                 prev=q;
             }
         }

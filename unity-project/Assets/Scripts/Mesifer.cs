@@ -102,6 +102,14 @@ public partial class KnotGame
                 return;
             }
         }
+        if(f.cycle==Airborne) {
+            Enter(f,Patrol,.95f);
+            return;
+        }
+        if(f.cycle==Patrol && f.timer>0) {
+            float gap=s.position[f.invocation%party].x-f.pos.x;
+            f.pos.x+=Mathf.Clamp(gap-Mathf.Sign(gap)*Mathf.Min(1.4f,Mathf.Abs(gap)),-2.4f*dt,2.4f*dt);
+        }
         if(f.cycle==Recover && f.timer<=0) {
             f.start=f.pos;
             var quarry=s.position[f.invocation%party];

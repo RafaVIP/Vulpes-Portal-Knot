@@ -5,27 +5,33 @@ public partial class KnotGame
     static string WeaveColor(int hero) => hero==0?"CF8BFF":hero==1?"69FFC0":"88EFFF";
     const float Cord=3.45f;
     bool anchored,anchorHeld;
-    Vector2 spirit,pin;
-    float swingCarry,swapLeft,poisonLeft,knotTime,threadCharge;
+    Vector2 pin;
+    float swingCarry,swapLeft,poisonLeft,threadCharge;
     int nextSpirit;
-    SpriteRenderer bead,glimmer;
-    SpriteRenderer[] strand;
-    readonly SpriteRenderer[] soulDust=new SpriteRenderer[16];
-    const int Knots=42;
+    const float PunchDuration=.88f;
+    float PassageTime => s.elapsed-(s.transition>0?PunchDuration:0);
+    bool Punching => s.transition>0 && PassageTime<0;
+    bool LitGate => s.bonus>0 || s.campaignComplete || s.transition>0 && s.elapsed>=.58f;
+    readonly SpriteRenderer[,] cuff=new SpriteRenderer[2,5];
+    SpriteRenderer bead;
+    Sprite fist;
     void MakeSpirit()
     {
         anchored=anchorHeld=false;
-        swingCarry=swapLeft=poisonLeft=knotTime=threadCharge=0;
-        if(!solo) return;
-        spirit=s.position[0]+Vector2.up;
-        strand=new SpriteRenderer[Knots];
-        for(int i=0;i<Knots;i++)
-            strand[i]=Shape("Hebra",default,1,.05f,"FFFFFF",7);
-        for(int j=0;j<soulDust.Length;j++)
-            soulDust[j]=Shape("Recuerdo",spirit,.11f,.11f,"FFFFFF",8);
-        bead=Shape("Alma",spirit,.39f,.39f,"FFFFFF",9);
-        glimmer=Shape("Vínculo",spirit,1.4f,1.4f,"FFFFFF",8);
-        glimmer.sprite=halo;
+        swingCarry=swapLeft=poisonLeft=threadCharge=0;
+        if(!fist) fist=Effect(64,64,(x,y)=>{
+            float r=new Vector2(x-32,y-32).magnitude;
+            if(r>31) return Color.clear;
+            if(r>27) return Ink("281A38");
+            if(y<25 && x%13<2) return Ink("845578");
+            return Color.Lerp(Color.white,Ink("AC819F"),y/67f);
+        });
+        for(int i=0;i<party;i++) {
+            for(int k=0;k<5;k++) cuff[i,k]=Shape("Muñequera",default,1,1,"FFFFFF",k<2?10:7);
+            cuff[i,3].sprite=fist;
+        }
+        bead=Shape("Ancla",default,.18f,.18f,"FFFFFF",9);
+        bead.sprite=prism;
     }
     public static Vector2 Pendulum(Vector2 delta,Vector2 speed,float dt)
     {
@@ -72,7 +78,7 @@ public partial class KnotGame
     {
         swingCarry=Mathf.Max(0,swingCarry-dt);
         poisonLeft=Mathf.Max(0,poisonLeft-dt);
-        knotTime=Mathf.Max(0,knotTime-dt);
+
         if(swapLeft<=0) return;
         swapLeft=Mathf.Max(0,swapLeft-dt);
         if(swapLeft<=.19f && portrait!=nextSpirit) {
@@ -89,60 +95,64 @@ public partial class KnotGame
         sr.transform.localScale=new Vector3(d.magnitude+.012f,width,1);
         sr.color=tint;
     }
+    // Step back when fast travel or a dash places the hero inside the arch.
+    float PunchStance(float side)
+    {
+        float distance=Mathf.Abs(gate.transform.position.x-bodies[0].position.x);
+        return -side*Mathf.Max(0,1.85f-distance)*Mathf.SmoothStep(0,1,s.elapsed/.24f);
+    }
     void DrawSpirit()
     {
-        if(!solo) return;
-        int h=Hero(0);
-        float t=s.weatherTime;
-        Vector2 p=bodies[0].position+Vector2.up*.32f;
-        bool danger=false;
-        if(s.foes!=null) foreach(var foe in s.foes) if(foe.hp>0 && (foe.pos-p).sqrMagnitude<12) danger=true;
-        float charge=anchored?threadCharge:0;
-        float flash=swapLeft>0?Mathf.Sin(swapLeft/.38f*Mathf.PI):0;
-        float wrap=Mathf.Max(flash,s.injury*2.3f);
-        float weave=s.transition>0?Mathf.Clamp01(s.elapsed*2):Mathf.Max(knotTime,flash);
-        float snap=s.transition<0?Mathf.Clamp01(s.elapsed*2):0;
-        var follow=p+new Vector2(-facing[0]*(1.18f+.19f*Mathf.Cos(t*3)),.81f+.23f*Mathf.Sin(t*4));
-        spirit=anchored?pin:Vector2.Lerp(spirit,follow,1-Mathf.Exp(-6*Time.deltaTime));
-        Vector2 end=Vector2.Lerp(spirit,p,weave);
-        var c=Ink(poisonLeft>0?"C7F13A":WeaveColor(h));
-        c=Color.Lerp(c,Color.white,charge*.6f);
-        c.a=1-snap;
-        bead.sprite=h==0?prism:h==1?petal:flake;
-        bead.transform.position=glimmer.transform.position=end;
-        bead.transform.rotation=Quaternion.Euler(0,0,t*106);
-        bead.color=glimmer.color=c;
-        glimmer.transform.localScale=Vector3.one*(1.3f+charge*.85f+.19f*Mathf.Sin(t*6));
-        Vector2 last=p;
-        for(int i=0;i<Knots;i++) {
-            float u=(i+1f)/Knots,arc=Mathf.Sin(u*Mathf.PI),a=u*6.283f;
-            Vector2 q=Vector2.Lerp(p,end,u);
-            q.y+=arc*(anchored?-.06f:-.29f+.08f*Mathf.Sin(t*6+u*5));
-            if(danger) q.x+=arc*.046f*Mathf.Sin(34*t+13*u);
-            q+=new Vector2(Mathf.Cos(a*2+t*10),Mathf.Sin(a*2+t*10))*arc*wrap;
-            q=Vector2.Lerp(q,p+new Vector2(Mathf.Sin(2*a),Mathf.Cos(3*a))*.95f,weave);
-            q+=new Vector2(Mathf.Sign(u-.5f),Mathf.Sin(16*a))*snap;
-            var sr=strand[i];
-            sr.enabled=Mathf.Abs(u-.5f)>=snap*.25f;
-            ThreadSegment(sr,last,q,.045f+.032f*charge,c);
-            last=q;
-        }
-        for(int i=0;i<soulDust.Length;i++) {
-            float u=Mathf.Repeat(t*.88f+i*.381966f,1);
-            float angle=i*2.4f+t*(flash>0?12:2);
-            Vector2 dir=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle));
-            var part=soulDust[i];
-            part.sprite=h==0?prism:h==1?petal:flake;
-            part.transform.position=Vector2.Lerp(Vector2.Lerp(end,p,u)+dir*.17f,p+dir*(1.3f-u*.78f),flash);
-            part.transform.rotation=Quaternion.Euler(0,0,angle*57.3f);
-            part.transform.localScale=Vector3.one*(.085f+flash*.15f)*Mathf.Sin(u*Mathf.PI);
-            part.color=Color.Lerp(c,Color.white,u*.57f);
-            part.enabled=snap<.34f && s.transition==0;
-        }
-        if(flash>0) {
-            var tint=skins[0].color;
-            tint.a=1-flash*flash;
-            skins[0].color=tint;
+        bool pinned=solo && anchored && s.transition==0;
+        bead.enabled=pinned;
+        bead.transform.position=pin;
+        bead.color=Ink(WeaveColor(Hero(0)));
+        for(int i=0;i<party;i++) {
+            int h=Hero(i);
+            var skin=skins[i];
+            var art=skin.transform;
+            var tint=Ink(poisonLeft>0?"C7F13A":WeaveColor(h));
+            bool striking=Punching && i==0;
+            bool visible=s.transition==0 && !s.campaignComplete || striking;
+            for(int k=0;k<5;k++) cuff[i,k].enabled=visible && (k<2 || striking || k==4 && pinned);
+            if(!visible) continue;
+            Vector2 target=gate.transform.position;
+            float side=skin.flipX?-1:1;
+            Vector2 dir=Vector2.right*side;
+            Vector2 wrist=art.TransformPoint(new Vector3(side*(h==2?.21f:.14f),h==2?-.09f:-.105f));
+            if(striking) {
+                float t=s.elapsed;
+                float wind=Mathf.SmoothStep(0,1,t/.21f);
+                float hit=Mathf.SmoothStep(0,1,(t-.21f)/.15f);
+                float back=Mathf.SmoothStep(0,1,(t-.60f)/.28f);
+                float thrust=(hit*1.3f-wind*.3f)*(1-back);
+                side=bodies[i].position.x>target.x?-1:1;
+                skin.flipX=side<0;
+                skin.sprite=cast[h];
+                art.localScale=Vector3.one*1.73f;
+                art.localRotation=Quaternion.Euler(0,0,-side*thrust*13);
+                art.localPosition=new Vector3(PunchStance(side)+side*.18f*thrust,.345f-.09f*wind*(1-hit),0);
+                Vector2 shoulder=(Vector2)art.position+new Vector2(side*.06f,-.09f);
+                dir=(target-shoulder).normalized;
+                float length=Mathf.Min(.74f,Vector2.Distance(target,shoulder)*.62f);
+                wrist=shoulder+dir*Mathf.LerpUnclamped(.22f,length,thrust);
+                ThreadSegment(cuff[i,2],shoulder,wrist,.145f,Ink(h==0?"703C94":h==1?"37223E":"1B4876"));
+                cuff[i,3].transform.position=wrist+dir*.105f;
+                cuff[i,3].transform.localScale=Vector3.one*.245f;
+                cuff[i,3].color=Color.Lerp(tint,Color.white,.55f);
+                cuff[i,4].enabled=t>.34f && t<.74f;
+                ThreadSegment(cuff[i,4],wrist,Vector2.Lerp(wrist,target,Mathf.SmoothStep(0,1,(t-.34f)/.24f)),.043f,tint);
+            } else if(pinned) ThreadSegment(cuff[i,4],wrist,pin,.025f+.015f*threadCharge,tint);
+            Vector2 across=new Vector2(-dir.y,dir.x)*.071f+dir*.023f;
+            for(int k=0;k<2;k++) {
+                var centre=wrist-dir*(k*.048f);
+                ThreadSegment(cuff[i,k],centre-across,centre+across,.028f,k==0?tint:Color.Lerp(tint,Color.white,.5f));
+            }
+            if(solo && swapLeft>0) {
+                var color=skin.color;
+                color.a*=1-Mathf.Sin(swapLeft/.38f*Mathf.PI);
+                skin.color=color;
+            }
         }
     }
     void WeaveHint()

@@ -82,7 +82,7 @@ public partial class KnotGame
             if(s.bonus>0 || s.arena) continue;
             for(int m=0;m<Count(Rules.Mask(s.levelId));m++)
                 if((solo?ChordReady(pos):!NeedsChord || Vector2.Distance(pos,bodies[1-i].position)>=6) && Vector2.Distance(pos,targets[m])<1.2f && (s.nodes&(1<<m))==0) {
-                    knotTime=1; s.nodes|=1<<m; s.integrity=Mathf.Min(100,s.integrity+20);
+                    s.nodes|=1<<m; s.integrity=Mathf.Min(100,s.integrity+20);
                 }
         }
         if(s.bottlePending) {
