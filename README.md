@@ -16,6 +16,15 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.39.0 · 23 de diciembre de 2026 · La última página
+
+- Al vencer a Mesifer en la catedral del nivel 10, entra en el portal iluminado para descubrir el desenlace. El punto de reinicio está al comienzo de la persecución.
+- Corre a la derecha y evita el muro de fuego. Cambia de héroe con Tab en solitario o con el botón de cambio que indica la pantalla. En dúo cada jugador controla su propio personaje y ambos deben llegar al libro.
+- Vulpes enlaza las dos orillas con la habilidad 2 cerca del borde. El Pingüino atraviesa los túneles con la habilidad 2 desde el suelo. La Panda rompe las puertas con la habilidad 1.
+- Salta desde las plataformas frágiles antes de que caigan. Las marcas rojas anticipan las descargas de Mesifer junto al altar.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/a8fac38) · 94/94 pruebas EditMode · WebGL compilado.
+
 ### 0.38.0 · 23 de diciembre de 2026 · El suelo de la catedral
 
 - Al perder la mitad de la vida, Mesifer anuncia el derrumbe del suelo. Quedan siete plataformas y el jefe acelera la persecución aérea. El suelo vuelve al vencerlo. Los tres jefes atacan más rápido y obligan a buscar altura con veneno, raíces o lava.
