@@ -16,6 +16,13 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.33.0 · 23 de diciembre de 2026 · La mano de Vulpes
+
+- Apunta con el ratón o el stick derecho. Vulpes prepara la mano y lanza el portal hacia la izquierda, la derecha, arriba o abajo. La mira y el disparo parten de la palma. El láser definitivo conserva la puntería libre.
+- El destello de la mano distingue el primer portal del segundo. La demostración del menú también incluye el gesto.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/df18a90) · 74/74 pruebas EditMode · WebGL probado en exploración individual con ratón, teclado y mando simulado.
+
 ### 0.32.0 · 23 de diciembre de 2026 · La página recuperada
 
 - Toca los nodos para recogerlos. El hilo de la muñeca solo se extiende al activar la salida. Desaparecen el balanceo, el impulso, el desgaste y la derrota por separación en dúo.
