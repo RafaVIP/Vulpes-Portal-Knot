@@ -16,6 +16,14 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.46.0 · 23 de diciembre de 2026 · Habilidades y HUD de Panda
+
+- Los doce ataques y habilidades incorporan gestos de preparación, impulso y recuperación en partida y en las demostraciones del menú.
+- Vulpes acompaña cada lanzamiento con la cola. Las manos se mantienen alineadas con los portales y el rayo.
+- Panda muestra la pócima, el jade y los escudos de rubí bajo sus corazones. La cifra con signo + indica el jade en reserva.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/8e61571) · 114/114 pruebas EditMode · WebGL compilado.
+
 ### 0.45.0 · 23 de diciembre de 2026 · Movimiento de los protagonistas
 
 - El ritmo de los pasos y el balanceo acompañan la velocidad de cada héroe. El cuerpo cambia de postura al subir y caer, y se flexiona según la intensidad del aterrizaje.
