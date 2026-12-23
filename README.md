@@ -16,6 +16,15 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.38.0 · 23 de diciembre de 2026 · El suelo de la catedral
+
+- Al perder la mitad de la vida, Mesifer anuncia el derrumbe del suelo. Quedan siete plataformas y el jefe acelera la persecución aérea. El suelo vuelve al vencerlo. Los tres jefes atacan más rápido y obligan a buscar altura con veneno, raíces o lava.
+- La Panda gana una carga de tónico por baja. Al usar la botella consume todas, recupera medio corazón por carga y salta más alto durante tres segundos. El torbellino atrae horizontalmente a enemigos comunes.
+- Cada dos bajas fuera de Berserker dan un escudo de jade al activar la habilidad. Los dos escudos rojos temporales se consumen primero. Berserker suma 0,5 de daño y su recarga de diez segundos empieza al terminar, incluidas las extensiones.
+- El dash del Pingüino conserva la invulnerabilidad y deja de congelar. El muñeco de nieve congela durante dos segundos.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/c1a0eb2) · 89/89 pruebas EditMode · WebGL compilado.
+
 ### 0.37.0 · 23 de diciembre de 2026 · Persecución en la catedral
 
 - Mesifer alterna siete plataformas a tres alturas. Un sello dorado marca el aterrizaje. Mientras vuela es invulnerable y dispara hacia la posición que ocupaba cada jugador al despegar.
