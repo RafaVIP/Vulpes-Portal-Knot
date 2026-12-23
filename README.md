@@ -16,6 +16,13 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.42.0 · 23 de diciembre de 2026 · Acceso directo a La última página
+
+- En Explorar mapas, pulsa Nivel secreto o avanza una posición desde el nivel 10 con las flechas o LB/RB. Elige solitario o dúo para iniciar la persecución con los personajes seleccionados, sin guardar progreso.
+- La campaña conserva el acceso a través del portal después de vencer a Mesifer.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/6e0237b) · 99/99 pruebas EditMode · WebGL compilado.
+
 ### 0.41.0 · 23 de diciembre de 2026 · El Libro de los Nudos
 
 - Mesifer abre el portal con una nueva puesta en escena. Al llegar al altar, el héroe que termina la carrera recoge el libro y lo alza para celebrar. El cierre recuerda el vínculo entre los tres amigos.
