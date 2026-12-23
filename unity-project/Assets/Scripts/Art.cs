@@ -76,7 +76,9 @@ public partial class KnotGame
     {
         if(sky) {
             if(!playing) sky.sprite=horizons[practice?page-1:0];
-            float height=2.45f*view.orthographicSize*Mathf.Max(1,view.aspect/sky.sprite.bounds.size.x);
+            // Allow exactly the camera drift plus a small overscan margin.
+            float height=Mathf.Max(2*view.orthographicSize+1,
+                (2*view.orthographicSize*view.aspect+2.1f)/sky.sprite.bounds.size.x);
             sky.transform.localScale=Vector3.one*height;
             sky.transform.localPosition=new Vector3(-Mathf.Clamp(transform.position.x*.04f,-1,1),-.45f*Mathf.Sin(transform.position.y*.15f),12);
             sky.color=playing && s.bonus>0 ? Ink("FFA3E5") : playing ? Color.white : Ink("877698");

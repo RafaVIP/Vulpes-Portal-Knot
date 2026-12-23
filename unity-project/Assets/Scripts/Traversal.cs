@@ -27,26 +27,73 @@ public partial class KnotGame
     }
     readonly List<Surface> surfaces=new();
     readonly Sprite[] ledges=new Sprite[10];
+    // Sample in design units so the surface and its one-way collider keep their alignment.
+    static Sprite CarveLedge(int biome)
+    {
+        Color trim=Ink(palettes[biome]),shadow=Ink("120F27"),bronze=Ink("AD764A");
+        Color gleam=Color.Lerp(trim,Color.white,.72f);
+        Color body=Color.Lerp(shadow,trim,.18f);
+        bool metal=biome==2 || biome==7;
+        return Effect(768,240,(px,py)=>{
+            float x=(px+.5f)/6,y=(py+.5f)/6;
+            float edge=Mathf.Min(x,128-x);
+            float u=Mathf.Abs(x-64);
+            float cell=Mathf.Abs(x%16-8);
+            float facet=Mathf.Abs(x%32-16);
+            float depth=biome switch {
+                1=>14+Mathf.Max(0,6-cell*2)+2*Mathf.Cos(x*.39f),
+                2=>18+(facet<6?10:facet<10?5:0),
+                3=>11+Mathf.Sqrt(Mathf.Max(0,1-u*u/4096))*19,
+                4=>14+(8-cell)*(1.45f+.93f*Mathf.Sin(Mathf.Floor(x/16)*4)),
+                5=>30-facet,
+                6=>13+10*Mathf.Abs(Mathf.Sin(x*Mathf.PI/32)),
+                7=>facet<12?22:9,
+                8=>32-u*.33f+2*Mathf.Cos(u*.32f),
+                _=>15+(8-cell)*1.3f+11*Mathf.Clamp01(1-u/14)
+            };
+            depth=Mathf.Min(depth,edge*1.5f+5);
+            float inside=depth-y;
+            if(inside<0) return Color.clear;
+            float grain=Mathf.PerlinNoise(x*.48f,y*.85f);
+            float seam=Mathf.Min(cell,8-cell);
+            // Polished coping, joints, dark bevel and fine brass stringcourse.
+            if(y<.64f) return gleam;
+            if(y<3.6f) {
+                if(cell>7.81f) return body;
+                return Color.Lerp(trim,shadow,.11f*y+.22f*grain);
+            }
+            if(y<4.55f) return shadow;
+            if(y<5.15f) return Color.Lerp(bronze,gleam,.54f);
+            if(inside<.46f) return trim;
+            if(inside<1.28f) return shadow;
+            float shade=.08f*grain+.13f*(1-y/depth);
+            if(metal) shade+=facet<6?.11f:0;
+            if(biome==4 || biome==5) shade+=((x%16)<8?.17f:.04f)+.12f*Mathf.Sin(x*.7f+y*.32f);
+            var c=Color.Lerp(shadow,trim,shade);
+            if(seam<.24f && y>11) c=shadow;
+            if(inside<2.05f) c=Color.Lerp(body,trim,.46f);
+            float diamond=facet+Mathf.Abs(y-10.5f);
+            if(diamond<2.38f) return diamond<1.12f?gleam:trim;
+            if(Mathf.Abs(diamond-3.45f)<.36f) return bronze;
+            float band=Mathf.Abs(y-10.5f);
+            if(facet>4 && band<.24f) return trim;
+            if(facet>5 && band<1.3f && cell<1.2f) return bronze;
+            if(metal && Mathf.Abs(facet-5)<.42f && y>13) return bronze;
+            if(y>13) {
+                float filigree=Mathf.Abs(y-14-(biome==1 || biome==6?
+                    4*Mathf.Sin(x*.39f):cell*.9f));
+                if(filigree<.34f) return Color.Lerp(trim,bronze,.34f);
+                if(cell<.68f && inside<4) return gleam;
+            }
+            return c;
+        });
+    }
     void CreateLedges()
     {
-        for(int n=1;n<10;n++) {
-            Color trim=Ink(palettes[n]), dark=Ink("231937");
-            ledges[n]=Paint(128,40,(x,y)=>{
-                int edge=Mathf.Min(x,127-x);
-                int baseY=n switch {
-                    1=>16+(x%18<4?8:0), 2=>22+(x%32<8?12:0), 3=>32-Mathf.Abs(x-64)/3,
-                    4=>14+(x*7%23), 5=>22-Mathf.Abs(x%32-16), 6=>12+(int)(13*Mathf.Abs(Mathf.Sin(x*.078f))),
-                    7=>x%32<26?21:7, 8=>34-Mathf.Abs(x-64)/3, _=>23+x*13%15
-                };
-                if(y>baseY || y>edge*2+4) return Color.clear;
-                if(y<2) return Color.Lerp(trim,Color.white,.55f);
-                if(y<5 || y==baseY-1) return trim;
-                bool rune=(x+y)%24==0 || (x-y+24)%24==0;
-                float light=rune?.72f:.14f+.2f*Mathf.PerlinNoise(.28f*x,.17f*y);
-                return Color.Lerp(dark,trim,light);
-            });
-        }
+        // Other biomes are cached on first visit, keeping the title screen lightweight.
+        ledges[0]=island;
     }
+
     void RegisterSurface(float x,float top,float width,bool special)
     {
         int biome=s.levelId-1;
@@ -59,15 +106,17 @@ public partial class KnotGame
         floor.offset=Vector2.down*.09f;
         floor.usedByEffector=true;
         root.gameObject.AddComponent<PlatformEffector2D>().useOneWay=true;
-        Sprite art=biome==0?island:ledges[biome];
+        if(!ledges[biome]) ledges[biome]=CarveLedge(biome);
+        Sprite art=ledges[biome];
         float h=width/art.bounds.size.x;
         var tile=Shape("Plataforma",new Vector2(x,top-h*(biome==0?.335f:.47f)),h,h,"FFFFFF",0);
         tile.sprite=art;
         tile.transform.SetParent(root,true);
         var mark=Shape("Glifo",new Vector2(x,top+.12f),.15f,.15f,palettes[biome],2);
+        mark.sprite=prism;
         mark.transform.SetParent(root,true);
         mark.enabled=special && biome!=0;
-        mark.transform.rotation=Quaternion.Euler(0,0,45);
+        mark.transform.localScale=Vector3.one*.22f;
         surfaces.Add(new Surface{root=root,origin=root.position,solid=floor,tile=tile,mark=mark,width=width,special=special});
     }
     void MoveSurfaces()

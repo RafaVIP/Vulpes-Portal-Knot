@@ -13,18 +13,22 @@ public partial class KnotGame
     Sprite thorns, masonry;
     void Stonework()
     {
-        masonry=Paint(192,24,(x,y)=>{
-            float light=.18f+.21f*Mathf.PerlinNoise(x*.08f,y*.23f);
-            int dx=x%48;
-            if(y<3) light=.92f;
-            else if(y==4 || y==21 || dx==0) light=.09f;
-            else if(y==5 || y==19 || dx==1) light=.6f;
-            float rune=Mathf.Abs(dx-24)+Mathf.Abs(y-12);
-            if(rune==6 || rune<2 || y==12 && rune>9 && rune<19) light=.93f;
+        masonry=Effect(1024,128,(px,py)=>{
+            float x=(px+.5f)*.1875f,y=(py+.5f)*.1875f;
+            float dx=Mathf.Abs(x%48-24),dy=Mathf.Abs(y-12);
+            float light=.16f+.19f*Mathf.PerlinNoise(x*.15f,y*.34f);
+            float rune=dx+dy;
+            if(y<1 || y>22.8f) light=.99f;
+            else if(y<3) light=.88f-y*.11f;
+            else if(dy>8.5f || dx>23.6f) light=.04f;
+            else if(dy>7.8f || dx>22.8f) light=.76f;
+            else if(Mathf.Abs(rune-6)<.53f || rune<2 || dy<.4f && dx>9 && dx<19) light=.98f;
+            else if(Mathf.Abs(rune-4.2f)<.35f || Mathf.Abs(dy-3*Mathf.Sin(dx*.35f))<.42f && dx>9) light=.62f;
             return Color.Lerp(new Color(.08f,.055f,.16f),Color.white,light);
         });
-        thorns=Paint(120,80,(x,y)=>{
-            int blade=x/40;
+        thorns=Effect(480,320,(px,py)=>{
+            float x=(px+.5f)*.25f,y=(py+.5f)*.25f;
+            int blade=px/160;
             float h=blade==1?80:64;
             float t=(80-y)/h;
             float local=x%40-20+(1-blade)*t*6;
@@ -75,7 +79,7 @@ public partial class KnotGame
                 var p=new Vector2(min+width*(i+1)/(count+1),y);
                 Shape("Base",p,1.65f,.14f,"632541",3);
                 Shape("Ascua",p,1.55f,.044f,"FF9165",4);
-                for(int k=-1;k<=1;k+=2) Shape("Remache",p+Vector2.right*k*.78f,.12f,.12f,"FFD27F",4).transform.rotation=Quaternion.Euler(0,0,45);
+                for(int k=-1;k<=1;k+=2) Shape("Remache",p+Vector2.right*k*.78f,.17f,.17f,"FFD27F",4).sprite=prism;
                 var spike=Shape("Espinas",p,1,1,"FFFFFF",4);
                 spike.sprite=thorns;
                 var pivot=new GameObject("Mecanismo").transform;

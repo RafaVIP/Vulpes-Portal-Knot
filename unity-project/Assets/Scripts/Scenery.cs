@@ -2,7 +2,8 @@ using UnityEngine;
 
 public partial class KnotGame
 {
-    Sprite shrine,tree,island,messifer,petal,dial;
+    Sprite shrine,tree,island,messifer,petal,dial,flake,shaft;
+    readonly SpriteRenderer[] sunbeams=new SpriteRenderer[4];
     readonly Sprite[] horizons=new Sprite[10];
     readonly SpriteRenderer[] motes=new SpriteRenderer[72];
     readonly Transform[] scenery=new Transform[3];
@@ -25,10 +26,31 @@ public partial class KnotGame
         int n=s.levelId;
         sky.sprite=horizons[n-1];
         if(!dial) dial=Sprite.Create(orbit,new Rect(0,0,512,512),Vector2.one*.5f,512);
-        if(!petal) petal=Paint(24,24,(x,y)=>Mathf.Pow((x-11)/10f,2)+Mathf.Pow((y-12)/5f,2)<1?Color.white:Color.clear);
+        if(!petal) {
+            petal=Effect(96,96,(x,y)=>{
+                float u=(x-48)/47f,v=(y-48)/47f+.2f*u*u;
+                float d=u*u+v*v*3.4f;
+                return new Color(1,1-.26f*Mathf.Abs(v),1,Mathf.Clamp01((1-d)*20));
+            });
+            flake=Effect(96,96,(x,y)=>{
+                Vector2 p=new Vector2(x-48,y-48);
+                float a=Mathf.Atan2(p.y,p.x),r=p.magnitude;
+                return new Color(1,1,1,Mathf.Clamp01((45-r)*.4f)*Mathf.Clamp01(4-Mathf.Abs(Mathf.Sin(3*a))*r*.4f));
+            });
+            shaft=Effect(256,512,(x,y)=>{
+                float t=y/512f,u=Mathf.Abs(x-128)/(55+73*t);
+                float rays=.74f+.16f*Mathf.Cos(u*13)+.1f*Mathf.Cos(u*34);
+                return new Color(1,1,1,rays*Mathf.SmoothStep(1,0,u)*(1-t));
+            });
+        }
+        for(int i=0;i<sunbeams.Length;i++) {
+            var beam=sunbeams[i]=Shape("Luz ambiental",default,1,1,palettes[n-1],-22);
+            beam.sprite=shaft;
+            beam.transform.rotation=Quaternion.Euler(0,0,n==3 || n==10?166+i*3:-23+i*3);
+        }
         for(int i=0;i<motes.Length;i++) {
             var light=Shape("Partícula",Vector2.zero,1,1,i%5==0?"FFF5BF":palettes[n-1],i%5==0?3:-3);
-            light.sprite=n==1 || n==2 || n==5 || n==9 ? petal : n==6 || n==8 ? crystal : halo;
+            light.sprite=n==5?flake:n==1 || n==2 || n==9 ? petal : n==6 || n==8 ? prism : halo;
             motes[i]=light;
         }
         gateLight=Shape("Resplandor de salida",gate.transform.position,4,4,palettes[n-1],-2);
@@ -75,6 +97,15 @@ public partial class KnotGame
             tr.rotation=Quaternion.Euler(0,0,roll);
             float size=layer*(.10f+.05f*Mathf.Sin(t*3+i));
             tr.localScale=new Vector3(size*(n==9?2:1),size*(n==5?1:.7f),1);
+        }
+        for(int i=0;i<sunbeams.Length;i++) {
+            var beam=sunbeams[i];
+            float drift=Mathf.Sin(time*.24f+i*7+cam.x*.07f);
+            beam.transform.position=new Vector3(cam.x+w*((i-1.5f)*.29f+.06f*drift),cam.y,0);
+            beam.transform.localScale=new Vector3(h*(i%2==0?.44f:.88f),h*1.55f,1);
+            Color tint=beam.color;
+            tint.a=.085f+.032f*drift;
+            beam.color=tint;
         }
         if(clockwork) clockwork.localRotation=Quaternion.Euler(0,0,n==4?23*Mathf.Sin(time):time*7);
         for(int j=0;j<scenery.Length;j++) if(scenery[j]) {
