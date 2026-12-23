@@ -16,7 +16,16 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
-### 0.36.0 · 23 de diciembre de 2026 · Médico de la Peste
+### 0.37.0 · 23 de diciembre de 2026 · Persecución en la catedral
+
+- Mesifer alterna siete plataformas a tres alturas. Un sello dorado marca el aterrizaje. Mientras vuela es invulnerable y dispara hacia la posición que ocupaba cada jugador al despegar.
+- Vulpes puede enlazar los pisos exteriores con portales. El Pingüino puede dirigir el dash hacia arriba o abajo. Panda salta más alto desde las marcas de jade.
+- En solitario el jefe tiene 30 puntos de vida y cambia de posición al acumular 5 de daño. En dúo tiene 48 y se retira al acumular 8. También se mueve al terminar cada ciclo de ataque.
+- Las ondas y la guadaña siguen la altura del combate. Se mantienen las dos oleadas de invocados antes de la fase final.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/d484923) · 85/85 pruebas EditMode · WebGL compilado.
+
+### 0.35.0 · 23 de diciembre de 2026 · Médico de la Peste
 
 - El Médico pasa de 12 a 18 puntos de vida. Con 8 o menos, prepara ataques y se recupera más rápido. Mantiene su daño, la duración de los impactos y la regeneración.
 - Tras acumular 4 puntos de daño puede esquivar entre ataques si el jugador sigue cerca. Retrocede durante 0,32 s o cambia de altura junto al borde del puente. Deben pasar 3 s entre evasiones.
