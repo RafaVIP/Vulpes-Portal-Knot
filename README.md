@@ -16,6 +16,13 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.23.0 · 22 de diciembre de 2026 · Plataformas y escenarios
+
+- Las plataformas de los niveles 2 a 10 pasan de 128 × 40 a 768 × 240, con biseles, juntas y patrones según el nivel. El primer nivel conserva su isla ilustrada con filtrado trilineal. Los frisos y las espinas también ganan resolución.
+- Los diez fondos aprovechan mejor su encuadre y añaden luz ambiental. Se mejora el filtrado de la vegetación, el santuario y las partículas sin alterar las colisiones.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/e72c36f) · 60/60 pruebas EditMode · WebGL compilado.
+
 ### 0.22.1 · 22 de diciembre de 2026 · Animaciones de enemigos en pantalla completa
 
 - Las seis hojas de animación usan filtrado trilineal, niveles de detalle y bordes transparentes corregidos.
