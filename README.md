@@ -16,6 +16,15 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.35.0 · 23 de diciembre de 2026 · Persecución y recuperación
+
+- Cada jugador ejecuta una habilidad a la vez. Si se pulsan varias, se activa la primera disponible en orden de ranura. Las demás conservan su recarga.
+- El Médico de la Peste atraviesa plataformas al perseguir al jugador más cercano, se recupera en 0,65 s y usa proyectiles cuando la onda no alcanza.
+- Tras 6 s sin recibir daño, el enemigo herido recupera 1 punto y luego otro cada 2 s hasta su máximo. Desde la primera cura hasta el siguiente golpe, las esperas y la preparación de ataques duran un 20 % menos. El daño por golpe se mantiene.
+- Para abrir el mapa se usa la tecla o el botón asignado. Pulsar el minimapa ya no lo abre.
+
+[Habilidades y Médico](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/6e21d9b) · [Regeneración](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/5e9c54a) · [Minimapa](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/9b29648) · 78/78 pruebas EditMode · WebGL compilado.
+
 ### 0.34.0 · 23 de diciembre de 2026 · HUD y minimapa
 
 - Las doce habilidades comparten iconos de 256 × 256 entre el menú y la partida. El [archivo vectorial editable](docs/game/HudIcons.svg) incluye los corazones llenos y vacíos y el escudo.
