@@ -9,8 +9,8 @@ public partial class KnotGame
     void MirrorArt()
     {
         // Project a repeating hexagonal lattice onto the front of a sphere.
-        dome=Paint(320,320,(x,y)=>{
-            var p=new Vector2(x-159.5f,y-159.5f)/156;
+        dome=Effect(512,512,(x,y)=>{
+            var p=new Vector2(x-255.5f,y-255.5f)/250;
             float r=p.magnitude;
             if(r>1) return Color.clear;
             float depth=Mathf.Sqrt(1-r*r);
@@ -28,13 +28,13 @@ public partial class KnotGame
             tint.a=Mathf.Clamp01(.04f+.22f*r*r+line*(.24f+.56f*r)+.49f*rim+glint);
             return tint;
         });
-        returnOrb=Paint(96,96,(x,y)=>{
-            float r=new Vector2(x-47.5f,y-47.5f).magnitude/48;
+        returnOrb=Effect(192,192,(x,y)=>{
+            float r=new Vector2(x-95.5f,y-95.5f).magnitude/96;
             var color=Color.Lerp(Color.white,new Color(0,.86f,1),Mathf.Clamp01((r-.22f)*5));
             color.a=Mathf.Clamp01((1-r)*1.7f);
             return color;
         });
-        dome.texture.filterMode=returnOrb.texture.filterMode=FilterMode.Bilinear;
+        dome.texture.filterMode=returnOrb.texture.filterMode=FilterMode.Trilinear;
     }
 
     void DrawShell(int i)

@@ -73,7 +73,7 @@ public partial class KnotGame
             DrawShell(i);
             bool rage=s.Enraged(Hero(i));
             aura[i].enabled=rage || s.flash[i]>0 && !shells[i].enabled;
-            aura[i].color=rage?Ink("FF263E"):Ink(i==0?"FFC271":"7EECFF");
+            aura[i].color=rage?Ink("FF263E"):Ink(Hero(i)==0?"CB75FF":Hero(i)==1?"FFBD64":"7EECFF");
             aura[i].transform.localScale=Vector3.one*(rage?3.7f+.3f*Mathf.Sin(s.time*16):3);
         }
         echo.enabled=s.echo>0;

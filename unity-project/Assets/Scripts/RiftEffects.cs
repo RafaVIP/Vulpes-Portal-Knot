@@ -8,8 +8,8 @@ public partial class KnotGame
     readonly List<(SpriteRenderer frame,SpriteRenderer core)> rifts=new();
     void RiftArt()
     {
-        HostileArt(); whirl=Paint(144,144,(x,y)=>{
-            var p=new Vector2(x-71.5f,y-71.5f)/71;
+        HostileArt(); whirl=Effect(384,384,(x,y)=>{
+            var p=new Vector2(x-191.5f,y-191.5f)/191;
             float r=p.magnitude;
             if(r>1) return Color.clear;
             float a=Mathf.Atan2(p.y,p.x);
@@ -18,20 +18,20 @@ public partial class KnotGame
             Color c=Color.Lerp(new Color(.03f,.09f,.53f),new Color(.02f,.84f,1),.22f+.54f*r+.25f*wave);
             return Color.Lerp(c,new Color(.8f,1,1),.84f*glow+Mathf.Pow(r,14));
         });
-        ember=Paint(64,64,(x,y)=>{
+        ember=Effect(64,64,(x,y)=>{
             float r=new Vector2(x-32,y-32).magnitude/32;
             return Color.Lerp(Color.white,new Color(1,.36f,.04f,0),r*r);
         });
-        shock=Paint(96,96,(x,y)=>{
-            float d=new Vector2(x-48,y-48).magnitude;
+        shock=Effect(192,192,(x,y)=>{
+            float d=new Vector2(x-96,y-96).magnitude*.5f;
             return new Color(1,1,1,Mathf.Clamp01(1-Mathf.Abs(d-41)*.23f));
         });
-        for(int j=0;j<4;j++) bolts[j]=Paint(384,48,(x,y)=>{
-            float path=24+Mathf.Sin(x*.16f+j)*4+(Mathf.PerlinNoise(x*.10f,j+2)-.5f)*27;
-            float d=Mathf.Abs(y-path);
-            float side=Mathf.Abs(y-24-14*Mathf.Sin(x*.06f+j));
-            if(d<2 || side<1) return Color.white;
-            return new Color(.55f,.31f,1,Mathf.Clamp01(1.15f-d*.07f));
+        for(int j=0;j<4;j++) bolts[j]=Effect(1024,128,(x,y)=>{
+            float phase=x*.037f-j*Mathf.PI*.5f;
+            float v=y-63.5f;
+            float wave=Mathf.Sin(phase)*23*Mathf.Sin(x*Mathf.PI/1024);
+            float d=Mathf.Min(Mathf.Abs(v)/7,Mathf.Abs(Mathf.Abs(v)-Mathf.Abs(wave))/4);
+            return Ribbon(d,new Color(.46f,.19f,1),new Color(.68f,1,1));
         });
     }
     void Vortex(SpriteRenderer frame)

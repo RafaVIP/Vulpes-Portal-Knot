@@ -27,7 +27,8 @@ public partial class KnotGame
     Sprite MakeSnowMascot()
     {
         Color edge=Ink("172040"),ice=Ink("94E7FF"),scarf=Ink("EF477C"),blue=Ink("5465D7");
-        var sprite=Paint(192,192,(x,y)=>{
+        var sprite=Effect(384,384,(px,py)=>{
+            float x=px*.5f,y=py*.5f;
             float dx=x-96,side=Mathf.Abs(dx);
             float head=dx*dx+(y-70)*(y-70);
             float body=dx*dx+(y-136)*(y-136)*1.44f;
@@ -52,7 +53,7 @@ public partial class KnotGame
             if(side<91 && side>45 && Mathf.Abs(y+side-192)<6) return edge;
             return Color.clear;
         });
-        sprite.texture.filterMode=FilterMode.Bilinear;
+
         return sprite;
     }
     void InitCombatArt()
@@ -65,29 +66,24 @@ public partial class KnotGame
         LoadBeam();
         snowMascot=MakeSnowMascot();
         spells=Resources.Load<Texture2D>("Spells");
+        HeroArt();
         for(int frame=0;frame<4;frame++) {
-            lightRays[frame]=Paint(512,64,(x,y)=>{
-                float d=Mathf.Abs(y-31.5f);
-                float pulse=Mathf.Cos(x*.067f-frame*Mathf.PI/2);
-                float strand=Mathf.Abs(d-14-3*pulse);
-                if(d<4+pulse) return Color.white;
-                if(d<6+pulse) return new Color(.42f,1,1);
-                if(strand<1.1f) return new Color(.67f,.96f,1,.95f);
-                return new Color(.08f,.55f,1,Mathf.Pow(Mathf.Clamp01((31-d)/25),1.7f));
+            lightRays[frame]=Effect(1024,128,(x,y)=>{
+                float d=Mathf.Abs(y-63.5f);
+                float wave=Mathf.Sin(x*.031f-frame*Mathf.PI/2);
+                float pulse=1+.13f*wave;
+                float strand=Mathf.Abs(d-24-9*wave);
+                float band=Mathf.Min(d/(15*pulse),strand/3+.14f);
+                band=Mathf.Min(band,Mathf.Abs(d-34+11*wave)/2+.38f);
+                var c=Ribbon(band,new Color(.32f,.17f,1),new Color(.16f,1,1));
+                c.a=Mathf.Max(c.a,.44f*Mathf.Clamp01(1-d/63));
+                return c;
             });
         }
-        crescent=Paint(160,160,(x,y)=>{
-            var p=new Vector2(x-80,y-80);
-            float r=p.magnitude,a=Mathf.Atan2(p.y,p.x);
-            float edge=72+3*Mathf.Cos(3*a);
-            float thickness=16*Mathf.Clamp01(1-Mathf.Abs(a)/2.3f);
-            if(r>edge || r<edge-thickness) return Color.clear;
-            return new Color(1,1,1,Mathf.Clamp01(1-(edge-r)/16));
-        });
-        frost=Paint(384,240,(x,y)=>{
-            float dx=Mathf.Abs(x-192)/192f,dy=Mathf.Abs(y-120)/120f;
+        frost=Effect(1024,640,(x,y)=>{
+            float dx=Mathf.Abs(x-512)/512f,dy=Mathf.Abs(y-320)/320f;
             float edge=Mathf.Max(dx,dy);
-            float facet=Mathf.PerlinNoise(x*.096f,y*.096f);
+            float facet=Mathf.PerlinNoise(x*.036f,y*.036f);
             float opacity=.13f+Mathf.SmoothStep(0,.94f,(edge+facet*.25f-.81f)*3);
             return new Color(.25f+facet*.72f,.74f+facet*.26f,1,opacity);
         }).texture;
@@ -98,7 +94,7 @@ public partial class KnotGame
             slash[h]=Shape("Barrido",default,1,1,h==0?"DF8DFF":"C8FF7D",8);
             slash[h].sprite=crescent;
         }
-        MakeBeam();
+        MakeHeroEffects(); MakeBeam();
         aperture=Shape("Umbral solar",default,1.55f,2.25f,"74F2FF",7);
         aperture.sprite=arch; Vortex(aperture);
         laser=Shape("Láser dimensional",default,1,1,"FFFFFF",8);
@@ -215,14 +211,18 @@ public partial class KnotGame
             }
             if(h>1 || beam || age<(spin?.5f:.085f)) continue;
             var arc=slash[h]; arc.enabled=true;
-            arc.color=Ink(spin?"FFB5E5":h==0?"E695FF":"C8FF7D");
+            arc.sprite=spin?roseSpin:h==0?crescent:jadeBlade;
+            float sweep=Mathf.InverseLerp(spin?.5f:.085f,spin?specialTime[1]:Swing,age);
+            arc.color=new Color(1,1,1,Mathf.Clamp01(Mathf.Min(sweep,1-sweep)*10));
             arc.transform.position=a.origin;
-            arc.transform.localScale=spin?new Vector3(5.1f,2.1f,1):Vector3.one*4.3f;
+            float diameter=HeroStats.For(h).reach*2.26f;
+            arc.transform.localScale=spin?new Vector3(5.32f,2.28f,1):Vector3.one*diameter;
             arc.transform.rotation=Quaternion.Euler(0,0,spin?Mathf.Sin(age*16)*14:
-                h==0?age*960:angle+(80-age*330)*a.dir.x);
-            if(spin) arc.flipX=Mathf.Cos(age*20)<0;
-            else arc.flipX=false;
+                h==0?angle-360*sweep:angle+(72-144*sweep)*a.dir.x);
+            arc.flipX=false;
+            arc.flipY=!spin && h==1 && a.dir.x<0;
         }
+        DrawHeroEffects();
     }
     void SnowOverlay()
     {

@@ -40,13 +40,13 @@ public partial class KnotGame
             return Color.Lerp(Ink("FF7594"),Ink("D8174C"),y/44f);
         });
         crystal=Paint(18,18,(x,y)=>x<2||y<2||x>15||y>15?Color.white:x+y<15?Ink("FFD865"):Ink("EF8148"));
-        arch=Paint(48,72,(x,y)=>{
-            float r=Mathf.Sqrt(Mathf.Pow((x-24)/21f,2)+Mathf.Pow((y-36)/34f,2));
+        arch=Effect(256,384,(x,y)=>{
+            float r=Mathf.Sqrt(Mathf.Pow((x-127.5f)/112f,2)+Mathf.Pow((y-191.5f)/181f,2));
             if(r>1) return Color.clear;
             if(r>.89f || r<.75f && r>.71f) return Color.white;
             return new Color(.4f,.2f,.7f,.46f);
         });
-        halo=Paint(48,48,(x,y)=>new Color(1,1,1,Mathf.Pow(Mathf.Clamp01(1-Vector2.Distance(new Vector2(x,y),Vector2.one*24)/24),2)));
+        halo=Effect(192,192,(x,y)=>new Color(1,1,1,Mathf.Pow(Mathf.Clamp01(1-Vector2.Distance(new Vector2(x,y),Vector2.one*96)/96),2)));
         {
             sky=new GameObject("Santuario").AddComponent<SpriteRenderer>();
             sky.transform.SetParent(transform);

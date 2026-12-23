@@ -41,7 +41,7 @@ public partial class KnotGame
         core.sprite=whirl;
         for(int j=0;j<sparks.Length;j++) {
             sparks[j]=Shape("Mota de carga",default,1,1,j%2==0?"67F7FF":"FFDBFF",9);
-            sparks[j].sprite=crystal;
+            sparks[j].sprite=prism;
         }
     }
     void DrawBeam(CombatArt a,float age)

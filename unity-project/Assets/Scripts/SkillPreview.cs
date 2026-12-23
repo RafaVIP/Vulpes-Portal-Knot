@@ -230,8 +230,8 @@ public partial class KnotGame
                     for(int n=0;n<32;n++) Jewel(x+Mathf.Sin(n*37)*height*.6f,foot-Mathf.Repeat(n*42-age*120,height),4,"D6FFFF");
                 }
             } else if(spin || !ultimate && u>.2f) {
-                GUI.color=spin?Ink("FFAFE1"):hero==0?tint:Ink("C8FF7D");
-                Stamp(crescent,centre,y,size*1.26f,size*(spin?.51f:1.12f),
+                GUI.color=Color.white;
+                Stamp(spin?roseSpin:hero==0?crescent:jadeBlade,centre,y,size*1.26f,size*(spin?.51f:1.12f),
                     spin?14*Mathf.Sin(16*age):dir*(hero==0?u*410:u*155-80),spin?turn<0:flip);
             }
         } else {
