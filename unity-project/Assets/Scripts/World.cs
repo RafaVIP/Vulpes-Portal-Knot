@@ -13,7 +13,7 @@ public partial class KnotGame
     readonly float[] grace=new float[2], jump=new float[2], dash=new float[2], facing={1,-1};
     GameObject world;
     Sprite square;
-    SpriteRenderer thread, gate, mist;
+    SpriteRenderer gate;
     float exit;
     readonly float[] hurt=new float[2];
     string loaded="";
@@ -42,7 +42,7 @@ public partial class KnotGame
         // A held menu confirmation must be released before it can cast.
         down[0]=down[1]=127; move[0]=move[1]=Vector2.zero;
         Time.timeScale=1;
-        rail=shield=mist=null;
+        rail=shield=null;
         if(world) { world.SetActive(false); Destroy(world); }
         if(!square) square=Sprite.Create(Texture2D.whiteTexture,new Rect(0,0,Texture2D.whiteTexture.width,Texture2D.whiteTexture.height),Vector2.one*.5f,Texture2D.whiteTexture.width);
         string level="N"+s.levelId.ToString("00");
@@ -60,7 +60,6 @@ public partial class KnotGame
         gateCore=rifts[rifts.Count-1].core;
         Landscape();
         echo=Shape("Umbral",default,2,2,"FFA969",3); echo.sprite=arch; Vortex(echo);
-        thread=Shape("Hilo",default,1,.1f,"BC79FF",4);
         for(int i=0;i<party;i++) {
             left[i]=i==1;
             coast[i]=iceBurst[i]=grace[i]=jump[i]=dash[i]=edges[i]=0;
@@ -81,7 +80,6 @@ public partial class KnotGame
             skin.sprite=cast[Hero(i)];
             ResetMotion(i);
         }
-        thread.enabled=!solo;
         if(!solo) Physics2D.IgnoreCollision(bodies[0].GetComponent<Collider2D>(),bodies[1].GetComponent<Collider2D>());
         SetPieces(); MakeLinks(); MakeCombatArt(); SpawnMonsters(); PlantShards(); MakeSpirit(); MakeBossThreads();
         hurt[0]=hurt[1]=0;
@@ -90,8 +88,6 @@ public partial class KnotGame
     bool Together(float x) => At(new Vector2(x,.6f));
     string Hint()
     {
-        if(!solo && s.portalProtection>0 && Vector2.Distance(s.position[0],s.position[1])>tuning.radius)
-            return $"Acercaos a {tuning.radius:0} m antes de que termine la protección";
         if(Grove) return Full?"Cruza el santuario":"La Madremonte · Esquiva sus hojas";
         if(Cathedral) return Full?"Cruza el portal para sellar el cráter":MesiferHint(s.foes[0]);
         if(!flight && s.phase==0 && s.bonus<=0)
@@ -126,11 +122,6 @@ public partial class KnotGame
         }
         var a=bodies[0].position; var b=solo?a:bodies[1].position;
         var mid=(a+b)/2; var d=b-a;
-        thread.transform.position=mid;
-        thread.transform.rotation=Quaternion.Euler(0,0,Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg);
-        int tension=s.portalProtection>0?0:Rules.Tension(d.magnitude,tuning);
-        thread.transform.localScale=new Vector3(d.magnitude,.047f/(1+tension),1);
-        thread.color=Ink(s.portalProtection>0?"70F8FF":tension>=2 && Mathf.Sin(Time.time*20)>0?"FF3857":"C771FF");
         PulseNodes();
         DrawGate();
         if(s.arena) {

@@ -2,7 +2,9 @@ using UnityEngine;
 
 public partial class KnotGame
 {
-    bool NeedsChord => s.levelId==4 || s.levelId==6 || s.levelId==9;
+    public static bool TouchesNode(Vector2 position,Vector2 node) =>
+        (position-node).sqrMagnitude<1.2f*1.2f;
+
     void Simulate()
     {
         float dt=Time.fixedDeltaTime;
@@ -44,9 +46,7 @@ public partial class KnotGame
                 float desired=f.move.x*tuning.speed*s.SpeedFactor(Hero(i));
                 bool coasting=coast[i]!=0;
                 desired+=HeroStats.Coast(ref coast[i],f.move.x,dt);
-                if(solo && (anchored || swingCarry>0))
-                    v.x=Mathf.MoveTowards(v.x,desired,dt*(anchored?15:4));
-                else v.x=s.levelId==5 && grounded && !coasting?Mathf.MoveTowards(v.x,desired,(Mathf.Abs(desired)<.1f?4:16)*dt):desired;
+                v.x=s.levelId==5 && grounded && !coasting?Mathf.MoveTowards(v.x,desired,(Mathf.Abs(desired)<.1f?4:16)*dt):desired;
             }
             Terrain(i,ref v,pos,ground,f,dt);
             if(grace[i]>0 && jump[i]>0 && v.y<=.2f) {
@@ -76,14 +76,11 @@ public partial class KnotGame
                 if(coast[i]==0) v.x=drift.x;
             }
             if(iceBurst[i]!=0) v.x=iceBurst[i];
-            if(solo) SwingThread(pos,f.move,ref v,dt);
             if(flight) v=f.move*9;
             s.velocity[i]=rb.linearVelocity=v;
             if(s.bonus>0 || s.arena) continue;
             for(int m=0;m<Count(Rules.Mask(s.levelId));m++)
-                if((solo?ChordReady(pos):!NeedsChord || Vector2.Distance(pos,bodies[1-i].position)>=6) && Vector2.Distance(pos,targets[m])<1.2f && (s.nodes&(1<<m))==0) {
-                    s.nodes|=1<<m; s.integrity=Mathf.Min(100,s.integrity+20);
-                }
+                if(TouchesNode(pos,targets[m])) s.nodes|=1<<m;
         }
         if(s.bottlePending) {
             int owner=s.bottleOwner;
@@ -96,22 +93,13 @@ public partial class KnotGame
             }
         }
         Traverse();
-        if(!Blizzard && !flight && mist && s.clearMist<=0 && s.portalProtection<=0)
-            for(int i=0;i<party;i++) {
-                var pos=s.position[i];
-                if(Mathf.Abs(pos.x-exit+1.8f)<.5f && pos.y<finishHeight+2) {
-                    if(solo) HitPlayer(i,1.15f);
-                    else s.integrity-=dt*tuning.abrasion;
-                }
-            }
         if(!Blizzard) { Encounter(dt); Spikes(true); }
         if(s.arena && s.levelId==3 && !Blizzard) BridgeActivity(true);
         CombatStep(dt);
-        float length=Vector2.Distance(s.position[0],s.position[1]);
         float abyss=s.levelId==5?-21:-3;
         bool defeated=s.Hearts(Hero(0))<=0 || (!solo && s.Hearts(Hero(1))<=0);
         bool fail=defeated || (solo ? !flight && s.position[0].y<abyss :
-            Rules.OverLimit(length,tuning.radius,s.portalProtection) || s.integrity<=0 || s.position[0].y<abyss || s.position[1].y<abyss);
+            s.position[0].y<abyss || s.position[1].y<abyss);
 
         if(s.bonus>0) {
             s.bonus-=dt;
@@ -123,12 +111,11 @@ public partial class KnotGame
             return;
         }
         if(fail) { BeginTransition(-1); return; }
-        if(!solo && Together(0) && s.time>Mathf.Max(hurt[0],hurt[1])+1) s.integrity=Mathf.Min(100,s.integrity+tuning.recovery*dt);
         CollectShards();
         if(!s.arena && s.arches && s.levelId>=3 && s.phase==0)
         for(int j=0;j<Count(Rules.Mask(s.levelId));j++) {
             if((s.rests&(1<<j))!=0 || !At(targets[j])) continue;
-            s.rests|=1<<j; s.integrity=100; System.Array.Clear(s.wounds,0,3);
+            s.rests|=1<<j; System.Array.Clear(s.wounds,0,3);
             s.checkpoint=true; safe=new SavePoint(s);
             safe.snapshot.foes=null;
             safe.snapshot.position=new[]{targets[j]+Vector2.left*.5f,targets[j]+Vector2.right*.5f};
@@ -140,7 +127,6 @@ public partial class KnotGame
         }
         if(!Full || flight || s.phase!=0 || !At(new Vector2(exit,finishHeight+.5f))) return;
         if(!s.arena && Rules.HasArena(s.levelId)) { BeginTransition(EnterArena); return; }
-        if(FreeExplore) { BeginTransition(1); return; }
         BeginTransition(1);
     }
 

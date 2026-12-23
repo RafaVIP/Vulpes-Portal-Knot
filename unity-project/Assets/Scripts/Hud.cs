@@ -52,7 +52,7 @@ public partial class KnotGame
         float y=(solo && !flight?24:77)-6*(1-opacity);
         Box(new Rect(mid-190,y,380,60),InkBlue,.84f,20);
         TextAt(new Rect(mid-185,y+5,370,25),"Encuentra todos los nodos",19,Gold,true,true);
-        TextAt(new Rect(mid-185,y+29,370,23),s.levelId==3?"Entra al santuario cuando hayas reunido todos los nodos.":"Solo así se abrirá el portal para completar el nivel.",13,Cream,true);
+        TextAt(new Rect(mid-185,y+29,370,23),"Toca los rombos para que el portal brille en dorado.",13,Cream,true);
         GUI.color=original;
     }
     void DoctorBar(float mid,float health)
@@ -87,29 +87,19 @@ public partial class KnotGame
         Face(21+width,13,30,s.levelId);
         float doctor=Grove?(float)s.foes[0].hp/MemoryLife:Cathedral?(float)s.foes[0].hp/MesiferLife(party):DoctorHealth(s,party);
         if(doctor>0 && !paused && !lost && !chart) DoctorBar(mid,doctor);
-        else if(s.arena) {
-            if(Full && !paused && !chart && s.transition==0) {
-                var banner=new Rect(mid-165,solo?20:76,330,38);
-                Box(banner,InkBlue,.94f,16);
-                TextAt(banner,"Acércate al portal para encenderlo",15,"95FFDF",true,true);
-            }
-        } else ObjectiveNotice(mid);
+        else if(!paused && !lost && !chart && s.transition==0 && s.bonus<=0 && Full) {
+            string action=flight?"Desactiva el vuelo para entrar":solo?"Acércate para activar":"Acercaos juntos para activar";
+            var banner=new Rect(mid-181,flight?68:17,362,38);
+            Box(banner,InkBlue,.94f,16);
+            Jewel(mid-163,banner.center.y,6,Gold);
+            TextAt(banner,"Portal listo   ·   "+action,15,Gold,true,true);
+        } else if(!s.arena) ObjectiveNotice(mid);
         if(solo && !paused && s.phase>0 && !s.campaignComplete) TextAt(new Rect(mid-240,16,480,34),DeviceHint(),15,Gold,true);
         if(solo) {
             if(flight) {
                 Box(new Rect(mid-75,16,150,32),InkBlue,.9f,14);
                 TextAt(new Rect(mid-75,16,150,32),"VUELO LIBRE",13,Gold,true);
             }
-        } else {
-            float separation=Vector2.Distance(s.position[0],s.position[1]);
-            bool alert=separation>=tuning.warning;
-            string color=s.portalProtection>0?"71F9FF":alert?"FF7796":"CA95FF";
-            Box(new Rect(mid-134,16,268,48),InkBlue,.9f,16);
-            if(s.portalProtection>0)
-                TextAt(new Rect(mid-129,20,258,22),$"HILO {s.integrity:0}%   ·   {separation:0.0} m   ·   LIBRE {Mathf.Ceil(s.portalProtection*10)/10:0.0} s",12,color,true);
-            else TextAt(new Rect(mid-116,20,232,22),$"HILO    {s.integrity:0}%     ·     {separation:0.0} / {tuning.radius:0} m",12,alert?color:Cream,true);
-            Box(new Rect(mid-115,46,230,6),"483457",1,3);
-            Box(new Rect(mid-115,46,2.3f*Mathf.Clamp(s.integrity,0,100),6),color,1,3);
         }
         if(online) TextAt(new Rect(uiWidth-238,20,120,34),code,15,Gold,true);
         if(!paused && !lost) {

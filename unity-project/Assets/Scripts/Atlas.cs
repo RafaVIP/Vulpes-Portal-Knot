@@ -168,10 +168,6 @@ public partial class KnotGame
                 var bonusGate=Shape("Bonus",targets[0],2.4f,2.4f,"FF74BA");
                 bonusGate.sprite=arch; Vortex(bonusGate);
             }
-            if(s.levelId==4 || s.levelId==8 || s.levelId==9) {
-                mist=Shape("Bruma",new Vector2(exit-1.8f,finishHeight+1),1.6f,3,"FF4972",2);
-                mist.sprite=halo;
-            }
         }
         gate=Shape("Salida",new Vector2(exit,finishHeight+1.5f),3,3,"724183");
         gate.sprite=arch;

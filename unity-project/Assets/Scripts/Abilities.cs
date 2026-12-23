@@ -44,7 +44,7 @@ public partial class KnotGame
 
 
             case 9: // Estela
-                s.freeze=2; s.clearMist=4; s.flash[i]=HeroStats.DashSeconds;
+                s.freeze=2; s.flash[i]=HeroStats.DashSeconds;
                 v.x=HeroStats.DashVelocity(input.move.x,facing[i]);
                 coast[i]=0;
                 iceBurst[i]=v.x;
@@ -62,7 +62,6 @@ public partial class KnotGame
         if(charging && s.Enraged(1)) Tone(1.92f);
         s.mirror=Mathf.Max(0,s.mirror-dt);
         s.reflect=Mathf.Max(0,s.reflect-dt);
-        s.clearMist=Mathf.Max(0,s.clearMist-dt);
         if(s.phase!=3 && s.phase!=4) s.echo=Mathf.Max(0,s.echo-dt);
         for(int i=0;i<party;i++) s.flash[i]=s.flash[i]<=dt+.00001f?0:s.flash[i]-dt;
     }
@@ -78,6 +77,5 @@ public partial class KnotGame
         }
         echo.enabled=s.echo>0;
         echo.transform.position=s.attached?RailPosition+Vector2.up*.7f:s.portal;
-        if(mist) mist.enabled=s.clearMist<=0;
     }
 }

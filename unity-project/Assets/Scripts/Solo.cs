@@ -13,7 +13,6 @@ public partial class KnotGame
         var pad=pads[PadIndex(0)];
         bool tether=(pad.held&layouts[0][PadFlight])!=0;
         bool flyCombo=FreeExplore && tether && pad.Tap(layouts[0][5]);
-        anchorHeld=!flight && (Held(5) || tether);
         if(!flyCombo && swapLeft<=0 && (Tapped(ChangeHero) || pad.Tap(layouts[0][5]))) {
             nextSpirit=(portrait+1)%3;
             swapLeft=.38f;

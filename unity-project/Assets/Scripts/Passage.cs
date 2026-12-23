@@ -7,7 +7,6 @@ public partial class KnotGame
         if(IceDashing(player) || s.Enraged(Hero(player)) || flight || s.time<hurt[player] || s.flash[player]>0) return false;
         hurt[player]=s.time+protection;
         if(!s.TakeHit(Hero(player),damage)) return true;
-        if(s.arena && s.levelId==3) poisonLeft=3;
         s.victim=player;
         s.injury=.42f;
         Tone(.53f);
@@ -26,7 +25,7 @@ public partial class KnotGame
         bool wasLit=LitGate;
         s.elapsed+=dt;
         if(!wasLit && LitGate) Tone(2.1f);
-        if(PassageTime<(s.transition<0?1.25f:2.15f)) return;
+        if(PassageTime<(s.transition<0?1.25f:s.transition==EnterArena?2.15f:4.15f)) return;
         GameState next;
         if(s.transition<0) next=s.bonus>0 && exterior!=null?exterior:safe.snapshot.Copy();
         else if(s.transition==EnterArena) {
@@ -74,7 +73,6 @@ public partial class KnotGame
             }
         }
         if(s.transition!=0) {
-            thread.enabled=false;
             if(s.transition>0) gate.transform.localScale=Vector3.one*(3+1.2f*Mathf.Sin(Mathf.Clamp01(PassageTime)*Mathf.PI));
         }
     }
@@ -92,11 +90,11 @@ public partial class KnotGame
         if(s.campaignComplete) shade=.8f;
         Box(new Rect(0,0,uiWidth,uiHeight),"08051A",shade);
         if(t<(death?.35f:.62f)) return;
+        if(!death) { RecoveredPage(t); return; }
         float y=uiHeight*.5f+18*(1-shade);
-        string title=death?(solo?"Has caído":"Vínculo roto"):s.campaignComplete?"Vínculo restaurado":"Nivel completado";
-        var col=death?"FF8D9C":Gold;
-        TextAt(new Rect(0,y-58,uiWidth,70),title,43,col,true,true);
-        TextAt(new Rect(0,y+14,uiWidth,38),s.campaignComplete?"Monserrate vuelve a dormir   ·   Bogotá está a salvo":death?(Cathedral?"Regresando a la catedral":s.arena?"Regresando al puente":s.checkpoint?"Regresando al arco":"Regresando al inicio"):titles[s.levelId-1],17,Cream,true);
+        const string col="FF8D9C";
+        TextAt(new Rect(0,y-58,uiWidth,70),solo?"Has caído":"Habéis caído",43,col,true,true);
+        TextAt(new Rect(0,y+14,uiWidth,38),Cathedral?"Regresando a la catedral":s.arena?"Regresando al puente":s.checkpoint?"Regresando al arco":"Regresando al inicio",17,Cream,true);
         for(int i=-1;i<=1;i++) Jewel(uiWidth/2+i*24,y+67,i==0?11:5,col);
     }
     string DeviceHint()

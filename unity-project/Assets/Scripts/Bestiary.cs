@@ -106,7 +106,7 @@ public partial class KnotGame
         if(!s.DamageFoe(f,amount,attacker)) return;
         if(f.mesifer) f.impactAt=s.weatherTime;
         if(!f.doctor && !f.mesifer && !f.memory) Enter(f,Stagger,1);
-        if(f.hp==0) { s.integrity=Mathf.Min(100,s.integrity+4); Tone(1.7f); }
+        if(f.hp==0) Tone(1.7f);
         else Tone(.75f);
     }
     void Damage(int i,float side,int damage=1)

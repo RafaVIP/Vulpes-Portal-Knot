@@ -55,6 +55,8 @@ public partial class KnotGame
         }
         gateLight=Shape("Resplandor de salida",gate.transform.position,4,4,palettes[n-1],-2);
         gateLight.sprite=halo;
+        sealIcon=Shape("Sello listo",default,.5f,.5f,"FFDD71",4);
+        sealIcon.sprite=prism;
         scenery[0]=scenery[1]=scenery[2]=null;
         clockwork=null;
         PlaceLandmarks();
@@ -115,7 +117,6 @@ public partial class KnotGame
             scenery[j].rotation=Quaternion.Euler(0,0,lean);
         }
         gateLight.transform.localScale=Vector3.one*(3.7f+.7f*Mathf.Sin(time*2.5f));
-        gateLight.enabled=Full;
         for(int i=0;i<party;i++) AnimatePlayer(i);
     }
 }

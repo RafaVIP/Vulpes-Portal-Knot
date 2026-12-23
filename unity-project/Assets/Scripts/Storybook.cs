@@ -14,14 +14,14 @@ public partial class KnotGame
         "El primer hilo","La noche del ruido"};
     static readonly string[] tales={
         "El Libro de los Nudos guarda diez mundos. Mesifer ha rasgado la costura. Tres amigos comparten ahora un solo hilo para volver a unirlos.",
-        "Entre las terrazas, el viento conserva tres voces. Vulpes sigue una hebra de jade hasta la primera página perdida.",
+        "Entre las terrazas, el viento conserva tres voces. Vulpes sigue una hebra de jade hasta la siguiente página perdida.",
         "La tinta de la cantera se ha vuelto verde. En el puente, el Médico de la Peste envenena hasta los hilos del libro.",
-        "Dos extremos de una misma costura sostienen las ruinas. Ancla el orbe y aléjate hasta tocar cada rombo con el hilo extendido.",
+        "Dos extremos de una misma costura sostienen las ruinas. En cada rombo duerme una palabra que el tiempo arrancó del libro.",
         "El hielo guardó un recuerdo intacto. El pingüino reconoce las huellas de sus amigos bajo el cristal.",
-        "Los espejos muestran vidas distintas. Ancla el hilo antes de llegar al rombo y deja que ambas puntas se reconozcan.",
+        "Los espejos muestran vidas distintas. Solo un reflejo recuerda los nombres de los tres amigos.",
         "En el bosque de la Madremonte, los nombres desaparecen. La guardiana arranca hojas del camino y roba los dones de quien se acerca.",
         "Las hojas se separan del lomo. La panda anuda una hebra verde al último fragmento y sostiene el mundo un instante más.",
-        "Tres colores nacieron de un mismo hilo. Extiende la hebra desde el ancla hasta cada nodo para reconstruir el sello.",
+        "Tres colores nacieron de un mismo hilo. Al tocar los últimos nodos, el santuario revelará el camino a Monserrate.",
         "Bogotá, 1687. Bajo Monserrate despierta la bestia del primer nudo. El libro y la basílica son las dos mitades de una misma prisión."};
     int Restored => PlayerPrefs.GetInt(BookKey,0)&1023;
     public static bool ChapterOpen(int index,int mask) => index>=0 && index<10 &&
@@ -64,6 +64,38 @@ public partial class KnotGame
         if(!singleMode) { ChoosePair(); return; }
         solo=true;
         Play(new GameState{levelId=page,arches=arches,roster=Rules.Pair(portrait,(portrait+1)%3)});
+    }
+    static readonly string[] memories={
+        "Una hebra de jade sale del papel y señala las terrazas.",
+        "Entre las tres voces se oye una tos que viene de la cantera.",
+        "La tinta verde se disipa. Debajo aparece un plano de las ruinas.",
+        "Las palabras rescatadas trazan unas huellas sobre la nieve.",
+        "Bajo el hielo, los tres amigos se reflejan en un mismo espejo.",
+        "El espejo devuelve dos nombres. El bosque se ha quedado con el tercero.",
+        "La Madremonte devuelve el nombre perdido. El lomo del libro cruje.",
+        "La costura resiste. Un hilo dorado conduce al santuario.",
+        "Las campanas de Monserrate repican desde el interior del libro.",
+        "La última página vuelve a su sitio. El cerro guarda silencio."};
+    void RecoveredPage(float t)
+    {
+        if(!codex) codex=Resources.Load<Texture2D>("Book");
+        float u=Mathf.SmoothStep(0,1,(t-.62f)/.46f);
+        float x=uiWidth*.5f-360,y=uiHeight*.5f-210+35*(1-u);
+        var original=GUI.color;
+        GUI.color=new Color(1,1,1,u);
+        GUI.DrawTexture(new Rect(x,y,720,420),codex);
+        int index=s.levelId-1;
+        const string ink="45253B";
+        TextAt(new Rect(x+72,y+80,244,29),"EL LIBRO DE LOS NUDOS",15,"874C28",true,true);
+        var image=new Rect(x+75,y+125,238,132);
+        GUI.DrawTexture(image,horizons[index].texture,ScaleMode.ScaleAndCrop);
+        TextAt(new Rect(x+64,y+264,260,48),titles[index],16,ink,true,true);
+        TextAt(new Rect(x+380,y+77,262,36),practice?"Página explorada":"Página recuperada",22,ink,true,true);
+        TextAt(new Rect(x+383,y+117,256,26),$"CAPÍTULO  {s.levelId:00}  /  10",14,"874C28",true,true);
+        TextAt(new Rect(x+393,y+155,236,109),memories[index],16,ink,true);
+        for(int j=0;j<10;j++) Jewel(x+412+22*j,y+292,6,j<=index?"944632":"C5A67E");
+        if(practice) TextAt(new Rect(x+386,y+306,254,24),"Exploración sin guardado",12,ink,true);
+        GUI.color=original;
     }
     void DrawBook()
     {

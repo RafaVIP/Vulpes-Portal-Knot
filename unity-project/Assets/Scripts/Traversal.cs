@@ -7,12 +7,12 @@ public partial class KnotGame
         "Salta entre islas y reúne los dos rombos",
         "Las cintas de bambú empujan en dos direcciones",
         "Los pistones dorados te lanzan hacia arriba",
-        "Cruza los péndulos y tensa el hilo 6 m",
+        "Cruza los péndulos y toca los nodos",
         "Deslízate cuesta abajo y frena antes del borde",
-        "Cruza los espejos cuando brillen · Tensa el hilo 6 m",
+        "Cruza los espejos cuando brillen",
         "Mantén el salto sobre los trampolines para rebotar",
         "Viaja en los rieles y salta cuando se acerquen",
-        "Sube con las corrientes y tensa el hilo 6 m",
+        "Sube con las corrientes y recoge los nodos",
         "El vórtice reduce la gravedad cerca de las torres"
     };
     static readonly string[] palettes={"B289FF","8DE39F","FFA647","54E3C7","9CEBFF","B59BFF","CDF276","FF85D8","FFD184","F77168"};

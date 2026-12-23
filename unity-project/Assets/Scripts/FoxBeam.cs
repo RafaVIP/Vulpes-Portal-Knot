@@ -10,6 +10,17 @@ public partial class KnotGame
     static readonly Vector2[] palm={new(-81,90),new(10,123),new(74,135),new(106,147)};
     static readonly float[] heel={285,285,290,290};
     static int BeamPose(float time)=>time<.24f?0:time<.61f?1:time<Release?2:3;
+    // Ray against the two forward edges of the orthographic viewport.
+    public static float BeamReach(Vector2 hand,Vector2 dir,Vector2 half)
+    {
+        if(dir.sqrMagnitude<.0001f) return 0;
+        float Edge(float p,float d,float extent) => Mathf.Abs(d)<.00001f?
+            float.PositiveInfinity:(Mathf.Sign(d)*extent-p)/d;
+        return Mathf.Max(0,Mathf.Min(Edge(hand.x,dir.x,half.x),Edge(hand.y,dir.y,half.y)));
+    }
+    float BeamLength(Vector2 hand,Vector2 dir,float age) =>
+        BeamReach(hand-(Vector2)view.transform.position,dir,new Vector2(view.aspect,1)*view.orthographicSize)*BeamGrowth(age);
+
     static float BeamGrowth(float age)=>Mathf.Clamp01((age-Release)/.095f);
     static float BeamPower(float age)=>Mathf.Clamp01(Mathf.Min(age/.62f,(BeamDuration-age)/.17f));
     static float Kick(float age)=>age<Release?0:Mathf.Exp(-8*(age-Release))*16;
@@ -55,16 +66,16 @@ public partial class KnotGame
         skin.transform.localScale=Vector3.one*2.08f;
         skin.transform.localPosition=new Vector3(-Kick(age)*sign*2.08f/310,-.51f,0);
         Vector2 hand=HandWorld(bodies[i].position,age,sign);
-        float power=BeamPower(age),growth=BeamGrowth(age);
+        float power=BeamPower(age),length=BeamLength(hand,a.dir,age);
         var rotation=Quaternion.Euler(0,0,Mathf.Atan2(a.dir.y,a.dir.x)*Mathf.Rad2Deg);
         aperture.enabled=laser.enabled=age>=Release;
         aperture.transform.position=hand;
         aperture.transform.localScale=new Vector3(.84f,1.12f,1)*power;
         aperture.transform.rotation=rotation;
         laser.sprite=lightRays[(int)(age*36)%4];
-        laser.transform.position=hand+a.dir*(6*growth);
+        laser.transform.position=hand+a.dir*(length*.5f);
         laser.transform.rotation=rotation;
-        laser.transform.localScale=new Vector3(12*growth/8,(2+.15f*Mathf.Sin(age*62))*power,1);
+        laser.transform.localScale=new Vector3(length/8,(2+.15f*Mathf.Sin(age*62))*power,1);
         flare.enabled=core.enabled=true;
         flare.transform.position=core.transform.position=hand;
         core.transform.localRotation=Quaternion.Euler(0,0,-age*420);

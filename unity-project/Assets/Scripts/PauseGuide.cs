@@ -94,6 +94,7 @@ public partial class KnotGame
                     if(KeyLabel(n)!=k && KeyLabel(n,true)!=k || n==MapKey) continue;
                     if(n>=PlayerStride && n<MapKey && (online || GuideSolo && (n<17 || n>20))) continue;
                     if(n<22 && n%PlayerStride<4 && n%PlayerStride>=GuideSlots) continue;
+                    if(GuideSolo && n==5) continue;
                     if(n==FlyKey && !FreeExplore || n==ChangeHero && !GuideSolo) continue;
                     c=n>=PlayerStride && n<MapKey && !GuideSolo?Rose:Mint;
                 }
@@ -118,7 +119,6 @@ public partial class KnotGame
         Row("Mover",Movement(0)+(GuideSolo&&!GuidePad?" / "+Movement(1):""),Movement(1));
         Row("Saltar",Bind(0,4),Bind(1,4));
         Row(GuideSolo?"Cambiar héroe":"Altar",GuideSolo&&!GuidePad?KeyLabel(ChangeHero):Bind(0,5),Bind(1,5));
-        if(GuideSolo) Row("Anclar / soltar",GuidePad?XboxButton(0,PadFlight):KeyLabel(5));
         Row("Apuntar",GuidePad?"RS":"Ratón",GuidePad?"RS":"Ratón");
         if(GuideHero(local)==0 || duo && GuideHero(1)==0)
             Row(GuideSlots<2?"Portal · N3":"Portal",GuideHero(local)!=0?"—":GuidePad?XboxButton(0,PadPortal):KeyLabel(PortalKey,true)+" / "+KeyLabel(PortalAlt,true),duo && GuideHero(1)==0?(GuidePad?XboxButton(1,PadPortal):KeyLabel(PlayerStride+PortalKey,true)+" / "+KeyLabel(PortalAlt,true)):"—");

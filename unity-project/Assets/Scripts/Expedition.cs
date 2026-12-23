@@ -8,7 +8,7 @@ public partial class KnotGame
     {
         if(!destination) return;
         var point=(Vector2)destination.position+Vector2.up;
-        destination=null; anchored=false; swingCarry=0;
+        destination=null;
         var body=bodies[0];
         body.transform.position=point;
         body.position=s.position[0]=point;

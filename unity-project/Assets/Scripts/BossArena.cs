@@ -36,12 +36,30 @@ public partial class KnotGame
         announcedVictory=false;
     }
 
+    public enum ExitStage { Dark, Ready, Crossing, Boss }
+    public static ExitStage GateStage(GameState state)
+    {
+        if(state.transition==EnterArena && state.elapsed>=PunchDuration) return ExitStage.Boss;
+        if(state.transition>0 && state.elapsed>=.58f || state.bonus>0 || state.campaignComplete) return ExitStage.Crossing;
+        return state.transition>=0 && Rules.ExitOpen(state)?ExitStage.Ready:ExitStage.Dark;
+    }
+    SpriteRenderer sealIcon;
     void DrawGate()
     {
-        bool open=LitGate;
-        bool alarm=s.transition==EnterArena && !Punching;
+        var stage=GateStage(s);
+        bool open=stage==ExitStage.Crossing || stage==ExitStage.Boss;
+        bool alarm=stage==ExitStage.Boss;
+        bool ready=stage==ExitStage.Ready;
+        float breath=.5f+.5f*Mathf.Sin(s.weatherTime*4);
+        sealIcon.enabled=ready;
+        if(ready) {
+            sealIcon.transform.position=gate.transform.position+Vector3.up*(1.85f+.19f*breath);
+            sealIcon.transform.localScale=Vector3.one*(.48f+.16f*breath);
+            gateLight.transform.localScale=Vector3.one*(3.5f+breath);
+        }
         gate.enabled=true;
-        gateCore.enabled=gateLight.enabled=open;
+        gateCore.enabled=open;
+        gateLight.enabled=ready || open;
         gate.color=Ink(open?"5FE7AD":"675673");
         gateCore.color=Color.white;
         if(alarm) {
@@ -63,7 +81,16 @@ public partial class KnotGame
             gateCore.sprite=alarmVortex;
             gateCore.transform.localRotation=Quaternion.Euler(0,0,t*300);
         }
-        if(!s.arena) return;
+        if(ready) {
+            gate.color=Color.Lerp(Ink("EEA638"),Ink("FFF5AD"),breath);
+            gateLight.color=new Color(1,.65f,.12f,.46f+.31f*breath);
+            if(s.arena && !Cathedral && !Grove) BridgeActivity(false);
+            return;
+        }
+        if(!s.arena) {
+            if(!alarm) gateLight.color=Ink("53DEFF");
+            return;
+        }
         if(Cathedral || Grove) {
             gateLight.color=Ink("FFF295");
             gate.color=Ink(open?"FFDF79":"665166");

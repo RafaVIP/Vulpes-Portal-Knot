@@ -5,15 +5,15 @@ public partial class KnotGame
 {
     static readonly string[] tips={
         "Gira y golpea con la cola a todos los enemigos cercanos.",
-        "Coloca ambos portales seguidos. Recarga de 2 s desde el segundo. Cruza por cualquiera.",
+        "Coloca dos portales en superficies a 6 m o menos. Sin daño. Recarga de 2 s tras el segundo.",
         "Devuelve proyectiles y protege al dúo durante 1,4 s.",
-        "Concentra energía entre las patas y extiende los brazos para disparar un rayo de 12 m.",
+        "Carga un rayo hasta el borde de la pantalla en la dirección elegida.",
         "Desenvaina una espada de bambú y corta hacia delante.",
         "Rompe una botella sobre un enemigo cercano. Aturde 1 s sin hacer daño. Recarga de 3 s.",
         "Gira y golpea a todos los enemigos a tu alrededor.",
         "5 s de furia y +2 s por baja propia. +50 % de velocidad, daño doble e inmunidad a golpes.",
         "Lanza un bloque de hielo en la dirección elegida.",
-        $"Dash de 3 m cada {HeroStats.DashCooldown:0.0} s. Cruza sin hacer ni recibir daño. Ralentiza y disipa bruma.",
+        $"Dash de 3 m cada {HeroStats.DashCooldown:0.0} s. Cruza sin hacer ni recibir daño. Ralentiza a los enemigos.",
         "Actívalo en el aire para saltar otra vez y volar 1 s. Dirige con el movimiento. Recarga de 4 s.",
         "Lanza un muñeco de nieve y congela el mapa durante 1 segundo."
     };

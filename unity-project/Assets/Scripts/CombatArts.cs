@@ -143,11 +143,13 @@ public partial class KnotGame
                 a.origin=HandWorld(bodies[a.owner].position,age,a.dir.x<0?-1:1);
                 if(age<Release+dt) Tone(1.92f);
             } else a.origin=bodies[a.owner].position+Vector2.up*.2f;
+            float reach=beam?BeamLength(a.origin,a.dir,age):0;
             for(int j=0;j<pack.Length;j++) {
                 var f=s.foes[j];
                 if(f.hp<=0 || f.Warded || (a.hit&(1<<j))!=0) continue;
                 var delta=f.pos-a.origin;
-                bool hit=beam?SegmentDistance(f.pos,a.origin,a.origin+a.dir*(12*BeamGrowth(age)))<.84f:
+                bool hit=beam?reach>0 && Vector2.Dot(delta,a.dir)<=reach &&
+                    SegmentDistance(f.pos,a.origin,a.origin+a.dir*reach)<.84f:
                     spin?delta.magnitude<2.38f:delta.magnitude<HeroStats.For(h).reach &&
                     (h==0 || Vector2.Dot(a.dir,delta)>-.12f);
                 if(!hit) continue;

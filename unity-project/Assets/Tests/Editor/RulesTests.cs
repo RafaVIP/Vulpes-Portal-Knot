@@ -4,14 +4,27 @@ using UnityEngine;
 public class RulesTests
 {
     [Test]
-    public void CordPreservesTangentialVelocityAndReleasesForward() {
-        var speed=KnotGame.Pendulum(new Vector2(0,-4),new Vector2(5,-6),.02f);
-        Assert.AreEqual(5,speed.x);
-        Assert.Greater(speed.y,0);
-        var launch=KnotGame.Sling(speed,1,1);
-        Assert.Greater(launch.x,5);
-        Assert.Greater(launch.y,9);
-        Assert.AreEqual(Vector2.left,KnotGame.Pendulum(Vector2.up,Vector2.left,.02f));
+    public void NodesOnlyRequireContact() {
+        Assert.True(KnotGame.TouchesNode(Vector2.zero,Vector2.up));
+        Assert.False(KnotGame.TouchesNode(Vector2.zero,2*Vector2.up));
+    }
+    [Test] public void PlacementAndBeamHaveIndependentRanges() {
+        Assert.AreEqual(6f,KnotGame.PortalRange);
+        var half=new Vector2(10,5);
+        Assert.AreEqual(14,KnotGame.BeamReach(new Vector2(-4,0),Vector2.right,half));
+        Assert.AreEqual(6,KnotGame.BeamReach(new Vector2(-4,0),Vector2.left,half));
+        Assert.AreEqual(5*Mathf.Sqrt(2),KnotGame.BeamReach(Vector2.zero,Vector2.one.normalized,half),.001f);
+    }
+    [Test] public void GateWaitsForThePunchBeforeOpening() {
+        var state=new GameState{levelId=3};
+        Assert.AreEqual(KnotGame.ExitStage.Dark,KnotGame.GateStage(state));
+        state.nodes=Rules.Mask(3);
+        Assert.AreEqual(KnotGame.ExitStage.Ready,KnotGame.GateStage(state));
+        state.transition=2;
+        state.elapsed=.6f;
+        Assert.AreEqual(KnotGame.ExitStage.Crossing,KnotGame.GateStage(state));
+        state.elapsed=1;
+        Assert.AreEqual(KnotGame.ExitStage.Boss,KnotGame.GateStage(state));
     }
     [Test]
     public void PagesOpenInOrderAndMemoryGuardsSeven() {

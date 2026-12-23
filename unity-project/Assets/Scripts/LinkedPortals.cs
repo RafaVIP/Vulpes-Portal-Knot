@@ -16,10 +16,11 @@ public partial class KnotGame
         reticle.sprite=shock;
         shotLine=Shape("Descarga",default,1,1,"8BFAFF",8);
     }
+    public const float PortalRange=6f;
     const int NoTarget=-1;
     int Trace(Vector2 origin,Vector2 dir,out Vector2 hit)
     {
-        float best=tuning.radius;
+        float best=PortalRange;
         int index=NoTarget;
         var ray=new Ray(origin,dir);
         void Floor(int id,Vector2 centre,float width) {
@@ -33,16 +34,6 @@ public partial class KnotGame
             if(f.solid.enabled) Floor(j,f.root.position,f.solid.size.x);
         }
         if(rail) Floor(surfaces.Count,RailPosition,2);
-        for(int j=0;j<pack.Length;j++) {
-            var f=s.foes[j];
-            if(f.hp<=0 || f.Warded) continue;
-            var delta=f.pos-origin;
-            float along=Vector2.Dot(dir,delta);
-            float disc=.67f*.67f-(delta.sqrMagnitude-along*along);
-            if(disc<0 || along<0) continue;
-            float d=Mathf.Max(0,along-Mathf.Sqrt(disc));
-            if(d<best) { best=d; index=-2-j; }
-        }
         hit=origin+dir*best;
         return index;
     }
@@ -59,10 +50,6 @@ public partial class KnotGame
         s.rayFrom=start; s.rayTo=point; s.rayLife=.16f;
         s.flash[i]=.09f;
         if(id==NoTarget) return;
-        if(id<0) {
-            Wound(s.foes[-2-id],1,Hero(i));
-            return;
-        }
         int j=s.nextLink,other=1-j;
         float bound=id==surfaces.Count?.55f:Mathf.Max(0,surfaces[id].width*.48f-.41f);
         float offset=Mathf.Clamp(point.x-Base(id).x,-bound,bound);
@@ -79,13 +66,11 @@ public partial class KnotGame
             int j=Vector2.Distance(p,Mouth(0))<.89f?0:Vector2.Distance(p,Mouth(1))<.89f?1:-1;
             if(j<0 || flight) continue;
             var dest=Mouth(1-j)-Vector2.up*.44f;
-            if(!solo && Rules.OverLimit(Vector2.Distance(dest,bodies[1-i].position),tuning.radius,s.portalProtection)) continue;
             bodies[i].position=s.position[i]=dest;
             var velocity=bodies[i].linearVelocity;
             velocity.y=Mathf.Max(0,velocity.y);
             bodies[i].linearVelocity=s.velocity[i]=velocity;
             s.flash[i]=.29f;
-            if(solo) anchored=false;
             s.ConsumePortalPair();
             Tone(1.65f);
             return;
@@ -107,7 +92,7 @@ public partial class KnotGame
             pointer.transform.position=p+dir*(1.22f+.04f*Mathf.Sin(s.time*7));
             reticle.enabled=id!=NoTarget;
             reticle.transform.position=target;
-            reticle.color=pointer.color=Ink(id<NoTarget?"FF566F":s.nextLink==0?"65FFFF":"FFB565");
+            reticle.color=pointer.color=Ink(s.nextLink==0?"65FFFF":"FFB565");
         }
         shotLine.enabled=s.rayLife>0;
         if(shotLine.enabled) {
