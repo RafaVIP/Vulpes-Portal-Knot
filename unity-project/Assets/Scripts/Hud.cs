@@ -59,10 +59,14 @@ public partial class KnotGame
     {
         float y=solo && !flight?14:72;
         Box(new Rect(mid-193,y,386,52),InkBlue,.93f,16);
-        TextAt(new Rect(mid-160,y+3,320,26),"Médico de la Peste",18,Gold,true,true);
+        TextAt(new Rect(mid-160,y+3,320,26),Cathedral?(health<=.5f?"Mesifer   ·   El sello roto":"Mesifer   ·   La noche del ruido"):"Médico de la Peste",18,Gold,true,true);
         Box(new Rect(mid-163,y+31,326,10),"443449",1,5);
-        Box(new Rect(mid-163,y+31,326*health,10),"9FD947",1,5);
-        Box(new Rect(mid-161,y+32,322*health,3),"DEFF95",.85f,2);
+        Box(new Rect(mid-163,y+31,326*health,10),Cathedral?"E23654":"9FD947",1,5);
+        Box(new Rect(mid-161,y+32,322*health,3),Cathedral?"FFBA60":"DEFF95",.85f,2);
+        if(Cathedral) {
+            Box(new Rect(mid-166,y+54,332,26),InkBlue,.85f,10);
+            TextAt(new Rect(mid-166,y+54,332,26),MesiferHint(s.foes[0]),14,Cream,true,true);
+        }
         for(int side=-1;side<=1;side+=2) {
             Jewel(mid+side*174,y+36,8,Gold);
             Jewel(mid+side*174,y+36,4,InkBlue);
@@ -74,14 +78,14 @@ public partial class KnotGame
         int total=s.arena?0:Count(Rules.Mask(s.levelId));
         float width=141+total*11;
         Box(new Rect(14,14,width,28),InkBlue,.57f,14);
-        TextAt(new Rect(24,14,118,28),s.arena?"Cuarentena":titles[s.levelId-1],12,Cream,true,true);
+        TextAt(new Rect(24,14,118,28),Cathedral?"Monserrate":s.arena?"Cuarentena":titles[s.levelId-1],12,Cream,true,true);
         for(int i=0;i<total;i++) {
             float x=148+i*11;
             Jewel(x,28,6,Gold);
             if((s.nodes&(1<<i))==0) Jewel(x,28,3.5f,InkBlue);
         }
         Face(21+width,13,30,s.levelId);
-        float doctor=DoctorHealth(s,party);
+        float doctor=Cathedral?(float)s.foes[0].hp/MesiferLife(party):DoctorHealth(s,party);
         if(doctor>0 && !paused && !lost && !chart) DoctorBar(mid,doctor);
         else if(s.arena) {
             if(Full && !paused && !chart && s.transition==0) {

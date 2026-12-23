@@ -2,7 +2,7 @@ using UnityEngine;
 
 public partial class KnotGame
 {
-    Sprite shrine,tree,island,messifer,petal,dial,flake,shaft;
+    Sprite shrine,tree,island,cathedralSky,petal,dial,flake,shaft;
     readonly SpriteRenderer[] sunbeams=new SpriteRenderer[4];
     readonly Sprite[] horizons=new Sprite[10];
     readonly SpriteRenderer[] motes=new SpriteRenderer[72];
@@ -24,7 +24,7 @@ public partial class KnotGame
     void Landscape()
     {
         int n=s.levelId;
-        sky.sprite=horizons[n-1];
+        sky.sprite=Cathedral?cathedralSky:horizons[n-1];
         if(!dial) dial=Sprite.Create(orbit,new Rect(0,0,512,512),Vector2.one*.5f,512);
         if(!petal) {
             petal=Effect(96,96,(x,y)=>{
@@ -57,7 +57,7 @@ public partial class KnotGame
         gateLight.sprite=halo;
         scenery[0]=scenery[1]=scenery[2]=null;
         clockwork=null;
-        if(s.bonus>0) return;
+        if(s.bonus>0 || Cathedral) return;
         if(n==1) {
             scenery[0]=Decorate("Cerezo oeste",new Vector2(targets[0].x-1,targets[0].y-1.2f),5.4f,tree,-4);
             scenery[1]=Decorate("Cerezo este",new Vector2(exit+1.6f,finishHeight),6.2f,tree,-4);
@@ -89,7 +89,7 @@ public partial class KnotGame
                 case 7: x+=Mathf.Cos(t*1.5f); y+=t*.8f+Mathf.Sin(t*2); break;
                 case 8: x+=t*2; y+=Mathf.Sin(t+i)*.35f; break;
                 case 9: x+=Mathf.Sin(t)*.3f; y+=t*3; roll=90; break;
-                case 10: x+=Mathf.Cos(t+i)*2; y+=Mathf.Sin(t+i)*2; break;
+                case 10: if(Cathedral) { y+=t*2; x+=Mathf.Sin(t); break; } x+=Mathf.Cos(t+i)*2; y+=Mathf.Sin(t+i)*2; break;
             }
             var tr=motes[i].transform;
             tr.position=new Vector3(cam.x+Mathf.Repeat(x-cam.x*layer,w)-w/2,

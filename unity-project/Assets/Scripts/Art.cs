@@ -25,7 +25,6 @@ public partial class KnotGame
         tree=Illustration("Tree");
         shrine=Illustration("Shrine");
         island=Illustration("Island");
-        messifer=Illustration("Messifer");
         horizons[0]=Illustration("Sanctuary");
         horizons[4]=Illustration("Ice");
         horizons[9]=Illustration("Eclipse");
@@ -77,7 +76,7 @@ public partial class KnotGame
     {
         if(sky) {
             if(!playing) sky.sprite=horizons[practice?page-1:0];
-            sky.sharedMaterial=playing && s.arena ? cranes : normalSky;
+            sky.sharedMaterial=playing && s.arena && !Cathedral ? cranes : normalSky;
             // Allow exactly the camera drift plus a small overscan margin.
             float height=Mathf.Max(2*view.orthographicSize+1,
                 (2*view.orthographicSize*view.aspect+2.1f)/sky.sprite.bounds.size.x);

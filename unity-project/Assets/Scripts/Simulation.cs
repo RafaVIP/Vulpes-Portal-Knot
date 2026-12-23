@@ -101,7 +101,7 @@ public partial class KnotGame
                 }
             }
         if(!Blizzard) { Encounter(dt); Spikes(true); }
-        if(s.arena && !Blizzard) BridgeActivity(true);
+        if(s.arena && !Cathedral && !Blizzard) BridgeActivity(true);
         CombatStep(dt);
         float length=Vector2.Distance(s.position[0],s.position[1]);
         float abyss=s.levelId==5?-21:-3;
@@ -137,7 +137,6 @@ public partial class KnotGame
         if(!Full || flight || s.phase!=0 || !At(new Vector2(exit,finishHeight+.5f))) return;
         if(!s.arena && Rules.HasArena(s.levelId)) { BeginTransition(EnterArena); return; }
         if(FreeExplore) { BeginTransition(1); return; }
-        if(s.levelId==10) { s.phase=1; s.roster=0; hurt[0]=hurt[1]=s.time+3; return; }
         BeginTransition(1);
     }
 

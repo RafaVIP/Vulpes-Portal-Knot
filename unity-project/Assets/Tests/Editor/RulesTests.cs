@@ -4,6 +4,30 @@ using UnityEngine;
 public class RulesTests
 {
     [Test]
+    public void CathedralRequiresMesiferAndPreservesParty() {
+        Assert.True(Rules.HasArena(10));
+        var state=Rules.ArenaStart(new GameState{levelId=10,roster=3});
+        Assert.AreEqual(3,state.roster);
+        var foe=new Foe{mesifer=true,hp=KnotGame.MesiferLife(1)};
+        state.foes=new[]{foe};
+        Assert.False(Rules.ExitOpen(state));
+        state.DamageFoe(foe,foe.hp,1);
+        Assert.True(Rules.ExitOpen(state.Copy()));
+        foe.mesifer=false; foe.doctor=true;
+        Assert.False(Rules.ExitOpen(state));
+    }
+    [Test]
+    public void MesiferWavesCanBeJumpedAndVentsDodged() {
+        var f=new Foe();
+        Assert.True(KnotGame.RitualHit(f,new Vector2(9,.5f),.5f));
+        Assert.False(KnotGame.RitualHit(f,new Vector2(9,2),.5f));
+        f.attack=KnotGame.Invocation(1,false);
+        Assert.True(KnotGame.RitualHit(f,new Vector2(0,2),.5f));
+        Assert.False(KnotGame.RitualHit(f,new Vector2(2,.5f),.5f));
+        Assert.AreEqual(3,KnotGame.Invocation(2,true));
+        Assert.AreEqual(2,KnotGame.Invocation(2,false));
+    }
+    [Test]
     public void BridgeAlternatesSpikesAndDropsOre() {
         Assert.Less(KnotGame.BridgeSpikes(0,0),.3f);
         Assert.Greater(KnotGame.BridgeSpikes(4,0),.75f);

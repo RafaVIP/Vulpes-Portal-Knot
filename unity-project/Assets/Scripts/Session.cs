@@ -256,6 +256,7 @@ public class SavePoint
                 s.phase < 0 || s.phase > 6 || s.roster < 0 || s.roster > 5 || s.nodes < 0 || s.nodes > Rules.Mask(s.levelId) ||
                 s.bonus != 0 || !(s.integrity > 0 && s.integrity <= 100)) return null;
             // Saves from before individual health have no wounds.
+            if(s.levelId==10 && !s.arena) s.phase=0;
             if(s.arena && !Rules.HasArena(s.levelId)) return null;
             if(s.wounds==null) s.wounds=new int[3];
             if(s.wounds.Length!=3) return null;
@@ -278,9 +279,9 @@ public static class Rules
         => portalDelay<=0 && distance>radius;
     public static int Slots(int n) => n >= 8 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : 1;
     // N7 stays on the normal route until its own encounter is available.
-    public static bool HasArena(int level) => level==3;
+    public static bool HasArena(int level) => level==3 || level==10;
     public static bool ExitOpen(GameState state) => state.arena
-        ? HasArena(state.levelId) && state.foes?.Length==1 && state.foes[0].doctor && state.foes[0].hp==0
+        ? HasArena(state.levelId) && state.foes?.Length==1 && (state.levelId==10 ? state.foes[0].mesifer : state.foes[0].doctor) && state.foes[0].hp==0
         : state.bonus>0 || state.nodes==Mask(state.levelId);
     public static GameState ArenaStart(GameState route) => new GameState {
         arena=true,levelId=route.levelId,nodes=Mask(route.levelId),roster=route.roster,

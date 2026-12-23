@@ -42,7 +42,7 @@ public partial class KnotGame
         // A held menu confirmation must be released before it can cast.
         down[0]=down[1]=127; move[0]=move[1]=Vector2.zero;
         Time.timeScale=1;
-        boss=orb=rail=shield=mist=null;
+        rail=shield=mist=null;
         if(world) { world.SetActive(false); Destroy(world); }
         if(!square) square=Sprite.Create(Texture2D.whiteTexture,new Rect(0,0,Texture2D.whiteTexture.width,Texture2D.whiteTexture.height),Vector2.one*.5f,Texture2D.whiteTexture.width);
         string level="N"+s.levelId.ToString("00");
@@ -92,6 +92,7 @@ public partial class KnotGame
     {
         if(!solo && s.portalProtection>0 && Vector2.Distance(s.position[0],s.position[1])>tuning.radius)
             return $"Acercaos a {tuning.radius:0} m antes de que termine la protección";
+        if(Cathedral) return Full?"Cruza el portal para sellar el cráter":MesiferHint(s.foes[0]);
         if(!flight && s.phase==0 && s.bonus<=0)
             for(int j=0;j<pack.Length;j++)
                 if(s.foes[j].cycle==Warning) return monsters[(int)pack[j].kind]+"  ·  "+advice[(int)pack[j].kind];
@@ -108,7 +109,7 @@ public partial class KnotGame
         if(FreeExplore && s.bonus<=0) return s.time<5 && !flight?lessons[s.levelId-1]:"V   "+(flight?"Caminar":"Volar")+"     /     Tab   Cambiar personaje     /     Esc   Mapas";
         if(s.campaignComplete) return "¡Vínculo restaurado!   ·   Campaña completa";
         if(s.bonus>0) return $"Sprint   {s.bonus:0.0} s   ·   Alcanzad el portal";
-        if(s.phase>0) return "Messifer   ·   "+new[]{"","Guardia: Vulpes 1 y Panda 2","Falla: Vulpes 1","Altar: ambos confirman con Intro / G","Hielo: Pingüino 2 y Panda 2","Altar: recuperad a Vulpes con Intro / G","A 8 m de distancia, devuelve el orbe con Espejo 3"}[s.phase];
+        if(s.phase>0) return "Mesifer   ·   "+new[]{"","Guardia: Vulpes 1 y Panda 2","Falla: Vulpes 1","Altar: ambos confirman con Intro / G","Hielo: Pingüino 2 y Panda 2","Altar: recuperad a Vulpes con Intro / G","A 8 m de distancia, devuelve el orbe con Espejo 3"}[s.phase];
         if(!Full && s.levelId>1 && !Together(0)) return lessons[s.levelId-1];
         return heroes[Rules.Hero(s.roster,0)]+" + "+heroes[Rules.Hero(s.roster,1)]+"   ·   "+(Full?"Busca el santuario verde":s.levelId==1?"Reúne los nodos de ambos lados":"Intro / G en altar violeta"+(s.levelId==4||s.levelId==7?"   ·   Ambos abajo en rosa para sprint":""));
     }

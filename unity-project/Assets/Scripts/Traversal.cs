@@ -160,7 +160,7 @@ public partial class KnotGame
         if(Blizzard || flight || s.bonus>0) return;
         if(s.levelId==9 && Mathf.Abs(pos.x)<1.25f && pos.y>.6f && pos.y<34)
             v.y=Mathf.MoveTowards(v.y,6.5f,38*dt);
-        if(s.levelId==10 && pos.x>exit-19 && pos.y>1) v.y+=dt*13;
+        if(!s.arena && s.levelId==10 && pos.x>exit-19 && pos.y>1) v.y+=dt*13;
         if(!hit || v.y>.2f) return;
         foreach(var floor in surfaces) {
             if(floor.solid!=hit.collider) continue;

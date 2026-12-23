@@ -28,6 +28,12 @@ public partial class KnotGame
         else if(s.transition==EnterArena) {
             next=Rules.ArenaStart(s);
             safe=new SavePoint(next);
+        } else if(Cathedral) {
+            s.campaignComplete=true;
+            s.transition=0;
+            safe=new SavePoint(s);
+            Tone(1.55f);
+            return;
         } else {
             next=new GameState{levelId=s.levelId%10+1,roster=s.roster,arches=s.arches,rewards=s.rewards,shield=s.shield};
             if(practice) page=next.levelId;
@@ -79,7 +85,7 @@ public partial class KnotGame
         string title=death?(solo?"Has caído":"Vínculo roto"):s.campaignComplete?"Vínculo restaurado":"Nivel completado";
         var col=death?"FF8D9C":Gold;
         TextAt(new Rect(0,y-58,uiWidth,70),title,43,col,true,true);
-        TextAt(new Rect(0,y+14,uiWidth,38),death?(s.arena?"Regresando al puente":s.checkpoint?"Regresando al arco":"Regresando al inicio"):titles[s.levelId-1],17,Cream,true);
+        TextAt(new Rect(0,y+14,uiWidth,38),s.campaignComplete?"Monserrate vuelve a dormir   ·   Bogotá está a salvo":death?(Cathedral?"Regresando a la catedral":s.arena?"Regresando al puente":s.checkpoint?"Regresando al arco":"Regresando al inicio"):titles[s.levelId-1],17,Cream,true);
         for(int i=-1;i<=1;i++) Jewel(uiWidth/2+i*24,y+67,i==0?11:5,col);
     }
     string DeviceHint()

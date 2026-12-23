@@ -28,7 +28,7 @@ public partial class KnotGame
     int HeartAnchor(int i) => (i+1)*(surfaces.Count-1)/(relics.Length+1);
     void PlantShards()
     {
-        relics=new SpriteRenderer[s.bonus>0?0:HeartCount(EnemyCount(s.levelId))];
+        relics=new SpriteRenderer[s.bonus>0?0:HeartCount(RoomEnemyCount(s))];
         if(s.bonus<=0) s.shards&=(1<<relics.Length)-1;
         for(int i=0;i<relics.Length;i++) {
             var jewel=relics[i]=Shape("Corazón",anchors[HeartAnchor(i)],.79f,.79f,"FFFFFF",4);
@@ -66,7 +66,7 @@ public partial class KnotGame
         if(Button(new Rect(uiWidth-169,55,110,33),usingPad?"Vista  Cerrar":"M   Cerrar")) { ToggleChart(); return; }
         int alive=0;
         if(s.bonus<=0) foreach(var f in s.foes) if(f.hp>0) alive++;
-        if(s.arena) TextAt(new Rect(62,93,300,24),Full?"SALIDA ABIERTA":"DERROTA AL MÉDICO",13,Gold);
+        if(s.arena) TextAt(new Rect(62,93,300,24),Full?"SALIDA ABIERTA":Cathedral?"DERROTA A MESIFER":"DERROTA AL MÉDICO",13,Gold);
         else TextAt(new Rect(62,93,210,24),"NODOS   "+Count(s.nodes)+" / "+Count(Rules.Mask(s.levelId)),13,Gold);
         if(!s.arena) TextAt(new Rect(222,93,210,24),"CORAZONES   "+Count(s.shards)+" / "+relics.Length,13,"FF91AC");
         TextAt(new Rect(405,93,210,24),"ENEMIGOS   "+alive,13,"FF7796");

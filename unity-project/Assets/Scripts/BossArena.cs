@@ -11,6 +11,7 @@ public partial class KnotGame
 
     void PlaceArena()
     {
+        if(Cathedral) { PlaceCathedral(); return; }
         exit=8.3f;
         finishHeight=0;
         Rock(0,0,BridgeWidth);
@@ -62,6 +63,12 @@ public partial class KnotGame
             gateCore.transform.localRotation=Quaternion.Euler(0,0,t*300);
         }
         if(!s.arena) return;
+        if(Cathedral) {
+            gateLight.color=Ink("FFF295");
+            gate.color=Ink(open?"FFDF79":"665166");
+            if(open && !announcedVictory) { announcedVictory=true; Tone(1.65f); }
+            return;
+        }
         BridgeActivity(false);
         for(int j=0;j<2;j++) {
             lanterns[j].transform.localScale=Vector3.one*(1.85f+.24f*Mathf.Sin(s.time*5+j));
@@ -81,7 +88,7 @@ public partial class KnotGame
         Box(new Rect(0,uiHeight-bars,uiWidth,bars),"08051A");
         Box(new Rect(0,0,uiWidth,uiHeight),"08051A",Mathf.SmoothStep(0,1,(t-1.38f)/.69f));
         if(t<.34f) return;
-        TextAt(new Rect(0,uiHeight*.77f,uiWidth,52),"El Médico de la Peste",33,"FFBD89",true,true);
-        TextAt(new Rect(0,uiHeight-bars,uiWidth,bars),"Z O N A   D E   C U A R E N T E N A",13,"FF7888",true);
+        TextAt(new Rect(0,uiHeight*.77f,uiWidth,52),s.levelId==10?"Mesifer   ·   La noche del ruido":"El Médico de la Peste",33,"FFBD89",true,true);
+        TextAt(new Rect(0,uiHeight-bars,uiWidth,bars),s.levelId==10?"M O N S E R R A T E     ·     9   M A R   1 6 8 7":"Z O N A   D E   C U A R E N T E N A",13,"FF7888",true);
     }
 }
