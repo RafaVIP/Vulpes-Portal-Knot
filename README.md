@@ -31,6 +31,14 @@ Ejecuta `node scripts/test-duo.cjs` para probar el intercambio con descripciones
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.48.0 · 24 de diciembre de 2026 · Retratos de dúo y movimiento de enemigos
+
+- En el selector de dúo, Vulpes lleva la cola hacia el exterior como P1 y P2. La vista previa de habilidades también respeta el espacio del compañero.
+- Murciélagos, jabalíes, faroles, lobos y medusas animan sus articulaciones entre poses. Las mallas se reutilizan entre salas y solo se actualizan dentro del campo de visión y su margen.
+- Se ajustan la nitidez de los enemigos y la tela de los jefes, el movimiento de los brazos del Médico y Messifer, la aparición del nivel 7 y las poses de la persecución final. Se mantienen las reglas de combate.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/e60c281) · 122/122 pruebas EditMode · Pruebas JS de dúo y mando · WebGL compilado.
+
 ### 0.47.1 · 24 de diciembre de 2026 · Enlaces compactos para el dúo
 
 - Las invitaciones y respuestas se abrevian en el navegador sin enviar el enlace a un acortador. Conservan las rutas de conexión y admiten atributos WebRTC adicionales.
