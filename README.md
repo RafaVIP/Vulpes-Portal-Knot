@@ -31,6 +31,14 @@ Ejecuta `node scripts/test-duo.cjs` para probar el intercambio con descripciones
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.48.1 · 24 de diciembre de 2026 · Ataques y apoyo de los enemigos en pantalla completa
+
+- Las estelas se dibujan detrás de los enemigos. El jabalí y el lobo ajustan el apoyo de las patas según la pose.
+- El Médico de la Peste despeja la máscara al lanzar la descarga y los tres proyectiles crecen al separarse. La Madremonte lanza hojas con nervaduras que se distinguen de los nodos.
+- Messifer se inclina al atacar mientras gira la guadaña. Las botas tienen más detalle y se ocultan progresivamente en vuelo. Se conservan los tiempos, el daño y las zonas de impacto.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/4963e23) · 123/123 pruebas EditMode · Pruebas JS de dúo y mando · WebGL compilado.
+
 ### 0.48.0 · 24 de diciembre de 2026 · Retratos de dúo y movimiento de enemigos
 
 - En el selector de dúo, Vulpes lleva la cola hacia el exterior como P1 y P2. La vista previa de habilidades también respeta el espacio del compañero.
