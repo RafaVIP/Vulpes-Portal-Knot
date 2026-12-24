@@ -2,6 +2,13 @@
 const vm=require("node:vm"), fs=require("node:fs"), assert=require("node:assert/strict");
 const source=fs.readFileSync("unity-project/Assets/Plugins/WebGL/WebRtcBridge.jslib","utf8");
 const base="https://example.org/Knot/?rev=1";
+const root="https://example.org/Knot/";
+const sdp=["v=0","o=- 311 2 IN IP4 127.0.0.1","s=-","t=0 0","a=group:BUNDLE 0","a=extmap-allow-mixed",
+  "a=msid-semantic: WMS","m=application 123 UDP/DTLS/SCTP webrtc-datachannel","c=IN IP4 192.0.2.10",
+  "a=candidate:123 1 udp 2122260223 example.local 123 typ host generation 0 ufrag test network-cost 999",
+  "a=candidate:456 1 udp 123 192.0.2.10 123 typ srflx raddr 0.0.0.0 rport 0 generation 0 ufrag test network-cost 999",
+  "a=ice-ufrag:test","a=ice-pwd:dummy","a=ice-options:trickle","a=fingerprint:sha-256 00:11",
+  "a=setup:actpass","a=mid:0","a=x-unknown:ñ","a=sctp-port:5000","a=max-message-size:262144",""].join("\r\n");
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 function client(href,build="test1") {
   const elements=[], events=[], lib={}, Module={canvas:{focus(){}}};
@@ -14,9 +21,9 @@ function client(href,build="test1") {
     return el;
   }
   class Peer {
-    constructor(){this.iceGatheringState="complete";}
+    constructor(){this.iceGatheringState="complete";Module.peer=this;}
     createDataChannel(label){return {label};}
-    createOffer(){return {type:"offer",sdp:"v=0\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\na=candidate:fake\r\n"};}
+    createOffer(){return {type:"offer",sdp};}
     createAnswer(){return {...this.createOffer(),type:"answer"};}
     setLocalDescription(desc){this.localDescription=desc;}
     setRemoteDescription(desc){this.remoteDescription=desc;}
@@ -34,12 +41,18 @@ function client(href,build="test1") {
 (async()=>{
   const host=client(base);
   host.lib.KnotDirect(1,4);await settle();
-  assert.ok(host.output.startsWith(base+"#duo="));
+  assert.ok(host.output.startsWith(root+"#duo=2."));
+  assert.ok(host.output.length<sdp.length);
+  const partial=client(host.output.slice(0,-9));
+  partial.lib.KnotDirect(0,0);await partial.button("Aceptar invitación");
+  assert.ok(partial.has("enlace completo"));
+  assert.equal(partial.Module.peer,undefined);
   const guest=client(host.output);
   assert.equal(guest.lib.KnotInvitation(),1);
   guest.lib.KnotDirect(0,0);
   await guest.button("Aceptar invitación");
-  assert.ok(guest.output.startsWith(base+"#respuesta="));
+  assert.ok(guest.output.startsWith(root+"#respuesta=2."));
+  assert.equal(guest.Module.peer.remoteDescription.sdp,sdp);
   const stale=client(host.output,"test2");
   stale.lib.KnotDirect(0,0);
   await stale.button("Aceptar invitación");
@@ -51,6 +64,9 @@ function client(href,build="test1") {
   host.input=host.output;await host.button("Conectar");
   assert.ok(host.has("respuesta válido"));
   host.input=guest.output;await host.button("Conectar");
+  assert.equal(host.Module.peer.remoteDescription.sdp,sdp);
+  guest.Module.peer.connectionState="failed";guest.Module.peer.onconnectionstatechange();
+  assert.match(guest.events[0][2],/Repitan el intercambio/);
   host.Module.knot.channel.onopen();
   assert.deepEqual(host.events,[["Knot","DirectReady","4"]]);
   host.lib.KnotClose();

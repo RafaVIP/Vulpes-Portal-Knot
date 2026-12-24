@@ -73,17 +73,36 @@ mergeInto(LibraryManager.library, {
       timer=setTimeout(function(){fail("Sin conexión directa. Prueba otra red y una invitación nueva.");},ms);
     }
     // No signaling endpoint. Put the complete ICE description in the fragment, never the query string.
+    // Version 2 dictionary. JSON escapes control characters, so every token is unambiguous.
+    // Preserve all candidates, credentials and unknown SDP attributes byte for byte.
+    var tokens=[
+      "v=0\\r\\no=- ", " 2 IN IP4 127.0.0.1\\r\\ns=-\\r\\nt=0 0\\r\\n",
+      "a=group:BUNDLE 0\\r\\na=extmap-allow-mixed\\r\\n",
+      "a=msid-semantic: WMS", "m=application ", " UDP/DTLS/SCTP webrtc-datachannel\\r\\nc=IN IP4 ",
+      "\\r\\na=candidate:", " 1 udp ", " typ host generation 0 ufrag ",
+      " typ srflx raddr 0.0.0.0 rport 0 generation 0 ufrag ", " network-cost ",
+      "\\r\\na=ice-ufrag:", "\\r\\na=ice-pwd:", "\\r\\na=ice-options:trickle",
+      "\\r\\na=fingerprint:sha-256 ", "\\r\\na=setup:", "\\r\\na=mid:0",
+      "\\r\\na=sctp-port:5000\\r\\na=max-message-size:262144\\r\\n",
+      "\\r\\n", ".local ", " network-id ", " generation 0 ", " typ srflx ",
+      '{"v":1,"build":"', '","id":"', '","roster":', ',"type":"offer","sdp":"', ',"type":"answer","sdp":"'
+    ];
     function link(desc) {
       var payload=JSON.stringify({v:1,build:build,id:id,roster:roster,type:desc.type,sdp:desc.sdp});
+      tokens.forEach(function(token,i){payload=payload.split(token).join(String.fromCharCode(i+1));});
       var data=btoa(String.fromCharCode.apply(null,new TextEncoder().encode(payload)));
-      return address.href+(owner?"#duo=":"#respuesta=")+data.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+      return address.origin+address.pathname+(owner?"#duo=2.":"#respuesta=2.")+data.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
     }
     function read(value) {
       var u=new URL(value.trim());
       var prefix=owner?"#respuesta=":"#duo=";
       if(u.origin!==address.origin || u.pathname!==address.pathname || !u.hash.startsWith(prefix) || u.hash.length>24576) throw Error();
-      var raw=atob(u.hash.slice(prefix.length).replace(/-/g,"+").replace(/_/g,"/"));
-      var data=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,function(c){return c.charCodeAt(0);})));
+      var encoded=u.hash.slice(prefix.length), packed=encoded.startsWith("2.");
+      var raw=atob(encoded.slice(packed?2:0).replace(/-/g,"+").replace(/_/g,"/"));
+      var payload=new TextDecoder().decode(Uint8Array.from(raw,function(c){return c.charCodeAt(0);}));
+      if(packed) payload=payload.replace(/[\x01-\x1c]/g,function(c){return tokens[c.charCodeAt(0)-1];});
+      if(payload.length>24576) throw Error();
+      var data=JSON.parse(payload);
       if(data.v!==1 || data.type!==(owner?"answer":"offer") || !/^[a-f0-9]{32}$/.test(data.id) ||
          !Number.isInteger(data.roster) || data.roster<0 || data.roster>5 ||
          typeof data.sdp!=="string" || !/^v=0/.test(data.sdp) || !/^m=application /m.test(data.sdp) ||
@@ -106,30 +125,35 @@ mergeInto(LibraryManager.library, {
     }
     async function gather() {
       if(pc.iceGatheringState!=="complete") await new Promise(function(resolve){
-        var limit=setTimeout(resolve,6500);
+        var limit=setTimeout(resolve,12000);
         pc.onicegatheringstatechange=function(){if(pc.iceGatheringState==="complete"){clearTimeout(limit);resolve();}};
       });
       if(closed || live) return;
       if(!/^a=candidate:/m.test(pc.localDescription.sdp)) {fail("La red no permite obtener candidatos WebRTC.");return;}
       generated=link(pc.localDescription);
       out.value=generated; out.style.display="block"; copy.hidden=false;
-      status.textContent="";
+      status.textContent=/ typ (srflx|relay) /m.test(pc.localDescription.sdp)?"":"Solo se detectaron rutas locales. Si están en redes distintas, prueben otra red.";
       if(owner) {
         steps.textContent="1. Envía la invitación.  2. Pega la respuesta de tu compañero abajo y pulsa Conectar.";
         input.style.display="block"; next.hidden=false;
       } else {
         title.textContent="Devuelve tu respuesta";
-        steps.textContent="Envía este enlace al anfitrión. La partida empezará cuando lo pegue en su pestaña original.";
+        steps.textContent="Devuelve este enlace ahora. P1 debe pegarlo en la pestaña original y pulsar Conectar antes de que venza la negociación.";
       }
       waitForPeer(600000);
     }
     function start(){
-      pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
-      pc.onconnectionstatechange=function(){ if(pc.connectionState==="failed") fail("Conexión directa bloqueada. Prueba otra red."); };
+      pc=new RTCPeerConnection({iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}]});
+      pc.onconnectionstatechange=function(){
+        if(pc.connectionState!=="failed") return;
+        if(live) fail("Se perdió la conexión con tu compañero.");
+        else if(!owner) fail("No llegó la conexión de P1. Repitan el intercambio sin demora.");
+        else fail("Sin ruta directa. Prueben otra red y creen una invitación nueva.");
+      };
     }
     async function proceed() {
       var data;
-      try {data=read(input.value);} catch(e){status.textContent=owner?"Pega un enlace de respuesta válido.":"Invitación no válida.";return;}
+      try {data=read(input.value);} catch(e){status.textContent=owner?"Pega un enlace de respuesta válido. Copia el enlace completo, incluido #respuesta=.":"Invitación no válida. Copia el enlace completo, incluido #duo=.";return;}
       if(data.build!==build){status.textContent="Versiones distintas. Recarguen el juego y creen otra invitación.";return;}
       if(owner && (data.id!==id || data.roster!==roster)){status.textContent="La respuesta pertenece a otra partida.";return;}
       next.hidden=true;
