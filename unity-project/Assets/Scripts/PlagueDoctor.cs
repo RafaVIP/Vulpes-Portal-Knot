@@ -115,11 +115,14 @@ public partial class KnotGame
             var orb=t.trail[j];
             orb.enabled=active && f.attack==PlagueVolley && j<3;
             if(!orb.enabled) continue;
-            Fly(orb,venom[(EnergyFrame+j)&3],PlagueShot(f,j,u),PlagueShot(f,j,1)-PlagueShot(f,j,0),.91f);
+            orb.sortingOrder=8;
+            float size=Mathf.SmoothStep(.48f,.91f,u/.28f);
+            Fly(orb,venom[(EnergyFrame+j)&3],PlagueShot(f,j,u),PlagueShot(f,j,1)-PlagueShot(f,j,0),size);
         }
         if(!active || f.attack==PlagueVolley) return;
         bool wave=f.attack==PlagueWave;
         t.shot.enabled=true;
+        t.shot.sortingOrder=4;
         t.shot.sprite=wave?acidWave[EnergyFrame]:hostileArt[(int)Species.Doctor,EnergyFrame];
         t.shot.color=Color.white;
         t.shot.transform.position=f.pos;

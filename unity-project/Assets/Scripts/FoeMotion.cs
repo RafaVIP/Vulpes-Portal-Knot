@@ -52,7 +52,7 @@ public partial class KnotGame
                 float swing=beat*stride*fore;
                 float paw=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.1f,.38f,y));
                 p.x+=paw*swing*(kind==Species.Wolf?.053f:.034f);
-                p.y+=paw*.037f*Mathf.Max(0,lag*fore)*stride;
+                p.y+=paw*.03f*Mathf.Max(0,lag*fore)*stride;
                 dy+=.014f*stride*(1-2*beat*beat);
                 if(kind==Species.Wolf) p.y+=.037f*lag*torso*Mathf.InverseLerp(.68f,.96f,x);
             } else {
@@ -113,7 +113,16 @@ public partial class KnotGame
             float direction=Cathedral?f.pos.x-body.transform.position.x:Mathf.Cos(s.foeTime*EnemySpeed(s.levelId)*1.8f+index);
             if(Mathf.Abs(direction)>.001f) body.flipX=direction>0;
         } else if(f.cycle==Warning || f.cycle==Strike) body.flipX=f.target.x>f.start.x;
-        body.transform.position=f.pos;
+        // In the crouched boar cell the hooves sit higher than in the walk cycle.
+        float ground=t.kind==Species.Boar && (f.cycle==Recover || f.cycle==Stagger)?-.16f:0;
+        if(t.kind==Species.Wolf && !Cathedral) {
+            ground=f.cycle switch {
+                Patrol=>.043f, Warning=>.078f,
+                Recover or Stagger=>-.075f*Mathf.Clamp01(1-Vector2.Distance(f.pos,Perch(t))),
+                _=>0
+            };
+        }
+        body.transform.position=f.pos+Vector2.up*ground;
         int frame=f.cycle switch {Patrol=>0,Warning=>1,Strike=>2,_=>3};
         var tint=stunned?Ink("FFDA78"):f.cycle==Stagger?Color.cyan:
             Color.Lerp(Color.white,Color.red,t.charge*(.44f+.23f*Mathf.Sin(t.clock*15)));

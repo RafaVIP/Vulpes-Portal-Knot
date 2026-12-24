@@ -116,7 +116,9 @@ public partial class KnotGame
         var extra=limbs[5].transform;
         extra.localPosition=new Vector2(-.032f,-.2f);
         extra.localScale=Vector3.one*1.85f;
-        extra.localRotation=Quaternion.Euler(0,0,-33+91*elbow+128*wrist);
+        // Keep the haft outside the beak during the volley. Follow the hand into the sweep.
+        float sweep=f.attack==PlagueVolley?80:128;
+        extra.localRotation=Quaternion.Euler(0,0,-33+91*elbow+sweep*wrist);
     }
 
     public static int SummonLife(int wave) => wave==1?2:3;

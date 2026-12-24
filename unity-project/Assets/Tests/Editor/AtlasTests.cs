@@ -3,6 +3,18 @@ using UnityEngine;
 
 public class AtlasTests
 {
+    [Test] public void MessiferBanksWithoutRollingWithTheScythe()
+    {
+        Assert.AreEqual(0,KnotGame.DiveBank(-1,0),.001f);
+        Assert.AreEqual(0,KnotGame.DiveBank(1,1),.001f);
+        Assert.Less(KnotGame.DiveBank(1,.5f),-10);
+        for(int tick=0;tick<=60;tick++) {
+            float u=tick/60f;
+            float angle=KnotGame.DiveBank(1,u);
+            Assert.That(angle,Is.InRange(-15f,.001f));
+            Assert.AreEqual(-angle,KnotGame.DiveBank(-1,u),.001f);
+        }
+    }
     [Test] public void PairKeepsFoxTailOutsidePartnerFace()
     {
         var fox=Resources.Load<Texture2D>("Fox");

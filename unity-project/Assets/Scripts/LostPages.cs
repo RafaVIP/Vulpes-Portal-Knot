@@ -7,12 +7,24 @@ public partial class KnotGame
     readonly Sprite[] mother=new Sprite[4];
     readonly SpriteRenderer[] bonds=new SpriteRenderer[36];
     SpriteRenderer reaper,slashRing;
-    Sprite sickle;
+    Sprite sickle,razorLeaf;
 
     void PlaceGrove()
     {
         exit=8.45f; finishHeight=0;
         if(!mother[0]) {
+            var jade=Ink("08816F"); var edge=Ink("ADFFCB"); var vein=Ink("FFF2AC");
+            razorLeaf=Effect(256,256,(x,y)=>{
+                float u=(x+.5f)/256, mid=.43f+.16f*u-.14f*Mathf.Sin(Mathf.PI*u);
+                float v=(y+.5f)/256-mid;
+                float w=Mathf.Sin(u*Mathf.PI)*(.31f-.15f*u);
+                float rib=Mathf.Repeat(u-Mathf.Abs(v)*.86f,.14f);
+                float r=Mathf.Abs(v)/(w+.001f);
+                if(r>1) return Color.clear;
+                float shine=Mathf.Abs(v)<.012f || rib<.012f && r<.85f?1:0;
+                var c=Color.Lerp(jade,edge,Mathf.Clamp01(r*r+(v<0?.26f:0)));
+                return Color.Lerp(c,vein,shine*(1-r));
+            });
             var atlas=Resources.Load<Texture2D>("Memory");
             var cells=new[]{new Rect(40,613,525,641),new Rect(567,600,687,654),
                 new Rect(0,0,663,601),new Rect(664,0,590,573)};
@@ -79,7 +91,7 @@ public partial class KnotGame
         int pose=f.cycle==Warning?1:attack?2:f.cycle==Recover?3:0;
         t.body.enabled=show;
         t.body.sprite=mother[pose];
-        t.body.flipX=f.target.x>f.pos.x;
+        if(Mathf.Abs(f.target.x-f.pos.x)>.05f) t.body.flipX=f.target.x>f.pos.x;
         t.body.transform.position=f.pos+Vector2.up*(1.01f+.07f*Mathf.Sin(s.weatherTime*3));
         float dt=paused || Blizzard || f.Stunned(s.time)?0:Time.deltaTime;
         t.thrust=Mathf.Lerp(t.thrust,attack?1:0,1-Mathf.Exp(-13*dt));
@@ -98,11 +110,13 @@ public partial class KnotGame
             if(!leaf.enabled) continue;
             float u=Mathf.Clamp01(1-f.timer/1.45f);
             int j=i%2;
-            leaf.sprite=i<2?prism:petal;
+            leaf.sprite=i<2?razorLeaf:petal;
+            leaf.sortingOrder=i<2?7:4;
             leaf.transform.position=LeafPath(f,Mathf.Max(0,u-i*.008f),j);
-            leaf.transform.localScale=Vector3.one*(i<2?.87f:.4f);
-            leaf.transform.rotation=Quaternion.Euler(0,0,340*s.weatherTime+i*27);
-            leaf.color=Ink(i<2?"8EFFE9":"40C793");
+            leaf.transform.localScale=Vector3.one*(i<2?1.16f:.45f-i*.032f);
+            float heading=f.target.x>f.start.x?0:180;
+            leaf.transform.rotation=Quaternion.Euler(0,0,heading+(i<2?24*Mathf.Cos(u*9+j):340*s.weatherTime+i*27));
+            leaf.color=i<2?Color.white:new Color(.35f,1,.71f,1-i*.09f);
         }
     }
 
@@ -112,17 +126,38 @@ public partial class KnotGame
         for(int i=0;i<bonds.Length;i++)
             bonds[i]=Shape("Costura",default,1,.045f,"FF3559",3);
         if(!Cathedral) return;
-        if(!sickle) sickle=Effect(384,384,(x,y)=>{
-            float u=(x-192)/192f,v=(y-192)/192f;
-            if(Mathf.Abs(v)<.021f && Mathf.Abs(u)<.9f) return Ink("EDC18E");
-            float r=new Vector2(u-.18f,v-.08f).magnitude;
-            float cut=new Vector2(u-.02f,v-.29f).magnitude;
-            if(u<.08f || v<-.15f || r>.72f || cut<.66f) return Color.clear;
-            return r>.686f || cut<.69f?Color.white:Color.Lerp(Ink("930732"),Ink("FF75A6"),r);
-        });
+        if(!sickle) sickle=ForgeScythe();
         reaper=Shape("Guadaña de Messifer",default,5.8f,5.8f,"FFFFFF",10);
         reaper.sprite=sickle;
         slashRing=Shape("Filo",default,5,5,"FF70AC",9);
+    }
+    Sprite ForgeScythe()
+    {
+        var dark=Ink("260F2B"); var wine=Ink("A02050"); var rose=Ink("FF5690");
+        var brass=Ink("AC623D"); var gold=Ink("FFDE9C");
+        return Effect(768,768,(x,y)=>{
+            float u=(x-383.5f)/384,v=(y-383.5f)/384;
+            float boss=Mathf.Abs(u-.74f)+Mathf.Abs(v)*.84f;
+            if(boss<.117f) {
+                if(boss<.06f) return Color.Lerp(Color.white,rose,boss/.06f);
+                return boss<.077f?dark:Color.Lerp(gold,brass,boss/.117f);
+            }
+            float shaft=Mathf.Abs(v);
+            if(shaft<.026f && u>-.89f && u<.75f) {
+                bool band=Mathf.Abs(u)>.81f || Mathf.Abs(u)>.32f && Mathf.Repeat(u,.14f)<.025f;
+                return band || shaft>.019f?Color.Lerp(gold,brass,shaft/.026f):Color.Lerp(wine,dark,shaft/.019f);
+            }
+            float t=(v+.07f)/.94f;
+            if(t<0 || t>=1) return Color.clear;
+            float outer=.86f-.1f*t-.65f*t*t*t;
+            float width=(.25f+.06f*Mathf.Sin(5*t))*(1-t);
+            float d=(outer-u)/width;
+            if(d<0 || d>1) return Color.clear;
+            if(d<.085f) return gold;
+            if(d>.81f) return Color.Lerp(rose,Color.white,(d-.81f)/.19f);
+            float facets=.5f+.5f*Mathf.Cos(24*t+4*d);
+            return Color.Lerp(dark,rose,.12f+.55f*d+.24f*facets);
+        });
     }
     void DrawBossThreads()
     {
@@ -138,8 +173,9 @@ public partial class KnotGame
                 var rot=Quaternion.Euler(0,0,Mathf.Sign(f.target.x-f.start.x)*(-720*u));
                 reaper.transform.position=slashRing.transform.position=centre;
                 reaper.transform.rotation=slashRing.transform.rotation=rot;
-                slashRing.sprite=hostileArt[(int)Species.Doctor,EnergyFrame];
-                rigRoot.RotateAround(centre,Vector3.forward,rot.eulerAngles.z);
+                slashRing.sprite=hostileArt[(int)Species.Bat,EnergyFrame];
+                // The scythe spins around the hit volume while the body banks into the dive.
+                rigRoot.RotateAround(centre,Vector3.forward,DiveBank(f.target.x-f.start.x,u));
             }
         }
         for(int j=0;j<2;j++) {
@@ -158,4 +194,7 @@ public partial class KnotGame
             }
         }
     }
+
+    public static float DiveBank(float horizontal,float progress) =>
+        -Mathf.Sign(horizontal)*14*Mathf.Sin(Mathf.PI*Mathf.Clamp01(progress));
 }

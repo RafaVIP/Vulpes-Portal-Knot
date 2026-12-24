@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 public partial class KnotGame
 {
-    Sprite whirl,ember,shock;
+    Sprite whirl,ember,shock,streak;
     readonly Sprite[] bolts=new Sprite[4];
     readonly List<(SpriteRenderer frame,SpriteRenderer core)> rifts=new();
     void RiftArt()
@@ -21,6 +21,13 @@ public partial class KnotGame
         ember=Effect(64,64,(x,y)=>{
             float r=new Vector2(x-32,y-32).magnitude/32;
             return Color.Lerp(Color.white,new Color(1,.36f,.04f,0),r*r);
+        });
+        streak=Effect(192,96,(x,y)=>{
+            float u=(x+.5f)/192;
+            float cross=Mathf.Abs((y-47.5f)/48);
+            float width=Mathf.Sin(u*Mathf.PI)*(.32f+.65f*u);
+            float light=Mathf.Clamp01(1-cross/(width+.001f));
+            return new Color(1,1,1,light*light*Mathf.Sin(u*Mathf.PI));
         });
         shock=Effect(192,192,(x,y)=>{
             float d=new Vector2(x-96,y-96).magnitude*.5f;
@@ -199,10 +206,14 @@ public partial class KnotGame
                 p=(impact?f.target:f.pos)+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(impact?age*3:.6f);
                 size=impact?.38f*(1-age/.35f):.21f;
             } else if(fire && t.kind==Species.Boar) p.y-=.45f;
-            part.sprite=impact || t.kind!=Species.Lantern?prism:ember;
+            bool wake=!impact && !flame && t.kind!=Species.Jelly;
+            part.sortingOrder=4;
+            part.sprite=flame && !impact?ember:streak;
             part.transform.position=p;
-            part.transform.localScale=new Vector3(size,size*.52f,1);
-            part.transform.rotation=Quaternion.Euler(0,0,impact?(i*2.4f+s.weatherTime*4)*Mathf.Rad2Deg:Bearing(dir));
+            part.transform.localScale=new Vector3(size*(wake?1.55f:.88f),size*(wake?.78f:.59f),1);
+            var tangent=t.kind==Species.Wolf?dir+Vector2.up*(8*(1-2*v)):dir;
+            part.transform.rotation=Quaternion.Euler(0,0,impact?(i*2.4f+s.weatherTime*4)*Mathf.Rad2Deg:Bearing(tangent));
+            color.a=impact?Mathf.Clamp01(1-age/.35f):wake?.8f*(1-z)*Mathf.Clamp01(v*12):1;
             part.color=color;
         }
     }

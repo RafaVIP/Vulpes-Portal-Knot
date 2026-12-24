@@ -33,16 +33,27 @@ public partial class KnotGame
     {
         gait=walking=0;
         if(!greave) {
-            greave=Effect(64,64,(x,y)=>{
-                float d=Mathf.Abs(x-32);
-                if(d>30-y*.18f) return Color.clear;
-                float trim=y-d*.54f;
-                if(trim>3 && trim<7 || d>27-y*.18f) return Ink("F7B980");
-                return Color.Lerp(Ink("201322"),Ink("714059"),Mathf.Clamp01(1-Mathf.Abs(x-23)/16f));
+            var shadow=Ink("180F21"); var steel=Ink("824658");
+            var copper=Ink("995033"); var rim=Ink("FFDC98");
+            greave=Effect(128,192,(x,y)=>{
+                float u=(x-63.5f)/64,v=(y+.5f)/192;
+                float d=Mathf.Abs(u);
+                float width=.82f-.28f*v+.13f*Mathf.Sin(Mathf.PI*v*1.8f);
+                if(d>width || v<.08f*d*d || v>.99f-.08f*d*d) return Color.clear;
+                float shine=Mathf.Exp(-12*(u+.3f)*(u+.3f));
+                float trim=v+.16f*d;
+                if(d>width-.073f || Mathf.Abs(trim-.24f)<.031f || Mathf.Abs(trim-.37f)<.014f || v>.85f && v<.9f)
+                    return Color.Lerp(copper,rim,shine+.15f);
+                return Color.Lerp(shadow,steel,shine*(.72f+.21f*Mathf.Cos(23*trim)));
             });
-            shoe=Effect(64,64,(x,y)=>{
-                if(x<3 || y>57 || y<Mathf.Clamp((x-23)*1.04f,0,42)) return Color.clear;
-                return y>49 || y<Mathf.Clamp((x-23)*1.04f,0,42)+5?Ink("EEA971"):y>43?Ink("1B1021"):Ink("693653");
+            shoe=Effect(192,112,(x,y)=>{
+                float u=(x+.5f)/192,v=(y+.5f)/112;
+                float top=.06f+.56f*Mathf.SmoothStep(0,1,(u-.36f)/.46f)-.045f*Mathf.SmoothStep(0,1,(u-.83f)/.17f);
+                float bottom=.94f-.18f*Mathf.Pow(u,7);
+                if(v<top || v>bottom || u<.05f+.09f*(v-.5f)*(v-.5f)) return Color.clear;
+                float gleam=.5f+.5f*Mathf.Sin(15*u-4*v);
+                if(v>bottom-.06f || v<top+.065f || Mathf.Abs(u-.62f+.25f*v)<.028f) return Color.Lerp(copper,rim,gleam);
+                return Color.Lerp(shadow,steel,gleam*.8f);
             });
         }
         for(int j=0;j<2;j++) for(int k=0;k<3;k++) {
@@ -73,24 +84,26 @@ public partial class KnotGame
             float liftFoot=Mathf.Max(0,sign*Mathf.Sin(gait))*walking;
             float spread=Mathf.Lerp(.34f,.04f,walking);
             var hip=(Vector2)rigRoot.TransformPoint(new Vector2(-sign*.038f,.29f));
-            var ankle=new Vector2(f.pos.x+forward*sign*(spread-.47f*sway),f.pos.y-BossFoot+.17f+.28f*liftFoot);
-            ankle=Vector2.Lerp(ankle,(Vector2)rigRoot.position+new Vector2(sign*.06f,.24f),airLift);
+            var ankle=new Vector2(f.pos.x+forward*sign*(spread-.47f*sway),f.pos.y-BossFoot+.14f+.28f*liftFoot);
+            ankle=Vector2.Lerp(ankle,(Vector2)rigRoot.position+new Vector2(sign*.13f-forward*.18f,.31f+.07f*sign),airLift);
             var knee=Vector2.Lerp(hip,ankle,.49f)+new Vector2(forward*(.08f+.21f*liftFoot),0);
             limbs[j+1].transform.Rotate(0,0,-sign*24*sway);
             for(int k=0;k<3;k++) {
                 var sr=boots[j,k];
-                sr.color=tint;
-                sr.enabled=floor>.18f;
+                var legTint=tint;
+                legTint.a*=Mathf.SmoothStep(0,1,(floor-.08f)/.38f);
+                sr.color=legTint;
+                sr.enabled=legTint.a>.001f;
                 var tr=sr.transform;
                 if(k==2) {
                     tr.position=ankle+new Vector2(forward*.085f,0);
                     tr.rotation=Quaternion.Euler(0,0,-forward*liftFoot*24);
-                    tr.localScale=new Vector3(-.11f,.071f,1);
+                    tr.localScale=new Vector3(-.071f,.076f/Mathf.Max(.8f,1-.13f*bend),1);
                 } else {
                     Vector2 a=k==0?hip:knee,b=k==0?knee:ankle;
                     tr.position=(a+b)*.5f;
                     tr.rotation=Quaternion.Euler(0,0,Bearing(b-a)+90);
-                    tr.localScale=new Vector3(.066f,((b-a).magnitude+.13f)/rigRoot.lossyScale.y,1);
+                    tr.localScale=new Vector3(.084f,((b-a).magnitude+.16f)/rigRoot.lossyScale.y,1);
                 }
             }
         }
