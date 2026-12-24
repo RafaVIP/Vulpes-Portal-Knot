@@ -19,7 +19,7 @@ Para validar el paquete sin publicarlo usa `bash scripts/publish-webgl.sh --chec
 3. P2 abre el enlace, pulsa **Aceptar invitación**, selecciona **Copiar respuesta** y se la envía a P1. Si el chat no reconoce el enlace, puede pegarlo completo en **Unirme con un enlace**. Ambos enlaces deben conservar el fragmento que comienza por `#`.
 4. P1 pega la respuesta en el campo de la pestaña original y pulsa **Conectar**. Cada persona utiliza sus propios controles de jugador 1. El invitado controla a P2. P1 simula la partida y guarda en su navegador con **Guardar y salir**.
 
-Los enlaces caducan al cerrar la pestaña o tras diez minutos en espera. Si cambia la build, recarguen ambos y generen una invitación nueva. Compártanlos solo entre ustedes porque contienen datos de la red. El juego utiliza WebRTC y el STUN de Google para descubrir rutas. No hay servidor de salas para las invitaciones ni retransmisión TURN. Si una red bloquea la conexión directa, prueben otra red. Mantengan el juego en primer plano.
+La invitación caduca al cerrar la pestaña o tras diez minutos en espera. Devuelve y pega la respuesta de inmediato, porque el navegador puede agotar antes el tiempo de negociación. Si cambia la build, recarguen ambos y generen una invitación nueva. Compártanlos solo entre ustedes porque contienen datos de la red. El juego utiliza WebRTC y el STUN de Google para descubrir rutas. No hay servidor de salas para las invitaciones ni retransmisión TURN. Si una red bloquea la conexión directa, prueben otra red. Mantengan el juego en primer plano.
 
 ### Servidor local y pruebas
 
@@ -30,6 +30,14 @@ Ejecuta `node scripts/test-duo.cjs` para probar el intercambio con descripciones
 ## Historial de versiones
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
+
+### 0.47.1 · 24 de diciembre de 2026 · Enlaces compactos para el dúo
+
+- Las invitaciones y respuestas se abrevian en el navegador sin enviar el enlace a un acortador. Conservan las rutas de conexión y admiten atributos WebRTC adicionales.
+- El juego consulta una segunda dirección STUN de Google, espera hasta 12 segundos al buscar rutas y avisa si solo encuentra rutas locales. Se distinguen los enlaces incompletos de los fallos al conectar.
+- Si las redes impiden el tráfico directo, este método sigue sin poder retransmitir la partida.
+
+[Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/377e269) · 116/116 pruebas EditMode · Pruebas JS de dúo y mando · WebGL compilado.
 
 ### 0.47.0 · 24 de diciembre de 2026 · Dúo en línea por invitación
 
