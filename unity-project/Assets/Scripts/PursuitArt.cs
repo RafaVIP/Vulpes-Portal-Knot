@@ -44,7 +44,8 @@ public partial class KnotGame
                     Jewel(dot.x-left,floor-dot.y,4,"FF8499");
                 }
             }
-            Stamp(enemies[2,charging?1:(int)(t*6)%4],x,y,83,83,4*Mathf.Sin(t*3),true);
+            float pulse=2*Mathf.Sin(t*4+j);
+            Stamp(enemies[2,charging?1:age>=AimTime?2:0],x,y,83-pulse,83+pulse,4*Mathf.Sin(t*3+j),true);
             if(age<AimTime) continue;
             for(int n=5;n>=0;n--) {
                 var q=Orb(j,Mathf.Max(AimTime,age-n*.017f));
@@ -294,7 +295,10 @@ public partial class KnotGame
                 Ember(x,floor-40,140,"FF1733");
                 TextAt(new Rect(x-16,floor-112,32,42),"!",26,Gold,true);
             }
-            Stamp(enemies[j%2,warning?1:c.alert[j]>.36f?2+(int)(t*10)%2:(int)(t*7)%4],x,floor-29+4*Mathf.Sin(j+7*t),79,79,warning?-10:0,!right);
+            float stride=Mathf.Sin(j+(j%2==0?17:9)*t);
+            float bounce=j%2==0?4*stride:2*stride*stride;
+            Stamp(enemies[j%2,warning?1:c.alert[j]>.36f?2:0],x,floor-29-bounce,
+                79-2*stride,79+2*stride,(right?1:-1)*(warning?-10:3*stride),!right);
         }
         for(int j=0;j<Gates.Length;j++){
             float x=Gates[j]-left;

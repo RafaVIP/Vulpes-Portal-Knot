@@ -100,16 +100,22 @@ public partial class KnotGame
     }
     readonly Texture2D[] duo=new Texture2D[3];
     // Shoulder contact point measured from the back edge of each transparent sprite.
-    static readonly float[] shoulder={.35f,.21f,.20f};
+    // Face the pair inward so the tail and the trailing cloth stay on the outside.
+    public static Rect PairPortrait(int hero,int slot,float x,float foot,float height,float aspect,out bool flip)
+    {
+        flip=slot==1;
+        float h=height*(hero==2?.92f:1);
+        float w=h*aspect;
+        float overlap=hero==0?.14f:.09f;
+        return new Rect(x-w*(flip?overlap:1-overlap),foot-h,w,h);
+    }
     void DrawPair(float x,float foot,float height)
     {
         for(int i=0;i<2;i++) {
             int hero=Rules.Hero(selection,i);
             var image=duo[hero];
-            float h=height*(hero==2?.92f:1);
-            float w=h*image.width/image.height;
-            float start=i==0?x-w*(1-shoulder[hero]):x-w*shoulder[hero];
-            IdlePortrait(hero,image,new Rect(start,foot-h,w,h),i==0,i,true);
+            var area=PairPortrait(hero,i,x,foot,height,(float)image.width/image.height,out bool flip);
+            IdlePortrait(hero,image,area,flip,i,true);
         }
     }
     void Gallery()

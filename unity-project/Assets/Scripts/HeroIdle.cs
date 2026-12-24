@@ -124,7 +124,7 @@ public partial class KnotGame
         }
     }
 
-    sealed class PoseMesh
+    sealed partial class PoseMesh
     {
         const int N=32, Row=N+1;
         readonly Vector3[] points=new Vector3[Row*Row];
@@ -306,6 +306,10 @@ public partial class KnotGame
 
     void OnDestroy()
     {
+        foreach(var rig in foeRigs) {
+            Destroy(rig.mesh);
+            Destroy(rig.material);
+        }
         foreach(var rig in rigs) if(rig!=null) {
             Destroy(rig.mesh);
             Destroy(rig.material);

@@ -37,14 +37,14 @@ Shader "Knot/BossSilk" {
      uv.y+=v*(.016+.014*_Power)*wind;
      uv.x+=v*.01*sin(5*t-y*15);
      if(uv.y>.502 || uv.y<0 || uv.x>1) discard;
-     return tex2D(_MainTex,uv)*i.color;
+     return tex2Dbias(_MainTex,float4(uv,0,-.32))*i.color;
     }
     if(_Demon>.5) {
      float fold=(1-smoothstep(.04,.43,y));
      uv.x+=fold*(.009+.009*_Power)*wind;
      uv.y+=.035*_Bend*smoothstep(.05,.35,y)+.007*fold*wind;
      if(uv.y>.52 || uv.x>.49) discard;
-     return tex2D(_MainTex,uv)*i.color;
+     return tex2Dbias(_MainTex,float4(uv,0,-.32))*i.color;
     }
     float hair=smoothstep(.31,.49,x)*smoothstep(.23,.39,y)*(1-smoothstep(.61,.72,y));
     float feather=smoothstep(.29,.49,x)*smoothstep(.73,.9,y)*(1-smoothstep(.94,1,y));
@@ -58,7 +58,7 @@ Shader "Knot/BossSilk" {
     uv.x+=.021*_Bend*sin(12*y)*smoothstep(.04,.18,y)*(1-smoothstep(.22,.43,y));
     uv.y+=.057*_Bend*smoothstep(.06,.43,y);
     if(uv.y>1) discard;
-    fixed4 col=tex2D(_MainTex,uv)*i.color;
+    fixed4 col=tex2Dbias(_MainTex,float4(uv,0,-.32))*i.color;
     col.a*=1-step(lerp(.535,.692,_Demon),uv.x);
 
     return col;

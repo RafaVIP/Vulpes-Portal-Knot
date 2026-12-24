@@ -8,7 +8,7 @@ public partial class KnotGame
     readonly Sprite[,] rigArt=new Sprite[2,4];
     readonly SpriteRenderer[] sealFlames=new SpriteRenderer[18],plumes=new SpriteRenderer[7];
     SpriteRenderer sealAura;
-    float lift,reach,bend,turn,guard;
+    float lift,reach,bend,turn,guard,wrist,elbow;
     int rigSide;
 
     void RigBoss(Threat t)
@@ -27,7 +27,7 @@ public partial class KnotGame
         }
         rigRoot=t.body.transform;
         t.body.enabled=false;
-        lift=reach=bend=turn=guard=0; rigSide=1;
+        lift=reach=bend=guard=wrist=elbow=0; turn=rigSide=1;
         SpriteRenderer Part(int k,int art,int layer,Transform parent) {
             var p=limbs[k]=Shape("Articulación",default,1,1,"FFFFFF",layer);
             p.sprite=rigArt[id,art];
@@ -66,6 +66,8 @@ public partial class KnotGame
         reach=Ease(reach,active?(thrust?1:.75f)*(.45f+.55f*recoil):0,active?17:6);
         bend=Ease(bend,low?1:preparing?.32f:0,6);
         guard=Ease(guard,f.Warded?1:0,7);
+        elbow=Ease(elbow,lift,14);
+        wrist=Ease(wrist,reach,active?24:11);
         float look=preparing || active?f.target.x-f.start.x:s.position[0].x-f.pos.x;
         if(m) {
             bool flying=f.cycle==Airborne || f.cycle==Descending || f.Warded;
@@ -80,7 +82,7 @@ public partial class KnotGame
         float lean=bend*10+reach*(thrust?16:6)-lift*5+breathing*1.4f;
         rigRoot.position=new Vector2(f.pos.x,(m?0:f.pos.y-.85f)+.035f*breathing);
         rigRoot.localScale=new Vector3(height*Mathf.Sign(turn)*(.63f+.37f*Mathf.Abs(turn)),height*(1-.13f*bend+.012f*breathing),1);
-        rigRoot.rotation=Quaternion.Euler(0,0,Mathf.Sign(turn)*lean);
+        rigRoot.rotation=Quaternion.Euler(0,0,turn*lean);
         cloth.SetFloat("_Clock",time);
         cloth.SetFloat("_Power",lift+reach+(m?airLift:0));
         cloth.SetFloat("_Bend",bend);
@@ -93,7 +95,7 @@ public partial class KnotGame
             upper.localPosition=new Vector2(side*.055f,m?.625f:.656f-.057f*bend);
             upper.localRotation=Quaternion.Euler(0,0,angle);
             var fore=limbs[j+3].transform;
-            fore.localRotation=Quaternion.Euler(0,0,side*(18+lift*32+4*breathing)-12*(1-reach));
+            fore.localRotation=Quaternion.Euler(0,0,side*(18+elbow*32+4*Mathf.Sin(time*3.2f-.55f))-12*(1-wrist));
             float size=(lift+.7f*reach)*((m?.44f:.38f)+.06f*Mathf.Sin(time*20+j));
             handFire[j].transform.localScale=Vector3.one*size;
             handFire[j].enabled=f.hp>0;
@@ -114,7 +116,7 @@ public partial class KnotGame
         var extra=limbs[5].transform;
         extra.localPosition=new Vector2(-.032f,-.2f);
         extra.localScale=Vector3.one*1.85f;
-        extra.localRotation=Quaternion.Euler(0,0,-33+91*lift+128*reach);
+        extra.localRotation=Quaternion.Euler(0,0,-33+91*elbow+128*wrist);
     }
 
     public static int SummonLife(int wave) => wave==1?2:3;

@@ -130,10 +130,9 @@ public partial class KnotGame
         if(pair) {
             int partner=Rules.Hero(selection,1-picker);
             var tex=duo[partner];
-            float h=height*.87f,w=h*tex.width/tex.height;
+            var partnerArea=PairPortrait(partner,1-picker,x,foot,height*.87f,(float)tex.width/tex.height,out bool mirror);
             GUI.color=new Color(.84f,.81f,1,.82f);
-            GUI.DrawTextureWithTexCoords(new Rect(x-dir*77*unit-w/2,foot-h,w,h),tex,
-                flip?new Rect(0,0,1,1):new Rect(1,0,-1,1));
+            GUI.DrawTextureWithTexCoords(partnerArea,tex,mirror?new Rect(1,0,-1,1):new Rect(0,0,1,1));
             GUI.color=old;
         }
         float arc=Mathf.Sin(Mathf.PI*u);

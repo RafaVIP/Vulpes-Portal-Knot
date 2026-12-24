@@ -81,7 +81,12 @@ public partial class KnotGame
         t.body.sprite=mother[pose];
         t.body.flipX=f.target.x>f.pos.x;
         t.body.transform.position=f.pos+Vector2.up*(1.01f+.07f*Mathf.Sin(s.weatherTime*3));
-        t.body.transform.localScale=Vector3.one*(3.85f+.08f*Mathf.Sin(s.weatherTime*4));
+        float dt=paused || Blizzard || f.Stunned(s.time)?0:Time.deltaTime;
+        t.thrust=Mathf.Lerp(t.thrust,attack?1:0,1-Mathf.Exp(-13*dt));
+        t.charge=Mathf.Lerp(t.charge,f.cycle==Warning?1:0,1-Mathf.Exp(-9*dt));
+        float breath=.035f*Mathf.Sin(s.weatherTime*3-.65f);
+        t.body.transform.localScale=new Vector3(3.85f-breath+.09f*t.charge,3.85f+breath-.11f*t.charge,1);
+        t.body.transform.rotation=Quaternion.Euler(0,0,(t.body.flipX?-1:1)*(5*t.thrust-3*t.charge));
         for(int i=1;i<3;i++) {
             var island=surfaces[i];
             bool gone=veil && i==(f.target.x<0?1:2);

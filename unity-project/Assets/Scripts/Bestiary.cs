@@ -78,6 +78,8 @@ public partial class KnotGame
         public Species kind;
         public int index;
         public SpriteRenderer body,aim,shot,bar;
+        public PoseMesh rig;
+        public float charge,thrust,rest,clock;
         public SpriteRenderer[] trail=new SpriteRenderer[9];
     }
     Threat[] pack=Array.Empty<Threat>();
@@ -108,6 +110,7 @@ public partial class KnotGame
             var home=Cathedral?new Vector2(1,.95f):t.kind==Species.Doctor?new Vector2(1.4f,.85f):Perch(t);
             float size=t.kind==Species.Doctor?3.8f:t.kind==Species.Wolf?2f:t.kind==Species.Boar?1.85f:1.65f;
             t.body=Shape(Cathedral && j==0?"Messifer":monsters[(int)t.kind],home,size,size,"FFFFFF",5);
+            if(!s.arena || j!=0) PrepareFoe(t,j);
             t.aim=Shape("Trayectoria",home,1,.055f,"FFCC80",4);
             t.shot=Shape("Fuego",home,.52f,.52f,"FF773D",6);
             for(int k=0;k<t.trail.Length;k++) t.trail[k]=Shape("Estela",home,1,1,"FFFFFF",5);
@@ -282,7 +285,8 @@ public partial class KnotGame
         if(s.foes==null || s.foes.Length!=pack.Length) return;
         for(int j=0;j<pack.Length;j++) {
             var t=pack[j]; var f=s.foes[j];
-            t.body.enabled=f.hp>0 && (!s.arena || j!=0);
+            t.body.enabled=f.hp>0 && f.memory;
+            if(t.rig!=null && f.hp<=0) t.rig.actor.enabled=false;
             t.aim.enabled=t.shot.enabled=t.bar.enabled=false;
             if(f.memory) { DrawMemory(t,f); continue; }
             if(f.mesifer) { DrawMesifer(t,f); continue; }
@@ -290,13 +294,7 @@ public partial class KnotGame
             bool burst=f.impactAt>0 && s.time-f.impactAt<.4f;
             if(f.hp<=0 && !burst) { foreach(var part in t.trail) part.enabled=false; continue; }
             if(t.kind==Species.Doctor) { DrawDoctor(t,f); continue; }
-            bool warning=f.cycle==Warning;
-            int pose=f.cycle switch {Patrol=>((int)(s.foeTime*6)+j)%2,Warning=>1,Strike=>2,_=>3};
-            t.body.sprite=enemies[(int)t.kind,pose];
-            t.body.transform.position=f.pos;
-            t.body.flipX=f.cycle==Patrol?Mathf.Cos(s.foeTime*EnemySpeed(s.levelId)*1.8f+j)>0:f.target.x>f.start.x;
-            t.body.color=warning?Color.Lerp(Color.white,Color.red,.45f+.32f*Mathf.Sin(s.weatherTime*23)):
-                f.Stunned(s.time)?Ink("FFDA78"):f.cycle==Stagger?Color.cyan:Color.white;
+            if(f.hp>0) AnimateFoe(t,f,j);
             int maxHp=Cathedral?SummonLife(s.foes[0].wave):EnemyHealth(s.levelId,(int)t.kind);
             t.bar.enabled=f.hp>0 && maxHp>1;
             t.bar.transform.localScale=new Vector3(.85f*Mathf.Clamp01((float)f.hp/maxHp),.065f,1);

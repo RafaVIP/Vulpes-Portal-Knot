@@ -3,6 +3,47 @@ using UnityEngine;
 
 public class AtlasTests
 {
+    [Test] public void PairKeepsFoxTailOutsidePartnerFace()
+    {
+        var fox=Resources.Load<Texture2D>("Fox");
+        foreach(int slot in new[]{0,1}) foreach(int partner in new[]{1,2})
+        foreach(float width in new[]{960f,1280f,1600f}) {
+            float centre=width*.716f;
+            float height=Mathf.Min(width*.425f,360)*.785f*1.05f;
+            var other=Resources.Load<Texture2D>(partner==1?"PandaDuo":"PenguinDuo");
+            var a=KnotGame.PairPortrait(0,slot,centre,400,height,(float)fox.width/fox.height,out bool mirror);
+            var b=KnotGame.PairPortrait(partner,1-slot,centre,400,height,(float)other.width/other.height,out bool second);
+            Assert.AreNotEqual(mirror,second);
+            float seam=a.x+a.width*(mirror?1-KnotGame.HeroPose.Seam(.75f):KnotGame.HeroPose.Seam(.75f));
+            Assert.IsTrue(slot==0?seam<b.xMin:seam>b.xMax);
+            Assert.IsTrue(a.xMin>width*.40f && a.xMax<width);
+            Assert.AreEqual(a.yMax,b.yMax,.001f);
+        }
+    }
+
+    [TestCase(0)][TestCase(1)][TestCase(2)][TestCase(3)][TestCase(4)]
+    public void EnemyMotionKeepsContinuousUnfoldedJoints(int type)
+    {
+        var p=new Vector2(.15f,type==0?.7f:.12f);
+        var prev=new KnotGame.FoePose(type,0,0,0,0).Point(p);
+        float distance=0;
+        for(int i=1;i<=120;i++) {
+            float time=i/60f;
+            var pose=new KnotGame.FoePose(type,time,Mathf.Max(0,1-time),Mathf.Clamp01(time-1),0);
+            var q=pose.Point(p);
+            float delta=Vector2.Distance(prev,q);
+            Assert.Less(delta,.035f);
+            distance+=delta;
+            prev=q;
+            for(int j=1;j<10;j++) {
+                var v=new Vector2(j*.1f,.28f);
+                Assert.Greater(pose.Point(v+Vector2.right*.01f).x,pose.Point(v).x);
+                Assert.Greater(pose.Point(v+Vector2.up*.01f).y,pose.Point(v).y);
+            }
+        }
+        Assert.Greater(distance,.05f);
+    }
+
     [TestCase(0)]
     [TestCase(1)]
     [TestCase(2)]
