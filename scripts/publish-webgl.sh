@@ -58,6 +58,9 @@ JS
     -e '/then((unityInstance) => {/a\                URL.revokeObjectURL(config.dataUrl);' "$site/index.html"
   grep -Fq 'URL.createObjectURL' "$site/index.html"
 fi
+# Pair only clients running the same compiled WebGL files.
+sed -i "/<head>/a\    <meta name=\"knot-build\" content=\"$rev\">" "$site/index.html"
+grep -Fq "name=\"knot-build\" content=\"$rev\"" "$site/index.html"
 echo "WebGL verificado: $rev"
 if [[ "${1:-}" == --check ]]; then exit 0; fi
 [[ $# -eq 0 ]] || exit 2

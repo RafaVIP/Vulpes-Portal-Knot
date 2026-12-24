@@ -31,11 +31,15 @@ public partial class KnotGame : MonoBehaviour
         LoadPoses();
         StartCoroutine(LoadConfig());
         Lobby();
+        if(KnotInvitation()!=0) OpenDirect(false);
     }
     void Lobby()
     {
         Time.timeScale=1;
         KnotClose();
+        RestoreKeys();
+        if(direct) code="";
+        direct=serverMode=false;
         singleSave=SavePoint.Read(PlayerPrefs.GetString("knot.solo.v1"));
         localSave=SavePoint.Read(PlayerPrefs.GetString("knot.v1"));
         if(solo && !practice) soloPortrait=portrait;
@@ -60,12 +64,13 @@ public partial class KnotGame : MonoBehaviour
     void Save()
     {
         Store(safe);
-        if(online && host) { saving=true; KnotSave(JsonUtility.ToJson(safe)); }
+        if(online && host && !direct) { saving=true; KnotSave(JsonUtility.ToJson(safe)); }
         else Lobby();
     }
     bool suppressPortalClick;
     void Update()
     {
+        if(direct && waiting) return;
         if(controls && capture>=0) { CaptureBinding(); return; }
         DetectDevice();
         if(reading) { ReadInput(); return; }
@@ -101,7 +106,7 @@ public partial class KnotGame : MonoBehaviour
         if(s.transition!=0) { move[0]=move[1]=Vector2.zero; edges[0]=edges[1]=0; return; }
         if(s.chase.stage==0 && !lost && (!paused || chart) && (Tapped(MapKey) || MapPressed())) ToggleChart();
         if(solo && !paused && s.chase.stage==0) SoloControls();
-        if(online && !saving && !lost && Time.unscaledTime-lastPacket>2) NetworkError("Sin conexión");
+        if(online && !saving && !lost && Time.unscaledTime-lastPacket>12) NetworkError("Sin conexión");
         for(int i=0;i<party;i++) {
             int mask=0;
             for(int j=0;j<6;j++) if(Held(i*PlayerStride+j)) mask|=1<<j;
@@ -138,6 +143,6 @@ public partial class KnotGame : MonoBehaviour
         if(online && !host) { GuestStep(); return; }
         if(!s.campaignComplete) Simulate();
         s.tick++;
-        if(online && s.tick%3==0) Receive(s.Copy());
+        if(online && s.tick%3==0) Receive(s);
     }
 }

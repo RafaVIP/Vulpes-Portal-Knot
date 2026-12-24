@@ -275,7 +275,16 @@ public partial class KnotGame
     void OnlineMenu(float x,float y)
     {
         if(!waiting) {
-            PickButtons(x,y+247);
+            if(!serverMode) {
+                PickButtons(x,y);
+                if(Button(new Rect(x,y+49,302,42),"Crear invitación",true)) OpenDirect(true);
+                if(Button(new Rect(x,y+99,302,37),"Unirme con un enlace")) OpenDirect(false);
+                if(localSave!=null && Button(new Rect(x,y+144,302,34),"Invitar desde mi partida guardada")) OpenDirect(true,true);
+                if(Button(new Rect(x,y+188,147,34),"Servidor local")) { serverMode=true; info=""; }
+                if(Button(new Rect(x+155,y+188,147,34),"Volver")) { multiplayer=false; info=""; }
+                TextAt(new Rect(x,y+228,302,54),info.Length>0?info:"P1 elige el dúo e invita. P2 devuelve su enlace de respuesta.",13,Gold,true);
+                return;
+            }
             TextAt(new Rect(x,y,302,22),"Servidor",13,Gold);
             url=GUI.TextField(new Rect(x,y+23,302,27),url);
             TextAt(new Rect(x,y+56,302,22),"Código de sala",13,Gold);
@@ -284,8 +293,9 @@ public partial class KnotGame
             if(Button(new Rect(x+155,y+117,147,38),"Unirse")) Open(false,false);
             if(Button(new Rect(x,y+163,147,34),"Reabrir")) Open(true,true);
             if(Button(new Rect(x+155,y+163,147,34),"Volver a unirse")) Open(false,true);
-            if(Button(new Rect(x,y+205,302,34),"Volver")) multiplayer=false;
+            if(Button(new Rect(x,y+205,302,34),"Volver")) { serverMode=false; info=""; }
         } else {
+            if(direct) return;
             TextAt(new Rect(x,y+30,302,80),code,36,Gold,true,true);
             if(Button(new Rect(x,y+154,302,40),"Cancelar")) { KnotClose(); waiting=false; info=""; }
         }

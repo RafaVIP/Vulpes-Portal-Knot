@@ -122,6 +122,39 @@ public class AtlasTests
         Assert.Less(a.xMax,b.xMin);
     }
 
+    [Test]
+    public void NetworkInputUsesLatestAxesAndShortPresses()
+    {
+        var queue=new System.Collections.Generic.Queue<InputFrame>();
+        queue.Enqueue(new InputFrame{tick=1,playerId=2,move=Vector2.left,pressed=16,held=16});
+        queue.Enqueue(new InputFrame{tick=2,playerId=2,move=Vector2.right,pressed=1,held=1});
+        queue.Enqueue(new InputFrame{tick=3,playerId=2,move=Vector2.up,aim=Vector2.left});
+        var merged=KnotGame.MergeInputs(queue);
+        Assert.AreEqual(0,queue.Count);
+        Assert.AreEqual(17,merged.pressed);
+        Assert.AreEqual(0,merged.held);
+        Assert.AreEqual(Vector2.up,merged.move);
+        Assert.AreEqual(Vector2.left,merged.aim);
+        Assert.AreEqual(3,merged.tick);
+    }
+
+    [Test]
+    public void NetworkSnapshotsFitChannelAcrossMaps()
+    {
+        for(int level=1;level<=10;level++) {
+            var state=new GameState{levelId=level,roster=5};
+            state.foes=new Foe[KnotGame.RoomEnemyCount(state)];
+            for(int j=0;j<state.foes.Length;j++) state.foes[j]=new Foe();
+            string json=JsonUtility.ToJson(state);
+            Assert.Less(json.Length,65000);
+            var loaded=JsonUtility.FromJson<GameState>(json);
+            Assert.AreEqual(5,loaded.roster);
+            Assert.AreEqual(2,loaded.chase.team.Length);
+            Assert.AreEqual(32,loaded.chase.fall.Length);
+            Assert.AreEqual(state.foes.Length,loaded.foes.Length);
+        }
+    }
+
     [TestCase(960,600)]
     [TestCase(1909,1079)]
     [TestCase(1920,1080)]
