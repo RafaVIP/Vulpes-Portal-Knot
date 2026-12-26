@@ -31,6 +31,12 @@ Ejecuta `node scripts/test-duo.cjs` para probar el intercambio con descripciones
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.49.0 · 26 de diciembre de 2026 · Decoración de los doce entornos
+
+- Los diez mapas y las salas del Claustro de Cuarentena y la Catedral del Nudo cuentan con diez piezas propias por entorno. Seis atlas reúnen las 120 ilustraciones.
+- Las telas se mecen, los mecanismos giran y las luces reaccionan al paso de los personajes y al enlace de portales. Las piezas son decorativas y conservan las colisiones originales.
+- [Cambios del juego](https://github.com/RafaVIP/Vulpes-Portal-Knot/commit/dcc0509dfbe4f0eeeb159a4a2b800ca86d1b4b01) · 125 pruebas EditMode superadas y compilación WebGL verificada.
+
 ### 0.48.1 · 24 de diciembre de 2026 · Ataques y apoyo de los enemigos en pantalla completa
 
 - Las estelas se dibujan detrás de los enemigos. El jabalí y el lobo ajustan el apoyo de las patas según la pose.
