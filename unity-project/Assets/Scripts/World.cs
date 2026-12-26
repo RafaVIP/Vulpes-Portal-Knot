@@ -28,6 +28,8 @@ public partial class KnotGame
         go.transform.localScale=new Vector3(w,h,1);
         var sr=go.AddComponent<SpriteRenderer>();
         sr.sprite=square; sr.color=Ink(color); sr.sortingOrder=order;
+        if(order<=-5) sr.sortingLayerName="BackgroundParallax";
+        else if(order<=0) sr.sortingLayerName="GameplayGround";
         return sr;
     }
     void Rock(float x,float top,float width,bool special=false)

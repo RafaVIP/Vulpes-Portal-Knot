@@ -44,6 +44,7 @@ public partial class KnotGame
             sky.transform.SetParent(transform);
             sky.sprite=horizons[0];
             sky.sortingOrder=-50;
+            sky.sortingLayerName="BackgroundParallax";
             normalSky=sky.sharedMaterial;
         }
         gameObject.AddComponent<AudioListener>();

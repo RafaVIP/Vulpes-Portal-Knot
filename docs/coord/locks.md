@@ -4,7 +4,7 @@ Formato: `| Recurso | Agente | Estado | Desde (UTC) | Nota |`
 
 | Recurso | Agente | Estado | Desde (UTC) | Nota |
 | :--- | :--- | :--- | :--- | :--- |
-| `ProjectSettings/` | - | libre | - | A6 liberó tras compilar WebGL en Windows. A0 liberó la reserva de validación WebGL a las 2026-12-22T07:33:08Z.  Liberado tras inicialización (inicio 2026-12-22T07:03:36Z). Solo A2 al iniciar; luego cambios aprobados por A0 |
+| `ProjectSettings/` | - | libre | - | A0 liberó TagManager.asset tras añadir las capas de decoración. A6 liberó tras compilar WebGL en Windows. A0 liberó la reserva de validación WebGL a las 2026-12-22T07:33:08Z.  Liberado tras inicialización (inicio 2026-12-22T07:03:36Z). Solo A2 al iniciar; luego cambios aprobados por A0 |
 | `unity-project/Assets/Scenes/00_Boot.unity` | - | libre | - | Liberado tras inicialización (inicio 2026-12-22T07:03:36Z). |
 | `unity-project/Assets/Scenes/01_Lobby.unity` | - | libre | - | Liberado tras inicialización (inicio 2026-12-22T07:03:41Z). |
 | `unity-project/Assets/Scenes/02_Game.unity` | - | libre | - | Liberado tras inicialización (inicio 2026-12-22T07:03:41Z). |

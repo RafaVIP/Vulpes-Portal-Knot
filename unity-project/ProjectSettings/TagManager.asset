@@ -38,8 +38,20 @@ TagManager:
   - 
   - 
   m_SortingLayers:
+  - name: BackgroundParallax
+    uniqueID: 42071001
+    locked: 0
+  - name: MidgroundProps
+    uniqueID: 42071002
+    locked: 0
+  - name: GameplayGround
+    uniqueID: 42071003
+    locked: 0
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: ForegroundFX
+    uniqueID: 42071004
     locked: 0
   m_RenderingLayers:
   - Default

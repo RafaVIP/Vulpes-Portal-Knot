@@ -60,6 +60,7 @@ public partial class KnotGame
         scenery[0]=scenery[1]=scenery[2]=null;
         clockwork=null;
         PlaceLandmarks();
+        PlaceDecorations();
         if(s.bonus>0 || Cathedral) return;
         if(n==1) {
             scenery[0]=Decorate("Cerezo oeste",new Vector2(targets[0].x-1,targets[0].y-1.2f),5.4f,tree,-4);
@@ -76,6 +77,7 @@ public partial class KnotGame
         int n=s.levelId;
         float time=s.weatherTime;
         AnimateLandmarks(time);
+        AnimateDecorations(time);
         var cam=transform.position;
         float w=view.orthographicSize*view.aspect*2+1,h=view.orthographicSize*2+1;
         for(int i=0;i<motes.Length;i++) {

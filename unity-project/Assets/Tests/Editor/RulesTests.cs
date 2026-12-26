@@ -4,6 +4,36 @@ using UnityEngine;
 public class RulesTests
 {
     [Test]
+    public void EveryBackdropHasTenDistinctDecorations() {
+        var rows=new System.Collections.Generic.HashSet<int>();
+        for(int n=1;n<=10;n++) rows.Add(KnotGame.DecorRow(n,false));
+        rows.Add(KnotGame.DecorRow(3,true));
+        rows.Add(KnotGame.DecorRow(10,true));
+        Assert.AreEqual(12,rows.Count);
+        Assert.AreEqual(120,KnotGame.DecorationCount);
+        var names=new System.Collections.Generic.HashSet<string>();
+        foreach(int row in rows) for(int k=0;k<10;k++) {
+            var sprite=KnotGame.DecorationSprite(row*10+k);
+            Assert.IsTrue(names.Add(sprite.name),sprite.name);
+            Assert.Greater(sprite.rect.width,38);
+            Assert.Greater(sprite.rect.height,48);
+            Assert.AreSame(sprite,KnotGame.DecorationSprite(row*10+k));
+        }
+    }
+
+    [Test]
+    public void DecorationDepthAndMaterialsAreAvailable() {
+        int prev=int.MinValue;
+        foreach(string name in new[]{"BackgroundParallax","MidgroundProps","GameplayGround","Default","ForegroundFX"}) {
+            Assert.IsTrue(System.Array.Exists(SortingLayer.layers,l=>l.name==name));
+            int value=SortingLayer.GetLayerValueFromName(name);
+            Assert.Greater(value,prev);
+            prev=value;
+        }
+        Assert.IsNotNull(Resources.Load<Shader>("Decor/Breeze"));
+        Assert.IsNotNull(Resources.Load<Material>("Decor/Stone"));
+    }
+    [Test]
     public void SecretMapIsSeparateFromCampaignTen() {
         Assert.AreEqual(KnotGame.SecretMap,KnotGame.CycleMap(10,1));
         Assert.AreEqual(KnotGame.SecretMap,KnotGame.CycleMap(1,-1));
