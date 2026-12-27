@@ -13,6 +13,24 @@ async function bake(){
   await p.goto(pathToFileURL(path.join(__dirname,'index.html')).href)
   await p.waitForFunction(()=>sprites.length===48&&scene)
   await p.evaluate(()=>{setPlaying(false);baking=true})
+  for(const id of [24,26,27]){
+   const data=await p.evaluate(id=>{
+    const tile=canvas(128,128)
+    ctx=tile.getContext('2d')
+    ctx.lineJoin=ctx.lineCap='round';ctx.translate(64,64)
+    if(id===24){ctx.translate(0,-25);anchorPiece(0)}
+    if(id===27)barrelPiece(0)
+    if(id===26){
+     rod(-56,0,17,0,9,brass)
+     path([2,-27,59,0,2,27,14,0],'#281f2e')
+     path([7,-22,55,0,7,22,18,0],'#94bfd8')
+     path([7,-22,55,0,18,0],'#f5fbff')
+    }
+    return tile.toDataURL().split(',')[1]
+   },id)
+   fs.writeFileSync(path.join(out,'F'+id+'Gear.bytes'),Buffer.from(data,'base64'))
+  }
+  if(process.argv.includes('--gear'))return
   for(let i=0;i<48;i++){
    const {png,info}=await p.evaluate(id=>{
     const board=canvas(1280,800),g=ctx=board.getContext('2d')
