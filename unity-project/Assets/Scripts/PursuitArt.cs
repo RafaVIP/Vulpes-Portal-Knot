@@ -290,6 +290,8 @@ public partial class KnotGame
             float x=c.Monster(j)-left;
             if(x<0 || x>1040 || (c.slain&(1<<j))!=0) continue;
             bool warning=c.alert[j]>0 && c.alert[j]<.36f;
+            if(!paused && !lost && x<960 && Event.current.type==EventType.Repaint)
+                PaintEnemyPlate(new Rect(Mathf.Clamp(x-54,4,848),floor-(warning?138:101),108,PlateHeight),monsters[j%2],1);
             bool right=c.facingRight[j];
             if(warning) {
                 Ember(x,floor-40,140,"FF1733");

@@ -67,7 +67,7 @@ public partial class KnotGame
         public CreatureSheet sheet;
         public float offset;
         public int index;
-        public SpriteRenderer body,aim,shot,bar,aura;
+        public SpriteRenderer body,aim,shot,aura;
         public PoseMesh rig;
         public float charge,thrust,rest,clock;
         public SpriteRenderer[] trail=new SpriteRenderer[9];
@@ -104,13 +104,12 @@ public partial class KnotGame
             }
             var home=Cathedral?new Vector2(1,.95f):t.kind==Species.Doctor?new Vector2(1.4f,.85f):Perch(t);
             float size=t.kind==Species.Doctor?3.8f:t.kind==Species.Wolf?2f:t.kind==Species.Boar?1.85f:1.65f;
-            t.body=Shape(t.sheet!=null?t.sheet.name:Cathedral && j==0?"Messifer":monsters[(int)t.kind],home,size,size,"FFFFFF",5);
+            t.body=Shape(t.sheet!=null?t.sheet.name:Cathedral && j==0?"Messifer":monsters[(int)t.kind],home,size,size,"FFFFFF",t.sheet!=null?4:5);
             if(t.sheet==null && (!s.arena || j!=0)) PrepareFoe(t,j);
             t.aim=Shape("Trayectoria",home,1,.055f,"FFCC80",4);
             t.shot=Shape("Fuego",home,.52f,.52f,"FF773D",6);
             for(int k=0;k<t.trail.Length;k++) t.trail[k]=Shape("Estela",home,1,1,"FFFFFF",5);
             if(t.sheet!=null) t.aura=Shape("Bendición del tambor",home,1,1,"FFFFFF",4);
-            t.bar=Shape("Defensa",home,.7f,.065f,"FAD38A",6);
             if(create) s.foes[j]=new Foe{pos=home,hp=Cathedral?MesiferLife(party):EnemyHealth(s.levelId,(int)t.kind),timer=1+j%4*.37f};
             if(Cathedral && create) {
                 if(j==0) {
@@ -298,7 +297,7 @@ public partial class KnotGame
             var t=pack[j]; var f=s.foes[j];
             t.body.enabled=f.hp>0 && f.memory;
             if(t.rig!=null && f.hp<=0) t.rig.actor.enabled=false;
-            t.aim.enabled=t.shot.enabled=t.bar.enabled=false;
+            t.aim.enabled=t.shot.enabled=false;
             if(t.sheet!=null) { DrawCreature(t,f); continue; }
             if(f.memory) { DrawMemory(t,f); continue; }
             if(f.mesifer) { DrawMesifer(t,f); continue; }
@@ -307,10 +306,6 @@ public partial class KnotGame
             if(f.hp<=0 && !burst) { foreach(var part in t.trail) part.enabled=false; continue; }
             if(t.kind==Species.Doctor) { DrawDoctor(t,f); continue; }
             if(f.hp>0) AnimateFoe(t,f,j);
-            int maxHp=Cathedral?SummonLife(s.foes[0].wave):EnemyHealth(s.levelId,(int)t.kind);
-            t.bar.enabled=f.hp>0 && maxHp>1;
-            t.bar.transform.localScale=new Vector3(.85f*Mathf.Clamp01((float)f.hp/maxHp),.065f,1);
-            t.bar.transform.position=f.pos+Vector2.up*.9f;
             if(burst || f.reflected && f.cycle==Strike) {
                 float u=1-Mathf.Clamp01(f.timer/StrikeDuration(t.kind));
                 DrawReturn(t,f.start,f.target,burst?f.target:Shot(f,u),u,burst?s.time-f.impactAt:-1);

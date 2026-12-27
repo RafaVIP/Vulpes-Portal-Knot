@@ -69,13 +69,13 @@ public partial class KnotGame
         if(plan!=null) {
             // Leave the central shaft and upper portal visible during the opening jump.
             float top=49-5*(1-opacity);
-            Box(new Rect(14,top,214,28),InkBlue,.86f,13);
+            Box(new Rect(14,top,214,28),InkBlue,.86f*opacity,13);
             TextAt(new Rect(18,top,206,28),"Recoge los rombos para abrir el portal",12,Cream,true);
             GUI.color=original;
             return;
         }
         float y=(solo && !flight?24:77)-6*(1-opacity);
-        Box(new Rect(mid-190,y,380,60),InkBlue,.84f,20);
+        Box(new Rect(mid-190,y,380,60),InkBlue,.84f*opacity,20);
         TextAt(new Rect(mid-185,y+5,370,25),"Encuentra todos los nodos",19,Gold,true,true);
         TextAt(new Rect(mid-185,y+29,370,23),"Toca los rombos para que el portal brille en dorado.",13,Cream,true);
         GUI.color=original;
@@ -100,6 +100,7 @@ public partial class KnotGame
     }
     void Hud()
     {
+        DrawEnemyHud();
         float mid=uiWidth*.5f;
         int total=s.arena?0:Count(Rules.Mask(s.levelId));
         float width=169+total*11;

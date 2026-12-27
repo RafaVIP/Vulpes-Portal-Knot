@@ -160,6 +160,8 @@ public partial class KnotGame
             material.SetColor("_Tint",tint);
             Rect rect=frame?frame.rect:new Rect(0,0,image.width,image.height);
             Vector2 scale=new Vector2(1f/image.width,1f/image.height);
+            if(!buffer && frame) material.SetVector("_HeroFrame",new Vector4(
+                rect.xMin*scale.x,rect.yMin*scale.y,rect.xMax*scale.x,rect.yMax*scale.y));
             for(int j=0;j<points.Length;j++) {
                 Vector2 p=new Vector2((j%Row)/(float)N,(j/Row)/(float)N);
                 // Keep a dedicated strip of transparent triangles between the two

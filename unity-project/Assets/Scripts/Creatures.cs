@@ -155,15 +155,11 @@ public partial class KnotGame
             if(sheet.id==36 && f.cycle==Strike && f.timer>0)Pattern(t,f,ActionTime(t,f),true);
             return;
         }
-        int max=EnemyHealth(s.levelId,(int)t.kind);
         t.body.sprite=sheet.frames[sheet.Frame(f)];
         t.body.flipX=sheet.id==7?f.attack<0:f.attack>0;
         t.body.transform.position=f.pos;
         t.body.transform.localScale=Vector3.one*sheet.Height;
         t.body.color=f.Stunned(s.time)?Ink("88CCFF"):f.cycle==Stagger?Ink("FFADAC"):Color.white;
-        t.bar.enabled=max>1;
-        t.bar.transform.position=f.pos+Vector2.up*(sheet.Height*.5f+.18f);
-        t.bar.transform.localScale=new Vector3(.85f*f.hp/max,.055f,1);
         if(sheet.id==1){
             for(int k=0;k<9;k++){
                 var link=f.pos+new Vector2(-.21f*Across(f).x,.58f+.093f*k);

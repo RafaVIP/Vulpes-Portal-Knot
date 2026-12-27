@@ -3,6 +3,33 @@ using UnityEngine;
 
 public class AtlasTests
 {
+    [TestCase(960,10)]
+    [TestCase(960,480)]
+    [TestCase(1250,1246)]
+    public void EnemyNamesStackClearOfTheSpriteAndScreenEdges(int width,int x)
+    {
+        var head=new Vector2(x,250);
+        var used=new System.Collections.Generic.List<Rect>();
+        for(int j=0;j<3;j++) {
+            var plate=KnotGame.EnemyPlate(head,140,width,used);
+            Assert.AreEqual(140,plate.width);
+            Assert.GreaterOrEqual(plate.xMin,4);
+            Assert.LessOrEqual(plate.xMax,width-4);
+            Assert.Less(plate.yMax,head.y);
+            foreach(var other in used) Assert.IsFalse(plate.Overlaps(other));
+            used.Add(plate);
+        }
+    }
+
+    [Test] public void EnemyNearRadarKeepsNameBesideItsHead()
+    {
+        var radar=new Rect(840,0,120,160);
+        var plate=KnotGame.EnemyPlate(new Vector2(930,95),144,960,
+            new System.Collections.Generic.List<Rect>{radar});
+        Assert.AreEqual(144,plate.width);
+        Assert.IsFalse(plate.Overlaps(radar));
+        Assert.LessOrEqual(plate.xMax,840);
+    }
     [Test] public void MessiferBanksWithoutRollingWithTheScythe()
     {
         Assert.AreEqual(0,KnotGame.DiveBank(-1,0),.001f);
