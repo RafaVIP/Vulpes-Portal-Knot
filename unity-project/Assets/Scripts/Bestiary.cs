@@ -47,19 +47,6 @@ public partial class KnotGame
     static readonly string[] monsters={"Ala umbría","Jabalí volcánico","Farol errante","Lobo de hielo","Medusa abisal","Médico de la peste"};
     static readonly string[] advice={"Picado · Esquiva y pisa al aterrizar","Carga · Salta los colmillos y ataca por detrás",
         "Bola de fuego · Salta o devuelve el proyectil","Salto glacial · Evita su trayectoria y contraataca","Rayo · Esquiva el destello","Evita su guadaña y salta la onda"};
-    // Platform numbers are one-based. A room may combine several threats at high levels.
-    static readonly int[][] nests={
-        new[]{1,10,13},
-        new[]{1,3,7,13,20},
-        new[]{1,5,9,14,20,25,29},
-        new[]{1,5,9,13,19,22,24,28,34},
-        new[]{1,4,6,10,14,17,21,24,28,34,40},
-        new[]{1,4,8,11,14,18,22,26,30,34,37,42,46},
-        new[]{1,4,7,9,12,15,18,21,24,27,31,35,39,44,48},
-        new[]{1,3,6,8,11,13,16,19,21,24,27,30,34,38,42,46,51},
-        new[]{1,3,6,8,11,13,16,18,21,23,26,29,32,35,37,40,43,46,49,53},
-        new[]{1,3,5,8,10,12,15,18,20,22,24,26,28,31,34,38,40,42,45,47,50,52}
-    };
     static readonly string[] decks={"000","10101","2021102","012210120","33013023130",
         "4201420421124","030201324024012","41042301432410124","24301243120431420312","4132403241032412034102"};
     public static int EnemyHealth(int level,int type) =>
@@ -67,8 +54,8 @@ public partial class KnotGame
     public static int EnemyDamage(int level) => level>=6?2:1;
     public static float EnemySpeed(int level) => 1f+.05f*(level-1);
     float StrikeDuration(Species kind) => durations[(int)kind]/EnemySpeed(s.levelId);
-    public static int EnemyCount(int n)=>nests[n-1].Length;
-    public static int Nest(int n,int i)=>AtlasPlan.Load(n)?.nests[i] ?? nests[n-1][i];
+    public static int EnemyCount(int n)=>decks[n-1].Length;
+    public static int Nest(int n,int i)=>AtlasPlan.Load(n).nests[i];
     public static int EnemyType(int n,int i)=>decks[n-1][i]-'0';
     public static float WarningSeconds(int n)=>1.42f-.08f*(n-1);
     static readonly float[] durations={.62f,.58f,1.65f,.83f,.42f};

@@ -40,7 +40,8 @@ public partial class KnotGame
             float time=s.railTime;
             if(f.kind=="e"){
                 float pulse=Mathf.Sin(time*1.7f+j*1.04f);
-                f.solid.enabled=pulse>-.63f || s.reflect>0 || s.freeze>0;
+                bool sealedBalcony=s.levelId==10 && f.origin.y+plan.oy>71 && !Full;
+                f.solid.enabled=!sealedBalcony && (pulse>-.63f || s.reflect>0 || s.freeze>0);
                 f.tile.color=!f.solid.enabled?new Color(.5f,.7f,1,.19f):
                     pulse<-.32f && s.reflect<=0?new Color(1,.55f,.67f,.77f):Color.white;
                 continue;
@@ -64,6 +65,8 @@ public partial class KnotGame
                 }
             }
             f.delta=p-(Vector2)f.root.position;
+            // A reloaded checkpoint or newly powered lift may begin midway along its track.
+            if(f.delta.sqrMagnitude>.25f) f.delta=Vector2.zero;
             f.root.position=p;
             anchors[j]=p+Vector2.up;
         }

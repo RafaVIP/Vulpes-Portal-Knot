@@ -9,6 +9,8 @@ public partial class KnotGame
         public SpriteRenderer image;
     }
     readonly List<SpriteRenderer> wind=new();
+    readonly List<SpriteRenderer> reflections=new();
+    readonly List<Transform> clockHands=new();
     readonly List<Plate> plates=new();
     readonly List<SpriteRenderer> liveArt=new();
     readonly List<SpriteRenderer> lamps=new();
@@ -38,7 +40,7 @@ public partial class KnotGame
     {
         foreach(var tile in plates) RemoveLayer(tile.image);
         foreach(var sr in liveArt) RemoveLayer(sr);
-        liveArt.Clear(); plates.Clear(); lamps.Clear(); wind.Clear(); plan=null;
+        liveArt.Clear(); plates.Clear(); lamps.Clear(); wind.Clear(); reflections.Clear(); clockHands.Clear(); plan=null;
     }
     void AtlasLandscape()
     {
@@ -57,23 +59,57 @@ public partial class KnotGame
             sr.sprite=light.kind=="astro" || light.kind=="ring"?dial:halo;
             lamps.Add(sr);
         }
+        // Keep the moving highlights on the liquid strip, below the traversable ledges.
+        if(s.levelId!=6 && s.levelId!=8 && s.levelId!=9) {
+            bool lava=s.levelId==3 || s.levelId==10;
+            for(int i=0;i<48;i++){
+                var streak=Shape("Reflejo",default,1,.034f,lava?"FFCA6C":"DAFFFF",-2);
+                streak.sprite=petal;
+                reflections.Add(streak);
+            }
+        }
+        if(s.levelId==4){
+            for(int j=0;j<2;j++)
+                clockHands.Add(Shape("Aguja",default,1,.085f,"FFE69A",-2).transform);
+        }
         if(s.levelId==9) for(int i=0;i<48;i++){
             var spark=Shape("Hebra",default,.092f,.49f,i%3==0?"FFF8CC":"FFCA7E",-2);
             spark.sprite=prism;
             wind.Add(spark);
         }
         transform.position=new Vector3(s.position[0].x,s.position[0].y+1,-10);
-        UpdateAtlasArt(0);
+        MoveAtlas();
+        UpdateAtlasArt(s.weatherTime);
     }
     void UpdateAtlasArt(float time)
     {
         MechanismArt(time);
+        for(int j=0;j<clockHands.Count;j++){
+            float a=(j==0?1:4)-time*(j==0?.075f:.9f);
+            float length=j==0?1.15f:1.7f;
+            var hand=clockHands[j];
+            hand.localScale=new Vector3(length,.082f,1);
+            hand.rotation=Quaternion.Euler(0,0,a*Mathf.Rad2Deg);
+            hand.position=(Vector3)plan.Local(24,35.9f)+hand.right*(length*.5f);
+        }
         for(int j=0;j<wind.Count;j++) {
             float y=Mathf.Repeat(time*5.2f+j*1.397f,67)-27;
             wind[j].enabled=y<26 || Full;
             wind[j].transform.position=new Vector2(1.53f*Mathf.Sin(y*.6f+j*2.09f),y);
         }
         Vector2 centre=transform.position;
+        float water=-plan.oy;
+        for(int j=0;j<reflections.Count;j++){
+            var line=reflections[j];
+            float x=Mathf.Floor(centre.x/40)*40+Mathf.Repeat(j*13.38f+time*(.43f+j%4*.23f),40);
+            x+=40*Mathf.Round((centre.x-x)/40);
+            line.enabled=centre.y-water<view.orthographicSize+1 && x>-plan.ox && x<plan.w-plan.ox;
+            if(!line.enabled) continue;
+            float phase=time*3.1f+j*4.17f;
+            line.transform.position=new Vector2(x,water+.13f+.16f*(j%6)+.048f*Mathf.Sin(phase));
+            line.transform.localScale=new Vector3(.66f+.47f*Mathf.Sin(phase),.085f,1);
+            var tint=line.color;tint.a=.42f+.33f*Mathf.Cos(phase);line.color=tint;
+        }
         foreach(var tile in plates) {
             var p=tile.source;
             Vector2 d=plan.Local(p.x,p.y)-centre;
@@ -92,6 +128,11 @@ public partial class KnotGame
             if(a.kind=="astro" && s.levelId==9) {
                 int index=System.Array.FindIndex(targets,p=>p.x==a.x-plan.ox && Mathf.Abs(p.y+plan.oy+4.78f-a.y)<.1f);
                 if(index>=0 && (s.nodes&(1<<index))!=0) c.a+=.48f;
+            }
+            if(a.kind=="ember"){
+                float flicker=Mathf.Sin(6*time+j)+.35f*Mathf.Sin(13*time+2*j);
+                sr.transform.position=plan.Local(a.x+.11f*wave,a.y+.16f*flicker);
+                c.a+=.08f+.09f*flicker;
             }
             sr.color=c;
             sr.transform.localScale=Vector3.one*a.size*(2+.23f*wave);

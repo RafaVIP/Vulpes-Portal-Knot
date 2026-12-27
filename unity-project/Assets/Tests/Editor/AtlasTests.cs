@@ -293,11 +293,11 @@ public class AtlasTests
                 for(int i=-1;i<layout.Count;i++) {
                     if(i>=0 && !seen[i]) continue;
                     var plan=AtlasPlan.Load(n);
-                    var a=i<0 ? new KnotGame.Island(0,0,plan?.floors[0].w??5.8f):layout[i];
-                    float launch=plan?.floors[i+1].kind=="j"?14:10;
+                    var a=i<0 ? new KnotGame.Island(0,0,plan.floors[0].w):layout[i];
+                    float launch=plan.floors[i+1].kind=="j"?14:10;
                     for(int j=0;j<layout.Count;j++) {
                         var b=layout[j];
-                        if(plan!=null && a.x==b.x) {
+                        if(a.x==b.x) {
                             float x=a.x+plan.ox,y=a.y+plan.oy,top=b.y+plan.oy;
                             if(System.Array.Exists(plan.lifts,l=>l.x==x && l.y==y && l.end==top) ||
                                System.Array.Exists(plan.gates,g=>g.kind=="F" && g.x==x && g.y==y && g.y+g.h==top))
@@ -317,7 +317,7 @@ public class AtlasTests
     {
         for(int level=1;level<=10;level++){
             var plan=AtlasPlan.Load(level);
-            if(plan==null) continue;
+            Assert.IsNotNull(plan);
             Assert.AreEqual(KnotGame.EnemyCount(level),plan.nests.Length);
             float area=0;
             foreach(var tile in plan.tiles){

@@ -19,6 +19,15 @@ public partial class KnotGame
         }
     }
 
+    // Four groups of gold chevrons painted over the ridges in the eclipse.
+    static bool InUpdraft(Vector2 p)
+    {
+        float y=p.x<100?68:64;
+        return p.y>=y-2 && p.y<y+11 &&
+            (Mathf.Abs(p.x-42)<6 || Mathf.Abs(p.x-68)<6 ||
+             Mathf.Abs(p.x-154)<6 || Mathf.Abs(p.x-179)<6);
+    }
+
     void ChapterTerrain(int player,ref Vector2 velocity,RaycastHit2D ground,InputFrame frame)
     {
         if(DropToBalcony(player,frame,ground,ref velocity)) return;
@@ -31,6 +40,8 @@ public partial class KnotGame
             jump[player]=grace[player]=0;
             return;
         }
+        if(s.levelId==10 && InUpdraft(at+new Vector2(plan.ox,plan.oy)) && !ground)
+            velocity.y+=tuning.gravity*.47f*Time.fixedDeltaTime;
         if(!ground || velocity.y>.2f) return;
         foreach(var f in surfaces) {
             if(f.solid!=ground.collider) continue;

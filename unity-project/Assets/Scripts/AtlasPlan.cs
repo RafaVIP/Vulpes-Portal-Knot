@@ -30,17 +30,24 @@ public sealed class AtlasPlan
     [NonSerialized] public KnotGame.Island[] route;
     public Vector2 Local(float x,float y) => new Vector2(x-ox,y-oy);
     static readonly AtlasPlan[] plans=new AtlasPlan[10];
-    static readonly bool[] checkedPlan=new bool[10];
     public static AtlasPlan Load(int level)
     {
         int index=level-1;
-        if(checkedPlan[index]) return plans[index];
+        if(plans[index]!=null) return plans[index];
         string dir="Atlas/N"+level.ToString("00")+"/";
         var json=Resources.Load<TextAsset>(dir+"plan");
-        checkedPlan[index]=true;
-        if(!json) return null;
+        if(!json) throw new InvalidOperationException("Falta Resources/"+dir+"plan.json");
         var a=JsonUtility.FromJson<AtlasPlan>(json.text);
         a.folder=dir;
+        // A few tips in the distant cave layer are occluded by a foreground landing.
+        // The exposed point below the lip still hurts when falling past it.
+        for(int i=0;i<a.teeth.Length;i++) {
+            var t=a.teeth[i];
+            foreach(var f in a.floors)
+                if(Mathf.Abs(t.x-f.x)<f.w*.5f+.3f && t.y>=f.y && t.y-f.y<1)
+                    t.y=f.y-.21f;
+            a.teeth[i]=t;
+        }
         a.route=new KnotGame.Island[a.floors.Length-1];
         for(int j=1;j<a.floors.Length;j++){
             var f=a.floors[j];

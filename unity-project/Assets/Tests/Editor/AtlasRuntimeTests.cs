@@ -6,6 +6,49 @@ using UnityEngine.TestTools;
 
 public class AtlasRuntimeTests
 {
+    const System.Reflection.BindingFlags Instance=System.Reflection.BindingFlags.NonPublic |
+        System.Reflection.BindingFlags.Instance;
+
+    static void CrossLocks(KnotGame game,GameState state,AtlasPlan plan,Rigidbody2D p,Rigidbody2D partner)
+    {
+        var shoot=typeof(KnotGame).GetMethod("Shoot",Instance);
+        var cross=typeof(KnotGame).GetMethod("ChapterGates",Instance);
+        var dash=(float[])typeof(KnotGame).GetField("iceBurst",Instance).GetValue(game);
+        for(int i=0;i<plan.gates.Length;i++){
+            var g=plan.gates[i];
+            var landing=plan.Local(g.x,g.y+.52f);
+            string label=plan.name+" "+g.kind+" "+landing;
+            if(g.kind=="F"){
+                state.roster=Rules.Pair(0,1);
+                state.castSide=1;
+                state.portalDelay=0;
+                p.position=partner.position=landing;
+                shoot.Invoke(game,new object[]{0,Vector2.down});
+                shoot.Invoke(game,new object[]{0,Vector2.up});
+                game.SendMessage("Traverse");
+                Assert.AreEqual(landing.y+g.h,p.position.y,.15f,label);
+                Assert.AreEqual(p.position.y,partner.position.y,.15f,label);
+                continue;
+            }
+            state.roster=Rules.Pair(g.kind=="D"?2:1,0);
+            p.position=landing+Vector2.left;
+            cross.Invoke(game,new object[]{0,Vector2.right});
+            Assert.Less(p.position.x,landing.x-1,label);
+            if(g.kind=="D"){
+                dash[0]=HeroStats.DashSpeed;
+                cross.Invoke(game,new object[]{0,Vector2.right*dash[0]});
+                Assert.Greater(p.position.x,landing.x+1,label);
+                dash[0]=0;
+            } else {
+                var sword=state.arts[1];
+                sword.owner=0; sword.dir=Vector2.right; sword.left=.23f;
+                cross.Invoke(game,new object[]{0,Vector2.right});
+                Assert.AreNotEqual(0,state.openWalls&(1<<i),label);
+                sword.left=0;
+            }
+        }
+    }
+
     [UnityTest]
     public IEnumerator VisitChapters()
     {
@@ -17,7 +60,7 @@ public class AtlasRuntimeTests
         Assert.IsNotNull(game);
         for(int n=1;n<=10;n++){
             var plan=AtlasPlan.Load(n);
-            if(plan==null) continue;
+            Assert.IsNotNull(plan);
             game.SendMessage("Play",new GameState{levelId=n});
             yield return null;
             yield return null;
@@ -29,9 +72,8 @@ public class AtlasRuntimeTests
             Assert.IsTrue(GameObject.Find("Salida").activeInHierarchy);
             Assert.IsTrue(GameObject.Find("Nodo").activeInHierarchy);
             Assert.AreEqual(plan.floors.Length+plan.lifts.Length,
-                System.Array.FindAll(Object.FindObjectsByType<PlatformEffector2D>(FindObjectsSortMode.None),e=>e.name=="Superficie").Length);
-            var state=(GameState)typeof(KnotGame).GetField("s",System.Reflection.BindingFlags.NonPublic |
-                System.Reflection.BindingFlags.Instance).GetValue(game);
+                System.Array.FindAll(Object.FindObjectsByType<PlatformEffector2D>(),e=>e.name=="Superficie").Length);
+            var state=(GameState)typeof(KnotGame).GetField("s",Instance).GetValue(game);
             var partner=GameObject.Find("P2").GetComponent<Rigidbody2D>();
             foreach(var floor in plan.floors){
                 if(floor.node<0) continue;
@@ -43,6 +85,13 @@ public class AtlasRuntimeTests
                 Assert.AreNotEqual(0,state.nodes&(1<<floor.node),plan.name);
             }
             Assert.AreEqual(Rules.Mask(n),state.nodes);
+            Assert.IsTrue(Rules.ExitOpen(state));
+            CrossLocks(game,state,plan,p,partner);
+            var tip=plan.teeth[0];
+            p.position=plan.Local(tip.x,tip.y+.48f);
+            game.SendMessage("FixedUpdate");
+            Assert.AreEqual(-1,state.transition,"Púas de "+plan.name);
+            Assert.IsFalse(p.simulated);
         }
         game.SendMessage("Lobby");
         Object.Destroy(game.gameObject);
