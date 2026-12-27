@@ -21,7 +21,17 @@ public partial class KnotGame
 
     void ChapterTerrain(int player,ref Vector2 velocity,RaycastHit2D ground,InputFrame frame)
     {
-        if(DropToBalcony(player,frame,ground,ref velocity) || !ground || velocity.y>.2f) return;
+        if(DropToBalcony(player,frame,ground,ref velocity)) return;
+        Vector2 at=bodies[player].position;
+        // The centre shaft links the counterweights, loom and crown. Holding jump rides
+        // the current. Release at a landing, or step sideways to leave the shaft.
+        if(s.levelId==9 && Mathf.Abs(at.x)<1.82f && at.y>=-27 && at.y<(Full?40:26)
+           && (frame.held&16)!=0 && frame.move.y>-.5f) {
+            velocity.y=Mathf.MoveTowards(velocity.y,6.8f,48f*Time.fixedDeltaTime);
+            jump[player]=grace[player]=0;
+            return;
+        }
+        if(!ground || velocity.y>.2f) return;
         foreach(var f in surfaces) {
             if(f.solid!=ground.collider) continue;
             if(f.kind=="r" && velocity.x>0)

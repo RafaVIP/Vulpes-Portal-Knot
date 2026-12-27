@@ -78,6 +78,18 @@ public partial class KnotGame
         }
         float scale=Mathf.Min((uiWidth-198)/(max.x-min.x),(uiHeight-290)/Mathf.Max(1,max.y-min.y));
         Vector2 Plot(Vector2 p) => new Vector2(cx,cy+10)+Vector2.Scale(p-(min+max)*.5f,new Vector2(scale,-scale));
+        if(plan!=null) {
+            foreach(var lift in plan.lifts) {
+                Vector2 a=Plot(plan.Local(lift.x,lift.end)),b=Plot(plan.Local(lift.x,lift.y));
+                Box(new Rect(a.x-1,a.y,2,b.y-a.y),"FFD07D",.62f);
+            }
+            for(int j=0;j<plan.gates.Length;j++){
+                var g=plan.gates[j];
+                if(Broken(j)) continue;
+                Vector2 a=Plot(plan.Local(g.x,g.y+g.h)),b=Plot(plan.Local(g.x,g.y));
+                Box(new Rect(a.x-1.5f,a.y,3,b.y-a.y),g.kind=="G"?"67F392":g.kind=="D"?"5EDFFF":"BF87FF",.86f);
+            }
+        }
         foreach(var floor in surfaces) {
             var p=Plot(floor.root.position);
             float w=floor.width*scale;

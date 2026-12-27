@@ -8,6 +8,7 @@ public partial class KnotGame
         public AtlasPlan.Layer source;
         public SpriteRenderer image;
     }
+    readonly List<SpriteRenderer> wind=new();
     readonly List<Plate> plates=new();
     readonly List<SpriteRenderer> liveArt=new();
     readonly List<SpriteRenderer> lamps=new();
@@ -37,7 +38,7 @@ public partial class KnotGame
     {
         foreach(var tile in plates) RemoveLayer(tile.image);
         foreach(var sr in liveArt) RemoveLayer(sr);
-        liveArt.Clear(); plates.Clear(); lamps.Clear(); plan=null;
+        liveArt.Clear(); plates.Clear(); lamps.Clear(); wind.Clear(); plan=null;
     }
     void AtlasLandscape()
     {
@@ -56,12 +57,22 @@ public partial class KnotGame
             sr.sprite=light.kind=="astro" || light.kind=="ring"?dial:halo;
             lamps.Add(sr);
         }
+        if(s.levelId==9) for(int i=0;i<48;i++){
+            var spark=Shape("Hebra",default,.092f,.49f,i%3==0?"FFF8CC":"FFCA7E",-2);
+            spark.sprite=prism;
+            wind.Add(spark);
+        }
         transform.position=new Vector3(s.position[0].x,s.position[0].y+1,-10);
         UpdateAtlasArt(0);
     }
     void UpdateAtlasArt(float time)
     {
         MechanismArt(time);
+        for(int j=0;j<wind.Count;j++) {
+            float y=Mathf.Repeat(time*5.2f+j*1.397f,67)-27;
+            wind[j].enabled=y<26 || Full;
+            wind[j].transform.position=new Vector2(1.53f*Mathf.Sin(y*.6f+j*2.09f),y);
+        }
         Vector2 centre=transform.position;
         foreach(var tile in plates) {
             var p=tile.source;
@@ -78,6 +89,10 @@ public partial class KnotGame
             if(a.kind=="astro" || a.kind=="ring") sr.transform.rotation=Quaternion.Euler(0,0,time*(a.x>plan.w*.5f?-12:12));
             var c=sr.color;c.a=.21f+.08f*wave;
             if(a.kind=="pulse") c.a+=.47f*Mathf.Pow(Mathf.Max(0,Mathf.Cos(time*3.4f-a.x*.13f)),12);
+            if(a.kind=="astro" && s.levelId==9) {
+                int index=System.Array.FindIndex(targets,p=>p.x==a.x-plan.ox && Mathf.Abs(p.y+plan.oy+4.78f-a.y)<.1f);
+                if(index>=0 && (s.nodes&(1<<index))!=0) c.a+=.48f;
+            }
             sr.color=c;
             sr.transform.localScale=Vector3.one*a.size*(2+.23f*wave);
         }

@@ -45,7 +45,10 @@ public partial class KnotGame
                     pulse<-.32f && s.reflect<=0?new Color(1,.55f,.67f,.77f):Color.white;
                 continue;
             }
-            if(f.kind=="lift") p.y+=LiftOffset(f.travel,time);
+            if(f.kind=="lift") {
+                bool crown=s.levelId==9 && p.x==0 && p.y==26;
+                if(!crown || Full) p.y+=LiftOffset(f.travel,time);
+            }
             else if(f.kind=="m"){
                 float a=time*1.12f+j*.94f;
                 p+=s.levelId==4?new Vector2(1.24f*Mathf.Sin(a),.22f*(1-Mathf.Cos(a*2))):
