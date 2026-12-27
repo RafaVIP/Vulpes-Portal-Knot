@@ -194,6 +194,15 @@ public partial class KnotGame
             dash[i]=.22f;
         }
     }
+    // The trail resamples both arcs, including the instant the seed bounces.
+    static Vector2 SeedAt(Foe f,float u)
+    {
+        float v=u<.54f?u/.54f:(u-.54f)/.46f;
+        var start=f.start+Across(f)*.56f;
+        var p=Vector2.Lerp(start,f.target+Across(f)*2.2f,u);
+        p.y=f.target.y-.32f+(u<.54f?(start.y-f.target.y+.32f)*(1-v):0)+5*v*(1-v);
+        return p;
+    }
     void Pattern(Threat t,Foe f,float u,bool draw)
     {
         int id=t.sheet.id;
@@ -235,6 +244,33 @@ public partial class KnotGame
                 }else Contact(t,f,q,q-dir*.53f,.26f);
             }
             break;
+        case 12:case 14:{
+            float extent=id==12?1.36f:3.8f;
+            var tip=f.start+dir*(extent*Mathf.Sin(u*Mathf.PI));
+            if(draw){
+                if(id==14)for(int k=0;k<9;k++){
+                    var v=Vector2.Lerp(f.start,tip,k/8f)+up*(.24f*Mathf.Sin(k+u*6));
+                    MarkEffect(t.trail[k],ember,v,.55f,.37f,"B8E553");
+                }
+            }else if(u>.15f && u<.83f)Contact(t,f,f.start,tip,.32f);
+            break;}
+        case 13:{
+            float r=2.45f*Mathf.SmoothStep(0,1,u);
+            if(draw){
+                MarkEffect(t.aim,shock,f.pos,2.3f*r,2.3f*r,"C7FF69",1-u);
+                for(int k=0;k<9;k++)MarkEffect(t.trail[k],ember,f.pos+new Vector2(Mathf.Cos(k*.7f),Mathf.Sin(k*.7f))*r,.67f,.69f,"A6E755",1-u);
+            }else if(u<.85f)Contact(t,f,f.pos,f.pos,r);
+            break;}
+        case 15:{
+            var point=SeedAt(f,u);
+            if(draw){
+                MarkEffect(t.shot,ember,point,.53f,.53f,"D7FF84");
+                for(int k=0;k<9;k++){
+                    float a=1-k*.11f;
+                    MarkEffect(t.trail[k],ember,SeedAt(f,Mathf.Max(0,u-.014f*(k+1))),a*.37f,a*.37f,"ABFF50",a);
+                }
+            }else Contact(t,f,point,point,.21f,true);
+            break;}
         case 0:
             if(!draw)Contact(t,f,f.pos,f.pos+dir*.38f,.48f);
             break;
