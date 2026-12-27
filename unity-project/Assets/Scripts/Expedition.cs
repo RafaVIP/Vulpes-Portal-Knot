@@ -115,14 +115,22 @@ public partial class KnotGame
             var p=Plot(floor.root.position);
             float w=floor.width*scale;
             if(FreeExplore && usingPad && floor==surfaces[mapIndex]) Jewel(p.x,p.y-8,12,"6DFEFF");
+            float rise=floor.kind=="r"?5*scale:0;
+            var mouse=Event.current.mousePosition;
+            float surfaceY=p.y+(mouse.x-p.x)*rise/w;
             bool hover=FreeExplore && floor.solid.enabled &&
-                new Rect(p.x-w/2,p.y-5,w,12).Contains(Event.current.mousePosition);
+                new Rect(p.x-w/2,surfaceY-5,w,12).Contains(mouse);
+            var matrix=GUI.matrix;
+            if(rise>0) {
+                GUI.matrix=AroundHudPoint(matrix,p,Mathf.Atan2(rise,w)*Mathf.Rad2Deg);
+                w=Mathf.Sqrt(w*w+rise*rise);
+            }
             string edge=floor.kind is "m" or "lift" or "j"?"FFC470":floor.kind=="e"?"7BCBFF":"DCD4F4";
             Box(new Rect(p.x-w/2-1,p.y-1,w+2,5),InkBlue,.95f,2);
             Box(new Rect(p.x-w/2,p.y,w,3),!floor.solid.enabled?"605574":hover?"59FFDA":edge,1,1);
+            GUI.matrix=matrix;
             if(hover) Jewel(p.x,p.y-8,7,"59FFDA");
-            if(FreeExplore && floor.solid.enabled && Event.current.type==EventType.MouseDown &&
-               new Rect(p.x-w/2,p.y-5,w,12).Contains(Event.current.mousePosition)) {
+            if(hover && Event.current.type==EventType.MouseDown) {
                 destination=floor.root;
                 Event.current.Use(); ToggleChart(); return;
             }

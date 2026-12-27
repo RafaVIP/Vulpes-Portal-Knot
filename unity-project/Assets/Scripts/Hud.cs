@@ -66,6 +66,14 @@ public partial class KnotGame
         float opacity=Mathf.SmoothStep(0,1,Mathf.Min(age*4,(5-age)*2));
         var original=GUI.color;
         GUI.color=new Color(1,1,1,opacity);
+        if(plan!=null) {
+            // Leave the central shaft and upper portal visible during the opening jump.
+            float top=49-5*(1-opacity);
+            Box(new Rect(14,top,214,28),InkBlue,.86f,13);
+            TextAt(new Rect(18,top,206,28),"Recoge los rombos para abrir el portal",12,Cream,true);
+            GUI.color=original;
+            return;
+        }
         float y=(solo && !flight?24:77)-6*(1-opacity);
         Box(new Rect(mid-190,y,380,60),InkBlue,.84f,20);
         TextAt(new Rect(mid-185,y+5,370,25),"Encuentra todos los nodos",19,Gold,true,true);
@@ -94,11 +102,11 @@ public partial class KnotGame
     {
         float mid=uiWidth*.5f;
         int total=s.arena?0:Count(Rules.Mask(s.levelId));
-        float width=141+total*11;
+        float width=169+total*11;
         Box(new Rect(14,14,width,28),InkBlue,.57f,14);
-        TextAt(new Rect(24,14,118,28),Cathedral?"Monserrate":Grove?"El olvido":s.arena?"Cuarentena":titles[s.levelId-1],12,Cream,true,true);
+        TextAt(new Rect(24,14,146,28),Cathedral?"Monserrate":Grove?"El olvido":s.arena?"Cuarentena":titles[s.levelId-1],12,Cream,true,true);
         for(int i=0;i<total;i++) {
-            float x=148+i*11;
+            float x=176+i*11;
             Jewel(x,28,6,Gold);
             if((s.nodes&(1<<i))==0) Jewel(x,28,3.5f,InkBlue);
         }
@@ -129,7 +137,13 @@ public partial class KnotGame
             if(GUI.Button(pause,GUIContent.none,GUIStyle.none)) TogglePause();
         }
         for(int i=0;i<party;i++) { Wheel(i); DrawHearts(i); }
-        if(!paused && !lost) Radar();
+        if(!paused && !lost) {
+            var matrix=GUI.matrix;
+            // Keep the radar tucked against the bezel, clear of the portal approach.
+            if(plan!=null) GUI.matrix=AroundHudPoint(matrix,new Vector2(uiWidth-20,59),0,.78f);
+            Radar();
+            GUI.matrix=matrix;
+        }
         if(chart && !lost) { DrawChart(); return; }
         if(paused || lost) PauseGuide(mid);
     }

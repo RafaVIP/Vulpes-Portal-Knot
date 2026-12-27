@@ -47,6 +47,9 @@ public partial class KnotGame
                 continue;
             }
             if(f.kind=="lift") {
+                // Start above the entrance, with the lower cabin below the landing.
+                // Give both players time to choose a branch before the first pickup.
+                if(f.origin==Vector2.zero) time+=f.travel/3.6f+1.25f;
                 bool crown=s.levelId==9 && p.x==0 && p.y==26;
                 if(!crown || Full) p.y+=LiftOffset(f.travel,time);
             }

@@ -54,3 +54,9 @@ Al cerrar cada iteración, revisar el cambio con el usuario o con evidencia obse
 - **Evidencia por etapa.** Distinguir el análisis de alcance, la prueba de una interacción aislada y el recorrido completo con controles. En una prueba de contacto, avanzar la simulación después de colocar al personaje y comprobar el estado resultante. En una bifurcación probar también los accesos, la recogida y la salida. Una captura del plano por sí sola deja pendiente la revisión de cámara en juego.
 
 En este repositorio, comparar las láminas y los planos de `docs/atlas/` con los datos de `unity-project/Assets/Resources/Atlas/`. Consultar las pruebas de `AtlasTests` y `AtlasRuntimeTests`. Documentar el alcance de la validación y cualquier diferencia pendiente.
+
+## Revisar en pantalla completa con el HUD activo
+
+- Comprobar la versión servida y la local por separado. Capturar la llegada sin tocar los controles y el primer salto con el aviso inicial todavía visible. Un ascensor que parte bajo los pies puede imponer una ruta antes de elegir. Ajustar su fase de salida y comprobar que regresa a recoger a los jugadores.
+- Reservar la línea de visión entre el personaje y la próxima plataforma o portal. Si un aviso temporal ocupa ese eje, agruparlo con el título del nivel. Revisar el nombre más largo, el progreso y los controles con la interfaz visible. Comparar las capturas en movimiento y en reposo.
+- Revisar cada pendiente en el mundo, el radar y el mapa de viaje. Si el mapa dibuja una recta horizontal sobre una rampa, proyectar sus extremos con la misma inclinación y ajustar también la zona que responde al clic.

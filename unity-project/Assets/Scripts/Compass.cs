@@ -161,6 +161,15 @@ public partial class KnotGame
         }
         foreach(var f in surfaces) {
             var p=Point(f.root.position);
+            if(f.kind=="r"){
+                float width=f.width*scale;
+                for(int i=0;i<Mathf.CeilToInt(width);i++){
+                    var dot=p+new Vector2(i-width*.5f,5*scale*(i/width-.5f));
+                    if((dot-center).sqrMagnitude<(inner-2)*(inner-2))
+                        Box(new Rect(dot.x-1,dot.y-1,2,2),palettes[s.levelId-1]);
+                }
+                continue;
+            }
             // Clip each platform to the circle at its own height.
             float dy=Mathf.Abs(p.y-center.y)+2;
             if(dy>=inner) continue;
