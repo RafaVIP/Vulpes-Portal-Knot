@@ -102,10 +102,42 @@ public class AtlasRuntimeTests
         }
     }
 
+    static void ReviewAttack(KnotGame game,Vector2 centre,int chapter,int id)
+    {
+        string dir=System.Environment.GetEnvironmentVariable("KNOT_REVIEW");
+        if(string.IsNullOrEmpty(dir))return;
+        var camera=game.GetComponent<Camera>();
+        var origin=camera.transform.position;
+        var zoom=camera.orthographicSize;
+        var prev=RenderTexture.active;
+        var rt=RenderTexture.GetTemporary(1280,720,24);
+        var image=new Texture2D(1280,720,TextureFormat.RGB24,false);
+        var update=typeof(KnotGame).GetMethod("UpdateAtlasArt",Instance);
+        try{
+            camera.targetTexture=rt;
+            camera.orthographicSize=4;
+            camera.transform.position=new Vector3(centre.x,centre.y+.7f,-10);
+            update.Invoke(game,new object[]{1.3f});
+            camera.Render();
+            RenderTexture.active=rt;
+            image.ReadPixels(new Rect(0,0,1280,720),0,0);
+            image.Apply();
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir,$"Bestiario-N{chapter:00}-{id+1:00}.jpg"),image.EncodeToJPG(96));
+        }finally{
+            camera.targetTexture=null;
+            camera.transform.position=origin;
+            camera.orthographicSize=zoom;
+            RenderTexture.active=prev;
+            RenderTexture.ReleaseTemporary(rt);
+            Object.Destroy(image);
+            update.Invoke(game,new object[]{0f});
+        }
+    }
+
     // Isolate one authored nest at a time, using the real host simulation and renderers.
     static void ExerciseBestiary(KnotGame game,GameState original,AtlasPlan plan,Rigidbody2D p,Rigidbody2D partner)
     {
-        if(plan.creatures==null)return;
+        Assert.NotNull(plan.creatures,plan.name);
         Assert.AreEqual(plan.nests.Length,plan.creatures.Length);
         var stateField=typeof(KnotGame).GetField("s",Instance);
         var fight=typeof(KnotGame).GetMethod("Fight",Instance);
@@ -117,15 +149,42 @@ public class AtlasRuntimeTests
             int id=plan.creatures[j];
             var floor=plan.floors[plan.nests[j]];
             Assert.Less(floor.node,0,plan.name);
+            float nestX=floor.x+plan.NestOffset(j);
+            Assert.LessOrEqual(Mathf.Abs(plan.NestOffset(j))+.5f,floor.w*.5f);
+            foreach(var spike in plan.spikes)if(Mathf.Abs(spike.y-floor.y)<1.5f)
+                Assert.Greater(Mathf.Abs(spike.x-nestX),1.6f,plan.name);
+            foreach(var gate in plan.gates)if(gate.kind=="F" && Mathf.Abs(gate.x-nestX)<1.45f){
+                Assert.Greater(Mathf.Abs(gate.y-floor.y),.9f,plan.name);
+                Assert.Greater(Mathf.Abs(gate.y+gate.h-floor.y),.9f,plan.name);
+            }
             if(!seen.Add(id))continue;
-            var state=JsonUtility.FromJson<GameState>(JsonUtility.ToJson(original));
+            for(int side=-1;side<=1;side+=2)ExerciseAttack(j,side);
+        }
+        stateField.SetValue(game,original);
+        p.position=before; partner.position=other;
+        p.linearVelocity=partner.linearVelocity=Vector2.zero;
+        draw.Invoke(game,null);
+
+        void ExerciseAttack(int j,int side)
+        {
+            int id=plan.creatures[j];
+            var floor=plan.floors[plan.nests[j]];
+            float nestX=floor.x+plan.NestOffset(j);
+            bool capture=side==(plan.NestOffset(j)<0?1:-1);
+            var state=original.Copy();
             stateField.SetValue(game,state);
             for(int k=0;k<state.foes.Length;k++)if(k!=j)state.foes[k].hp=0;
             var f=state.foes[j];
             f.timer=0;
-            p.position=partner.position=state.position[0]=state.position[1]=plan.Local(floor.x-1.2f,floor.y+.53f);
+            p.position=partner.position=state.position[0]=state.position[1]=plan.Local(nestX+side*1.2f,floor.y+.53f);
             p.linearVelocity=partner.linearVelocity=Vector2.zero;
-            int phases=0;
+            int phases=0,activeFrames=0;
+            Foe ally=null;
+            if(id==21){
+                ally=state.foes[j==0?1:j-1];
+                ally.pos=f.pos+Vector2.right*3;
+                ally.hp=1;ally.stunnedUntil=state.time+10;
+            }
             var frames=new System.Collections.Generic.HashSet<Sprite>();
             string label=plan.name+" #"+(id+1);
             var pack=(System.Array)typeof(KnotGame).GetField("pack",Instance).GetValue(game);
@@ -138,29 +197,45 @@ public class AtlasRuntimeTests
                 for(int k=0;k<32;k++){
                     fight.Invoke(game,new object[]{.045f});
                     draw.Invoke(game,null);
+                    if(capture && k==8)ReviewAttack(game,f.pos,original.levelId,id);
                     Assert.IsFalse(body.enabled,label);
                 }
                 Assert.AreEqual(3,f.cycle,label);
                 Assert.AreNotEqual(0,f.hitMask,label);
-                continue;
+                return;
             }
             for(int k=0;k<95;k++){
                 state.time+=.045f;state.foeTime+=.045f;
                 fight.Invoke(game,new object[]{.045f});
                 draw.Invoke(game,null);
                 Assert.IsTrue(body.enabled && body.sprite,label);
+                if(capture && f.cycle==2 && ++activeFrames==8)ReviewAttack(game,f.pos,original.levelId,id);
                 frames.Add(body.sprite);
                 phases|=1<<f.cycle;
                 if(f.cycle==3)break;
             }
+            Assert.AreEqual(side,f.attack,label);
             Assert.AreEqual(14,phases&14,label);
             if(id==7){ Assert.AreNotEqual(0,f.hitMask,label); Assert.Zero(state.injury,label); }
+            if(id==21)Assert.Greater(ally.hasteUntil,state.foeTime,label);
             Assert.Greater(frames.Count,15,label);
         }
-        stateField.SetValue(game,original);
-        p.position=before; partner.position=other;
-        p.linearVelocity=partner.linearVelocity=Vector2.zero;
-        draw.Invoke(game,null);
+    }
+
+    [Test]
+    public void ChaptersCoverAllCreatures()
+    {
+        var entries=new System.Collections.Generic.HashSet<int>();
+        for(int n=1;n<=10;n++){
+            var plan=AtlasPlan.Load(n);
+            Assert.AreEqual(plan.nests.Length,plan.creatures.Length);
+            Assert.AreEqual(plan.nests.Length,new System.Collections.Generic.HashSet<int>(plan.nests).Count);
+            foreach(int id in plan.creatures){
+                Assert.That(id,Is.InRange(0,47));
+                entries.Add(id);
+            }
+        }
+        Assert.AreEqual(48,entries.Count);
     }
 
     [UnityTest]
