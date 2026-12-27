@@ -142,7 +142,7 @@ public partial class KnotGame
             if(f.perchDamage>=PerchLimit(party)) LeavePerch(f);
         }
         if(f.mesifer) f.impactAt=s.weatherTime;
-        if(!f.doctor && !f.mesifer && !f.memory) Enter(f,Stagger,1);
+        // No hit-stagger: a damaged foe keeps its cycle instead of freezing.
         if(f.hp==0){
             int i=Array.IndexOf(s.foes,f);
             if(i>=0 && i<pack.Length && pack[i].sheet?.id==36){
