@@ -48,7 +48,7 @@ public partial class KnotGame
             float ring=Mathf.Abs(r-155);
             float line=Mathf.Min(Mathf.Abs(p.x),Mathf.Abs(p.y));
             if(r<230 && (ring<1 || line<.95f)) return new Color(.63f,.77f,1,.16f);
-            return new Color(.045f,.038f,.13f,.55f+.19f*r*r/(255*255));
+            return new Color(.045f,.038f,.13f,.35f+.24f*r*r/(255*255));
         }).texture;
     }
     void Sigil(Rect r,int hero,int k)
@@ -128,9 +128,32 @@ public partial class KnotGame
         const float radius=62, scale=3.6f, inner=radius-4;
         var center=new Vector2(uiWidth-82,121);
         var r=new Rect(center.x-radius,center.y-radius,radius*2,radius*2);
-        GUI.DrawTexture(r,radarGlass);
         Vector2 focus=transform.position;
         Vector2 Point(Vector2 v)=>center+Vector2.Scale(v-focus,new Vector2(scale,-scale));
+        // Sample the same survey as the large chart, clipped to the brass bezel.
+        if(survey && plan!=null && Event.current.type==EventType.Repaint){
+            var origin=Point(plan.Local(0,plan.h));
+            float width=plan.w*scale,height=plan.h*scale;
+            for(int y=-58;y<58;y+=4){
+                float span=Mathf.Sqrt(inner*inner-(y+2)*(y+2));
+                float x=Mathf.Max(origin.x,center.x-span);
+                float top=Mathf.Max(origin.y,center.y+y);
+                float w=Mathf.Min(origin.x+width,center.x+span)-x;
+                float h=Mathf.Min(origin.y+height,center.y+y+4)-top;
+                if(w>0 && h>0) GUI.DrawTextureWithTexCoords(new Rect(x,top,w,h),survey,
+                    new Rect((x-origin.x)/width,1-(top+h-origin.y)/height,w/width,h/height));
+            }
+        }
+        GUI.DrawTexture(r,radarGlass);
+        if(plan!=null) for(int j=0;j<plan.gates.Length;j++){
+            var g=plan.gates[j];
+            if(Broken(j)) continue;
+            var p=Point(plan.Local(g.x,g.y));
+            var q=Point(plan.Local(g.x,g.y+g.h));
+            if((p-center).magnitude>inner-6 || (q-center).magnitude>inner-6) continue;
+            Box(new Rect(p.x-1,q.y,2,p.y-q.y),g.kind=="G"?"66FFAC":g.kind=="D"?"70DCFF":"BE86FF",.87f);
+            if(g.kind=="F"){ChartPortal(q,7);ChartPortal(p,7);}
+        }
         void Dot(Vector2 v,string color,float size) {
             var p=Point(v);
             if(Vector2.Distance(p,center)>inner-size) return;

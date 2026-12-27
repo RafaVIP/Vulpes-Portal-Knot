@@ -31,6 +31,12 @@ Ejecuta `node scripts/test-duo.cjs` para probar el intercambio con descripciones
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.51.0 · El Nudo del Abismo y cartografía
+
+- Los portales de relevo tienen una sola abertura animada por plataforma. Se retiraron los anillos pintados y la nube estelar del Nudo.
+- El órgano, las columnas y las cortinas del nivel 10 se dibujan a escala. Diez braseros tienen fuego violeta y chispas.
+- El mapa y el minimapa muestran el paisaje de los diez capítulos, los accesos y las plataformas activas.
+
 ### 0.50.0 · 27 de diciembre de 2026 · Detalle de escenarios
 
 - Los diez capítulos incorporan bordes grabados y trampas con formas propias. Los braseros de la Cantera tienen fuego y chispas animadas.

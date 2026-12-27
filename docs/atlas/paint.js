@@ -3,7 +3,47 @@ const m=maps[index],L=index+1,W=m.w,H=m.h,S=L==6?48:34,canvas=document.querySele
 let seed=6732*L,r=()=>((seed=seed*16807%2147483647)/2147483647),pi=Math.PI,ink='#110f21',gold='#f5c782',col='#'+m.c,dark=['#292041','#21292b','#2b1721','#103132','#10253f','#1c1942','#122723','#281537','#402535','#281424'][index];
 let A={};await Promise.all([m.b+'.jpg','Tree.png','Shrine.png','FoxMotion.png',...Array.from({length:6},(_,i)=>'Decor/Atlas'+i+'.png')].map(async v=>{let i=new Image;i.src='res/'+v;await i.decode();A[v.split('.')[0]]=i}))
 const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},disc=(x,y,w,c,h=w)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,2*pi);g.fill()},path=(p,c,z=0)=>{g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);if(z){g.lineWidth=z;g.strokeStyle=c;g.stroke()}else{g.closePath();g.fillStyle=c;g.fill()}},line=(x,y,a,b,c,z=.04)=>path([x,y,a,b],c,z),fade=(y,h,a,b)=>{let f=g.createLinearGradient(0,y,0,y+h);f.addColorStop(0,a);f.addColorStop(1,b);return f},glow=(x,y,s,c)=>{let f=g.createRadialGradient(x,y,0,x,y,s);f.addColorStop(0,c);f.addColorStop(1,c.slice(0,7)+'00');box(x-s,y-s,s*2,s*2,f)},ring=(x,y,r,c,t=.04)=>{g.beginPath();g.arc(x,y,r,0,2*pi);g.lineWidth=t;g.strokeStyle=c;g.stroke()},diamond=(x,y,z,c)=>path([x-z,y,x,y+z*1.36,x+z,y,x,y-z*1.36],c)
+// Fluted bronze, pleated brocade and organ pipes in world units.
+function nave(id,x,y,h,w){
+ g.save();g.translate(x,y)
+ const metal=(u,v,b,d,colors)=>{
+  let f=g.createLinearGradient(u,0,u+b,0)
+  colors.forEach((c,j)=>f.addColorStop(j/(colors.length-1),c));box(u,v,b,d,f)
+ }
+ const bronze=['#1c1020','#713d35','#d09559','#734438','#3a1c28','#1b0f1b']
+ if(id==111){
+  for(let j=-9;j<=9;j++){
+   let u=j*w/20,b=w*.047,d=h*(.58+.4*Math.abs(j/9)+.03*Math.cos(j*3))
+   metal(u-b/2,0,b,d,bronze)
+   for(let z of [.15,.19,.82,.94,.97]){box(u-b*.56,d*z,b*1.12,.13,ink);box(u-b*.56,d*z,b*1.12,.04,gold)}
+   disc(u,d-.19,b*.34,ink,.1);diamond(u,d*.82,.105,gold)
+  }
+ }else{
+  metal(-w*.43,0,w*.86,h,['#251320','#573039','#241321'])
+  for(let j=-4;j<=4;j++)metal((j-.49)*w*.09,0,w*.089,h,bronze)
+  for(let v of [0,.06,.27,.72,.94,.98]){
+   metal(-w*.49,v*h,w*.98,.54,bronze)
+   for(let z of [.03,.42])box(-w*.49,v*h+z,w*.98,.04,gold)
+   for(let k=-4;k<=4;k++)diamond(k*w*.1,v*h+.24,.09,'#43182a')
+  }
+  for(let j=0;j<90;j++){
+   let u=(j/90-.5)*w,f=Math.cos(j*.44),v=h*(.42+.27*Math.pow(j/90,2))+.15*f
+   box(u,v,w/89,h-v,fade(v,h-v,'#410b20','#8d172a'))
+   box(u,v,w/89,h-v,f>0?'rgba(255,128,80,'+f*.36+')':'rgba(20,0,19,'+(-f*.69)+')')
+   box(u,v,w/89,.09,gold);box(u,v+.23,w/89,.04,gold)
+   if(j%9==0){diamond(u,v+.64,.17,gold);diamond(u,v+.64,.1,'#902238')}
+  }
+ }
+ g.restore()
+}
 function art(id,x,y,size,alpha=1,flip=false,turn=0,wid=0){
+if(L==10 && (id==111||id==113))return nave(id,x,y,size,wid)
+if(L==10 && id==25){
+ let [sx,sy,w,h]=cuts[id],b=wid||size*w/h
+ g.save();g.translate(x,y);g.scale(1,-1)
+ g.drawImage(A['Decor/Atlas1'],sx,sy+h*.49,w,h*.51,-b/2,-size*.51,b,size*.51)
+ g.restore();return
+}
 let f=typeof id=='number',im=A[f?'Decor/Atlas'+Math.floor(id/20):id],q=f?cuts[id]:id=='FoxMotion'?[0,0,418,418]:[0,0,im.width,im.height],w=wid||size*q[2]/q[3];g.save();g.translate(x,y);g.rotate(turn);g.scale(flip?-1:1,-1);g.globalAlpha*=alpha;g.drawImage(im,...q,-w/2,-size,w,size);g.restore()}
 function arc(x,y,w,h,c,z){let p=[];for(let i=0;i<=36;i++)p.push(x-w/2*Math.cos(i*pi/36),y+h*Math.sin(i*pi/36));path(p,c,z)}
 function arch(x,y,w,tint){let n=Math.max(1,Math.round(w/4.8)),s=w/n,h=Math.min(2,s*.52);for(let i=0;i<n;i++){
@@ -533,7 +573,7 @@ for(let [a,b,h,type] of m.caves){
  if(type=='forge'||type=='storm'||type=='sluice'){for(let x of [a+1,b-1])steel(x,floor,h-floor,1.1);box(a,h-.7,w,.34,ink);box(a,h-.4,w,.09,gold)}
  for(let x=a+3;x<b-2;x+=8){if(m.gates.some(([,t])=>Math.abs(t-x)<2))continue;let yy=h-2.7;line(x,yy,x,h-.7,ink,.085);glow(x,yy,2.65,cc+'99');diamond(x,yy,.21,cc);diamond(x,yy,.12,'#fffde3')}
 }
-structures();for(let [id,x,y,h] of m.items){if([1,25,46,15].includes(id))glow(x,y+h*.7,2,L==1?'#bd5aff9a':'#ffac4399');art(id,x,y-.035,h,.96,id==92)}
+structures();for(let [id,x,y,h] of m.items){if(L==10&&id==28)continue;if([1,25,46,15].includes(id))glow(x,y+h*.7,2,L==1?'#bd5aff9a':'#ffac4399');art(id,x,y-.035,h,.96,id==92)}
 if(L==6){
  const bright='#ffe1a1',bronze='#bb804a',frame='#110f22'
  for(let [cx,base] of m.domes){
@@ -613,7 +653,7 @@ g.restore()
 }
 for(let [type,x,y,j] of m.gates){
  const C=hues[type]
- if(type=='F'){if(L==10&&[22,112].includes(x)||L==7&&x==12)x+=2.1;
+ if(type=='F'){
  let h=5.5
  for(let v=0;v<2;v++){let z=y+h*v+1;glow(x,z,2.28,C+'99');disc(x,z,.75,ink,1.05);for(let i of [.24,.41,.62,.71]){g.beginPath();g.ellipse(x,z,i,i*1.36,-.09,0,pi*2);g.strokeStyle=i==.62?'#f7dbff':C;g.lineWidth=i==.62?.087:.055;g.stroke()}
  for(let k of [-1,1]){box(x+k*1.26-.33,z-1,.66,.11,C);diamond(x+k*1.27,z-.62,.1,C)}}

@@ -101,6 +101,8 @@ public class AtlasRuntimeTests
             Assert.AreEqual(mouths.Count,System.Array.FindAll(sprites,r=>r.name=="Umbral de relevo").Length);
             Assert.AreEqual(plan.teeth.Length,System.Array.FindAll(sprites,r=>r.name=="Colmillo" && r.sprite).Length);
             Assert.AreEqual(3*plan.spikes.Length,System.Array.FindAll(sprites,r=>r.name=="Púa" && r.sprite).Length);
+            Assert.IsNotNull(typeof(KnotGame).GetField("survey",Instance).GetValue(game));
+            if(n==10) Assert.AreEqual(10,System.Array.FindAll(sprites,r=>r.name=="Fuego del eclipse").Length);
             if(n==3) Assert.AreEqual(plan.lights.Length,System.Array.FindAll(sprites,r=>r.name=="Llama de fragua").Length);
             CrossLocks(game,state,plan,p,partner);
             var tip=plan.teeth[0];

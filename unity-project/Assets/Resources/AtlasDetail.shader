@@ -53,6 +53,8 @@ Shader "Knot/AtlasDetail" {
      return float4(col,(1-smoothstep(.964,1,r))*i.color.a);
     }
     // Three independently curling tongues feed the ember spray.
+    bool violet=i.color.g<.8;
+    t+=violet?1.7:0;
     float y=uv.y;
     float x=p.x+.19*y*sin(10*y-6*t)+.12*y*sin(16*y-9*t);
     float heat=0;
@@ -63,6 +65,10 @@ Shader "Knot/AtlasDetail" {
     }
     float3 fire=lerp(float3(1,.15,.02),float3(1,.86,.18),smoothstep(.1,.65,heat));
     fire=lerp(fire,float3(1,1,.87),smoothstep(.58,.93,heat));
+    if(violet){
+     fire=lerp(float3(.31,.02,.57),float3(.92,.27,1),smoothstep(.05,.68,heat));
+     fire=lerp(fire,float3(1,.91,1),smoothstep(.58,.96,heat));
+    }
     return float4(fire,smoothstep(0,.26,heat));
    }
    ENDCG

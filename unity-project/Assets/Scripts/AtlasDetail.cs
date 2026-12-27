@@ -85,17 +85,23 @@ public partial class KnotGame
             var sr=Shape("Umbral de relevo",p+Vector2.up*1.03f,1.49f,2.07f,"C176FF",1);
             sr.sharedMaterial=current;
         }
-        if(s.levelId!=3) return;
+        bool violet=s.levelId==10;
+        if(!violet && s.levelId!=3) return;
         foreach(var l in plan.lights){
+            if(violet && l.color!="f57aff" && l.color!="ff6fc3") continue;
             Vector2 p=plan.Local(l.x,l.y);
             float k=1;
-            foreach(var f in plan.floors)
+            if(!violet) foreach(var f in plan.floors)
                 if(Mathf.Abs(f.x-l.x)<=f.w*.5f && l.y>f.y && l.y-f.y<1.6f)
                     k=(l.y-f.y)/1.36f;
-            var fire=Shape("Llama de fragua",p+Vector2.up*.1f*k,1.05f*k,.97f*k,"FFFFFF",0);
+            if(violet){
+                k=2.1f;
+                p.y+=l.color=="ff6fc3"?.20f:-.08f;
+            }
+            var fire=Shape(violet?"Fuego del eclipse":"Llama de fragua",p+Vector2.up*.1f*k,1.05f*k,.97f*k,violet?"C869FF":"FFFFFF",0);
             fire.sharedMaterial=flame;
             for(int j=0;j<4;j++){
-                var spark=Shape("Pavesa",p,.064f,.105f,"FFDB68",1);
+                var spark=Shape("Pavesa",p,.064f,.105f,violet?"FFB1FF":"FFDB68",1);
                 spark.sprite=ember;
                 spark.transform.SetParent(fire.transform,true);
                 coals.Add(spark);

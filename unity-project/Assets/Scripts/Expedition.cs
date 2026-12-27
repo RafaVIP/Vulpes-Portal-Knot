@@ -57,6 +57,11 @@ public partial class KnotGame
             }
         }
     }
+    void ChartPortal(Vector2 p,float size){
+        Box(new Rect(p.x-size*.4f,p.y-size,size*.8f,size),"E2BAFF",1,size*.4f);
+        Box(new Rect(p.x-size*.4f+1,p.y-size+1,size*.8f-2,size-2),"271438",1,size*.35f);
+        Stamp(whirl,p.x,p.y-size*.5f,size*.51f,size*.7f);
+    }
     void DrawChart()
     {
         float cx=uiWidth/2,cy=uiHeight/2;
@@ -77,8 +82,23 @@ public partial class KnotGame
             max=Vector2.Max(max,floor.origin);
         }
         float scale=Mathf.Min((uiWidth-198)/(max.x-min.x),(uiHeight-290)/Mathf.Max(1,max.y-min.y));
+        if(plan!=null){
+            min=plan.Local(0,0); max=plan.Local(plan.w,plan.h);
+            scale=Mathf.Min((uiWidth-124)/plan.w,(uiHeight-235)/plan.h);
+        }
         Vector2 Plot(Vector2 p) => new Vector2(cx,cy+10)+Vector2.Scale(p-(min+max)*.5f,new Vector2(scale,-scale));
         if(plan!=null) {
+            var corner=Plot(new Vector2(min.x,max.y));
+            var frame=new Rect(corner.x,corner.y,plan.w*scale,plan.h*scale);
+            Box(new Rect(frame.x-2,frame.y-2,frame.width+4,frame.height+4),Gold,.68f,3);
+            GUI.DrawTexture(frame,survey);
+            Box(frame,"08081D",.37f);
+            foreach(float x in new[]{frame.xMin,frame.xMax})
+                foreach(float y in new[]{frame.yMin,frame.yMax}) Jewel(x,y,8,Gold);
+            foreach(var t in plan.spikes){
+                var q=Plot(plan.Local(t.x,t.y));
+                Jewel(q.x,q.y-3,6,"FF863E");
+            }
             foreach(var lift in plan.lifts) {
                 Vector2 a=Plot(plan.Local(lift.x,lift.end)),b=Plot(plan.Local(lift.x,lift.y));
                 Box(new Rect(a.x-1,a.y,2,b.y-a.y),"FFD07D",.62f);
@@ -88,13 +108,19 @@ public partial class KnotGame
                 if(Broken(j)) continue;
                 Vector2 a=Plot(plan.Local(g.x,g.y+g.h)),b=Plot(plan.Local(g.x,g.y));
                 Box(new Rect(a.x-1.5f,a.y,3,b.y-a.y),g.kind=="G"?"67F392":g.kind=="D"?"5EDFFF":"BF87FF",.86f);
+                if(g.kind=="F"){ChartPortal(a,10);ChartPortal(b,10);}
             }
         }
         foreach(var floor in surfaces) {
             var p=Plot(floor.root.position);
             float w=floor.width*scale;
             if(FreeExplore && usingPad && floor==surfaces[mapIndex]) Jewel(p.x,p.y-8,12,"6DFEFF");
-            Box(new Rect(p.x-w/2,p.y,w,4),floor.solid.enabled?"A29AC7":"4E4466");
+            bool hover=FreeExplore && floor.solid.enabled &&
+                new Rect(p.x-w/2,p.y-5,w,12).Contains(Event.current.mousePosition);
+            string edge=floor.kind is "m" or "lift" or "j"?"FFC470":floor.kind=="e"?"7BCBFF":"DCD4F4";
+            Box(new Rect(p.x-w/2-1,p.y-1,w+2,5),InkBlue,.95f,2);
+            Box(new Rect(p.x-w/2,p.y,w,3),!floor.solid.enabled?"605574":hover?"59FFDA":edge,1,1);
+            if(hover) Jewel(p.x,p.y-8,7,"59FFDA");
             if(FreeExplore && floor.solid.enabled && Event.current.type==EventType.MouseDown &&
                new Rect(p.x-w/2,p.y-5,w,12).Contains(Event.current.mousePosition)) {
                 destination=floor.root;
@@ -103,6 +129,7 @@ public partial class KnotGame
         }
         void Mark(Vector2 point,string color,int size,float lift=0) {
             var p=Plot(point);
+            Jewel(p.x,p.y-lift,size+3,InkBlue);
             Jewel(p.x,p.y-lift,size,color);
         }
         if(s.bonus<=0) {
@@ -112,10 +139,21 @@ public partial class KnotGame
             }
             foreach(var f in s.foes) if(f.hp>0) Mark(f.pos,"FF7796",6,3);
             for(int j=0;j<Count(Rules.Mask(s.levelId));j++)
-                if((s.nodes&(1<<j))==0) Mark(targets[j],Gold,11,5);
+                if((s.nodes&(1<<j))==0){
+                    var gem=Plot(targets[j]);
+                    Mark(targets[j],Gold,13,5);
+                    Jewel(gem.x,gem.y-5,6,"FFF7C8");
+                }
         }
         Mark(new Vector2(exit,finishHeight),Full?"99F590":"97899C",13,8);
-        for(int j=0;j<party;j++) Mark(s.position[j],j==0?"FFFFFF":"C677FF",10,6);
+        for(int j=0;j<party;j++){
+            var pin=Plot(s.position[j]);
+            string tint=j==0?"FFFFFF":"C677FF";
+            Jewel(pin.x,pin.y,9,tint);
+            Box(new Rect(pin.x-11,pin.y-22,22,22),tint,1,11);
+            Box(new Rect(pin.x-9,pin.y-20,18,18),InkBlue,1,9);
+            TextAt(new Rect(pin.x-10,pin.y-21,20,20),(j+1).ToString(),12,tint,true);
+        }
         TextAt(new Rect(55,uiHeight-104,uiWidth-110,45),FreeExplore && usingPad?"Stick   Elegir isla     /     A   Viajar     /     Vista   Cerrar":FreeExplore?"Selecciona una plataforma para viajar   ·   V para volar":
             online?"La partida en línea sigue activa":"P1 blanco    ·    P2 violeta    ·    Cada corazón recupera una vida",14,Cream,true);
     }

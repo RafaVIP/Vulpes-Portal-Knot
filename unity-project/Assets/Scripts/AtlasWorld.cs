@@ -4,6 +4,7 @@ using UnityEngine;
 public partial class KnotGame
 {
     AtlasPlan plan;
+    Texture2D survey;
     sealed class Plate {
         public AtlasPlan.Layer source;
         public SpriteRenderer image;
@@ -41,11 +42,19 @@ public partial class KnotGame
     {
         foreach(var tile in plates) RemoveLayer(tile.image);
         foreach(var sr in liveArt) RemoveLayer(sr);
+        if(survey) Destroy(survey);
+        survey=null;
         coals.Clear(); rubble.Clear();
         liveArt.Clear(); plates.Clear(); lamps.Clear(); wind.Clear(); reflections.Clear(); clockHands.Clear(); plan=null;
     }
     void AtlasLandscape()
     {
+        var sheet=Resources.Load<TextAsset>(plan.folder+"survey");
+        survey=new Texture2D(2,2,TextureFormat.RGB24,true){
+            wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Trilinear
+        };
+        survey.LoadImage(sheet.bytes,true);
+        Resources.UnloadAsset(sheet);
         DressTerrain();
         foreach(var p in plan.tiles) plates.Add(new Plate{source=p});
         foreach(var p in plan.parts) {

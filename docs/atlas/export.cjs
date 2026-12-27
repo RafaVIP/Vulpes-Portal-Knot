@@ -32,6 +32,10 @@ function layers(source){
  .replace('art(32,x,z-4.3,8.6);disc(x,z,.3,gold)',"start('mill',x,z,10,10);art(32,x,z-4.3,8.6);disc(x,z,.3,gold);stop()")
  .replace(/  glow\(x,s,3\.1,c\+'45'\)[\s\S]*?fx\(x,s-\.18,c,'lift',1\.3\)/,'')
  .replace('for(let f of [-1,1]){line(q+f*w*.34', 'if(L<8)for(let f of [-1,1]){line(q+f*w*.34')
+ // Portal mouths are drawn at the actual trigger in AtlasDetail. Only bake the guides.
+ source=source.replace(/if\(type=='F'\)\{[^\n]*/, "if(type=='F'){")
+   .replace(/disc\(x,z,\.75,ink,1\.05\);for\(let i of \[\.24,\.41,\.62,\.71\]\).*$/m,'')
+ if(source.includes('disc(x,z,.75,ink'))throw Error('Static portal in export')
  // Render the vector architecture and original art directly at 1120 px per 14 m view.
  return source.replace(/,S=.*?,canvas=document/,',S=80,canvas=document')
 }
@@ -51,9 +55,14 @@ render(async({page,name,m,src})=>{
    g.drawImage(canvas,k*x,k*(map.h-y-h),w*k,h*k,0,0,c.width,c.height)
    tiles.push({x:x+w/2,y:y+h/2,w,h,image:c.toDataURL('image/jpeg',.91)})
   }
-  return {tiles,parts,teeth,fx:map.fx||[]}
+  const preview=document.createElement('canvas')
+  preview.width=1920;preview.height=Math.round(1920*map.h/map.w)
+  const ctx=preview.getContext('2d');ctx.imageSmoothingQuality='high'
+  ctx.drawImage(canvas,0,0,preview.width,preview.height)
+  return {tiles,parts,teeth,fx:map.fx||[],preview:preview.toDataURL('image/jpeg',.9)}
  },m.id)
  const {tiles,parts,teeth,fx}=result
+ save('survey.bytes',Buffer.from(result.preview.split(',')[1],'base64'))
  for(let [i,p] of [...tiles,...parts].entries()){
   p.file=p.kind?('layer'+(i-tiles.length+Math.ceil(m.w/40)*Math.ceil(m.h/40))):('tile'+i)
   save(p.file+'.bytes',Buffer.from(p.image.split(',')[1],'base64'));delete p.image
