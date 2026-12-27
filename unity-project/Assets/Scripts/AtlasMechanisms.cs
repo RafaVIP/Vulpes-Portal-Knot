@@ -2,16 +2,23 @@ using UnityEngine;
 
 public partial class KnotGame
 {
+    bool initialAtlasFrame;
     void MechanismArt(float time)
     {
         for(int j=0;j<plan.parts.Length;j++) {
             var p=plan.parts[j];
             if(p.kind=="G"){
                 int gateIndex=System.Array.FindIndex(plan.gates,g=>g.kind=="G" && g.x==p.x && Mathf.Abs(g.y+g.h/2-p.y)<.01f);
-                liveArt[j].enabled=gateIndex>=0 && !Broken(gateIndex);
+                var wall=liveArt[j];
+                bool intact=gateIndex>=0 && !Broken(gateIndex);
+                if(wall.enabled && !intact && gateIndex>=0 && !initialAtlasFrame)
+                    Shatter(wall.transform.position,plan.gates[gateIndex].h,time);
+                wall.enabled=intact;
             }
             if(p.kind=="mill") liveArt[j].transform.rotation=Quaternion.Euler(0,0,(p.x==62?-1:1)*time*32);
         }
+        AnimateDetail(time);
+        initialAtlasFrame=false;
         foreach(var f in surfaces) {
             if(!f.mark) continue;
             float d=f.kind==">"?1:-1;

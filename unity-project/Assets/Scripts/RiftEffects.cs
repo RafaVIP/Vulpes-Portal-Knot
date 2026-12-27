@@ -48,11 +48,15 @@ public partial class KnotGame
         oval.localScale=new Vector3(.42f,.66f,1);
         var core=Shape("Corriente",default,1,1,"FFFFFF",frame.sortingOrder+1);
         core.sprite=whirl;
+        core.sharedMaterial=current;
+        core.color=Color.Lerp(frame.color,Ink("70BEFF"),.52f);
         core.transform.SetParent(oval,false);
         rifts.Add((frame,core));
     }
     void Swirl()
     {
+        current.SetFloat("_Clock",s.weatherTime);
+        flame.SetFloat("_Clock",s.weatherTime);
         foreach(var r in rifts) {
             r.core.enabled=r.frame.enabled;
             r.core.transform.localRotation=Quaternion.Euler(0,0,-114*s.weatherTime);

@@ -8,6 +8,7 @@ function meta(file,dir=false){
 }
 fs.mkdirSync(root,{recursive:true});meta(root,true)
 function layers(source){
+ source=source.replaceAll('\r\n','\n')
  // The glacier drops five metres per ramp. Join the lips of the two slopes exactly.
  source=source.replaceAll('w==12?2:2.5','2.5').replaceAll('w==12?4:5','5')
  // Run the atlas painter in world space, redirecting independent sprites to local canvases.
@@ -31,7 +32,8 @@ function layers(source){
  .replace('art(32,x,z-4.3,8.6);disc(x,z,.3,gold)',"start('mill',x,z,10,10);art(32,x,z-4.3,8.6);disc(x,z,.3,gold);stop()")
  .replace(/  glow\(x,s,3\.1,c\+'45'\)[\s\S]*?fx\(x,s-\.18,c,'lift',1\.3\)/,'')
  .replace('for(let f of [-1,1]){line(q+f*w*.34', 'if(L<8)for(let f of [-1,1]){line(q+f*w*.34')
- return source
+ // Render the vector architecture and original art directly at 1120 px per 14 m view.
+ return source.replace(/,S=.*?,canvas=document/,',S=80,canvas=document')
 }
 const levels=process.argv.slice(2).map(Number)
 render(async({page,name,m,src})=>{
@@ -42,18 +44,18 @@ render(async({page,name,m,src})=>{
  const result=await page.evaluate(async id=>{
   await paint(id-1)
   const map=maps[id-1],canvas=document.querySelector('canvas'),tiles=[]
-  for(let x=0;x<map.w;x+=40)for(let y=0;y<map.h;y+=40){
-   const w=Math.min(40,map.w-x),h=Math.min(40,map.h-y),k=canvas.width/map.w
-   let c=document.createElement('canvas');c.width=w*34;c.height=h*34
+  for(let x=0;x<map.w;x+=20)for(let y=0;y<map.h;y+=20){
+   const w=Math.min(20,map.w-x),h=Math.min(20,map.h-y),k=canvas.width/map.w
+   let c=document.createElement('canvas');c.width=w*k;c.height=h*k
    let g=c.getContext('2d');g.imageSmoothingQuality='high'
    g.drawImage(canvas,k*x,k*(map.h-y-h),w*k,h*k,0,0,c.width,c.height)
-   tiles.push({x:x+w/2,y:y+h/2,w,h,image:c.toDataURL('image/jpeg',.87)})
+   tiles.push({x:x+w/2,y:y+h/2,w,h,image:c.toDataURL('image/jpeg',.91)})
   }
   return {tiles,parts,teeth,fx:map.fx||[]}
  },m.id)
  const {tiles,parts,teeth,fx}=result
  for(let [i,p] of [...tiles,...parts].entries()){
-  p.file=p.kind?('layer'+i):('tile'+i)
+  p.file=p.kind?('layer'+(i-tiles.length+Math.ceil(m.w/40)*Math.ceil(m.h/40))):('tile'+i)
   save(p.file+'.bytes',Buffer.from(p.image.split(',')[1],'base64'));delete p.image
  }
  const [ox,oy]=m.P[0],equal=(a,b)=>a[0]==b[0]&&a[1]==b[1]

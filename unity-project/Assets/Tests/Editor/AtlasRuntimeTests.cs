@@ -44,6 +44,12 @@ public class AtlasRuntimeTests
                 sword.owner=0; sword.dir=Vector2.right; sword.left=.23f;
                 cross.Invoke(game,new object[]{0,Vector2.right});
                 Assert.AreNotEqual(0,state.openWalls&(1<<i),label);
+                var animate=typeof(KnotGame).GetMethod("MechanismArt",Instance);
+                animate.Invoke(game,new object[]{state.weatherTime});
+                Assert.IsNotNull(GameObject.Find("Esquirla de jade"),label);
+                animate.Invoke(game,new object[]{state.weatherTime+1f});
+                var debris=(ICollection)typeof(KnotGame).GetField("rubble",Instance).GetValue(game);
+                Assert.Zero(debris.Count,label);
                 sword.left=0;
             }
         }
@@ -86,6 +92,16 @@ public class AtlasRuntimeTests
             }
             Assert.AreEqual(Rules.Mask(n),state.nodes);
             Assert.IsTrue(Rules.ExitOpen(state));
+            var mouths=new System.Collections.Generic.HashSet<Vector2>();
+            foreach(var g in plan.gates) if(g.kind=="F"){
+                mouths.Add(plan.Local(g.x,g.y));
+                mouths.Add(plan.Local(g.x,g.y+g.h));
+            }
+            var sprites=Object.FindObjectsByType<SpriteRenderer>();
+            Assert.AreEqual(mouths.Count,System.Array.FindAll(sprites,r=>r.name=="Umbral de relevo").Length);
+            Assert.AreEqual(plan.teeth.Length,System.Array.FindAll(sprites,r=>r.name=="Colmillo" && r.sprite).Length);
+            Assert.AreEqual(3*plan.spikes.Length,System.Array.FindAll(sprites,r=>r.name=="Púa" && r.sprite).Length);
+            if(n==3) Assert.AreEqual(plan.lights.Length,System.Array.FindAll(sprites,r=>r.name=="Llama de fragua").Length);
             CrossLocks(game,state,plan,p,partner);
             var tip=plan.teeth[0];
             p.position=plan.Local(tip.x,tip.y+.48f);

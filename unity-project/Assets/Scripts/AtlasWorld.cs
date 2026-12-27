@@ -15,7 +15,7 @@ public partial class KnotGame
     readonly List<SpriteRenderer> liveArt=new();
     readonly List<SpriteRenderer> lamps=new();
 
-    // Keep only nearby 40 m tiles decoded. In particular, never allocate one GPU image
+    // Keep only nearby 20 m tiles decoded. In particular, never allocate one GPU image
     // for the whole 234 x 97 m storm map on WebGL.
     SpriteRenderer PaintLayer(AtlasPlan.Layer p,int order)
     {
@@ -26,6 +26,7 @@ public partial class KnotGame
         tex.LoadImage(file.bytes,true);
         Resources.UnloadAsset(file);
         var sr=Shape(p.kind??"Paisaje",plan.Local(p.x,p.y),p.w/tex.width,p.h/tex.height,"FFFFFF",order);
+        sr.sharedMaterial=relief;
         sr.sprite=Sprite.Create(tex,new Rect(0,0,tex.width,tex.height),Vector2.one*.5f,1,0,SpriteMeshType.FullRect);
         return sr;
     }
@@ -40,10 +41,12 @@ public partial class KnotGame
     {
         foreach(var tile in plates) RemoveLayer(tile.image);
         foreach(var sr in liveArt) RemoveLayer(sr);
+        coals.Clear(); rubble.Clear();
         liveArt.Clear(); plates.Clear(); lamps.Clear(); wind.Clear(); reflections.Clear(); clockHands.Clear(); plan=null;
     }
     void AtlasLandscape()
     {
+        DressTerrain();
         foreach(var p in plan.tiles) plates.Add(new Plate{source=p});
         foreach(var p in plan.parts) {
             var sr=PaintLayer(p,-1);
@@ -113,7 +116,7 @@ public partial class KnotGame
         foreach(var tile in plates) {
             var p=tile.source;
             Vector2 d=plan.Local(p.x,p.y)-centre;
-            float margin=tile.image?11:5;
+            float margin=tile.image?6:3;
             bool near=Mathf.Abs(d.x)<p.w*.5f+view.orthographicSize*view.aspect+margin &&
                       Mathf.Abs(d.y)<p.h*.5f+view.orthographicSize+margin;
             if(near && !tile.image) tile.image=PaintLayer(p,-32);

@@ -83,11 +83,18 @@ public partial class KnotGame
     }
     void AddSpikes(Vector2 p)
     {
-        Shape("Base",p,1.65f,.14f,"632541",3);
-        Shape("Ascua",p,1.55f,.044f,"FF9165",4);
+        Shape("Base",p,1.65f,.16f,palettes[s.levelId-1],3);
+        Shape("Ascua",p,1.55f,.073f,"D82C42",4);
         for(int k=-1;k<=1;k+=2) Shape("Remache",p+Vector2.right*k*.78f,.17f,.17f,"FFD27F",4).sprite=prism;
         var spike=Shape("Espinas",p,1,1,"FFFFFF",4);
-        spike.sprite=thorns;
+        spike.sprite=square;
+        spike.color=Color.clear;
+        for(int k=-1;k<=1;k++){
+            var point=Shape("Púa",default,.92f,k==0?1:.81f,"FFFFFF",4);
+            point.sprite=Blade(s.levelId-1);
+            point.transform.SetParent(spike.transform,false);
+            point.transform.localPosition=new Vector2(.54f*k,k==0?0:-.095f);
+        }
         var pivot=new GameObject("Mecanismo").transform;
         pivot.SetParent(world.transform); pivot.position=p;
         spike.transform.SetParent(pivot,true);

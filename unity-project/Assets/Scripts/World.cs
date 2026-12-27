@@ -59,7 +59,7 @@ public partial class KnotGame
         if(!bonus && SceneManager.GetSceneByName("Sprint").isLoaded) SceneManager.UnloadSceneAsync("Sprint");
         world=new GameObject("Mapa");
         DontDestroyOnLoad(world);
-        rifts.Clear(); PlaceMap(); Vortex(gate);
+        PrepareDetail(); rifts.Clear(); PlaceMap(); Vortex(gate);
         gateCore=rifts[rifts.Count-1].core;
         Landscape();
         echo=Shape("Umbral",default,2,2,"FFA969",3); echo.sprite=arch; Vortex(echo);

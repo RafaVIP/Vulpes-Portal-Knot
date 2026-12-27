@@ -36,7 +36,7 @@ Shader "Knot/Decor/Breeze" {
     else if(_Style<5.5) glow=.92*(1-smoothstep(.01,.1,abs(p.x-.32*p.y+1-2.6*frac(.35*t))));
     else p.x+=.012*wind*smoothstep(.2,.4,p.x)*(1-p.y);
     if(any(p<0)||any(p>1)) discard;
-    fixed4 c=tex2D(_MainTex,_Cell.xy+p*_Cell.zw);
+    fixed4 c=tex2Dbias(_MainTex,float4(_Cell.xy+p*_Cell.zw,0,-.35));
     if(_Style==4) glow*=saturate(8*(c.g-c.r));
     c.rgb+=glow*(.25+c.rgb);
     return c*i.color;

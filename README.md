@@ -31,6 +31,13 @@ Ejecuta `node scripts/test-duo.cjs` para probar el intercambio con descripciones
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.50.0 · 27 de diciembre de 2026 · Detalle de escenarios
+
+- Los diez capítulos incorporan bordes grabados y trampas con formas propias. Los braseros de la Cantera tienen fuego y chispas animadas.
+- Los portales de las plataformas y las habilidades muestran corrientes en espiral. Los muros verdes se deshacen en esquirlas al romperlos con Panda.
+- Los fondos de campaña se renderizan a 80 píxeles por metro en secciones de 20 metros. La vista normal de 14 metros de alto dispone de 1120 píxeles.
+- Se mejora la nitidez del paisaje y de los atlas decorativos en WebGL sin cambiar las colisiones.
+
 ### 0.49.0 · 26 de diciembre de 2026 · Decoración de los doce entornos
 
 - Los diez mapas y las salas del Claustro de Cuarentena y la Catedral del Nudo cuentan con diez piezas propias por entorno. Seis atlas reúnen las 120 ilustraciones.
