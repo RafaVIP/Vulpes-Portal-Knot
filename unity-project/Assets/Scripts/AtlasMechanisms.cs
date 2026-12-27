@@ -6,6 +6,10 @@ public partial class KnotGame
     {
         for(int j=0;j<plan.parts.Length;j++) {
             var p=plan.parts[j];
+            if(p.kind=="G"){
+                int gateIndex=System.Array.FindIndex(plan.gates,g=>g.kind=="G" && g.x==p.x && Mathf.Abs(g.y+g.h/2-p.y)<.01f);
+                liveArt[j].enabled=gateIndex>=0 && !Broken(gateIndex);
+            }
             if(p.kind=="mill") liveArt[j].transform.rotation=Quaternion.Euler(0,0,(p.x==62?-1:1)*time*32);
         }
         foreach(var f in surfaces) {
@@ -20,6 +24,10 @@ public partial class KnotGame
         if(!ground || velocity.y>.2f) return;
         foreach(var f in surfaces) {
             if(f.solid!=ground.collider) continue;
+            if(f.kind=="j" && s.levelId==3 && s.freeze<=0){
+                velocity.y=13.5f;
+                Tone(.73f);
+            }
             if(f.kind==">" || f.kind=="<") velocity.x+=f.kind==">"?2.8f:-2.8f;
             break;
         }

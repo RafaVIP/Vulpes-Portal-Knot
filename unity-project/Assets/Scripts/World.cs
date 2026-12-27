@@ -91,6 +91,7 @@ public partial class KnotGame
     bool Together(float x) => At(new Vector2(x,.6f));
     string Hint()
     {
+        if(AtRelay()) return "Intro / G · Votad para cambiar de pareja junto al mecanismo";
         if(Grove) return Full?"Cruza el santuario":"La Madremonte · Esquiva sus hojas";
         if(Cathedral) return Full?"Cruza el portal para sellar el cráter":MesiferHint(s.foes[0]);
         if(!flight && s.phase==0 && s.bonus<=0)

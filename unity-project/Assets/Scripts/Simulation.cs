@@ -71,7 +71,7 @@ public partial class KnotGame
                 Tone(1.2f); v.y=(Cathedral && Hero(i)==1 && PandaLaunch(pos)?13.6f:tuning.jump*stats.jumpFactor)*s.JumpBonus(Hero(i)); grace[i]=jump[i]=0;
 
             }
-            if(!solo && (f.pressed&32)!=0 && (s.phase==3 || s.phase==5 || (!s.arena && s.phase==0 && Together(0) && s.bonus<=0))) {
+            if(!solo && (f.pressed&32)!=0 && (s.phase==3 || s.phase==5 || (!s.arena && s.phase==0 && (Together(0) || AtRelay()) && s.bonus<=0))) {
                 Rules.Vote(s,i);
                 if(s.phase==3 && s.roster==1) s.phase=4;
                 if(s.phase==5 && s.roster==0) s.phase=6;
@@ -91,6 +91,7 @@ public partial class KnotGame
             }
             if(iceBurst[i]!=0) v.x=iceBurst[i];
             if(flight) v=f.move*9;
+            ChapterGates(i,ref v);
             s.velocity[i]=rb.linearVelocity=v;
             if(s.bonus>0 || s.arena) continue;
             for(int m=0;m<Count(Rules.Mask(s.levelId));m++)

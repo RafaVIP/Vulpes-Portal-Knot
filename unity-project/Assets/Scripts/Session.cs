@@ -189,6 +189,7 @@ public class GameState
     public float rayLife,elapsed,injury,fadeIn;
     public CombatArt[] arts=CombatArt.Empty();
     public Vector2 icePos,iceDir;
+    public int openWalls;
     public float iceLife,portalDelay,portalProtection,weatherTime;
     public Vector2 portal;
     public Vector2 bolt,boltVelocity,returnOrigin;

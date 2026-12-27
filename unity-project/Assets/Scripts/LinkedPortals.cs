@@ -119,6 +119,12 @@ public partial class KnotGame
             int j=Vector2.Distance(p,Mouth(0))<.89f?0:Vector2.Distance(p,Mouth(1))<.89f?1:-1;
             if(j<0 || flight) continue;
             var dest=Mouth(1-j)-Vector2.up*.44f;
+            if(BlockedCrossing(p,dest)) continue;
+            if(plan!=null && !solo && Vector2.Distance(bodies[1-i].position,p)<2.5f){
+                var partner=dest+Vector2.right*(i==0?.45f:-.45f);
+                bodies[1-i].position=s.position[1-i]=partner;
+                bodies[1-i].linearVelocity=s.velocity[1-i]=Vector2.zero;
+            }
             bodies[i].position=s.position[i]=dest;
             var velocity=bodies[i].linearVelocity;
             velocity.y=Mathf.Max(0,velocity.y);
