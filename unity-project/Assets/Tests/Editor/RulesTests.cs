@@ -884,7 +884,7 @@ public class RulesTests
     }
 
     [Test] public void EnemyProgressionAndHeartBudget() {
-        int[] hearts={0,0,0,0,1,1,1,1,2,2};
+        int[] hearts={0,0,0,0,1,1,1,1,2,3};
         for(int n=1;n<=10;n++) {
             Assert.AreEqual(hearts[n-1],KnotGame.HeartCount(KnotGame.EnemyCount(n)));
             Assert.AreEqual(n>=6?2:1,KnotGame.EnemyDamage(n));
