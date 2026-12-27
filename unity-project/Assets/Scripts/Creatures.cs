@@ -81,6 +81,11 @@ public partial class KnotGame
             if(f.timer<=0 && range<7 && near && active<1+(s.levelId>=4?1:0)+(s.levelId>=8?1:0)){
                 f.start=f.pos;
                 f.target=target;
+                if(id==42){
+                    float leap=Mathf.Clamp(s.lastLeap.y,6,14);
+                    float gravity=Mathf.Max(1,Mathf.Abs(Physics2D.gravity.y*bodies[who].gravityScale));
+                    f.emberA=new Vector2(Mathf.Clamp(s.lastLeap.x*2*leap/gravity,-Lane(t),Lane(t)),Mathf.Clamp(leap*leap/(2*gravity),.8f,3.3f));
+                }
                 f.hitMask=0;f.reflected=false;
                 Enter(f,Warning,sheet.wind);active++;
                 if(range<5) Tone(.66f);
@@ -109,6 +114,7 @@ public partial class KnotGame
             if(id==22)f.pos=f.start+Across(f)*(Lane(t)*Mathf.SmoothStep(0,1,Progress(u,0,.51f)));
             if(id==29)f.pos=Vector2.Lerp(f.start,f.target,Mathf.SmoothStep(0,1,u*2.5f));
             if(id==32)f.pos=f.start+Across(f)*(Lane(t)*Mathf.SmoothStep(0,1,u*3))+Vector2.up*(.73f*Mathf.Sin(Mathf.PI*Mathf.Min(1,u*3)));
+            if(id==42)f.pos=InkLeap(f,u);
             Pattern(t,f,u,false);
             if(f.cycle==Strike && f.timer<=0 && !f.reflected)Enter(f,Recover,sheet.rest);
         } else {
@@ -226,6 +232,13 @@ public partial class KnotGame
         var p=Vector2.Lerp(start,f.target+Across(f)*2.2f,u);
         p.y=f.target.y-.32f+(u<.54f?(start.y-f.target.y+.32f)*(1-v):0)+5*v*(1-v);
         return p;
+    }
+    static Vector2 InkLeap(Foe f,float u) =>
+        f.start+Vector2.right*(f.emberA.x*u)+Vector2.up*(4*f.emberA.y*u*(1-u));
+    void BeamSegment(SpriteRenderer beam,Vector2 start,Vector2 end,string color)
+    {
+        var delta=end-start;
+        MarkEffect(beam,bolts[EnergyFrame],(start+end)*.5f,delta.magnitude,.75f,color,1,Bearing(delta));
     }
     void Pattern(Threat t,Foe f,float u,bool draw)
     {
@@ -428,6 +441,45 @@ public partial class KnotGame
             float r=5.8f*(1-u);
             if(draw)MarkEffect(t.shot,shock,f.pos,2.32f*r,2.32f*r,"EA86FF",.84f);
             else Pulse(f,r,-6,true);
+            break;}
+        case 40:{
+            var bounce=foot+dir*2.54f+up*.08f;
+            var end=bounce+dir*3.4f+up*2.75f;
+            if(draw){
+                BeamSegment(t.trail[0],f.start,bounce,"FFE78C");
+                BeamSegment(t.trail[1],bounce,end,"FFD3A6");
+                MarkEffect(t.shot,ember,bounce,.75f,.75f,"FFFFC3");
+            }else {
+                Contact(t,f,f.start,bounce,.13f,true);
+                Contact(t,f,bounce,end,.13f,true);
+            }
+            break;}
+        case 41:
+            for(int k=0;k<4;k++){
+                float a=(u+k*.25f)*Mathf.PI*2;
+                var axis=new Vector2(Mathf.Cos(a),Mathf.Sin(a));
+                var p=f.pos+axis*1.47f;
+                if(draw){
+                    MarkEffect(t.trail[k],streak,p,1.19f,.54f,"FFDA77",1,Bearing(axis)+90);
+                    MarkEffect(t.trail[4+k],ember,p,.35f,.35f,"FFFDDA");
+                }else Contact(t,f,p,p,.25f);
+            }
+            break;
+        case 42:
+            if(!draw)Contact(t,f,f.pos,f.pos,.39f);
+            else for(int k=0;k<5;k++){
+                var p=InkLeap(f,Mathf.Max(0,u-.027f*(k+1)));
+                MarkEffect(t.trail[k],halo,p,1.72f,1.79f,"B063FF",.75f-k*.12f);
+            }
+            break;
+        case 43:{
+            float r=1.61f;
+            var point=f.target-up*.4f;
+            if(draw){
+                MarkEffect(t.shot,halo,point,4,4,"FFBA48",1-u);
+                MarkEffect(t.aim,shock,point,2.3f*r,1,"FFF3BD",1-u);
+                for(int k=0;k<9;k++)MarkEffect(t.trail[k],streak,point+up*(1.7f*u)+dir*(k-4)*.33f,2,.28f,"FFEFB2",1-u,90);
+            }else if(u<.53f)Contact(t,f,point-dir*r,point+dir*r,.68f);
             break;}
         case 0:
             if(!draw)Contact(t,f,f.pos,f.pos+dir*.38f,.48f);

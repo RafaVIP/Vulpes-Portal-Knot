@@ -230,6 +230,7 @@ public class GameState
     public float integrity = 100, bonus, time, railTime, freeze;
     public Vector2[] position = { new(-1,1), new(1,1) };
     public Vector2[] velocity = new Vector2[2];
+    public Vector2 lastLeap;
     public float[] cooldown = new float[8];
     public GameState Copy() => JsonUtility.FromJson<GameState>(JsonUtility.ToJson(this));
 }
