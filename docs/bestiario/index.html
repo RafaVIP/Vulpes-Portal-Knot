@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knot · Atlas del bestiario</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script>
+<script defer src="motion.js"></script>
+<script defer src="atlas.js"></script>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 50 55" width="37" aria-hidden="true"><g stroke="currentColor" stroke-width="1.7" fill="none"><path d="M25 2Q23 13 8 22Q1 31 11 40L25 52L39 40Q49 31 42 22Q27 13 25 2ZM11 12Q4 21 25 36Q46 21 39 12M12 45Q4 34 25 17Q46 34 38 45M25 39V51"/><path fill="currentColor" d="m25 22 3 5-3 5-3-5Z"/></g></svg>KNOT</div>
+ <span class="kicker">Atlas del bestiario</span>
+ <div class="grow"></div>
+ <a class="source" href="../Gemini_Generated_Image_bad02c4357bfea35.jpeg" target="_blank">Lámina original ↗</a>
+ <button id="all"><span class="gridicon">⊞</span> Índice · 48</button>
+</header>
+<main>
+ <div class="line"><span class="kicker" id="familyLabel"></span><span class="grow"></span><span id="tier"></span></div>
+ <nav id="families" aria-label="Familias"></nav>
+ <div id="workspace">
+  <section id="player">
+   <div id="stage">
+    <canvas width="1500" height="660" id="scene" aria-label="Previsualización del ataque"></canvas>
+    <select id="place" aria-label="Fondo de la previsualización" title="Probar otro escenario"></select>
+    <button id="expand" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
+   </div>
+   <div class="transport">
+    <button id="play" aria-label="Pausar">Ⅱ</button><button id="reset" title="Repetir ataque" aria-label="Repetir ataque">↺</button>
+    <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Posición de la animación">
+    <output id="time"></output>
+    <select id="speed" aria-label="Velocidad"><option value=".25">0,25×</option><option value=".5">0,5×</option><option selected value="1">1×</option><option value="1.5">1,5×</option></select>
+   </div>
+   <div id="phases"><button>Anticipación</button><button>Ataque</button><button>Recuperación</button></div>
+  </section>
+  <aside>
+   <div class="line"><span id="serial" class="kicker"></span><span class="grow"></span><button id="prev" aria-label="Enemigo anterior">‹</button><button id="next" aria-label="Enemigo siguiente">›</button></div>
+   <h1 id="name"></h1>
+   <h2 id="attack"></h2>
+   <p id="action"></p>
+   <div class="grow"></div>
+   <div class="row"><div class="switch"><button id="solo">Solitario</button><button id="duo">Dúo</button></div>
+   <button id="pose" title="Alternar entre vista de combate y estudio de movimiento">En detalle</button></div>
+   <div class="response"><div class="kicker">Cómo responder</div><div id="tactic"></div></div>
+  </aside>
+ </div>
+ <div class="line caption"><h3 id="group"></h3><div class="separator"></div><span class="shortcuts">← → Cambiar enemigo &nbsp; · &nbsp; Espacio para pausar</span></div>
+ <div id="siblings"></div>
+ <footer>Estudio de animación · Tiempos y escala propuestos <a href="../readme_del_bestiario_y_gu_a_de_animaci_n_de_ataques.md" target="_blank">Guía de ataques ↗</a></footer>
+</main>
+<dialog id="library"><div class="line"><h3>Índice de criaturas</h3><span class="grow"></span><button id="close" aria-label="Cerrar">×</button></div>
+<input id="query" type="search" placeholder="Buscar criatura, familia o ataque…" aria-label="Buscar"><div id="results"></div></dialog>
+</body></html>
