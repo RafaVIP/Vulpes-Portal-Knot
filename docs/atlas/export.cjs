@@ -8,6 +8,8 @@ function meta(file,dir=false){
 }
 fs.mkdirSync(root,{recursive:true});meta(root,true)
 function layers(source){
+ // The glacier drops five metres per ramp. Join the lips of the two slopes exactly.
+ source=source.replaceAll('w==12?2:2.5','2.5').replaceAll('w==12?4:5','5')
  // Run the atlas painter in world space, redirecting independent sprites to local canvases.
  const patch=(a,b)=>{if(!source.includes(a))throw Error('Unknown painter: '+a);source=source.replace(a,b)}
  patch('let seed=',`const fixed=g

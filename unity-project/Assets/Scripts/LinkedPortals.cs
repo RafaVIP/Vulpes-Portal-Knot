@@ -84,7 +84,17 @@ public partial class KnotGame
         }
         for(int j=0;j<surfaces.Count;j++) {
             var f=surfaces[j];
-            if(f.solid.enabled) Floor(j,f.root.position,f.solid.size.x);
+            if(!f.solid.enabled) continue;
+            if(f.kind=="r"){
+                // Intersect the sloping ice itself, not its horizontal bounding rectangle.
+                Vector2 normal=f.root.up,centre=f.root.position;
+                float speed=Vector2.Dot(dir,normal);
+                if(Mathf.Abs(speed)<.0001f) continue;
+                float distance=Vector2.Dot(centre-origin,normal)/speed;
+                if(distance>=0 && distance<best && Mathf.Abs((origin+dir*distance).x-centre.x)<=f.width*.5f){
+                    index=j;best=distance;
+                }
+            } else Floor(j,f.root.position,f.solid.size.x);
         }
         if(rail) Floor(surfaces.Count,RailPosition,2);
         hit=origin+dir*best;
@@ -95,7 +105,12 @@ public partial class KnotGame
         int index=s.floorId[j]-1;
         return index>=0 && (index==surfaces.Count?rail!=null:index<surfaces.Count && surfaces[index].solid.enabled);
     }
-    Vector2 Mouth(int j)=>Base(s.floorId[j]-1)+new Vector2(s.offset[j],1.02f);
+    Vector2 PortalPoint(int id,float offset)
+    {
+        float rise=id<surfaces.Count && surfaces[id].kind=="r"?-5*offset/surfaces[id].width:0;
+        return Base(id)+new Vector2(offset,1.02f+rise);
+    }
+    Vector2 Mouth(int j)=>PortalPoint(s.floorId[j]-1,s.offset[j]);
     void Shoot(int i,Vector2 dir)
     {
         var start=bodies[i].position+LinkPalm(LinkFrame(dir),s.castSide);
@@ -106,7 +121,7 @@ public partial class KnotGame
         int j=s.nextLink,other=1-j;
         float bound=id==surfaces.Count?.55f:Mathf.Max(0,surfaces[id].width*.48f-.41f);
         float offset=Mathf.Clamp(point.x-Base(id).x,-bound,bound);
-        var goal=Base(id)+new Vector2(offset,1.02f);
+        var goal=PortalPoint(id,offset);
         if(j==1 && OpenLink(other) && Vector2.Distance(goal,Mouth(other))<1.1f) return;
         if(!s.PlacePortal(id+1,offset)) return;
         Tone(j==0?1.4f:1.8f);

@@ -112,6 +112,11 @@ public partial class KnotGame
             floor.size=new Vector2(width,.18f);
             string kind=surfaces.Count<plan.floors.Length?plan.floors[surfaces.Count].kind:"lift";
             var authored=new Surface{root=root,origin=root.position,solid=floor,width=width,kind=kind};
+            if(kind=="r"){
+                float drop=5f;
+                root.rotation=Quaternion.Euler(0,0,-Mathf.Atan2(drop,width)*Mathf.Rad2Deg);
+                floor.size=new Vector2(Mathf.Sqrt(width*width+drop*drop),.18f);
+            }
             if(kind==">" || kind=="<"){
                 authored.mark=Shape("Impulso",root.position,.46f,.12f,"E3FFAE",1);
                 authored.mark.transform.SetParent(root,true);
