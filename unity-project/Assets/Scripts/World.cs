@@ -96,7 +96,7 @@ public partial class KnotGame
         if(Cathedral) return Full?"Cruza el portal para sellar el cráter":MesiferHint(s.foes[0]);
         if(!flight && s.phase==0 && s.bonus<=0)
             for(int j=0;j<pack.Length;j++)
-                if(s.foes[j].cycle==Warning) return monsters[(int)pack[j].kind]+"  ·  "+advice[(int)pack[j].kind];
+                if(s.foes[j].cycle==Warning) return pack[j].sheet is CreatureSheet e ? e.name+" · "+e.attack : monsters[(int)pack[j].kind]+"  ·  "+advice[(int)pack[j].kind];
         if(Slots>=2 && s.phase==0 && s.bonus<=0 && s.time<7 && (Hero(0)==0 || !solo && Hero(1)==0))
             return usingPad?"Stick derecho   Apunta   /   "+XboxButton(online || Hero(0)==0?0:1,PadPortal)+"   Portal":"Ratón   Apunta   /   "+KeyLabel(online || Hero(0)==0?1:PlayerStride+1)+" o "+KeyLabel(PortalAlt)+"   Dispara dos portales";
         if(solo && !practice && !s.campaignComplete && s.bonus<=0) {

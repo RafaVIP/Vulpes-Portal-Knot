@@ -27,3 +27,9 @@ node reel.cjs /tmp/Cambios.mp4 --revision
 ```
 
 La versión portátil incluye las referencias. Con `--revision` se exportan únicamente los 16 ataques revisados, con cuatro segundos por criatura. El vídeo completo dedica cuatro segundos a cada familia y normaliza el tiempo de sus cuatro ataques para compararlos. Consulta el visor para ver cada duración individual.
+
+## Poses de combate en Unity
+
+Con ImageMagick 7 y las dependencias anteriores, ejecuta `node unity.cjs /tmp/knotbake`. Cada lámina PNG transparente contiene 40 celdas de 160 px, con 12 poses de anticipación, 18 de ataque y 10 de recuperación. El pivote está a 80 px del borde izquierdo y 70 px de la base. El origen de los identificadores es cero. Copia solo las láminas `F{id}.bytes` revisadas a `Assets/Resources/Bestiary` y el JSON correspondiente como `F{id}Info.json`, preservando los archivos meta. El campo `creatures` en cada plan asocia esas fichas a los apoyos de `nests` por orden.
+
+La simulación del anfitrión gobierna la posición, el sentido, los tiempos y el contacto. Los proyectiles y los efectos de área se dibujan desde esa geometría. Cada sala libera sus láminas al salir.

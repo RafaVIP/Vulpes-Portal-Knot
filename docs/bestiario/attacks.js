@@ -217,7 +217,7 @@ function armor(id,t,a,q,end){
  })
  grip(hand,colors,1.11,angle-PI)
  const z=clamp((q-.39)/.61)
- if(z>0&&z<1){
+ if(!baking&&z>0&&z<1){
   const contactX=hand[0]+90*cos(contact)
   burst(contactX,159,z,colors[2],31,107)
   if(!statue)for(let j=0;j<9;j++)flame(contactX-z*400+j*10,159,(54-j*5)*sin(PI*z),t+j,-.45)
@@ -284,7 +284,7 @@ function bombardier(t,a,q,r){
  const bottom=ground-(104-75)
  const y=mix(v,bottom-62,drop)-9*release*(1-drop)
 
- fade(1-windowed(r,.14,.45),()=>local(96,y,0,()=>{
+ if(!baking||!q)fade(1-windowed(r,.14,.45),()=>local(96,y,0,()=>{
   circle(0,-5,8,'#1e1927',8);circle(0,-5,8,'#aaa3a4',4)
   rod(-24,0,24,0,6,silver);rod(0,2,0,54,9,silver)
   for(let d of [-1,1])local(0,0,0,()=>{
@@ -294,7 +294,7 @@ function bombardier(t,a,q,r){
   },d,1)
  }))
  for(const d of [-1,1])grip([96+d*spread,v-5*release],leather,.77,d*.3,release)
- if(fall===1)burst(96,bottom,clamp((q-.81+r)*3),'#dbbf95')
+ if(!baking&&fall===1)burst(96,bottom,clamp((q-.81+r)*3),'#dbbf95')
 }
 function harpoon(a,q,end){
  const level=windowed(a,.04,.83)*(1-end)
@@ -309,8 +309,9 @@ function harpoon(a,q,end){
  arm([140,68],hand(34),16,steel,1)
  local(x,y,angle,()=>{
   const reach=83+453*windowed(q,0,.43)*(1-windowed(q,.46,.96))
-  if(!q)fade(windowed(a,.79,.94),()=>path([-85,0,-551,0],'#b7eeff99',1.5))
+  if(!baking&&!q)fade(windowed(a,.79,.94),()=>path([-85,0,-551,0],'#b7eeff99',1.5))
   rod(-57,0,56,0,8,brass)
+  if(baking&&q>0&&q<1)return
   path([-55,0,-reach,0],'#f2c989',2.6)
   local(-reach,0,0,()=>{
    path([0,0,33,-11,24,-3,42,-3,42,3,24,3,33,11],'#1a1928')
@@ -332,7 +333,7 @@ function powderKeg(t,a,q,r){
   arm([113+j*20,68],h,15,goblin,j?-1:1)
   grip(h,goblin,.84,.49,1)
  }
- fade(1-windowed(r,0,.16),()=>local(u,112,-distance/36,()=>{
+ if(!baking||q<=.21)fade(1-windowed(r,0,.16),()=>local(u,112,-distance/36,()=>{
   oval(0,0,38,38,'#211521');oval(0,0,35,35,'#6b3825')
   for(let j=-3;j<=3;j++){
    const v=j*8,w=Math.sqrt(29*29-v*v)
@@ -362,7 +363,7 @@ function doubleStrike(t,a,q,end){
   grip([x,y],leather,.85,PI/2)
   burst(x,160,clamp((q-.39)/.61),'#ff77cf',20,74)
  }
- if(q>.39&&q<1)circle(79,160,630*(q-.39)/.61,'#ff8ad3',5,.063)
+ if(!baking&&q>.39&&q<1)circle(79,160,630*(q-.39)/.61,'#ff8ad3',5,.063)
 }
 function gargoyle(t,w,hit){
  piece(46,[0,0,219,0,219,75,186,75,165,101,168,120,219,121,219,161,0,161,0,113,44,110,41,96,32,81,0,81])
@@ -424,12 +425,12 @@ function articulated(id,t,study){
  case 47:draw=()=>doubleStrike(t,a,q,end);break
  default:throw Error('Falta ataque '+id)
  }
- if(study==='measure')return {x,y:y+focus}
+ if(study==='measure')return {x,y:baking?y:y+focus}
  if(!study)oval(x,ground,65,6,'#0b051a86')
- if(id===46)fireSweep(x,t,q)
+ if(!baking&&id===46)fireSweep(x,t,q)
  if(id===32)burst(x,y,w,c,23,106)
- if(id===10)burst(139,ground,clamp((q-.47)*3),'#ff993e')
- if(w>0)fade(w,()=>{
+ if(!baking&&id===10)burst(139,ground,clamp((q-.47)*3),'#ff993e')
+ if(!baking&&w>0)fade(w,()=>{
   if([2,11,47,24].includes(id))circle(id===24?target:x-dir*(id===47?0:122),ground,78,c,2,.091)
   if([22,10,27].includes(id))for(let j=0;j<6;j++){
    const u=x-121-j*65-16*p

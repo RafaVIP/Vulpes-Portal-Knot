@@ -50,7 +50,7 @@ function prepare(sheet){
   sprites.push({art,w,h,flip,parts})
  })
 }
-let ctx
+let ctx,baking=false
 function local(x,y,angle,fn,sx=1,sy=1){
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(sx,sy);fn();ctx.restore()
 }
@@ -335,6 +335,8 @@ function playEnemy(id,t,study){
  }
  if(grounded)y+=h*(1-sy)/2
  if(study==="measure"){
+  if(baking&&id===18)return {x,y}
+  if(baking&&id===31)return {x:510,y:170}
   if(id===18){const fall=ease(p)*back;return {x:mix(x,371,fall),y:mix(y,181,fall)}}
   if(id===31)return {x:510,y:170}
   return {x,y}
@@ -355,9 +357,10 @@ function playEnemy(id,t,study){
    if([20,25,44,45].includes(id))glow(x-61,y-9,41,colour,.94)
   })
  }
- behind()
+ if(!baking)behind()
  if(w>.1)glow(x,y,128,colour,.22*w)
  if(id===23)vortex(x,y,h,sx,sy,tau*(a+ease(q)*3))
  else fade(alpha,()=>rig(id,x,y,h,rot,sx,sy,pose))
- extra()
+ if(!baking||id===23)extra()
+ else if(id===31)ctx.drawImage(sprites[id].art,423,105)
 }

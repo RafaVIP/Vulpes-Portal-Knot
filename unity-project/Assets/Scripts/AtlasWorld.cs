@@ -45,6 +45,7 @@ public partial class KnotGame
     }
     void ClearAtlas()
     {
+        ClearCreatures();
         foreach(var tile in plates) RemoveLayer(tile.image);
         foreach(var sr in liveArt) RemoveLayer(sr);
         if(survey) Destroy(survey);

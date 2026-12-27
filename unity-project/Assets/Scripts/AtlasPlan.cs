@@ -25,7 +25,7 @@ public sealed class AtlasPlan
     public Lock[] gates;
     public Vector2[] teeth,spikes;
     public Light[] lights;
-    public int[] nests;
+    public int[] nests,creatures;
     [NonSerialized] public string folder;
     [NonSerialized] public KnotGame.Island[] route;
     public Vector2 Local(float x,float y) => new Vector2(x-ox,y-oy);

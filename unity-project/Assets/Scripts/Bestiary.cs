@@ -6,6 +6,7 @@ using System;
 public class Foe
 {
     public float hp;
+    public float hasteUntil;
     public int cycle, reflectedBy;
     public float timer,impactAt,stunnedUntil;
     public bool Stunned(float now) => now<stunnedUntil-.00001f;
@@ -47,7 +48,7 @@ public partial class KnotGame
     static readonly string[] monsters={"Ala umbría","Jabalí volcánico","Farol errante","Lobo de hielo","Medusa abisal","Médico de la peste"};
     static readonly string[] advice={"Picado · Esquiva y pisa al aterrizar","Carga · Salta los colmillos y ataca por detrás",
         "Bola de fuego · Salta o devuelve el proyectil","Salto glacial · Evita su trayectoria y contraataca","Rayo · Esquiva el destello","Evita su guadaña y salta la onda"};
-    static readonly string[] decks={"000","10101","2021102","012210120","33013023130",
+    static readonly string[] decks={"1001","10101","2021102","012210120","33013023130",
         "4201420421124","030201324024012","41042301432410124","24301243120431420312","4132403241032412034102"};
     public static int EnemyHealth(int level,int type) =>
         type==(int)Species.Doctor?DoctorLife:1+(level-1)/3+(type==(int)Species.Boar || type==(int)Species.Wolf?1:0);
@@ -63,6 +64,7 @@ public partial class KnotGame
     sealed class Threat
     {
         public Species kind;
+        public CreatureSheet sheet;
         public int index;
         public SpriteRenderer body,aim,shot,bar;
         public PoseMesh rig;
@@ -81,6 +83,7 @@ public partial class KnotGame
     }
     Vector2 Perch(Threat t)
     {
+        if(t.sheet!=null) return Base(t.index)+Vector2.up*t.sheet.Lift;
         float lift=t.kind switch {Species.Bat=>2.45f,Species.Lantern=>1.85f,Species.Jelly=>2.8f,_=>.63f};
         return (Vector2)surfaces[t.index].root.position+Vector2.up*lift;
     }
@@ -94,10 +97,11 @@ public partial class KnotGame
         if(create) s.foes=new Foe[count];
         for(int j=0;j<count;j++) {
             var t=pack[j]=new Threat{kind=Cathedral?(j==0?Species.Messifer:j==1?Species.Bat:Species.Wolf):s.arena?Species.Doctor:(Species)EnemyType(s.levelId,j),index=s.arena?0:Nest(s.levelId,j)};
+            if(!s.arena && plan?.creatures!=null) t.sheet=LoadCreature(plan.creatures[j]);
             var home=Cathedral?new Vector2(1,.95f):t.kind==Species.Doctor?new Vector2(1.4f,.85f):Perch(t);
             float size=t.kind==Species.Doctor?3.8f:t.kind==Species.Wolf?2f:t.kind==Species.Boar?1.85f:1.65f;
-            t.body=Shape(Cathedral && j==0?"Messifer":monsters[(int)t.kind],home,size,size,"FFFFFF",5);
-            if(!s.arena || j!=0) PrepareFoe(t,j);
+            t.body=Shape(t.sheet!=null?t.sheet.name:Cathedral && j==0?"Messifer":monsters[(int)t.kind],home,size,size,"FFFFFF",5);
+            if(t.sheet==null && (!s.arena || j!=0)) PrepareFoe(t,j);
             t.aim=Shape("Trayectoria",home,1,.055f,"FFCC80",4);
             t.shot=Shape("Fuego",home,.52f,.52f,"FF773D",6);
             for(int k=0;k<t.trail.Length;k++) t.trail[k]=Shape("Estela",home,1,1,"FFFFFF",5);
@@ -195,6 +199,7 @@ public partial class KnotGame
             if(Cathedral) { HuntSummon(f,j,dt); continue; }
             if(f.memory) { FightMemory(f,dt); continue; }
             if(f.doctor) { FightDoctor(f,dt); continue; }
+            if(t.sheet!=null) { AdvanceCreature(t,f,dt,ref active); continue; }
             Vector2 home=Perch(t);
             int who=party==2 && (home-s.position[1]).sqrMagnitude<(home-s.position[0]).sqrMagnitude?1:0;
             Vector2 target=s.position[who];
@@ -275,6 +280,7 @@ public partial class KnotGame
             t.body.enabled=f.hp>0 && f.memory;
             if(t.rig!=null && f.hp<=0) t.rig.actor.enabled=false;
             t.aim.enabled=t.shot.enabled=t.bar.enabled=false;
+            if(t.sheet!=null) { DrawCreature(t,f); continue; }
             if(f.memory) { DrawMemory(t,f); continue; }
             if(f.mesifer) { DrawMesifer(t,f); continue; }
             if(f.doctor) rigRoot.gameObject.SetActive(f.hp>0);

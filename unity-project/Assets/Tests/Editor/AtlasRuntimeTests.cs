@@ -102,6 +102,53 @@ public class AtlasRuntimeTests
         }
     }
 
+    // Isolate one authored nest at a time, using the real host simulation and renderers.
+    static void ExerciseBestiary(KnotGame game,GameState original,AtlasPlan plan,Rigidbody2D p,Rigidbody2D partner)
+    {
+        if(plan.creatures==null)return;
+        Assert.AreEqual(plan.nests.Length,plan.creatures.Length);
+        var stateField=typeof(KnotGame).GetField("s",Instance);
+        var fight=typeof(KnotGame).GetMethod("Fight",Instance);
+        var draw=typeof(KnotGame).GetMethod("DrawMonsters",Instance);
+        var before=p.position;
+        var other=partner.position;
+        var seen=new System.Collections.Generic.HashSet<int>();
+        for(int j=0;j<plan.creatures.Length;j++){
+            int id=plan.creatures[j];
+            var floor=plan.floors[plan.nests[j]];
+            Assert.Less(floor.node,0,plan.name);
+            if(!seen.Add(id))continue;
+            var state=JsonUtility.FromJson<GameState>(JsonUtility.ToJson(original));
+            stateField.SetValue(game,state);
+            for(int k=0;k<state.foes.Length;k++)if(k!=j)state.foes[k].hp=0;
+            var f=state.foes[j];
+            f.timer=0;
+            p.position=partner.position=state.position[0]=state.position[1]=plan.Local(floor.x-1.2f,floor.y+.53f);
+            p.linearVelocity=partner.linearVelocity=Vector2.zero;
+            int phases=0;
+            var frames=new System.Collections.Generic.HashSet<Sprite>();
+            string label=plan.name+" #"+(id+1);
+            var pack=(System.Array)typeof(KnotGame).GetField("pack",Instance).GetValue(game);
+            var actor=pack.GetValue(j);
+            var body=(SpriteRenderer)actor.GetType().GetField("body").GetValue(actor);
+            for(int k=0;k<95;k++){
+                state.time+=.045f;state.foeTime+=.045f;
+                fight.Invoke(game,new object[]{.045f});
+                draw.Invoke(game,null);
+                Assert.IsTrue(body.enabled && body.sprite,label);
+                frames.Add(body.sprite);
+                phases|=1<<f.cycle;
+                if(f.cycle==3)break;
+            }
+            Assert.AreEqual(14,phases&14,label);
+            Assert.Greater(frames.Count,15,label);
+        }
+        stateField.SetValue(game,original);
+        p.position=before; partner.position=other;
+        p.linearVelocity=partner.linearVelocity=Vector2.zero;
+        draw.Invoke(game,null);
+    }
+
     [UnityTest]
     public IEnumerator VisitChapters()
     {
@@ -155,6 +202,7 @@ public class AtlasRuntimeTests
             if(n==10) Assert.AreEqual(10,System.Array.FindAll(sprites,r=>r.name=="Fuego del eclipse").Length);
             if(n==3) Assert.AreEqual(plan.lights.Length,System.Array.FindAll(sprites,r=>r.name=="Llama de fragua").Length);
             CrossLocks(game,state,plan,p,partner);
+            ExerciseBestiary(game,state,plan,p,partner);
             var tip=plan.teeth[0];
             p.position=plan.Local(tip.x,tip.y+.48f);
             game.SendMessage("FixedUpdate");

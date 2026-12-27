@@ -1,0 +1,212 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+public partial class KnotGame
+{
+    [Serializable] sealed class CreatureSheet
+    {
+        public int id;
+        public string name,attack;
+        public float wind,strike,rest;
+        public bool air;
+        [NonSerialized] public Sprite[] frames;
+        public float Height => id is 2 or 9 or 11 or 22 or 47 ? 1.86f : 1.46f;
+        public float Lift => air ? 2.1f : Height*.47f;
+        public float Duration(int cycle) => cycle==Warning?wind:cycle==Strike?strike:rest;
+        public int Frame(Foe f)
+        {
+            float u=Mathf.Clamp01(1-f.timer/Duration(f.cycle));
+            return f.cycle switch {
+                Warning=>Math.Min(11,(int)(u*12)),
+                Strike=>12+Math.Min(17,(int)(u*18)),
+                Recover=>30+Math.Min(9,(int)(u*10)),
+                Stagger=>35,_=>0
+            };
+        }
+    }
+    readonly Dictionary<int,CreatureSheet> sheets=new();
+    CreatureSheet LoadCreature(int id)
+    {
+        if(sheets.TryGetValue(id,out var sheet)) return sheet;
+        string path="Bestiary/F"+id;
+        sheet=JsonUtility.FromJson<CreatureSheet>(Resources.Load<TextAsset>(path+"Info").text);
+        var bytes=Resources.Load<TextAsset>(path);
+        var tex=new Texture2D(2,2,TextureFormat.RGBA32,false){filterMode=FilterMode.Bilinear};
+        if(!tex.LoadImage(bytes.bytes,true)) throw new InvalidOperationException(path);
+        Resources.UnloadAsset(bytes);
+        sheet.frames=new Sprite[40];
+        for(int i=0;i<40;i++) sheet.frames[i]=Sprite.Create(tex,
+            new Rect(i%8*160,(4-i/8)*160,160,160),new Vector2(.5f,70/160f),78,0,SpriteMeshType.FullRect);
+        sheets.Add(id,sheet);
+        return sheet;
+    }
+    void ClearCreatures()
+    {
+        foreach(var sheet in sheets.Values){
+            Destroy(sheet.frames[0].texture);
+            foreach(var sprite in sheet.frames) Destroy(sprite);
+        }
+        sheets.Clear();
+    }
+    static float Progress(float u,float start=0,float end=1)=>Mathf.Clamp01((u-start)/(end-start));
+    static Vector2 Across(Foe f)=>Vector2.right*(f.attack==0?-1:f.attack);
+    static float ActionTime(Threat t,Foe f)=>Mathf.Clamp01(1-f.timer/t.sheet.Duration(f.cycle));
+    float Lane(Threat t)=>Mathf.Max(.5f,surfaces[t.index].width*.5f-.51f);
+    void AdvanceCreature(Threat t,Foe f,float dt,ref int active)
+    {
+        var sheet=t.sheet;
+        int id=sheet.id;
+        Vector2 home=Perch(t);
+        int who=party==2 && (home-s.position[1]).sqrMagnitude<(home-s.position[0]).sqrMagnitude?1:0;
+        var target=s.position[who];
+        float range=(target-home).magnitude;
+        if(range>16 || flight) {
+            f.pos=home;f.reflected=false;Enter(f,Patrol,.48f);return;
+        }
+        f.timer-=AttackClock(f,dt)*(s.foeTime<f.hasteUntil?1.4f:1);
+        if(f.cycle==Patrol){
+            f.pos=Vector2.MoveTowards(f.pos,home,dt*5);
+            f.attack=target.x<home.x?-1:1;
+            bool near=Mathf.Abs(target.y-Base(t.index).y-.55f)<1.4f;
+            if(f.timer<=0 && range<7 && near && active<1+(s.levelId>=4?1:0)+(s.levelId>=8?1:0)){
+                f.start=f.pos;
+                f.target=target;
+                f.hitMask=0;f.reflected=false;
+                Enter(f,Warning,sheet.wind);active++;
+                if(range<5) Tone(.66f);
+            }
+        } else if(f.cycle==Warning){
+            if(f.timer<=0) Enter(f,Strike,sheet.strike);
+        } else if(f.cycle==Strike){
+            float u=ActionTime(t,f);
+            if(f.reflected){
+                if(u>=1){Wound(f,2,f.reflectedBy);f.impactAt=s.time;}
+                return;
+            }
+            if(id==0) f.pos=f.start+Across(f)*Mathf.Min(4,Lane(t))*Mathf.SmoothStep(0,1,u);
+            Pattern(t,f,u,false);
+            if(f.cycle==Strike && f.timer<=0 && !f.reflected)Enter(f,Recover,sheet.rest);
+        } else {
+            f.pos=Vector2.MoveTowards(f.pos,home,dt*6);
+            if(f.timer<=0)Enter(f,Patrol,1.4f-.08f*s.levelId);
+        }
+        for(int i=0;i<party && f.hp>0;i++){
+            if(IceDashing(i))continue;
+            var b=bodies[i];
+            var delta=b.position-f.pos;
+            bool stomp=b.linearVelocity.y< -1.5f && delta.y>.2f;
+            if(f.cycle!=Stagger && delta.sqrMagnitude<1 && stomp){
+                Wound(f,s.AttackDamage(Hero(i),2),Hero(i));
+                b.linearVelocity=new Vector2(b.linearVelocity.x,9);
+                break;
+            }
+            BlockContact(i,f.pos,false);
+        }
+    }
+    void DrawCreature(Threat t,Foe f)
+    {
+        foreach(var sr in t.trail)sr.enabled=false;
+        var sheet=t.sheet;
+        t.body.enabled=f.hp>0;
+        if(f.reflected && f.impactAt>0 && s.time-f.impactAt<.4f)
+            DrawReturn(t,f.start,f.target,f.target,1,s.time-f.impactAt);
+        if(f.hp<=0)return;
+        int max=EnemyHealth(s.levelId,(int)t.kind);
+        t.body.sprite=sheet.frames[sheet.Frame(f)];
+        t.body.flipX=f.attack>0;
+        t.body.transform.position=f.pos;
+        t.body.transform.localScale=Vector3.one*sheet.Height;
+        t.body.color=f.Stunned(s.time)?Ink("88CCFF"):f.cycle==Stagger?Ink("FFADAC"):Color.white;
+        t.bar.enabled=max>1;
+        t.bar.transform.position=f.pos+Vector2.up*(sheet.Height*.5f+.18f);
+        t.bar.transform.localScale=new Vector3(.85f*f.hp/max,.055f,1);
+        if(f.Stunned(s.time))return;
+        if(f.cycle==Warning){
+            float p=ActionTime(t,f);
+            MarkEffect(t.aim,shock,f.target+Vector2.down*.44f,1.5f,.28f,"FFB75B",.55f+.4f*p);
+        }
+        if(f.cycle!=Strike)return;
+        float u=ActionTime(t,f);
+        if(f.reflected)DrawReturn(t,f.start,f.target,Vector2.Lerp(f.start,f.target,u),u,-1);
+        else Pattern(t,f,u,true);
+    }
+    static void MarkEffect(SpriteRenderer sr,Sprite image,Vector2 pos,float w,float h,string tint,float alpha=1,float angle=0)
+    {
+        sr.enabled=true;
+        sr.sprite=image;
+        var color=Ink(tint);color.a=alpha;sr.color=color;
+        sr.transform.position=pos;
+        sr.transform.localScale=new Vector3(w,h,1);
+        sr.transform.rotation=Quaternion.Euler(0,0,angle);
+    }
+    // The host samples the same geometry that both clients draw. Once per player per attack.
+    void Contact(Threat t,Foe f,Vector2 a,Vector2 b,float radius,bool projectile=false,float force=0,bool harmless=false)
+    {
+        if(f.reflected||f.cycle!=Strike)return;
+        if(projectile && OpenLink(0) && OpenLink(1)){
+            for(int j=0;j<2;j++)if(SegmentDistance(Mouth(j),a,b)<radius+.43f){
+                ReturnShot(f,Mouth(1-j),0);return;
+            }
+        }
+        for(int i=0;i<party;i++){
+            if(IceDashing(i)||(f.hitMask&(1<<i))!=0)continue;
+            var p=bodies[i].position;
+            if(SegmentDistance(p,a,b)>radius+.36f)continue;
+            if(!harmless && s.reflect>0){
+                if(projectile)ReturnShot(f,a,Hero(i));
+                else Wound(f,1,Hero(i));
+                return;
+            }
+            f.hitMask|=1<<i;
+            float side=Mathf.Sign(p.x-f.pos.x);
+            if(!harmless)Damage(i,side,EnemyDamage(s.levelId));
+            if(force!=0){
+                bodies[i].linearVelocity=s.velocity[i]=new Vector2(side*force,bodies[i].linearVelocity.y);
+                dash[i]=.17f;
+            }
+        }
+    }
+    void ReturnShot(Foe f,Vector2 origin,int owner)
+    {
+        f.reflected=true;f.reflectedBy=owner;f.start=origin;f.target=f.pos;
+        f.timer=.46f;Tone(1.46f);
+    }
+    void Pattern(Threat t,Foe f,float u,bool draw)
+    {
+        int id=t.sheet.id;
+        Vector2 dir=Across(f),up=Vector2.up,foot=f.start-up*t.sheet.Lift;
+        float reach=Mathf.Clamp(Mathf.Abs(f.target.x-f.start.x),.55f,Lane(t));
+        Vector2 landing=foot+dir*reach;
+        switch(id){
+        case 0:
+            if(!draw)Contact(t,f,f.pos,f.pos+dir*.38f,.48f);
+            break;
+        case 1:case 3:{
+            bool poison=id==3;
+            float fall=poison?.375f:.76f;
+            if(!poison)landing=new Vector2(f.target.x,f.target.y-.5f);
+            if(u<fall){
+                float v=u/fall;
+                var orb=Vector2.Lerp(f.start+dir*.36f,landing+up*.13f,v)+up*(poison?1:6)*v*(1-v);
+                if(draw)MarkEffect(t.shot,ember,orb,.58f,.58f,poison?"AFFF4B":"FFBF62");
+                else Contact(t,f,orb,orb,.21f,true);
+            }else{
+                float v=Progress(u,fall),r=poison?Mathf.Lerp(.12f,Mathf.Min(1.6f,Lane(t)),v):1.3f*Mathf.Sqrt(v);
+                if(draw){
+                    MarkEffect(t.shot,ember,landing,2.6f*r,poison?.46f:2*r,poison?"93FF40":"FF6B24",poison?1:1-v);
+                    MarkEffect(t.aim,shock,landing,2.2f*r,poison?.23f:r,"FFF690");
+                    if(!poison)for(int j=0;j<9;j++)MarkEffect(t.trail[j],ember,landing+new Vector2(Mathf.Cos(j*.39f),Mathf.Sin(j*.39f))*r,.22f,.35f,"FFC13B",1-v);
+                }else Contact(t,f,landing-dir*r,landing+dir*r,poison?.21f:.57f);
+            }
+            break;}
+        case 2:
+            if(u>=.39f && u<.69f){
+                var center=foot+dir*1.5f;
+                if(draw)MarkEffect(t.shot,shock,center,1.8f,.47f,"FFD693",1-Progress(u,.39f,.69f));
+                else Contact(t,f,center,center+up*.55f,.69f);
+            }
+            break;
+        }
+    }
+}
