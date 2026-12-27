@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-us">
   <head>
-    <meta name="knot-build" content="abf769fb7ce1b7aa">
+    <meta name="knot-build" content="5002cfae6cf0d332">
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Unity Web Player | Vulpes Portal Knot</title>
@@ -58,12 +58,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/webgl-local.loader.js?v=abf769fb7ce1b7aa";
+      var loaderUrl = buildUrl + "/webgl-local.loader.js?v=5002cfae6cf0d332";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/webgl-local.data?v=abf769fb7ce1b7aa",
-        frameworkUrl: buildUrl + "/webgl-local.framework.js?v=abf769fb7ce1b7aa",
-        codeUrl: buildUrl + "/webgl-local.wasm?v=abf769fb7ce1b7aa",
+        dataUrl: buildUrl + "/webgl-local.data?v=5002cfae6cf0d332",
+        frameworkUrl: buildUrl + "/webgl-local.framework.js?v=5002cfae6cf0d332",
+        codeUrl: buildUrl + "/webgl-local.wasm?v=5002cfae6cf0d332",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
@@ -130,13 +130,13 @@
         const bar = value => progressBarFull.style.width = value + "%";
         let done = 0;
         try {
-          const chunks = await Promise.all(Array.from({length: 4}, async (_, i) => {
+          const chunks = await Promise.all(Array.from({length: 5}, async (_, i) => {
             const url = new URL(config.dataUrl, document.baseURI);
             url.pathname += ".part" + String(i).padStart(3, "0");
             const response = await fetch(url);
             if (!response.ok) throw new Error("HTTP " + response.status);
             const chunk = await response.blob();
-            bar(65 * ++done / 4);
+            bar(65 * ++done / 5);
             return chunk;
           }));
           config.dataUrl = URL.createObjectURL(new Blob(chunks, {type:"application/octet-stream"}));
