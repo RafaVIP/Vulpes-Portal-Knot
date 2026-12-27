@@ -107,11 +107,17 @@ public partial class KnotGame
             if(id==16)f.pos=f.start+Across(f)*(Lane(t)*u);
             if(id==24)f.pos=new Vector2(f.target.x,home.y+.58f);
             if(id==22)f.pos=f.start+Across(f)*(Lane(t)*Mathf.SmoothStep(0,1,Progress(u,0,.51f)));
+            if(id==29)f.pos=Vector2.Lerp(f.start,f.target,Mathf.SmoothStep(0,1,u*2.5f));
+            if(id==32)f.pos=f.start+Across(f)*(Lane(t)*Mathf.SmoothStep(0,1,u*3))+Vector2.up*(.73f*Mathf.Sin(Mathf.PI*Mathf.Min(1,u*3)));
             Pattern(t,f,u,false);
             if(f.cycle==Strike && f.timer<=0 && !f.reflected)Enter(f,Recover,sheet.rest);
         } else {
             f.pos=Vector2.MoveTowards(f.pos,home,dt*6);
             if(f.timer<=0)Enter(f,Patrol,1.4f-.08f*s.levelId);
+        }
+        if(id==31 && f.cycle!=Strike){
+            if(f.cycle==Patrol)f.hitMask=0;
+            Pattern(t,f,0,false);
         }
         for(int i=0;i<party && f.hp>0;i++){
             if(IceDashing(i))continue;
@@ -152,6 +158,7 @@ public partial class KnotGame
             float p=ActionTime(t,f);
             MarkEffect(t.aim,shock,f.target+Vector2.down*.44f,1.5f,.28f,"FFB75B",.55f+.4f*p);
         }
+        if(sheet.id==31 && f.cycle!=Strike)Pattern(t,f,0,true);
         if(f.cycle!=Strike)return;
         float u=ActionTime(t,f);
         if(f.reflected)DrawReturn(t,f.start,f.target,Vector2.Lerp(f.start,f.target,u),u,-1);
@@ -169,7 +176,7 @@ public partial class KnotGame
     // The host samples the same geometry that both clients draw. Once per player per attack.
     void Contact(Threat t,Foe f,Vector2 a,Vector2 b,float radius,bool projectile=false,float force=0,bool harmless=false)
     {
-        if(f.reflected||f.cycle!=Strike)return;
+        if(f.reflected||f.cycle!=Strike && t.sheet.id!=31)return;
         if(projectile && OpenLink(0) && OpenLink(1)){
             for(int j=0;j<2;j++)if(SegmentDistance(Mouth(j),a,b)<radius+.43f){
                 ReturnShot(f,Mouth(1-j),0);return;
@@ -364,6 +371,63 @@ public partial class KnotGame
             float r=6.4f*u;
             if(draw)MarkEffect(t.shot,shock,f.pos,2.32f*r,2.32f*r,"DEFCFF",1-u*.7f);
             else Pulse(f,r,10,true);
+            break;}
+        case 28:
+            for(int k=0;k<3;k++){
+                float v=(u-k*.18f)/.64f;
+                if(v<0||v>1)continue;
+                if(draw)MarkEffect(t.trail[k],shock,f.pos,13*v,13*v,"E6C6FF",1-v*.8f);
+                else Pulse(f,5.6f*v,3,false);
+            }
+            break;
+        case 29:
+            if(u>.4f){
+                if(draw)MarkEffect(t.shot,shock,f.target,2.7f,2.65f,"FFD88D",1-u*.83f);
+                else Contact(t,f,f.target,f.target,1.09f);
+            }
+            break;
+        case 30:{
+            var end=foot+dir*4.6f+up*.8f;
+            if(draw){
+                var d=end-f.pos;
+                MarkEffect(t.aim,bolts[EnergyFrame],(end+f.pos)*.5f,d.magnitude,1,"F2ACFF",1,Bearing(d));
+                MarkEffect(t.shot,ember,end,.51f,1.1f,"FFDA93");
+            }else Contact(t,f,f.pos,end,.16f,true);
+            break;}
+        case 31:
+            for(int k=0;k<2;k++){
+                float angle=(k==0?1:-.82f)*Mathf.Cos(s.foeTime*3.7f);
+                var anchor=f.pos+up*.32f+Vector2.right*(k==0?.32f:-.32f);
+                var end=anchor+new Vector2(Mathf.Sin(angle),-Mathf.Cos(angle))*1.96f;
+                if(draw){
+                    MarkEffect(t.trail[2*k],square,(anchor+end)*.5f,.058f,1.96f,"D49F71",1,angle*Mathf.Rad2Deg);
+                    MarkEffect(t.trail[2*k+1],ember,end,.79f,.79f,"FFBE75");
+                    MarkEffect(t.trail[4+k],shock,end,.76f,.76f,"E9A25D");
+                }else Contact(t,f,end,end,.33f);
+            }
+            break;
+        case 32:
+            if(!draw && u>.4f && u<.92f)Contact(t,f,f.pos,f.pos+dir*1.38f,.45f);
+            break;
+        case 33:{
+            var orb=Vector2.Lerp(f.start,f.target+dir*1.6f,u)+up*(.82f*Mathf.Sin(2*Mathf.PI*u));
+            if(draw){
+                MarkEffect(t.shot,ember,orb,.7f,.7f,"E783FF");
+                MarkEffect(t.aim,shock,orb,.88f,.88f,"B78BFF");
+            }else Contact(t,f,orb,orb,.27f,true);
+            break;}
+        case 34:
+            for(int k=0;k<9;k++){
+                float v=k/8f;
+                var p=f.start+dir*(v*4.6f);
+                if(draw)MarkEffect(t.trail[k],halo,p,1.94f,.46f+v*4.3f,"A03FC3",.82f);
+                else Contact(t,f,p,p,.12f+v*1.23f);
+            }
+            break;
+        case 35:{
+            float r=5.8f*(1-u);
+            if(draw)MarkEffect(t.shot,shock,f.pos,2.32f*r,2.32f*r,"EA86FF",.84f);
+            else Pulse(f,r,-6,true);
             break;}
         case 0:
             if(!draw)Contact(t,f,f.pos,f.pos+dir*.38f,.48f);
