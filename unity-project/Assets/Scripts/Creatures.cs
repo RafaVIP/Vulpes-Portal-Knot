@@ -12,7 +12,7 @@ public partial class KnotGame
         public bool air;
         [NonSerialized] public Sprite[] frames;
         public float Height => id is 2 or 9 or 11 or 22 or 47 ? 1.86f : 1.46f;
-        public float Lift => id==6?.86f:air ? 2.1f : Height*.47f;
+        public float Lift => id is 6 or 17?.86f:air ? 2.1f : Height*.47f;
         public float Duration(int cycle) => cycle==Warning?wind:cycle==Strike?strike:rest;
         public int Frame(Foe f)
         {
@@ -94,6 +94,7 @@ public partial class KnotGame
                 float slide=id==10?Mathf.Sin(u*Mathf.PI):u;
                 f.pos=f.start+Across(f)*(Lane(t)*slide);
             }
+            if(id==16)f.pos=f.start+Across(f)*(Lane(t)*u);
             Pattern(t,f,u,false);
             if(f.cycle==Strike && f.timer<=0 && !f.reflected)Enter(f,Recover,sheet.rest);
         } else {
@@ -271,6 +272,31 @@ public partial class KnotGame
                 }
             }else Contact(t,f,point,point,.21f,true);
             break;}
+        case 16:
+            if(!draw)Contact(t,f,f.pos,f.pos+dir*.37f,.4f);
+            break;
+        case 17:{
+            if(draw)MarkEffect(t.shot,streak,f.pos+dir*3.9f,8,.38f,"A8FFFF",1,Bearing(dir));
+            else Contact(t,f,f.pos,f.pos+dir*7.8f,.13f,true);
+            break;}
+        case 18:
+            for(int k=0;k<3;k++){
+                float v=(u-.18f*k)/.64f;
+                var end=f.target+Vector2.right*(k-1)*1.68f-up*.48f;
+                var p=end+up*(.28f+4.6f*(1-Mathf.Pow(Mathf.Clamp01(v),2)));
+                if(v>1)continue;
+                if(draw){
+                    MarkEffect(t.trail[2*k],shock,end,1.2f,.21f,"95EFFF");
+                    MarkEffect(t.trail[2*k+1],ember,p,.69f,1.09f,"89E4FF");
+                }else if(v>0)Contact(t,f,p,p,.39f,true);
+            }
+            break;
+        case 19:
+            if(draw)for(int k=0;k<9;k++){
+                float v=(u*1.84f+k*.39f)%1;
+                MarkEffect(t.trail[k],streak,f.pos+dir*(6*v)+up*(.2f*k-1.65f),2,.2f,"89FFFF",.86f,Bearing(dir));
+            }else Contact(t,f,f.pos-up,f.pos-up+dir*6,1,false,6,true);
+            break;
         case 0:
             if(!draw)Contact(t,f,f.pos,f.pos+dir*.38f,.48f);
             break;
