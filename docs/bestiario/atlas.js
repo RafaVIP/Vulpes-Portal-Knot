@@ -19,6 +19,12 @@ function changeScene(){
 const format=n=>('0'+n).slice(-2)
 const number=()=>Math.max(0,Math.min(47,(parseInt(location.hash.slice(1))||1)-1))
 function press(el,value){el.setAttribute('aria-pressed',String(value))}
+let review=location.search.includes('revision')
+const reviewed=[...revisions.keys()]
+function step(dir){
+ if(!review)return go(index+dir)
+ go(reviewed[(reviewed.indexOf(index)+dir+reviewed.length)%reviewed.length])
+}
 function go(i){
  const next=(i+48)%48
  if(index===next)select(next)
@@ -35,6 +41,12 @@ function drawIcon(el,id,time){
  ctx.setTransform(s/180,0,0,s/180,0,0);ctx.clearRect(0,0,180,180)
  const height=Math.min(158,164*sprites[id].h/sprites[id].w)
  glow(90,89,88,palette[id>>2],.21)
+ if([2,10,11,22,24,26,27,32,46,47].includes(id)){
+  const {x,y}=playEnemy(id,0,'measure')
+  const scale=id===24?.81:.78
+  local(90,90+sin(time)*2,0,()=>local(-x,-y,0,()=>playEnemy(id,0,true)),scale,scale)
+  return
+ }
  rig(id,90,88+sin(time)*2,height,.034*sin(time),1,1+.017*cos(time),j=>[.06*sin(time*2+j)])
 }
 function card(i){
@@ -82,6 +94,10 @@ function setPlaying(on){
 }
 function select(i){
  index=i;t=0
+ if(!revisions.has(i))review=false
+ $('side').hidden=i!==11
+ press($('changes'),review)
+ $('changes').textContent=review?'Cambios '+(reviewed.indexOf(i)+1)+' / 16':'Cambios · 16'
  const f=family(),fam=families[f],e=entries[index]
  document.title=e.name+' · Bestiario de Knot'
  document.documentElement.style.setProperty('--accent',palette[f])
@@ -166,22 +182,26 @@ function heroes(id,time){
  const push=[7,19,23,26,28,35].includes(id)
  let a=clamp((q-.34)*1.38+.28*r),lift=jump?131*4*a*(1-a):0
  let drift=push?([26,35].includes(id)?95:-68)*hit:0
+ if(id===7)drift=-114*windowed(q,.48,.74)*(1-ease(r))
  let x=target+drift,y=ground-lift
  if([2,3,12,13,36,41].includes(id))x+=220-120*hit
+ if(id===11)x=hammerTarget()
  if(id===12)x+=54
  if(id===34)y-=8*hit
  if(id===42){y-=130*sin(PI*clamp(time/.77));x+=65*sin(PI*clamp(time/.77))}
  if([18,24,29,43].includes(id))x-=85*ease(q*2)*(1-ease(r))
  oval(x,ground,40-.09*lift,6,'#080819b8')
  if(duo){
-  let u=Math.max(105,x-144-.37*drift),v=ground-lift*.62
-  if(x-u<66)x=u+66
+  let u=id===11&&targetRight?940:Math.max(105,x-144-.37*drift),v=ground-lift*.62
+  if(abs(x-u)<66)x=u+66
   const line=[u,v-37,(u+x)*.5,(y+v)*.5-18-abs(drift)*.21,x,y-44]
   const cord=(c,width)=>{ctx.beginPath();ctx.moveTo(line[0],line[1]);ctx.quadraticCurveTo(...line.slice(2));ctx.strokeStyle=c;ctx.lineWidth=width;ctx.stroke()}
   cord('#7f35e3aa',8);cord('#e7aeff',2.6)
   oval(u,ground,34,6,'#0a0823ab');cast(panda,u,v,0,106)
  }
- cast(fox,x,y,lift>0?(a<.54?6:7):0,118+sin(time*5))
+ const pose=lift>0?(a<.54?6:7):0
+ if(id===11&&targetRight)local(x,y,0,()=>cast(fox,0,0,pose,118+sin(time*5)),-1,1)
+ else cast(fox,x,y,pose,118+sin(time*5))
 }
 function render(){
  const el=$('scene'),c=ctx=el.getContext('2d')
@@ -204,7 +224,7 @@ function render(){
  if(study){
   c.save()
   const {x,y}=playEnemy(index,t,'measure')
-  const zoom=index===18?.88:index===31||index===41?1.19:index===24?1.32:1.64
+  const zoom=index===18?.88:index===31||index===41?1.19:index===24?1.18:[2,11,22,32,47].includes(index)?1.25:1.64
   c.translate(500,220);c.scale(zoom,zoom);c.translate(-x,-y)
   playEnemy(index,t,true)
   c.restore()
@@ -228,11 +248,17 @@ async function start(){
  $('place').add(new Option('Fondo de la guía','guide'))
  locationOrder.forEach((f,n)=>$('place').add(new Option((n<10?'N'+format(n+1)+' · ':'')+venues[f],String(f))))
  $('place').onchange=changeScene
- prepare(sheet);menu();setPlaying(playing);select(number())
+ prepare(sheet);menu();setPlaying(playing);select(review&&!revisions.has(number())?reviewed[0]:number())
+ $('changes').onclick=()=>{
+  review=!review
+  if(review&&!revisions.has(index))go(reviewed[0])
+  else select(index)
+ }
  window.addEventListener('hashchange',()=>select(number()))
+ $('side').onclick=()=>{targetRight=!targetRight;t=0;setPlaying(true)}
  $('play').onclick=()=>setPlaying(!playing)
  $('reset').onclick=()=>{t=0;setPlaying(true)}
- $('prev').onclick=()=>go(index-1);$('next').onclick=()=>go(index+1)
+ $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
  $('solo').onclick=()=>setMode(false);$('duo').onclick=()=>setMode(true)
  $('pose').onclick=()=>{study=!study;press($('pose'),study);$('pose').textContent=study?'Ver combate':'En detalle'}
  $('seek').oninput=()=>{setPlaying(false);t=Number($('seek').value)*sum(durations[index])/1000;render()}
@@ -244,7 +270,7 @@ async function start(){
  })
  document.addEventListener('keydown',e=>{
   if($('library').open||['INPUT','SELECT'].includes(e.target.tagName)||e.altKey||e.metaKey||e.ctrlKey)return
-  if(e.key==='ArrowRight'||e.key==='ArrowLeft')go(index+(e.key==='ArrowRight'?1:-1))
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft')step(e.key==='ArrowRight'?1:-1)
   else if(e.code==='Space'){e.preventDefault();setPlaying(!playing)}
  })
  requestAnimationFrame(loop)

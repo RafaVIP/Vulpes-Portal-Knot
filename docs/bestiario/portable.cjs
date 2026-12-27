@@ -22,6 +22,7 @@ fs.writeFileSync(dest,source.replace('</body>',()=>`<script>
 const resources=${JSON.stringify(resources)}
 ${read('data.js')}
 ${read('motion.js')}
+${read('attacks.js')}
 ${script}
 $('sheet').onclick=e=>{e.preventDefault();const w=open();if(w){w.document.body.style.background='#141120';w.document.body.append(sheet.cloneNode())}}
 $('guide').href=URL.createObjectURL(new Blob([${JSON.stringify(guide)}],{type:'text/plain;charset=utf-8'}))

@@ -69,3 +69,6 @@ dialog::backdrop{background:#060615db;backdrop-filter:blur(6px)}
 #results h4{grid-column:1/-1;margin:14px 0 0;color:var(--gold)}
 @media(max-width:1040px){nav{gap:4px}nav button{flex-direction:column;gap:0}#siblings,#results{grid-template-columns:repeat(2,1fr)}#workspace{gap:10px}header{gap:9px}.source{display:none}}
 @media(max-width:840px){#workspace{grid-template-columns:1fr}nav{grid-template-columns:repeat(6,1fr)}nav button{flex-direction:row;font-size:10px;gap:2px}nav canvas{width:30px;height:30px}.shortcuts,header .kicker{display:none}#place{font-size:9px;top:6px;left:6px}#expand{top:6px;right:6px}#tier{font-size:9px}.kicker{font-size:10px}#tier{white-space:nowrap;letter-spacing:.04em}#siblings button,#results button{flex-direction:column;text-align:center}strong{font-size:15px}output{font-size:10px}#phases button{font-size:10px}dialog{padding:12px}footer{gap:24px}}
+
+#side{position:absolute;right:60px;top:12px;background:#0d1124dc;font-size:12px}
+@media(max-width:560px){#side{right:42px;top:42px;font-size:10px}#changes,#all{font-size:11px;padding:7px}header{gap:4px}.brand{font-size:16px}}

@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="style.css">
 <script defer src="data.js"></script>
 <script defer src="motion.js"></script>
+<script defer src="attacks.js"></script>
 <script defer src="atlas.js"></script>
 </head>
 <body>
@@ -15,6 +16,7 @@
  <span class="kicker">Atlas del bestiario</span>
  <div class="grow"></div>
  <a class="source" href="../Gemini_Generated_Image_bad02c4357bfea35.jpeg" target="_blank">Lámina original ↗</a>
+ <button id="changes" aria-pressed="false">Cambios · 16</button>
  <button id="all"><span class="gridicon">⊞</span> Índice · 48</button>
 </header>
 <main>
@@ -25,6 +27,7 @@
    <div id="stage">
     <canvas width="1500" height="660" id="scene" aria-label="Previsualización del ataque"></canvas>
     <select id="place" aria-label="Fondo de la previsualización" title="Probar otro escenario"></select>
+    <button id="side" hidden>Cambiar lado</button>
     <button id="expand" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
    </div>
    <div class="transport">

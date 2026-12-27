@@ -54,10 +54,24 @@ async function check(){
   await page.waitForFunction(()=>document.fullscreenElement)
   await page.locator('#expand').click()
   await page.waitForFunction(()=>!document.fullscreenElement)
+  await page.locator('#changes').click()
+  const ids=[2,3,4,8,11,12,16,22,23,24,25,27,28,33,47,48]
+  for(const n of ids){
+   await page.waitForFunction(i=>index===i-1&&review&&scene,n)
+   if(n===12){
+    const before=await page.evaluate(()=>hammerTarget())
+    await page.locator('#side').click()
+    assert.equal(await page.evaluate(()=>hammerTarget()),1000-before)
+   }
+   await page.locator('#next').click()
+  }
+  await page.waitForFunction(()=>index===1)
+  await page.locator('#prev').click()
+  await page.waitForFunction(()=>index===47)
   await page.setViewportSize({width:390,height:844})
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390)
   assert.deepEqual(errors,[])
-  console.log('48 fichas · 2 modos · 3 fases · controles y vista móvil OK')
+  console.log('48 fichas · 2 modos · 3 fases · 16 cambios · orientación · controles y vista móvil OK')
  }finally{await browser.close()}
 }
 check().catch(error=>{console.error(error);process.exitCode=1})
