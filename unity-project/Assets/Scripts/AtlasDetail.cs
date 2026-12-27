@@ -81,7 +81,10 @@ public partial class KnotGame
             mouths.Add(plan.Local(g.x,g.y));
             mouths.Add(plan.Local(g.x,g.y+g.h));
         }
+        var sanctuary=new Vector2(exit,finishHeight);
         foreach(var p in mouths){
+            // The storm shaft ends at the sanctuary. Its own frame represents both endpoints.
+            if((p-sanctuary).sqrMagnitude<.001f) continue;
             var sr=Shape("Umbral de relevo",p+Vector2.up*1.03f,1.49f,2.07f,"C176FF",1);
             sr.sharedMaterial=current;
         }

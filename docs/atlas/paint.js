@@ -36,7 +36,83 @@ function nave(id,x,y,h,w){
  }
  g.restore()
 }
+// Scale-independent detail for ornaments several metres wide. Never advance the terrain RNG.
+function starChart(x,y,d){
+ g.save();g.translate(x,y+d/2);g.scale(d,d)
+ const brass='#e3b86c'
+ disc(0,0,.5,ink);disc(0,0,.46,'#191943');glow(0,0,.47,'#493bb798')
+ for(let a of [.49,.474,.45,.34,.22,.115])ring(0,0,a,brass,a>.46?.006:.0017)
+ for(let i=0;i<96;i++){
+  g.rotate(pi/48)
+  line(0,.45,0,i%4?.465:.483,brass,i%4?.002:.004)
+  if(i%12==0)diamond(0,.45,.019,brass)
+  let v=.39*Math.sin(13*i)
+  disc(0,v,.0018+i%5*.00042,'#d7edff')
+ }
+ let prev
+ for(let i=0;i<18;i++){
+  let a=i*2*pi/18,r=.25+.103*Math.sin(i*4.1),u=r*Math.cos(a),v=r*Math.sin(a)
+  if(prev)line(...prev,u,v,'#f9d793',.0025)
+  glow(u,v,.065,'#ffba6199');diamond(u,v,.012,'#fff6ca');prev=[u,v]
+ }
+ for(let j=0;j<8;j++){g.rotate(pi/4);path([-.02,0,0,.125,.02,0],brass)}
+ disc(0,0,.023,'#fff7dc');g.restore()
+}
+function floweringBough(x,y,w,h){
+ g.save();g.translate(x,y);g.scale(w,h)
+ let n=41,rand=()=>((n=n*16807%2147483647)/2147483647)
+ const limb=(a,b,c,d,e,f,u,v,t)=>{
+  for(let [width,col] of [[1,'#251620'],[.78,'#734328'],[.32,'#b47a41'],[.09,'#f4c77e']]){
+   g.beginPath();g.moveTo(a,b);g.bezierCurveTo(c,d,e,f,u,v)
+   g.lineWidth=t*width;g.strokeStyle=col;g.stroke()
+  }
+ }
+ limb(-.06,0,-.23,.36,.31,.27,0,.76,.064)
+ for(let [a,b] of [[-.31,.46],[.3,.58],[-.18,.68],[.13,.79],[-.03,.88]]){
+  limb(.06,.39,.12,b-.05,a*.7,b-.2,a,b,.022)
+  for(let j=0;j<120;j++){
+   let t=rand()*2*pi,r=Math.sqrt(rand()),u=a+.169*r*Math.cos(t),v=b+.09*r*Math.sin(t)
+   disc(u,v,.022,v<b?'#143c30':'#46723a',.015)
+   if(j%4)continue
+   g.save();g.translate(u,v);g.rotate(t)
+   for(let k=0;k<5;k++){
+    g.rotate(2*pi/5);disc(.011,0,.011,j%3?'#ed829b':'#ffcad2',.007)
+    line(.003,0,.018,0,'#b83b63',.0014)
+   }
+   disc(0,0,.004,'#ffed9b');g.restore()
+  }
+ }
+ g.restore()
+}
 function art(id,x,y,size,alpha=1,flip=false,turn=0,wid=0){
+if(L==7 && id==50 && size>6)return floweringBough(x,y,wid,size)
+if((L==6||L==9)&&id==91&&size>4)return starChart(x,y,size)
+if(L==6&&id==117){
+ for(let sign of [-1,1]){
+  let u=x+sign*size*.42
+  for(let j=-3;j<=3;j++)box(u+j*.018*size,y,.018*size,size*.54,j%2?'#755645':'#d2ad74')
+  for(let b of [0,.045,.45,.49]){box(u-.09*size,y+b*size,.18*size,.04*size,ink);box(u-.09*size,y+b*size,.18*size,.012*size,gold)}
+ }
+ for(let r of [.37,.42,.47])arc(x,y+size*.53,2*r*size,r*size,gold,.076)
+ return
+}
+if(L==8 && (id==84||id==89)){
+ // Enamel vents with individual shutters and corner fasteners.
+ let w=wid||size
+ box(x-w/2,y,w,size,ink)
+ box(x-w/2+.11,y+.11,w-.22,size-.22,'#895842')
+ box(x-w/2+.18,y+.18,w-.36,size-.36,'#17213c')
+ for(let j=.5;j<size-.29;j+=.54){
+  let a=x-w/2+.4,b=x+w/2-.4
+  line(a,y+j,b,y+j,'#3a5c83',.29)
+  line(a,y+j+.11,b,y+j+.11,'#82dfff',.057)
+  line(a,y+j-.14,b,y+j-.14,'#070f29',.085)
+ }
+ for(let i=-w/2+.3;i<w/2;i+=.64)for(let v of [.2,size-.2])disc(x+i,y+v,.068,gold)
+ for(let k=x-w/2+3;k<x+w/2-1;k+=3)line(k,y,k,y+size,'#b37855',.097)
+ glow(x,y+size*.5,size*.56,'#398aff62');return
+}
+if(L==9 && id==113)return nave(id,x,y,size,wid)
 if(L==10 && (id==111||id==113))return nave(id,x,y,size,wid)
 if(L==10 && id==25){
  let [sx,sy,w,h]=cuts[id],b=wid||size*w/h
@@ -79,7 +155,23 @@ function web(x,y,u,v,slack,c,th=.078){
 }
 function banner(x,y,w,h,id=42,alpha=.88){
  line(x-w*.57,y,x+w*.57,y,ink,.31);line(x-w*.57,y+.09,x+w*.57,y+.09,gold,.052)
- hang(id,x,y+.18,h,w,alpha)
+ if(L!=9){hang(id,x,y+.18,h,w,alpha);return}
+ // Silk warp and a knotted sun emblem, traced directly at map resolution.
+ for(let j=0;j<96;j++){
+  let u=(j/96-.5)*w,v=y-h+Math.abs(u)*.66,f=(Math.sin(j*.43)+1)*.5
+  box(x+u,v,w/95,y-v,fade(v,y-v,'#49142c','#af4032'))
+  box(x+u,v,w/95,y-v,'rgba(30,7,26,'+f*.49+')')
+  box(x+u,v,w/95,.12,gold);box(x+u,v+.26,w/95,.048,gold)
+  if(j%6==0)line(x+u,v,x+u,v-.45,gold,.035)
+ }
+ for(let d of [-1,1])for(let f of [.425,.46])line(x+d*f*w,y,x+d*f*w,y-h+w*.33,gold,.048)
+ let z=y-h*.42
+ for(let j=0;j<12;j++){
+  g.save();g.translate(x,z);g.rotate(j*pi/6)
+  path([0,w*.105,w*.037,w*.175,0,w*.32,-w*.037,w*.175,0,w*.105],gold,.056)
+  g.restore()
+ }
+ ring(x,z,w*.105,gold,.086);diamond(x,z,w*.05,gold)
 }
 function distant(){
  if(L==5){
@@ -94,7 +186,18 @@ function distant(){
    let X=x+off
    box(X-4.3,0,8.6,y,fade(0,y,'#11112ba0','#171431'))
    for(let a of [X-4,X+4]){steel(a,0,y,.56);arc(X,y-6,8,5,gold+'80',.08)}
-   piece(5,X,y-15,13,6.8,.43,off>0)
+   // Leaded lancets keep their mullions sharp even at the tall domes.
+   for(let side of [-1,1]){
+    let u=X+side*1.28
+    box(u-1.19,y-15,2.38,8,fade(y-15,8,'#452260','#194e76'))
+    path([u-1.19,y-7,u,y-3.6,u+1.19,y-7],'#263a75')
+    for(let j=0;j<5;j++){
+     let v=y-14+j*1.67
+     path([u-1.18,v,u,v+1.1,u+1.18,v,u,v-1.1,u-1.18,v],'#9474bb',.075)
+     diamond(u,v,.26,'#559cca')
+    }
+    path([u-1.19,y-15,u-1.19,y-7,u,y-3.6,u+1.19,y-7,u+1.19,y-15],gold,.08)
+   }
    glow(X,y-9,7,'#5984ff3c')
   }}
   piece(26,86,38,12,12,.48)
@@ -123,7 +226,7 @@ function distant(){
     }
     // Only the leafy crown of the bonsai appears on a limb.
     g.save();g.beginPath();g.rect(x-9,y-1,18,7);g.clip()
-    g.filter=y==63?'hue-rotate(136deg) saturate(.60)':y==24?'hue-rotate(183deg) saturate(.55)':'hue-rotate(113deg) saturate(.68)'
+    // The individual blossoms already use the forest palette.
     art(50,x,y-6.8,12.1,.71,side<0,0,14)
     g.restore()
     hang(52,x,y+.44,7,9,.72)
@@ -237,13 +340,24 @@ function structures(){
   }
   prop(97,83.5,26,3.6);prop(49,11,14,4.2,true)
   prop(96,43,9,4);prop(90,129,9,5.5)
-  // A pier with bollards, mooring and iron fittings only at the stranded ship.
+  // The optical bench replaces the wreck, with an engraved lens between two supports.
+  m.items=m.items.filter(([id])=>id!=61&&id!=62)
+  for(let x of [154,164])piece(96,x,13,3.6,1.2)
+  wheel(159,16.1,2.8)
+  for(let i=0;i<12;i++){
+   let t=i*pi/6
+   line(159,16.1,159+2.32*Math.cos(t),16.1+2.32*Math.sin(t),'#d0a9ff',.042)
+  }
+  disc(159,16.1,1.13,'#99e8ff99');ring(159,16.1,1.13,gold,.08)
+  glow(159,16.1,1.3,'#95edffbb')
   web(152.4,13.96,165.6,13.96,1.36,'#b88c56')
   for(let x of [152.4,165.6])post(x,13,1.02)
-  piece(65,159,8,4.85,7.8,.83)
-  prop(69,139,10,2.5)
+  piece(91,159,8,4.6,4.6,.82)
+  prop(96,139,10,2.5)
  }
  if(L==7){
+  m.items=m.items.filter(([id])=>id!=71&&id!=72)
+  prop(58,57.6,43,3.25);prop(55,9,40,1.7)
   focus([54,72,'Copa y raíces'],[26,19,'Mina cubierta'],[94,56,'Vigías'])
   for(let [x,y,w] of [[12,40,10],[97,57,10],[17,80,13],[54,74,10],[54,43,12],[56,7,10],[79,69,7],[34,41,7]]){
    let d=Math.min(y-1,w*.88)
@@ -263,7 +377,14 @@ function structures(){
   }
   for(let x of [19,33,69,84]){
    let y=x<40?21:20
-   hang(75,x,y,14,3.3,.74)
+   for(let i=-2;i<=2;i++){
+    let u=x+i*.42
+    for(let j=0;j<24;j++){
+     let v=y-.53*j
+     line(u+.18*Math.sin(j),v,u+.18*Math.sin(j+1),v-.54,'#57422b',.24)
+     if(j%3==0)disc(u+.26,v,.29,'#668039',.12)
+    }
+   }
    hang(52,x,y+.45,6.1,6.4,.91)
   }
   prop(58,94.15,57,5.4);prop(58,20.8,80,5.5,true)
@@ -416,7 +537,14 @@ function observatory(east,light){
 function fascia(x,y,w,t){
  let n=w*.5
  if(t=='e'||t=='m'||t=='h'||t=='i'||t=='r')return
- if(L==5&&t=='b')art(10,0,-2.65,2.32,.81,false,0,w*.98)
+ if(L==5&&t=='b'){
+  for(let j=0;j<Math.floor(w*2);j++){
+   let a=-w/2+.25+j*.5,z=-.86-.96*(.5+.5*Math.cos(17*j))-.53*Math.sin(j*.72)**2
+   path([a-.26,-.43,a+.25,-.43,a+.08,z],'#5a9bd7')
+   path([a-.24,-.43,a,-.42,a+.08,z],'#ccfaff')
+   line(a+.22,-.48,a+.08,z,'#9dfcff',.03)
+  }
+ }
  if(L==7&&t=='j'){
   // Living spring cap, preserving the flat launch plane.
   art(57,0,-1.64,1.56,.85,false,0,w*.99)

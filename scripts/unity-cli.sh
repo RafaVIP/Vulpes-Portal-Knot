@@ -23,7 +23,15 @@ else
 fi
 
 MODE="${1:-editmode}"
-if [[ "$MODE" == "webgl" ]]; then
+if [[ "$MODE" == "atlas-review" ]]; then
+  export KNOT_REVIEW="$BUILD_DIR/atlas-review"
+  if [[ "$OSTYPE" == msys* || "$OSTYPE" == cygwin ]]; then
+    KNOT_REVIEW="$(cygpath -m "$KNOT_REVIEW")"
+  fi
+  "$UNITY_BIN" -batchmode -projectPath "$PROJECT_PATH" \
+    -runTests -testPlatform EditMode -testFilter AtlasRuntimeTests.VisitChapters \
+    -testResults "$BUILD_DIR/review.xml" -logFile "$BUILD_DIR/review.log"
+elif [[ "$MODE" == "webgl" ]]; then
   "$UNITY_BIN" -batchmode -nographics -quit \
     -projectPath "$PROJECT_PATH" \
     -buildTarget WebGL \

@@ -55,6 +55,53 @@ public class AtlasRuntimeTests
         }
     }
 
+    // Opt-in GPU review. Render through the live gameplay camera at a 16:9 fullscreen resolution.
+    static void Review(KnotGame game,AtlasPlan plan,int chapter)
+    {
+        string dir=System.Environment.GetEnvironmentVariable("KNOT_REVIEW");
+        if(string.IsNullOrEmpty(dir)) return;
+        System.IO.Directory.CreateDirectory(dir);
+        var cam=game.GetComponent<Camera>();
+        var origin=cam.transform.position;
+        float zoom=cam.orthographicSize;
+        var target=RenderTexture.GetTemporary(1920,1080,24);
+        var image=new Texture2D(1920,1080,TextureFormat.RGB24,false);
+        var previous=RenderTexture.active;
+        var update=typeof(KnotGame).GetMethod("UpdateAtlasArt",Instance);
+        try{
+            cam.targetTexture=target;
+            cam.orthographicSize=7;
+            int index=0;
+            void Shot(float x,float y){
+                var centre=plan.Local(Mathf.Clamp(x,12.44f,plan.w-12.44f),Mathf.Clamp(y+1.8f,7,plan.h-7));
+                cam.transform.position=new Vector3(centre.x,centre.y,-10);
+                update.Invoke(game,new object[]{1.3f});
+                cam.Render();
+                RenderTexture.active=target;
+                image.ReadPixels(new Rect(0,0,1920,1080),0,0);
+                image.Apply();
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir,$"N{chapter:00}-{index++:00}.jpg"),image.EncodeToJPG(96));
+            }
+            Shot(plan.ox,plan.oy);
+            foreach(var f in plan.floors) if(f.node>=0) Shot(f.x,f.y);
+            var end=plan.floors[plan.floors.Length-1];
+            Shot(end.x,end.y);
+            var seen=new System.Collections.Generic.HashSet<float>();
+            foreach(var g in plan.gates) if(g.kind=="F" && seen.Add(g.x)) Shot(g.x,g.y);
+            if(chapter==6) Shot(159,13);
+            if(chapter==7) Shot(26,22);
+            if(chapter==9) Shot(22,54);
+        } finally {
+            cam.targetTexture=null;
+            cam.transform.position=origin;
+            cam.orthographicSize=zoom;
+            RenderTexture.active=previous;
+            RenderTexture.ReleaseTemporary(target);
+            Object.Destroy(image);
+            update.Invoke(game,new object[]{0f});
+        }
+    }
+
     [UnityTest]
     public IEnumerator VisitChapters()
     {
@@ -80,6 +127,7 @@ public class AtlasRuntimeTests
             Assert.AreEqual(plan.floors.Length+plan.lifts.Length,
                 System.Array.FindAll(Object.FindObjectsByType<PlatformEffector2D>(),e=>e.name=="Superficie").Length);
             var state=(GameState)typeof(KnotGame).GetField("s",Instance).GetValue(game);
+            Review(game,plan,n);
             var partner=GameObject.Find("P2").GetComponent<Rigidbody2D>();
             foreach(var floor in plan.floors){
                 if(floor.node<0) continue;
@@ -97,6 +145,8 @@ public class AtlasRuntimeTests
                 mouths.Add(plan.Local(g.x,g.y));
                 mouths.Add(plan.Local(g.x,g.y+g.h));
             }
+            var finish=plan.floors[plan.floors.Length-1];
+            mouths.Remove(plan.Local(finish.x,finish.y));
             var sprites=Object.FindObjectsByType<SpriteRenderer>();
             Assert.AreEqual(mouths.Count,System.Array.FindAll(sprites,r=>r.name=="Umbral de relevo").Length);
             Assert.AreEqual(plan.teeth.Length,System.Array.FindAll(sprites,r=>r.name=="Colmillo" && r.sprite).Length);

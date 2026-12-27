@@ -31,6 +31,13 @@ Ejecuta `node scripts/test-duo.cjs` para probar el intercambio con descripciones
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.52.0 · Revisión visual de los niveles 1 a 9
+
+- Cada sección del paisaje conserva su propia textura al dibujarse junto a las demás.
+- La salida de la torre del nivel 8 comparte abertura con el último relevo. Los nodos del bosque y de la tormenta se distinguen mejor de los portales.
+- Nuevos detalles en el campanario, el bambusal, la fundición, los relojes, el hielo, el observatorio, el bosque, los conductos y los telares.
+- Para revisar los encuadres a 1920 × 1080 con la cámara del juego, ejecuta `./scripts/unity-cli.sh atlas-review` con GPU. Las imágenes se guardan en `builds/webgl-local/atlas-review/`.
+
 ### 0.51.0 · El Nudo del Abismo y cartografía
 
 - Los portales de relevo tienen una sola abertura animada por plataforma. Se retiraron los anillos pintados y la nube estelar del Nudo.

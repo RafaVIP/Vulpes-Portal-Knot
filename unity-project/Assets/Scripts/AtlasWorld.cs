@@ -4,6 +4,7 @@ using UnityEngine;
 public partial class KnotGame
 {
     AtlasPlan plan;
+    SpriteRenderer sprintMouth;
     Texture2D survey;
     sealed class Plate {
         public AtlasPlan.Layer source;
@@ -27,7 +28,11 @@ public partial class KnotGame
         tex.LoadImage(file.bytes,true);
         Resources.UnloadAsset(file);
         var sr=Shape(p.kind??"Paisaje",plan.Local(p.x,p.y),p.w/tex.width,p.h/tex.height,"FFFFFF",order);
+        // Bind each streamed texture explicitly so batched sprites cannot reuse a neighbouring tile.
+        var properties=new MaterialPropertyBlock();
+        properties.SetTexture("_MainTex",tex);
         sr.sharedMaterial=relief;
+        sr.SetPropertyBlock(properties);
         sr.sprite=Sprite.Create(tex,new Rect(0,0,tex.width,tex.height),Vector2.one*.5f,1,0,SpriteMeshType.FullRect);
         return sr;
     }
@@ -44,6 +49,7 @@ public partial class KnotGame
         foreach(var sr in liveArt) RemoveLayer(sr);
         if(survey) Destroy(survey);
         survey=null;
+        sprintMouth=null;
         coals.Clear(); rubble.Clear();
         liveArt.Clear(); plates.Clear(); lamps.Clear(); wind.Clear(); reflections.Clear(); clockHands.Clear(); plan=null;
     }
@@ -96,6 +102,7 @@ public partial class KnotGame
     void UpdateAtlasArt(float time)
     {
         MechanismArt(time);
+        if(sprintMouth) sprintMouth.enabled=(s.nodes&1)!=0 && (s.rewards&(1<<s.levelId))==0;
         for(int j=0;j<clockHands.Count;j++){
             float a=(j==0?1:4)-time*(j==0?.075f:.9f);
             float length=j==0?1.15f:1.7f;
@@ -180,8 +187,15 @@ public partial class KnotGame
         gate.sprite=arch;
         Decorate("Santuario",new Vector2(exit,finishHeight),3.7f,shrine,-1);
         if(s.levelId==4 || s.levelId==7){
-            var bonusGate=Shape("Bonus",targets[0],2.4f,2.4f,"FF74BA");
-            bonusGate.sprite=arch;Vortex(bonusGate);
+            // A relay at the forest sprint already has a live opening.
+            if(s.levelId==7) {
+                sprintMouth=Shape("Sello de sprint",targets[0],1.84f,2.52f,"FF74BA",1);
+                sprintMouth.sprite=shock;
+            } else {
+                var bonusGate=sprintMouth=Shape("Bonus",targets[0],2.4f,2.4f,"FF74BA");
+                bonusGate.sprite=arch;Vortex(bonusGate);
+            }
+            sprintMouth.enabled=false;
         }
         foreach(var point in plan.spikes) AddSpikes(plan.Local(point.x,point.y));
     }

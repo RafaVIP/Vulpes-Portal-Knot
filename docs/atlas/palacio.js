@@ -118,6 +118,17 @@ for(let [id,x,y,h] of m.items){if([1,25,46,15].includes(id))glow(x,y+h*.7,2,L==1
 if(L==2){for(let x of [3,6,9]){post(x,5,1.16);if(x<9)chain(x,6,x+3,6,.5,'#b29a72')}}
 if(L==6){for(let x of [88,91,94,99,102])steel(x,0,6,.4)}
 if(L==4){
+ // Inlaid bronze hour dials on the two garden walls.
+ for(let [u,v,radius] of [[69,46,3.6],[118,39,3.25]]){
+  disc(u,v,radius,'#0d3438dc');wheel(u,v,radius)
+  for(let i=0;i<12;i++){
+   let t=i*pi/6
+   diamond(u+radius*.72*Math.cos(t),v+radius*.72*Math.sin(t),.1,'#ffe19c')
+  }
+  line(u,v,u+radius*.54,v+radius*.37,gold,.1)
+  line(u,v,u-radius*.17,v+radius*.48,gold,.15)
+  disc(u,v,.19,'#e5844a')
+ }
  // The conservatory. The stone bed and both balconies sit on one arcade.
  arch(24,20,42,dark)
  let bronze='#ae7646',bright='#fed387',frame='#231f22',shadow='#0c2427'

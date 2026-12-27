@@ -39,14 +39,60 @@ if(L==1){
  for(let x of [93.6,100.4])steel(x,17.5,7,.46)
  box(93,24,8,.52,dark);box(92.85,24.45,8.3,.17,gold)
  path([92.3,24.6,94.4,25.1,97,27,99.6,25.1,101.7,24.6],ink)
+ for(let i=-8;i<=8;i++){
+  let x=97+i*.5
+  line(x,24.61,97+i*.28,26.86-Math.abs(i)*.204,'#945077',.075)
+  disc(x,24.54,.105,'#eaa253');disc(x,24.58,.046,'#fff2c6')
+ }
+ for(let sign of [-1,1]){
+  let x=97+sign*4
+  line(97,27,x,24.62,gold,.084)
+  line(x,24.48,x,23.24,gold,.048)
+  disc(x,23.15,.25,'#ff8964',.39);glow(x,23.15,1.1,'#ff6e4277')
+ }
  line(97,24.5,97,23.7,gold,.16);art(7,97,20.5,3.4);
 }
-if(L==2){for(let [x,y,h] of [[32,6.5,9.1],[62,19,9],[84,18.5,10.5]]){
+if(L==2){
+ // Jointed bamboo at the two terraces, set behind the landings.
+ for(let [x,y] of [[2,5],[13,5],[4,25],[91,8]]){
+  for(let i=-1;i<=1;i++){
+   let a=x+i*.52
+   for(let k=0;k<7;k++){
+    let z=y+k*1.27,u=a+i*k*.12,v=u+i*.12
+    line(u,z,v,z+1.26,'#112a23',.34)
+    line(u-.06,z,v-.06,z+1.26,'#58834e',.12)
+    line(u-.17,z+.05,u+.17,z+.05,'#bdba60',.063)
+    if(k%2)for(let d of [-1,1]){
+     path([u,z,u+d*.52,z+.52,u+d*1.1,z+.68,u+d*.58,z+.29],'#53864a')
+     line(u,z,u+d*1.05,z+.65,'#a5b761',.025)
+    }
+   }
+  }
+ }
+ for(let [x,y,h] of [[32,6.5,9.1],[62,19,9],[84,18.5,10.5]]){
  let z=y+h;path([x-3,y,x-1.7,z,x+1.7,z,x+3,y],dark);for(let s of [-1,1])line(x+s*2.9,y,x+s*1.6,z,gold+'88',.17)
  for(let j=0;j<h;j+=1.85)box(x-1.8,y+j,3.6,.18,ink);path([x-2.8,z,x,z+3,x+2.8,z],ink);art(32,x,z-4.3,8.6);disc(x,z,.3,gold)}
  for(let x of [13,71])wheel(x,2.4,2.5);art(34,47,26,5,.7);art(34,13,30,3,.63)}
 if(L==3){
  for(let x of [15,53,85]){steel(x,0,44,3);for(let j=-1;j<=1;j++)box(x+j*.8,0,.2,43,fade(0,43,'#fb4a10','#ffa34255'));glow(x,3,8,'#ff671ea2')}
+ // Cast-iron framing and glowing furnace grilles.
+ for(let a of [73,86]){
+  steel(a,31,21,1.4)
+  for(let i=0;i<7;i++){
+   let z=32+3*i
+   for(let d of [-1,1]){
+    line(a-.56*d,z,a+.56*d,z+2.9,'#844934',.16)
+    disc(a+.52*d,z,.1,gold)
+   }
+  }
+ }
+ for(let k=0;k<5;k++){
+  let x=74.6+2.57*k
+  box(x-1.24,39.2,2.48,3.5,ink)
+  box(x-1.12,39.35,2.24,3.1,fade(39.35,3.1,'#ff9b36','#6e201b'))
+  for(let j=-3;j<=3;j++)line(x+.29*j,39.32,x+.29*j,42.52,'#361822',.13)
+  for(let z of [39.52,42.32])line(x-1.18,z,x+1.18,z,'#c06b34',.11)
+ }
  chain(15,44,53,44,4);chain(53,44,85,44,3)
  for(let [x,y] of [[17,37],[56,32],[83,30]]){chain(x,y+5.1,x,43.4,0);art(45,x,y,5.2,.85)}
 }

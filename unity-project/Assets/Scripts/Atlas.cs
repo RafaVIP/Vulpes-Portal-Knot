@@ -39,7 +39,9 @@ public partial class KnotGame
         for(int j=0;j<Count(Rules.Mask(s.levelId));j++) {
             var n=nodes[j];
             n.enabled=glows[j].enabled=(s.nodes&(1<<j))==0;
-            n.transform.position=targets[j]+Vector2.up*(.14f*Mathf.Sin(2.4f*s.weatherTime+j));
+            float lift=(s.levelId==7 && j==0 || s.levelId==8 && j==1)?1.47f:0;
+            n.transform.position=targets[j]+Vector2.up*(lift+.14f*Mathf.Sin(2.4f*s.weatherTime+j));
+            glows[j].transform.position=n.transform.position;
             n.transform.rotation=Quaternion.Euler(0,0,45+8*Mathf.Sin(s.weatherTime*2));
         }
     }
