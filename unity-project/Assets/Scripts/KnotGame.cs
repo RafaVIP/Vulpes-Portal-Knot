@@ -46,6 +46,7 @@ public partial class KnotGame : MonoBehaviour
         reading=false; endingStart=0;
         chart=choosing=solo=flight=paused=controls=multiplayer=false;
         practice=playing=online=waiting=saving=lost=false;
+        ClearAtlas();
         if(world) Destroy(world);
         SceneManager.LoadScene("01_Lobby");
     }

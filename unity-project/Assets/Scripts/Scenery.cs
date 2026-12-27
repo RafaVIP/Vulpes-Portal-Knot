@@ -59,6 +59,10 @@ public partial class KnotGame
         sealIcon.sprite=prism;
         scenery[0]=scenery[1]=scenery[2]=null;
         clockwork=null;
+        if(plan!=null) {
+            landmarks.Clear(); ornaments.Clear();
+            AtlasLandscape(); return;
+        }
         PlaceLandmarks();
         PlaceDecorations();
         if(s.bonus>0 || Cathedral) return;
@@ -76,6 +80,7 @@ public partial class KnotGame
     {
         int n=s.levelId;
         float time=s.weatherTime;
+        if(plan!=null) UpdateAtlasArt(time);
         AnimateLandmarks(time);
         AnimateDecorations(time);
         var cam=transform.position;

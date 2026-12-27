@@ -292,12 +292,20 @@ public class AtlasTests
             for(int pass=0;pass<layout.Count;pass++)
                 for(int i=-1;i<layout.Count;i++) {
                     if(i>=0 && !seen[i]) continue;
-                    var a=i<0 ? new KnotGame.Island(0,0,5.8f):layout[i];
+                    var plan=AtlasPlan.Load(n);
+                    var a=i<0 ? new KnotGame.Island(0,0,plan?.floors[0].w??5.8f):layout[i];
+                    float launch=plan?.floors[i+1].kind=="j"?14:10;
                     for(int j=0;j<layout.Count;j++) {
                         var b=layout[j];
-                        float discriminant=100-48*(b.y-a.y);
+                        if(plan!=null && a.x==b.x) {
+                            float x=a.x+plan.ox,y=a.y+plan.oy,top=b.y+plan.oy;
+                            if(System.Array.Exists(plan.lifts,l=>l.x==x && l.y==y && l.end==top) ||
+                               System.Array.Exists(plan.gates,g=>g.kind=="F" && g.x==x && g.y==y && g.y+g.h==top))
+                                seen[j]=true;
+                        }
+                        float discriminant=launch*launch-48*(b.y-a.y);
                         if(discriminant<0) continue;
-                        float distance=6*(10+Mathf.Sqrt(discriminant))/24;
+                        float distance=6*(launch+Mathf.Sqrt(discriminant))/24;
                         if(Mathf.Abs(a.x-b.x)<distance+.48f*(a.w+b.w)) seen[j]=true;
                     }
                 }
@@ -305,6 +313,28 @@ public class AtlasTests
                 Assert.True(seen[j],$"N{n} isla {j}");
         }
     }
+    [Test] public void CampaignAtlasHasArtAndSafeLandings()
+    {
+        for(int level=1;level<=10;level++){
+            var plan=AtlasPlan.Load(level);
+            if(plan==null) continue;
+            Assert.AreEqual(KnotGame.EnemyCount(level),plan.nests.Length);
+            float area=0;
+            foreach(var tile in plan.tiles){
+                area+=tile.w*tile.h;
+                var bytes=Resources.Load<TextAsset>(plan.folder+tile.file);
+                Assert.IsNotNull(bytes,plan.folder+tile.file);
+                Assert.AreEqual(255,bytes.bytes[0]);
+            }
+            Assert.AreEqual(plan.w*plan.h,area,.01f);
+            foreach(var part in plan.parts)
+                Assert.IsNotNull(Resources.Load<TextAsset>(plan.folder+part.file));
+            foreach(var floor in plan.floors)
+                Assert.IsFalse(plan.Lethal(plan.Local(floor.x,floor.y+.5f)),plan.name);
+            foreach(var tip in plan.teeth) Assert.IsTrue(plan.Lethal(plan.Local(tip.x,tip.y+.48f)));
+        }
+    }
+
     [Test]
     public void DifferentRoutesAndBackgrounds()
     {

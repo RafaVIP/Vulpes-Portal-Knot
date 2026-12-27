@@ -68,7 +68,7 @@ public partial class KnotGame
     public static float EnemySpeed(int level) => 1f+.05f*(level-1);
     float StrikeDuration(Species kind) => durations[(int)kind]/EnemySpeed(s.levelId);
     public static int EnemyCount(int n)=>nests[n-1].Length;
-    public static int Nest(int n,int i)=>nests[n-1][i];
+    public static int Nest(int n,int i)=>AtlasPlan.Load(n)?.nests[i] ?? nests[n-1][i];
     public static int EnemyType(int n,int i)=>decks[n-1][i]-'0';
     public static float WarningSeconds(int n)=>1.42f-.08f*(n-1);
     static readonly float[] durations={.62f,.58f,1.65f,.83f,.42f};

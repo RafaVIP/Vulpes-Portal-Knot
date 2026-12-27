@@ -101,7 +101,10 @@ public partial class KnotGame
         if(s.arena && s.levelId==3 && !Blizzard) BridgeActivity(true);
         CombatStep(dt);
         ArenaFloor(!Blizzard);
-        float abyss=s.levelId==5?-21:-3;
+        if(plan!=null && !flight)
+            for(int i=0;i<party;i++)
+                if(plan.Lethal(s.position[i])) { BeginTransition(-1); return; }
+        float abyss=plan!=null?-plan.oy:s.levelId==5?-21:-3;
         bool defeated=s.Hearts(Hero(0))<=0 || (!solo && s.Hearts(Hero(1))<=0);
         bool fail=defeated || (solo ? !flight && s.position[0].y<abyss :
             s.position[0].y<abyss || s.position[1].y<abyss);

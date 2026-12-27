@@ -129,7 +129,7 @@ public partial class KnotGame
             new(55f,0f,4f),new(59f,1.8f,3f),new(68,1.5f,4),new(71,3,2.65f),new(75,4.5f,2.9f),
             new(79,3,2.45f),new(82,1.5f,3.1f),new(86,0,12)}
     };
-    public static IReadOnlyList<Island> Layout(int level) => atlas[level-1];
+    public static IReadOnlyList<Island> Layout(int level) => AtlasPlan.Load(level)?.route ?? atlas[level-1];
     readonly List<Vector2> anchors=new();
     readonly SpriteRenderer[] glows=new SpriteRenderer[4];
     float finishHeight;
@@ -137,6 +137,8 @@ public partial class KnotGame
     {
         traps.Clear(); anchors.Clear(); surfaces.Clear();
         if(s.arena) { PlaceArena(); return; }
+        plan=s.bonus>0?null:AtlasPlan.Load(s.levelId);
+        if(plan!=null) { PlaceChapter(); return; }
         Rock(0,0,5.8f);
         exit=16; finishHeight=0;
         if(s.bonus>0) {

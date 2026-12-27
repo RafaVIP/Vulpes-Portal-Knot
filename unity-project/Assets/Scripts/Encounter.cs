@@ -7,7 +7,7 @@ public partial class KnotGame
     void SetPieces()
     {
         if(s.bonus>0 || s.arena) return;
-        if(s.levelId==3 || s.levelId==4 || s.levelId==7 || s.levelId==10) {
+        if(plan==null && (s.levelId==3 || s.levelId==4 || s.levelId==7 || s.levelId==10)) {
             rail=Shape("Riel",RailPosition,1,1,"CEB3FF",2);
             rail.sprite=island;
             rail.transform.localScale=Vector3.one*(2/island.bounds.size.x);

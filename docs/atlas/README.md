@@ -47,3 +47,7 @@ Cada lámina enlaza su plano en metros. El origen de los planos es la esquina in
 Se conservan las últimas versiones de cada diseño. N01–03 provienen del Atlas II, N04 del III y N05–10 del IV decorado. Los tres pintores son patio.js, palacio.js y paint.js. Las texturas están en [Resources](../../unity-project/Assets/Resources), incluidas las seis hojas de [decoración](../../unity-project/Assets/Resources/Decor). Cada fila de bounds relaciona el índice en catalog.json con el recorte de su hoja, de veinte piezas cada una.
 
 Desde esta carpeta, con Node y Playwright disponibles, ejecuta `node render.cjs` para regenerar las diez vistas. Playwright usa su Chromium o la ruta indicada en CHROME_BIN. El juego no necesita Node para ejecutarse.
+
+## Capas para Unity
+
+Con el mismo entorno, `node export.cjs 1` vuelve a generar N01. Sin argumentos procesa los diez niveles. Cada carpeta de Resources/Atlas incluye el plano local, las teselas JPEG y las piezas PNG independientes como TextAsset. Los archivos .bytes son texturas comprimidas. Los originales y las fuentes de dibujo se conservan para futuras iteraciones. El exportador usa coordenadas en metros y el runtime traslada el punto de inicio del plano al origen de la simulación.

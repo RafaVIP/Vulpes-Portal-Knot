@@ -106,6 +106,11 @@ public partial class KnotGame
         floor.offset=Vector2.down*.09f;
         floor.usedByEffector=true;
         root.gameObject.AddComponent<PlatformEffector2D>().useOneWay=true;
+        if(plan!=null) {
+            floor.size=new Vector2(width,.18f);
+            surfaces.Add(new Surface{root=root,origin=root.position,solid=floor,width=width});
+            return;
+        }
         if(!ledges[biome]) ledges[biome]=CarveLedge(biome);
         Sprite art=ledges[biome];
         float h=width/art.bounds.size.x;

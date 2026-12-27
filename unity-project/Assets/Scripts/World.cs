@@ -45,6 +45,7 @@ public partial class KnotGame
         down[0]=down[1]=127; move[0]=move[1]=Vector2.zero;
         Time.timeScale=1;
         rail=shield=null;
+        ClearAtlas();
         if(world) { world.SetActive(false); Destroy(world); }
         if(!square) square=Sprite.Create(Texture2D.whiteTexture,new Rect(0,0,Texture2D.whiteTexture.width,Texture2D.whiteTexture.height),Vector2.one*.5f,Texture2D.whiteTexture.width);
         string level="N"+s.levelId.ToString("00");
@@ -130,7 +131,8 @@ public partial class KnotGame
         var mid=(a+b)/2; var d=b-a;
         PulseNodes();
         DrawGate();
-        if(s.arena) {
+        if(plan!=null) AtlasView(mid,d);
+        else if(s.arena) {
             view.orthographicSize=Mathf.Max(Cathedral?8.2f:7.15f,11.3f/view.aspect);
             transform.position=new Vector3(0,Cathedral?5.1f:2.65f,-10);
         } else {
