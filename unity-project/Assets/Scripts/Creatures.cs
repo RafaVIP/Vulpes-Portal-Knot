@@ -106,6 +106,7 @@ public partial class KnotGame
             }
             if(id==16)f.pos=f.start+Across(f)*(Lane(t)*u);
             if(id==24)f.pos=new Vector2(f.target.x,home.y+.58f);
+            if(id==22)f.pos=f.start+Across(f)*(Lane(t)*Mathf.SmoothStep(0,1,Progress(u,0,.51f)));
             Pattern(t,f,u,false);
             if(f.cycle==Strike && f.timer<=0 && !f.reflected)Enter(f,Recover,sheet.rest);
         } else {
@@ -128,6 +129,7 @@ public partial class KnotGame
     void DrawCreature(Threat t,Foe f)
     {
         foreach(var sr in t.trail)sr.enabled=false;
+        t.aura.enabled=false;
         var sheet=t.sheet;
         t.body.enabled=f.hp>0;
         if(f.reflected && f.impactAt>0 && s.time-f.impactAt<.4f)
@@ -142,6 +144,9 @@ public partial class KnotGame
         t.bar.enabled=max>1;
         t.bar.transform.position=f.pos+Vector2.up*(sheet.Height*.5f+.18f);
         t.bar.transform.localScale=new Vector3(.85f*f.hp/max,.055f,1);
+        if(f.hasteUntil>s.foeTime){
+            MarkEffect(t.aura,halo,f.pos,2.85f,2.85f,"FFFFFF",.66f+.12f*Mathf.Sin(13*s.foeTime));
+        }
         if(f.Stunned(s.time))return;
         if(f.cycle==Warning){
             float p=ActionTime(t,f);
@@ -337,6 +342,28 @@ public partial class KnotGame
             var p=foot+up*.39f+dir*(.67f+travel);
             if(draw)MarkEffect(t.shot,t.sheet.payload,p,1.14f,1.14f,"FFFFFF",1,-dir.x*travel*145);
             else Contact(t,f,p,p,.34f,true);
+            break;}
+        case 20:{
+            var p=f.start+dir*(.62f+7.6f*u);
+            if(draw)MarkEffect(t.shot,streak,p,1.38f,.29f,"D3FBFF",1,Bearing(dir));
+            else Contact(t,f,p,p,.19f,true);
+            break;}
+        case 21:{
+            float r=9*((2*u)%1);
+            if(draw)MarkEffect(t.shot,shock,f.pos,2.32f*r,2.32f*r,"FEFFFF",.67f*(1-r/9));
+            else foreach(var ally in s.foes)
+                if(ally!=f && ally.hp>0 && Vector2.Distance(ally.pos,f.pos)<=r)
+                    ally.hasteUntil=s.foeTime+3;
+            break;}
+        case 22:
+            if(draw)break;
+            if(u<.51f)Contact(t,f,f.pos,f.pos+dir*.67f,.39f,false,6);
+            else if(u>.61f && u<.92f)Contact(t,f,f.pos,f.pos+dir*1.55f,.46f);
+            break;
+        case 23:{
+            float r=6.4f*u;
+            if(draw)MarkEffect(t.shot,shock,f.pos,2.32f*r,2.32f*r,"DEFCFF",1-u*.7f);
+            else Pulse(f,r,10,true);
             break;}
         case 0:
             if(!draw)Contact(t,f,f.pos,f.pos+dir*.38f,.48f);

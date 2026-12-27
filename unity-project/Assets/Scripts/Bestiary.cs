@@ -66,7 +66,7 @@ public partial class KnotGame
         public Species kind;
         public CreatureSheet sheet;
         public int index;
-        public SpriteRenderer body,aim,shot,bar;
+        public SpriteRenderer body,aim,shot,bar,aura;
         public PoseMesh rig;
         public float charge,thrust,rest,clock;
         public SpriteRenderer[] trail=new SpriteRenderer[9];
@@ -105,6 +105,7 @@ public partial class KnotGame
             t.aim=Shape("Trayectoria",home,1,.055f,"FFCC80",4);
             t.shot=Shape("Fuego",home,.52f,.52f,"FF773D",6);
             for(int k=0;k<t.trail.Length;k++) t.trail[k]=Shape("Estela",home,1,1,"FFFFFF",5);
+            if(t.sheet!=null) t.aura=Shape("Bendición del tambor",home,1,1,"FFFFFF",4);
             t.bar=Shape("Defensa",home,.7f,.065f,"FAD38A",6);
             if(create) s.foes[j]=new Foe{pos=home,hp=Cathedral?MesiferLife(party):EnemyHealth(s.levelId,(int)t.kind),timer=1+j%4*.37f};
             if(Cathedral && create) {
