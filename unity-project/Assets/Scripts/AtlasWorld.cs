@@ -53,6 +53,7 @@ public partial class KnotGame
     }
     void UpdateAtlasArt(float time)
     {
+        MechanismArt(time);
         Vector2 centre=transform.position;
         foreach(var tile in plates) {
             var p=tile.source;

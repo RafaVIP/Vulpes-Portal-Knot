@@ -22,6 +22,7 @@ public partial class KnotGame
         public Transform root;
         public BoxCollider2D solid;
         public SpriteRenderer tile,mark;
+        public string kind;
         public bool special;
         public float width;
     }
@@ -108,7 +109,13 @@ public partial class KnotGame
         root.gameObject.AddComponent<PlatformEffector2D>().useOneWay=true;
         if(plan!=null) {
             floor.size=new Vector2(width,.18f);
-            surfaces.Add(new Surface{root=root,origin=root.position,solid=floor,width=width});
+            string kind=plan.floors[surfaces.Count].kind;
+            var authored=new Surface{root=root,origin=root.position,solid=floor,width=width,kind=kind};
+            if(kind==">" || kind=="<"){
+                authored.mark=Shape("Impulso",root.position,.46f,.12f,"E3FFAE",1);
+                authored.mark.transform.SetParent(root,true);
+            }
+            surfaces.Add(authored);
             return;
         }
         if(!ledges[biome]) ledges[biome]=CarveLedge(biome);
@@ -163,6 +170,7 @@ public partial class KnotGame
     void Terrain(int i,ref Vector2 v,Vector2 pos,RaycastHit2D hit,InputFrame frame,float dt)
     {
         if(Blizzard || flight || s.bonus>0) return;
+        if(plan!=null) { ChapterTerrain(i,ref v,hit,frame); return; }
         if(s.levelId==9 && Mathf.Abs(pos.x)<1.25f && pos.y>.6f && pos.y<34)
             v.y=Mathf.MoveTowards(v.y,6.5f,38*dt);
         if(!s.arena && s.levelId==10 && pos.x>exit-19 && pos.y>1) v.y+=dt*13;

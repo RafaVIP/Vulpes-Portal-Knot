@@ -1,0 +1,27 @@
+using UnityEngine;
+
+public partial class KnotGame
+{
+    void MechanismArt(float time)
+    {
+        for(int j=0;j<plan.parts.Length;j++) {
+            var p=plan.parts[j];
+            if(p.kind=="mill") liveArt[j].transform.rotation=Quaternion.Euler(0,0,(p.x==62?-1:1)*time*32);
+        }
+        foreach(var f in surfaces) {
+            if(!f.mark) continue;
+            float d=f.kind==">"?1:-1;
+            f.mark.transform.localPosition=new Vector2(d*(Mathf.Repeat(time*.59f,1)-.5f)*(f.width-.5f),.065f);
+        }
+    }
+
+    void ChapterTerrain(int player,ref Vector2 velocity,RaycastHit2D ground,InputFrame frame)
+    {
+        if(!ground || velocity.y>.2f) return;
+        foreach(var f in surfaces) {
+            if(f.solid!=ground.collider) continue;
+            if(f.kind==">" || f.kind=="<") velocity.x+=f.kind==">"?2.8f:-2.8f;
+            break;
+        }
+    }
+}
