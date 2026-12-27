@@ -12,7 +12,7 @@ public partial class KnotGame
         public bool air;
         [NonSerialized] public Sprite[] frames;
         public float Height => id is 2 or 9 or 11 or 22 or 47 ? 1.86f : 1.46f;
-        public float Lift => air ? 2.1f : Height*.47f;
+        public float Lift => id==6?.86f:air ? 2.1f : Height*.47f;
         public float Duration(int cycle) => cycle==Warning?wind:cycle==Strike?strike:rest;
         public int Frame(Foe f)
         {
@@ -85,6 +85,11 @@ public partial class KnotGame
                 return;
             }
             if(id==0) f.pos=f.start+Across(f)*Mathf.Min(4,Lane(t))*Mathf.SmoothStep(0,1,u);
+            if(id is 4 or 5){
+                float v=Mathf.SmoothStep(0,1,u);
+                f.pos=Vector2.Lerp(f.start,f.target+Across(f)*1.3f,v);
+                if(id==5)f.pos.y=home.y-1.61f*Mathf.Min(1,u*5);
+            }
             Pattern(t,f,u,false);
             if(f.cycle==Strike && f.timer<=0 && !f.reflected)Enter(f,Recover,sheet.rest);
         } else {
@@ -114,7 +119,7 @@ public partial class KnotGame
         if(f.hp<=0)return;
         int max=EnemyHealth(s.levelId,(int)t.kind);
         t.body.sprite=sheet.frames[sheet.Frame(f)];
-        t.body.flipX=f.attack>0;
+        t.body.flipX=sheet.id==7?f.attack<0:f.attack>0;
         t.body.transform.position=f.pos;
         t.body.transform.localScale=Vector3.one*sheet.Height;
         t.body.color=f.Stunned(s.time)?Ink("88CCFF"):f.cycle==Stagger?Ink("FFADAC"):Color.white;
@@ -172,6 +177,19 @@ public partial class KnotGame
         f.reflected=true;f.reflectedBy=owner;f.start=origin;f.target=f.pos;
         f.timer=.46f;Tone(1.46f);
     }
+    void Pulse(Foe f,float radius,float push,bool safe)
+    {
+        for(int i=0;i<party;i++){
+            var body=bodies[i];
+            if((f.hitMask&(1<<i))!=0 || IceDashing(i) || Mathf.Abs(Vector2.Distance(body.position,f.pos)-radius)>.39f)continue;
+            f.hitMask|=1<<i;
+            float side=Mathf.Sign(body.position.x-f.pos.x);
+            if(!safe)Damage(i,side,EnemyDamage(s.levelId));
+            if(push==0)continue;
+            body.linearVelocity=s.velocity[i]=new Vector2(side*push,body.linearVelocity.y);
+            dash[i]=.22f;
+        }
+    }
     void Pattern(Threat t,Foe f,float u,bool draw)
     {
         int id=t.sheet.id;
@@ -179,6 +197,19 @@ public partial class KnotGame
         float reach=Mathf.Clamp(Mathf.Abs(f.target.x-f.start.x),.55f,Lane(t));
         Vector2 landing=foot+dir*reach;
         switch(id){
+        case 4:case 5:
+            if(!draw)Contact(t,f,f.pos,f.pos,.45f);
+            break;
+        case 6: {
+            var end=f.pos+dir*7;
+            if(draw)MarkEffect(t.shot,bolts[EnergyFrame],(f.pos+end)/2,7,.85f,"FFE473");
+            else Contact(t,f,f.pos,end,.15f,true);
+            break;}
+        case 7:{
+            float r=6.6f*u;
+            if(draw)MarkEffect(t.shot,shock,f.pos,2.32f*r,2.32f*r,"A7EAFF",1-u*.72f);
+            else Pulse(f,r,8,true);
+            break;}
         case 0:
             if(!draw)Contact(t,f,f.pos,f.pos+dir*.38f,.48f);
             break;

@@ -141,6 +141,7 @@ public class AtlasRuntimeTests
                 if(f.cycle==3)break;
             }
             Assert.AreEqual(14,phases&14,label);
+            if(id==7){ Assert.AreNotEqual(0,f.hitMask,label); Assert.Zero(state.injury,label); }
             Assert.Greater(frames.Count,15,label);
         }
         stateField.SetValue(game,original);
