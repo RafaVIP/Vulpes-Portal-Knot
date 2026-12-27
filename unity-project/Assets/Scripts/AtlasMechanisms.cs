@@ -27,6 +27,11 @@ public partial class KnotGame
             if(f.kind=="r" && velocity.x>0)
                 velocity.y=-5*velocity.x/f.width;
             if(f.kind=="m" || f.kind=="lift") bodies[player].position+=f.delta;
+            if(f.kind=="j" && s.levelId==7 && (frame.held&16)!=0){
+                velocity.y=14f;
+                jump[player]=grace[player]=0;
+                Tone(1.4f);
+            }
             if(f.kind=="j" && s.levelId==3 && s.freeze<=0){
                 velocity.y=13.5f;
                 Tone(.73f);
