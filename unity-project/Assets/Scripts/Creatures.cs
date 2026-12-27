@@ -39,6 +39,7 @@ public partial class KnotGame
         sheet.frames=new Sprite[40];
         for(int i=0;i<40;i++) sheet.frames[i]=Sprite.Create(tex,
             new Rect(i%8*160,(4-i/8)*160,160,160),new Vector2(.5f,70/160f),78,0,SpriteMeshType.FullRect);
+        if(id==9)PrepareOre();
         if(id is 24 or 26 or 27){
             var payload=Resources.Load<TextAsset>(path+"Gear");
             var gear=new Texture2D(2,2,TextureFormat.RGBA32,false);
@@ -60,8 +61,8 @@ public partial class KnotGame
     }
     static float Progress(float u,float start=0,float end=1)=>Mathf.Clamp01((u-start)/(end-start));
     static Vector2 Across(Foe f)=>Vector2.right*(f.attack==0?-1:f.attack);
-    static float ActionTime(Threat t,Foe f)=>Mathf.Clamp01(1-f.timer/t.sheet.Duration(f.cycle));
-    float Lane(Threat t)=>Mathf.Max(.5f,surfaces[t.index].width*.5f-.51f);
+    static float ActionTime(Threat t,Foe f)=>Mathf.Clamp01(1-f.timer/(f.reflected?.46f:t.sheet.Duration(f.cycle)));
+    float Lane(Threat t)=>Mathf.Max(.1f,surfaces[t.index].width*.5f-.51f-Mathf.Abs(t.offset));
     void AdvanceCreature(Threat t,Foe f,float dt,ref int active)
     {
         var sheet=t.sheet;
@@ -81,6 +82,10 @@ public partial class KnotGame
             if(id!=36 && f.timer<=0 && range<7 && near && active<1+(s.levelId>=4?1:0)+(s.levelId>=8?1:0)){
                 f.start=f.pos;
                 f.target=target;
+                if(id is 1 or 18 or 24 or 43){
+                    var support=Physics2D.Raycast(target,Vector2.down,2.3f,1<<Ground);
+                    if(support.collider)f.target.y=support.point.y+.5f;
+                }
                 if(id==42){
                     float leap=Mathf.Clamp(s.lastLeap.y,6,14);
                     float gravity=Mathf.Max(1,Mathf.Abs(Physics2D.gravity.y*bodies[who].gravityScale));
@@ -159,13 +164,27 @@ public partial class KnotGame
         t.bar.enabled=max>1;
         t.bar.transform.position=f.pos+Vector2.up*(sheet.Height*.5f+.18f);
         t.bar.transform.localScale=new Vector3(.85f*f.hp/max,.055f,1);
+        if(sheet.id==1){
+            for(int k=0;k<9;k++){
+                var link=f.pos+new Vector2(-.21f*Across(f).x,.58f+.093f*k);
+                MarkEffect(t.trail[k],shock,link,k%2==0?.1f:.06f,.16f,"D5A464");
+            }
+        }
         if(f.hasteUntil>s.foeTime){
             MarkEffect(t.aura,halo,f.pos,2.85f,2.85f,"FFFFFF",.66f+.12f*Mathf.Sin(13*s.foeTime));
         }
         if(f.Stunned(s.time))return;
+        if(sheet.id==1 && f.cycle!=Strike)MarkEffect(t.shot,halo,f.pos+Vector2.up*1.37f,.54f,.52f,"FFDB88");
         if(f.cycle==Warning){
             float p=ActionTime(t,f);
-            MarkEffect(t.aim,shock,f.target+Vector2.down*.44f,1.5f,.28f,"FFB75B",.55f+.4f*p);
+            var zone=f.target+Vector2.down*.44f;
+            if(sheet.id is 2 or 11)zone=f.start+Across(f)*1.45f-Vector2.up*sheet.Lift;
+            if(sheet.id==47)zone=f.start-Vector2.up*sheet.Lift;
+            MarkEffect(t.aim,shock,zone,sheet.id==43?3.8f:1.5f,.28f,"FFB75B",.55f+.4f*p);
+            if(sheet.id==18)for(int k=0;k<2;k++)
+                MarkEffect(t.trail[k],shock,zone+Vector2.right*(k==0?-1.68f:1.68f),1.2f,.23f,"95EFFF");
+            if(sheet.id==26)MarkEffect(t.trail[0],streak,f.pos+Across(f)*3.7f,7.3f,.07f,"BDFDFF",p);
+
         }
         if(sheet.id==31 && f.cycle!=Strike)Pattern(t,f,0,true);
         if(f.cycle!=Strike)return;
@@ -195,7 +214,7 @@ public partial class KnotGame
             if(IceDashing(i)||(f.hitMask&(1<<i))!=0)continue;
             var p=bodies[i].position;
             if(SegmentDistance(p,a,b)>radius+.36f)continue;
-            if(!harmless && s.reflect>0){
+            if(f.hp>0 && !harmless && s.reflect>0){
                 if(projectile)ReturnShot(f,a,Hero(i));
                 else Wound(f,1,Hero(i));
                 return;
@@ -271,7 +290,7 @@ public partial class KnotGame
                 float v=(u-k*.16f)/.84f;
                 if(v<0||v>1)continue;
                 var rock=Vector2.Lerp(f.start,landing+dir*(k==0?-.6f:.6f),v)+up*((k==0?8:5)*v*(1-v)+.22f);
-                if(draw)MarkEffect(t.trail[k],ember,rock,.67f,.62f,"E9945F",1,v*400);
+                if(draw)MarkEffect(t.trail[k],ore,rock,.72f,.71f,"FFFFFF",1,v*400);
                 else Contact(t,f,rock,rock,.23f,true);
             }
             break;
@@ -289,8 +308,9 @@ public partial class KnotGame
             var tip=f.start+dir*(extent*Mathf.Sin(u*Mathf.PI));
             if(draw){
                 if(id==14)for(int k=0;k<9;k++){
-                    var v=Vector2.Lerp(f.start,tip,k/8f)+up*(.24f*Mathf.Sin(k+u*6));
-                    MarkEffect(t.trail[k],ember,v,.55f,.37f,"B8E553");
+                    var a=Vector2.Lerp(f.start,tip,k/9f)+up*(.19f*Mathf.Sin(k+u*6));
+                    var b=Vector2.Lerp(f.start,tip,(k+1)/9f)+up*(.19f*Mathf.Sin(k+1+u*6));
+                    MarkEffect(t.trail[k],square,(a+b)*.5f,(b-a).magnitude+.065f,.125f,k%2==0?"8CA438":"C6D758",1,Bearing(b-a));
                 }
             }else if(u>.15f && u<.83f)Contact(t,f,f.start,tip,.32f);
             break;}
@@ -322,7 +342,7 @@ public partial class KnotGame
             for(int k=0;k<3;k++){
                 float v=(u-.18f*k)/.64f;
                 var end=f.target+Vector2.right*(k-1)*1.68f-up*.48f;
-                var p=end+up*(.28f+4.6f*(1-Mathf.Pow(Mathf.Clamp01(v),2)));
+                var p=end+up*(.28f+3.2f*(1-Mathf.Pow(Mathf.Clamp01(v),2)));
                 if(v>1)continue;
                 if(draw){
                     MarkEffect(t.trail[2*k],shock,end,1.2f,.21f,"95EFFF");

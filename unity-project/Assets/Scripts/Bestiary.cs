@@ -65,6 +65,7 @@ public partial class KnotGame
     {
         public Species kind;
         public CreatureSheet sheet;
+        public float offset;
         public int index;
         public SpriteRenderer body,aim,shot,bar,aura;
         public PoseMesh rig;
@@ -83,7 +84,7 @@ public partial class KnotGame
     }
     Vector2 Perch(Threat t)
     {
-        if(t.sheet!=null) return Base(t.index)+Vector2.up*t.sheet.Lift;
+        if(t.sheet!=null) return Base(t.index)+new Vector2(t.offset,t.sheet.Lift);
         float lift=t.kind switch {Species.Bat=>2.45f,Species.Lantern=>1.85f,Species.Jelly=>2.8f,_=>.63f};
         return (Vector2)surfaces[t.index].root.position+Vector2.up*lift;
     }
@@ -97,7 +98,10 @@ public partial class KnotGame
         if(create) s.foes=new Foe[count];
         for(int j=0;j<count;j++) {
             var t=pack[j]=new Threat{kind=Cathedral?(j==0?Species.Messifer:j==1?Species.Bat:Species.Wolf):s.arena?Species.Doctor:(Species)EnemyType(s.levelId,j),index=s.arena?0:Nest(s.levelId,j)};
-            if(!s.arena && plan?.creatures!=null) t.sheet=LoadCreature(plan.creatures[j]);
+            if(!s.arena && plan?.creatures!=null){
+                t.sheet=LoadCreature(plan.creatures[j]);
+                t.offset=plan.NestOffset(j);
+            }
             var home=Cathedral?new Vector2(1,.95f):t.kind==Species.Doctor?new Vector2(1.4f,.85f):Perch(t);
             float size=t.kind==Species.Doctor?3.8f:t.kind==Species.Wolf?2f:t.kind==Species.Boar?1.85f:1.65f;
             t.body=Shape(t.sheet!=null?t.sheet.name:Cathedral && j==0?"Messifer":monsters[(int)t.kind],home,size,size,"FFFFFF",5);

@@ -87,13 +87,16 @@ render(async({page,name,m,src})=>{
  const lights=fx.map(([x,y,color,kind,size])=>({x,y,color:color.slice(1),kind,size}))
  for(let [id,x,y,h] of m.items)if([1,15,25,46,48,96].includes(id)&&!lights.some(a=>Math.abs(a.x-x)<.2&&Math.abs(a.y-y)<h))
   lights.push({x,y:y+.68*h,kind:'glow',color:id==1?'BC66FF':id==96?'68EAFF':'FF9027',size:1.5})
- let candidates=floors.map((f,i)=>({...f,i})).filter(f=>f.i&&f.i<floors.length-1&&f.node<0&&!'ejmrh'.includes(f.kind)&&
-   ![...gates,...spikes,...lifts].some(g=>Math.abs(g.x-f.x)<1&&Math.abs(g.y-f.y)<2)&&Math.hypot(f.x-ox,f.y-oy)>7)
- const count=[3,5,7,9,11,13,15,17,20,22][m.id-1]
- if(candidates.length<count)candidates.push(...floors.map((f,i)=>({...f,i})).filter(f=>f.kind=='m'&&f.node<0))
- if(candidates.length<count)throw Error('Check nests in '+name)
- const nests=Array.from({length:count},(_,i)=>candidates[Math.floor((i+.5)*candidates.length/count)].i)
- const data={name:m.t,w:m.w,h:m.h,ox,oy,floors,tiles,parts,lifts,gates,teeth,spikes,lights,nests}
+ // Keep authored encounters when repainting, even if the floor array was reordered.
+ const previous=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../../unity-project/Assets/Resources/Atlas',name,'plan.json'),'utf8'))
+ const {creatures,nestOffsets}=previous
+ const nests=previous.nests.map(index=>{
+   const old=previous.floors[index]
+   const n=floors.findIndex(f=>Math.abs(f.x-old.x)<.001&&Math.abs(f.y-old.y)<.001&&f.kind===old.kind)
+   if(n<=0||n===floors.length-1||floors[n].node>=0)throw Error('Revisar nido '+index+' en '+name)
+   return n
+ })
+ const data={name:m.t,w:m.w,h:m.h,ox,oy,floors,tiles,parts,lifts,gates,teeth,spikes,lights,creatures,nestOffsets,nests}
  save('plan.json',JSON.stringify(data,(_,v)=>typeof v=='number'?+v.toFixed(4):v,1)+'\n')
  console.log(name,floors.length,parts.length,teeth.length,tiles.length)
 },levels.length?levels:undefined)

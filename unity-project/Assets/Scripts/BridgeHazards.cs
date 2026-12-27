@@ -9,6 +9,22 @@ public partial class KnotGame
     readonly SpriteRenderer[] gravel=new SpriteRenderer[9];
     const float DropPeriod=6.75f, FallDuration=.83f;
 
+    void PrepareOre()
+    {
+        if(!ore) ore=Effect(128,128,(x,y)=>{
+            Vector2 p=new Vector2(x-64,y-64)/64;
+            float a=Mathf.Atan2(p.y,p.x);
+            float r=p.magnitude+.065f*Mathf.Sin(7*a)+.04f*Mathf.Cos(3*a);
+            if(r>.88f) return Color.clear;
+            if(r>.8f) return Ink("FFAB3D");
+            float grit=Mathf.PerlinNoise(x*.16f,y*.16f);
+            float cut=Mathf.Floor((.53f-.44f*p.y-.28f*p.x+.2f*grit)*5)/5;
+            float seam=Mathf.Abs(Mathf.Sin(4*a+grit+r*3));
+            if(seam<.12f && r>.26f) return Ink("FF782B");
+            return Color.Lerp(Ink("190F26"),Ink("D37837"),cut);
+        });
+    }
+
     void EquipBridge(SpriteRenderer deck)
     {
         if(!bridgeFlow) {
@@ -24,18 +40,7 @@ public partial class KnotGame
             Rock(x,1.55f,2.65f);
             AddSpikes(Vector2.right*x);
         }
-        if(!ore) ore=Effect(128,128,(x,y)=>{
-            Vector2 p=new Vector2(x-64,y-64)/64;
-            float a=Mathf.Atan2(p.y,p.x);
-            float r=p.magnitude+.065f*Mathf.Sin(7*a)+.04f*Mathf.Cos(3*a);
-            if(r>.88f) return Color.clear;
-            if(r>.8f) return Ink("FFAB3D");
-            float grit=Mathf.PerlinNoise(x*.16f,y*.16f);
-            float cut=Mathf.Floor((.53f-.44f*p.y-.28f*p.x+.2f*grit)*5)/5;
-            float seam=Mathf.Abs(Mathf.Sin(4*a+grit+r*3));
-            if(seam<.12f && r>.26f) return Ink("FF782B");
-            return Color.Lerp(Ink("190F26"),Ink("D37837"),cut);
-        });
+        PrepareOre();
         boulder=Shape("Mineral incandescente",default,1.12f,1.12f,"FFFFFF",7);
         boulder.sprite=ore;
         warningRing=Shape("Impacto",default,1.75f,.32f,"FF5A24",6);
