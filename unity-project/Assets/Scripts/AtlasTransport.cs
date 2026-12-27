@@ -38,6 +38,13 @@ public partial class KnotGame
             var f=surfaces[j];
             Vector2 p=f.origin;
             float time=s.railTime;
+            if(f.kind=="e"){
+                float pulse=Mathf.Sin(time*1.7f+j*1.04f);
+                f.solid.enabled=pulse>-.63f || s.reflect>0 || s.freeze>0;
+                f.tile.color=!f.solid.enabled?new Color(.5f,.7f,1,.19f):
+                    pulse<-.32f && s.reflect<=0?new Color(1,.55f,.67f,.77f):Color.white;
+                continue;
+            }
             if(f.kind=="lift") p.y+=LiftOffset(f.travel,time);
             else if(f.kind=="m"){
                 float a=time*1.12f+j*.94f;
