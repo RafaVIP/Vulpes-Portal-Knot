@@ -158,12 +158,36 @@ public class AtlasRuntimeTests
                 Assert.Greater(Mathf.Abs(gate.y+gate.h-floor.y),.9f,plan.name);
             }
             if(!seen.Add(id))continue;
+            if(original.levelId>=6) CheckPatrol(j);
             for(int side=-1;side<=1;side+=2)ExerciseAttack(j,side);
         }
         stateField.SetValue(game,original);
         p.position=before; partner.position=other;
         p.linearVelocity=partner.linearVelocity=Vector2.zero;
         draw.Invoke(game,null);
+
+        void CheckPatrol(int j)
+        {
+            // On a different storey the creature should patrol without firing through it.
+            var state=original.Copy();
+            stateField.SetValue(game,state);
+            for(int k=0;k<state.foes.Length;k++) if(k!=j)state.foes[k].hp=0;
+            var foe=state.foes[j];
+            var start=foe.pos;
+            p.position=partner.position=state.position[0]=state.position[1]=start+Vector2.up*6;
+            var floor=plan.floors[plan.nests[j]];
+            var center=plan.Local(floor.x,floor.y);
+            float motion=0;
+            for(int k=0;k<75;k++){
+                state.time+=.04f; state.foeTime+=.04f;
+                fight.Invoke(game,new object[]{.04f});
+                Assert.Zero(foe.cycle,plan.name);
+                Assert.LessOrEqual(Mathf.Abs(foe.pos.x-center.x),floor.w*.5f-.49f,plan.name);
+                motion=Mathf.Max(motion,Vector2.Distance(start,foe.pos));
+            }
+            if(plan.creatures[j] is 20 or 22 or 24 or 25 or 26 or 27 or 32 or 33 or 40 or 42 or 44 or 45 or 47)
+                Assert.Greater(motion,.2f,plan.name+" #"+plan.creatures[j]);
+        }
 
         void ExerciseAttack(int j,int side)
         {
@@ -223,11 +247,35 @@ public class AtlasRuntimeTests
     }
 
     [Test]
+    public void LateCreaturesAttackSoonerWithoutSkippingWarningsOrInterrupts()
+    {
+        var foe=new Foe();
+        for(int phase=0;phase<=3;phase++){
+            foe.cycle=phase;
+            Assert.AreEqual(1,KnotGame.CreatureStep(5,foe,1,.6f,false));
+            for(int n=6;n<=10;n++){
+                float step=KnotGame.CreatureStep(n,foe,1,.6f,false);
+                Assert.Greater(step,1);
+                if(phase==1) {
+                    foe.aggressive=true;
+                    Assert.GreaterOrEqual(.6f/KnotGame.CreatureStep(n,foe,1,.6f,true),.3999f);
+                    foe.aggressive=false;
+                }
+            }
+        }
+        foe.cycle=4;
+        Assert.AreEqual(1,KnotGame.CreatureStep(10,foe,1,.6f,true));
+        foe.cycle=2; foe.reflected=true;
+        Assert.AreEqual(1,KnotGame.CreatureStep(10,foe,1,.6f,true));
+    }
+
+    [Test]
     public void ChaptersCoverAllCreatures()
     {
         var entries=new System.Collections.Generic.HashSet<int>();
         for(int n=1;n<=10;n++){
             var plan=AtlasPlan.Load(n);
+            Assert.LessOrEqual(plan.nests.Length,32,"One bit per enemy in CombatArt.hit");
             Assert.AreEqual(plan.nests.Length,plan.creatures.Length);
             Assert.AreEqual(plan.nests.Length,new System.Collections.Generic.HashSet<int>(plan.nests).Count);
             foreach(int id in plan.creatures){

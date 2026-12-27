@@ -94,9 +94,15 @@ public partial class KnotGame
         int count=RoomEnemyCount(s);
         pack=new Threat[count];
         if(count==0) return;
-        bool create=s.foes==null || s.foes.Length!=count;
-        if(create) s.foes=new Foe[count];
+        // New nests are appended. A save from an earlier roster keeps its defeated foes.
+        int existing=s.foes?.Length??0;
+        if(existing!=count) {
+            if(s.arena || existing>count) existing=0;
+            if(existing==0) s.foes=new Foe[count];
+            else Array.Resize(ref s.foes,count);
+        }
         for(int j=0;j<count;j++) {
+            bool create=j>=existing;
             var t=pack[j]=new Threat{kind=Cathedral?(j==0?Species.Messifer:j==1?Species.Bat:Species.Wolf):s.arena?Species.Doctor:(Species)EnemyType(s.levelId,j),index=s.arena?0:Nest(s.levelId,j)};
             if(!s.arena && plan?.creatures!=null){
                 t.sheet=LoadCreature(plan.creatures[j]);

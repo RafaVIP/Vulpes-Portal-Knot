@@ -63,6 +63,49 @@ public partial class KnotGame
     static Vector2 Across(Foe f)=>Vector2.right*(f.attack==0?-1:f.attack);
     static float ActionTime(Threat t,Foe f)=>Mathf.Clamp01(1-f.timer/(f.reflected?.46f:t.sheet.Duration(f.cycle)));
     float Lane(Threat t)=>Mathf.Max(.1f,surfaces[t.index].width*.5f-.51f-Mathf.Abs(t.offset));
+
+    // Advance the same clock used by the pose sheet, projectiles and collision tests.
+    // Buffs may stack, but cannot erase the anticipation or shorten player interrupts.
+    public static float CreatureStep(int level,Foe f,float dt,float wind,bool boosted)
+    {
+        float step=AttackClock(f,dt)*(boosted?1.4f:1);
+        if(level<6) return step;
+        if(f.reflected || f.cycle==Stagger) return dt;
+        int tier=level-6;
+        return f.cycle switch {
+            Warning=>Mathf.Min(step*(1.23f+.05f*tier),dt*wind/.4f),
+            Strike=>Mathf.Min(step*(1.10f+.025f*tier),dt*1.45f),
+            Recover=>step*(1.32f+.06f*tier),
+            _=>step*1.5f
+        };
+    }
+
+    static bool Rooted(int id)=>id is 12 or 14 or 15 or 28 or 31 or 38 or 43 or 46;
+    float Beat(Threat t)=>s.foeTime*(1.85f+.08f*(t.sheet.id%5))+t.index*2.4f;
+
+    Vector2 PatrolPoint(Threat t,Vector2 home,Vector2 target,bool tracking)
+    {
+        int id=t.sheet.id;
+        float beat=Beat(t);
+        if(Rooted(id)) return home;
+        float reach=Mathf.Min(Lane(t),t.sheet.air?2.35f:1.8f);
+        float dx=target.x-home.x;
+        float offset=reach*Mathf.Sin(beat);
+        if(tracking){
+            float spacing=id is 22 or 32 or 36 or 42 or 47?1.05f:3.1f;
+            offset=Mathf.Clamp(dx-Mathf.Sign(dx)*spacing+.32f*Mathf.Sin(beat),-reach,reach);
+        }
+        float rise=t.sheet.air?.27f*Mathf.Sin(beat*1.48f):0;
+        return home+new Vector2(offset,rise);
+    }
+
+    // A charge starts from the current patrol position, not the centre of the ledge.
+    float ChargeDistance(Threat t,Foe f)
+    {
+        float available=Lane(t)-Across(f).x*(f.start.x-Perch(t).x);
+        return Mathf.Clamp(Mathf.Abs(f.target.x-f.start.x)-.65f,0,Mathf.Max(0,available));
+    }
+
     void AdvanceCreature(Threat t,Foe f,float dt,ref int active)
     {
         var sheet=t.sheet;
@@ -74,12 +117,20 @@ public partial class KnotGame
         if(range>16 || flight) {
             f.pos=home;f.reflected=false;Enter(f,Patrol,.48f);return;
         }
-        f.timer-=AttackClock(f,dt)*(s.foeTime<f.hasteUntil?1.4f:1);
+        bool hunt=s.levelId>=6;
+        f.timer-=CreatureStep(s.levelId,f,dt,sheet.wind,s.foeTime<f.hasteUntil);
         if(f.cycle==Patrol){
-            f.pos=Vector2.MoveTowards(f.pos,home,dt*5);
-            f.attack=target.x<home.x?-1:1;
-            bool near=Mathf.Abs(target.y-Base(t.index).y-.55f)<1.4f;
-            if(id!=36 && f.timer<=0 && range<7 && near && active<1+(s.levelId>=4?1:0)+(s.levelId>=8?1:0)){
+            float height=Mathf.Abs(target.y-Base(t.index).y-.55f);
+            bool near=height<(hunt?(sheet.air?3.1f:2.05f):1.4f);
+            bool tracking=near && range<10;
+            var goal=hunt?PatrolPoint(t,home,target,tracking):home;
+            f.pos=Vector2.MoveTowards(f.pos,goal,dt*(hunt?3.6f:5));
+            float look=hunt?(tracking?target.x:goal.x)-f.pos.x:target.x-home.x;
+            if(!hunt || Mathf.Abs(look)>.06f) f.attack=look<0?-1:1;
+            float distance=hunt?Vector2.Distance(target,f.pos):range;
+            float sight=hunt?8.1f+.18f*(s.levelId-6):7;
+            if(id!=36 && f.timer<=0 && distance<sight && near && active<1+(s.levelId>=4?1:0)+(s.levelId>=8?1:0)){
+                if(hunt)f.attack=target.x<f.pos.x?-1:1;
                 f.start=f.pos;
                 f.target=target;
                 if(id is 1 or 18 or 24 or 43){
@@ -89,7 +140,9 @@ public partial class KnotGame
                 if(id==42){
                     float leap=Mathf.Clamp(s.lastLeap.y,6,14);
                     float gravity=Mathf.Max(1,Mathf.Abs(Physics2D.gravity.y*bodies[who].gravityScale));
-                    f.emberA=new Vector2(Mathf.Clamp(s.lastLeap.x*2*leap/gravity,-Lane(t),Lane(t)),Mathf.Clamp(leap*leap/(2*gravity),.8f,3.3f));
+                    float shift=f.start.x-home.x;
+                    float travel=Mathf.Abs(s.lastLeap.x)>.1f?s.lastLeap.x*2*leap/gravity:target.x-f.start.x;
+                    f.emberA=new Vector2(Mathf.Clamp(travel,-Lane(t)-shift,Lane(t)-shift),Mathf.Clamp(leap*leap/(2*gravity),.8f,3.3f));
                 }
                 f.hitMask=0;f.reflected=false;
                 Enter(f,Warning,sheet.wind);active++;
@@ -116,15 +169,15 @@ public partial class KnotGame
             }
             if(id==16)f.pos=f.start+Across(f)*(Lane(t)*u);
             if(id==24)f.pos=new Vector2(f.target.x,home.y+.58f);
-            if(id==22)f.pos=f.start+Across(f)*(Lane(t)*Mathf.SmoothStep(0,1,Progress(u,0,.51f)));
+            if(id==22)f.pos=f.start+Across(f)*(ChargeDistance(t,f)*Mathf.SmoothStep(0,1,Progress(u,0,.51f)));
             if(id==29)f.pos=Vector2.Lerp(f.start,f.target,Mathf.SmoothStep(0,1,u*2.5f));
-            if(id==32)f.pos=f.start+Across(f)*(Lane(t)*Mathf.SmoothStep(0,1,u*3))+Vector2.up*(.73f*Mathf.Sin(Mathf.PI*Mathf.Min(1,u*3)));
+            if(id==32)f.pos=f.start+Across(f)*(ChargeDistance(t,f)*Mathf.SmoothStep(0,1,u*3))+Vector2.up*(.73f*Mathf.Sin(Mathf.PI*Mathf.Min(1,u*3)));
             if(id==42)f.pos=InkLeap(f,u);
             Pattern(t,f,u,false);
             if(f.cycle==Strike && f.timer<=0 && !f.reflected)Enter(f,Recover,sheet.rest);
         } else {
             f.pos=Vector2.MoveTowards(f.pos,home,dt*6);
-            if(f.timer<=0)Enter(f,Patrol,1.4f-.08f*s.levelId);
+            if(f.timer<=0)Enter(f,Patrol,hunt?.36f+.055f*(t.index%4):1.4f-.08f*s.levelId);
         }
         if(id==31 && f.cycle!=Strike){
             if(f.cycle==Patrol)f.hitMask=0;
@@ -159,6 +212,20 @@ public partial class KnotGame
         t.body.flipX=sheet.id==7?f.attack<0:f.attack>0;
         t.body.transform.position=f.pos;
         t.body.transform.localScale=Vector3.one*sheet.Height;
+        if(s.levelId>=6){
+            var tr=t.body.transform;
+            tr.localRotation=Quaternion.identity;
+            if(f.cycle==Patrol && !f.Stunned(s.time)){
+                float phase=Beat(t);
+                float sway=Mathf.Sin(phase);
+                float step=Mathf.Sin(phase*(Rooted(sheet.id)?1.6f:4));
+                float stretch=sheet.air?.025f*sway:.045f*step;
+                tr.localScale=new Vector3(1-stretch*.6f,1+stretch,1)*sheet.Height;
+                tr.localRotation=Quaternion.Euler(0,0,sheet.air?6*sway:3*step);
+                // Keep feet planted as the torso rises, including stationary sentries.
+                if(!sheet.air)tr.position=f.pos+Vector2.up*(sheet.Lift*stretch);
+            }
+        }
         t.body.color=f.Stunned(s.time)?Ink("88CCFF"):f.cycle==Stagger?Ink("FFADAC"):Color.white;
         if(sheet.id==1){
             for(int k=0;k<9;k++){
