@@ -21,9 +21,10 @@ public partial class KnotGame
 
     void ChapterTerrain(int player,ref Vector2 velocity,RaycastHit2D ground,InputFrame frame)
     {
-        if(!ground || velocity.y>.2f) return;
+        if(DropToBalcony(player,frame,ground,ref velocity) || !ground || velocity.y>.2f) return;
         foreach(var f in surfaces) {
             if(f.solid!=ground.collider) continue;
+            if(f.kind=="m" || f.kind=="lift") bodies[player].position+=f.delta;
             if(f.kind=="j" && s.levelId==3 && s.freeze<=0){
                 velocity.y=13.5f;
                 Tone(.73f);

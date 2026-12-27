@@ -23,6 +23,7 @@ public partial class KnotGame
         public BoxCollider2D solid;
         public SpriteRenderer tile,mark;
         public string kind;
+        public float travel;
         public bool special;
         public float width;
     }
@@ -109,7 +110,7 @@ public partial class KnotGame
         root.gameObject.AddComponent<PlatformEffector2D>().useOneWay=true;
         if(plan!=null) {
             floor.size=new Vector2(width,.18f);
-            string kind=plan.floors[surfaces.Count].kind;
+            string kind=surfaces.Count<plan.floors.Length?plan.floors[surfaces.Count].kind:"lift";
             var authored=new Surface{root=root,origin=root.position,solid=floor,width=width,kind=kind};
             if(kind==">" || kind=="<"){
                 authored.mark=Shape("Impulso",root.position,.46f,.12f,"E3FFAE",1);
@@ -133,6 +134,7 @@ public partial class KnotGame
     }
     void MoveSurfaces()
     {
+        if(plan!=null){ MoveAtlas(); return; }
         for(int j=0;j<surfaces.Count;j++) {
             Surface f=surfaces[j];
             if(!f.special) continue;

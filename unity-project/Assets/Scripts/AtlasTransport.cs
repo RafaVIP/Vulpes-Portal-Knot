@@ -1,0 +1,72 @@
+using UnityEngine;
+
+public partial class KnotGame
+{
+    // A short pause at each landing lets the party board from either side.
+    public static float LiftOffset(float travel,float clock)
+    {
+        const float wait=1.25f;
+        float ride=travel/3.6f;
+        return travel*Mathf.Clamp01((Mathf.PingPong(clock,ride+wait)-wait*.5f)/ride);
+    }
+    void InstallLifts()
+    {
+        foreach(var l in plan.lifts) {
+            Vector2 p=plan.Local(l.x,l.y);
+            Rock(p.x,p.y,3.9f,true);
+            var f=surfaces[surfaces.Count-1];
+            f.travel=l.end-l.y;
+            string c=s.levelId==5?"99F9FF":s.levelId==7?"BAF285":"FFC75F";
+            void Part(float x,float y,float w,float h,string color,float angle=0){
+                var a=Shape("Cabina",p+new Vector2(x,y),w,h,color,1);
+                a.transform.rotation=Quaternion.Euler(0,0,angle);
+                a.transform.SetParent(f.root,true);
+            }
+            Part(0,-.325f,3.9f,.65f,"100D20");
+            Part(0,-.3f,3.82f,.51f,c);
+            Part(0,-.055f,3.9f,.11f,"FFFFED");
+            for(int j=-3;j<=3;j++) Part(j*.51f,-.33f,.2f,.44f,"2C2031",-32);
+            for(int j=-1;j<=1;j+=2){
+                Part(j*1.64f,.57f,.105f,1.14f,c);
+                Part(j*1.22f,.52f,.11f,1.26f,c,-j*41);
+            }
+        }
+    }
+    void MoveAtlas()
+    {
+        for(int j=0;j<surfaces.Count;j++){
+            var f=surfaces[j];
+            Vector2 p=f.origin;
+            float time=s.railTime;
+            if(f.kind=="lift") p.y+=LiftOffset(f.travel,time);
+            else if(f.kind=="m"){
+                float a=time*1.12f+j*.94f;
+                p+=s.levelId==4?new Vector2(1.24f*Mathf.Sin(a),.22f*(1-Mathf.Cos(a*2))):
+                    new Vector2(1.12f*Mathf.Sin(a),.17f*Mathf.Sin(a));
+            } else continue;
+            f.delta=p-(Vector2)f.root.position;
+            f.root.position=p;
+            anchors[j]=p+Vector2.up;
+        }
+    }
+
+    readonly float[] dropTime=new float[2];
+    readonly Collider2D[] dropping=new Collider2D[2];
+    bool DropToBalcony(int i,InputFrame frame,RaycastHit2D ground,ref Vector2 v)
+    {
+        if(dropping[i]){
+            if(s.time>=dropTime[i]){
+                Physics2D.IgnoreCollision(bodies[i].GetComponent<Collider2D>(),dropping[i],false);
+                dropping[i]=null;
+            }else return true;
+        }
+        if(!ground || frame.move.y>-.5f || (frame.pressed&16)==0) return false;
+        var f=surfaces.Find(a=>a.solid==ground.collider);
+        if(f==null || (f.kind!="h" && f.kind!="b" && f.kind!="p" && f.kind!="lift")) return false;
+        dropping[i]=ground.collider;dropTime[i]=s.time+.3f;
+        Physics2D.IgnoreCollision(bodies[i].GetComponent<Collider2D>(),ground.collider);
+        jump[i]=grace[i]=0;
+        v.y=-2.3f;
+        return true;
+    }
+}

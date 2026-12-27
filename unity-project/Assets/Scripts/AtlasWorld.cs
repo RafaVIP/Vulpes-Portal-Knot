@@ -42,7 +42,15 @@ public partial class KnotGame
     void AtlasLandscape()
     {
         foreach(var p in plan.tiles) plates.Add(new Plate{source=p});
-        foreach(var p in plan.parts) liveArt.Add(PaintLayer(p,-1));
+        foreach(var p in plan.parts) {
+            var sr=PaintLayer(p,-1);
+            liveArt.Add(sr);
+            if(p.kind=="m" || p.kind=="e"){
+                var f=surfaces.Find(a=>a.origin==plan.Local(p.x,p.y+1));
+                sr.transform.SetParent(f.root,true);
+                f.tile=sr;
+            }
+        }
         foreach(var light in plan.lights){
             var sr=Shape("Luz "+light.kind,plan.Local(light.x,light.y),1,1,light.color,-2);
             sr.sprite=halo;
@@ -94,6 +102,7 @@ public partial class KnotGame
             nodes[j]=Shape("Nodo",targets[j],.85f,.85f,"FFFFFF",3);
             nodes[j].sprite=crystal;
         }
+        InstallLifts();
         var end=plan.route[plan.route.Length-1];
         exit=end.x;finishHeight=end.y;
         gate=Shape("Salida",new Vector2(exit,finishHeight+1.46f),2.95f,2.95f,"724183",1);

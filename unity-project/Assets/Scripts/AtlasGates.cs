@@ -32,7 +32,18 @@ public partial class KnotGame
                 Tone(.49f);
                 continue;
             }
-            const float radius=1.21f;
+            if(g.kind=="D" && d.y<.88f && Mathf.Abs(d.x)<1.72f && IceDashing(i) && d.x*v.x<=0){
+                float sideOut=Mathf.Sign(v.x);
+                pos=plan.Local(g.x+sideOut*1.62f,g.y+.53f);
+                body.position=s.position[i]=pos;
+                v.y=0;
+                if(!solo && Vector2.Distance(s.position[1-i],pos)<5.6f){
+                    bodies[1-i].position=s.position[1-i]=pos+Vector2.right*(sideOut*.37f);
+                    bodies[1-i].linearVelocity=s.velocity[1-i]=Vector2.zero;
+                }
+                continue;
+            }
+            float radius=g.kind=="D"?1.49f:1.21f;
             float side=d.x<0?-1:1;
             if(Mathf.Abs(d.x)+side*v.x*dt<radius) {
                 pos.x=g.x-plan.ox+side*radius;
