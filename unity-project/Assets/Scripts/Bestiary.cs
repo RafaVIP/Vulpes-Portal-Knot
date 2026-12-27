@@ -134,7 +134,14 @@ public partial class KnotGame
         }
         if(f.mesifer) f.impactAt=s.weatherTime;
         if(!f.doctor && !f.mesifer && !f.memory) Enter(f,Stagger,1);
-        if(f.hp==0) Tone(1.7f);
+        if(f.hp==0){
+            int i=Array.IndexOf(s.foes,f);
+            if(i>=0 && i<pack.Length && pack[i].sheet?.id==36){
+                f.start=f.pos;f.hitMask=0;f.reflected=false;
+                Enter(f,Strike,pack[i].sheet.strike);
+            }
+            Tone(1.7f);
+        }
         else Tone(.75f);
     }
     void Damage(int i,float side,int damage=1)
@@ -189,7 +196,14 @@ public partial class KnotGame
         foreach(var f in s.foes) if(f.hp>0 && (f.cycle==Warning || f.cycle==Strike)) active++;
         for(int j=0;j<pack.Length;j++) {
             var t=pack[j]; var f=s.foes[j];
-            if(f.hp==0) continue;
+            if(f.hp==0) {
+                if(t.sheet?.id==36 && f.timer>0 && f.cycle==Strike){
+                    f.timer=Mathf.Max(0,f.timer-dt);
+                    Pattern(t,f,ActionTime(t,f),false);
+                    if(f.timer<=0)Enter(f,Recover,0);
+                }
+                continue;
+            }
             f.Regenerate(s.time);
             if(f.Stunned(s.time)) {
                 for(int i=0;i<party;i++)

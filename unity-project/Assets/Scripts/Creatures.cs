@@ -13,7 +13,7 @@ public partial class KnotGame
         [NonSerialized] public Sprite[] frames;
         [NonSerialized] public Sprite payload;
         public float Height => id is 2 or 9 or 11 or 22 or 47 ? 1.86f : 1.46f;
-        public float Lift => id is 6 or 17?.86f:air ? 2.1f : Height*.47f;
+        public float Lift => id is 6 or 17 or 37 ? .86f:air ? 2.1f : Height*.47f;
         public float Duration(int cycle) => cycle==Warning?wind:cycle==Strike?strike:rest;
         public int Frame(Foe f)
         {
@@ -78,7 +78,7 @@ public partial class KnotGame
             f.pos=Vector2.MoveTowards(f.pos,home,dt*5);
             f.attack=target.x<home.x?-1:1;
             bool near=Mathf.Abs(target.y-Base(t.index).y-.55f)<1.4f;
-            if(f.timer<=0 && range<7 && near && active<1+(s.levelId>=4?1:0)+(s.levelId>=8?1:0)){
+            if(id!=36 && f.timer<=0 && range<7 && near && active<1+(s.levelId>=4?1:0)+(s.levelId>=8?1:0)){
                 f.start=f.pos;
                 f.target=target;
                 if(id==42){
@@ -146,7 +146,10 @@ public partial class KnotGame
         t.body.enabled=f.hp>0;
         if(f.reflected && f.impactAt>0 && s.time-f.impactAt<.4f)
             DrawReturn(t,f.start,f.target,f.target,1,s.time-f.impactAt);
-        if(f.hp<=0)return;
+        if(f.hp<=0){
+            if(sheet.id==36 && f.cycle==Strike && f.timer>0)Pattern(t,f,ActionTime(t,f),true);
+            return;
+        }
         int max=EnemyHealth(s.levelId,(int)t.kind);
         t.body.sprite=sheet.frames[sheet.Frame(f)];
         t.body.flipX=sheet.id==7?f.attack<0:f.attack>0;
@@ -481,6 +484,98 @@ public partial class KnotGame
                 for(int k=0;k<9;k++)MarkEffect(t.trail[k],streak,point+up*(1.7f*u)+dir*(k-4)*.33f,2,.28f,"FFEFB2",1-u,90);
             }else if(u<.53f)Contact(t,f,point-dir*r,point+dir*r,.68f);
             break;}
+        case 36:{
+            float radius=1.8f*Mathf.SmoothStep(.3f,1,u*3);
+            if(draw){
+                MarkEffect(t.shot,halo,f.pos,2.6f*radius,2.4f*radius,"BEF752",1-u*.7f);
+                for(int k=0;k<9;k++){
+                    var p=f.pos+new Vector2(Mathf.Cos(k*.7f),Mathf.Sin(k*.7f)*.58f)*radius*.83f;
+                    MarkEffect(t.trail[k],ember,p,.93f,.91f,"B0F956",.68f*(1-u));
+                }
+            }else Contact(t,f,f.pos,f.pos,radius);
+            break;}
+        case 37:
+            for(int k=0;k<4;k++){
+                var axis=new Vector2(k==0?1:k==1?-1:0,k==2?1:k==3?-1:0);
+                var p=f.pos+axis*(5.4f*u);
+                if(draw)MarkEffect(t.trail[k],ember,p,.62f,.62f,"FF6593");
+                else Contact(t,f,p,p,.23f,true);
+            }
+            break;
+        case 38:
+            for(int k=0;k<2;k++){
+                var p=foot+dir*(k==0?-1.6f:1.6f);
+                if(draw)MarkEffect(t.trail[k],streak,p+up*1.85f,4.35f,.83f,"D456FC",1,90);
+                else for(int i=0;i<party;i++){
+                    var body=bodies[i];
+                    var offset=body.position-p;
+                    if(IceDashing(i)||Mathf.Abs(offset.x)>.47f||offset.y<0||offset.y>3.65f)continue;
+                    body.position=s.position[i]=p+new Vector2(Mathf.Sign(offset.x)*.47f,offset.y);
+                    body.linearVelocity=s.velocity[i]=new Vector2(0,body.linearVelocity.y);
+                }
+            }
+            break;
+        case 39:
+            if(u<.59f){
+                float v=u/.59f;
+                var p=Vector2.Lerp(f.start,landing,v)+up*(6*v*(1-v));
+                if(draw)MarkEffect(t.shot,ember,p,.58f,.58f,"AE8FFF");
+                else Contact(t,f,p,p,.2f,true);
+            }else{
+                float r=1.83f*Mathf.SmoothStep(0,1,Progress(u,.59f,.8f));
+                if(draw)MarkEffect(t.shot,ember,landing,2.4f*r,.39f,"B885FE");
+                else for(int i=0;i<party;i++){
+                    var body=bodies[i];
+                    var delta=body.position-landing;
+                    if(IceDashing(i)||Mathf.Abs(delta.x)>r||Mathf.Abs(delta.y-.55f)>.39f)continue;
+                    var v=body.linearVelocity;
+                    v.x=Mathf.Sign(Mathf.Abs(v.x)<.1f?dir.x:v.x)*Mathf.Max(6,Mathf.Abs(v.x));
+                    body.linearVelocity=s.velocity[i]=v;
+                    dash[i]=.26f;
+                }
+            }
+            break;
+        case 44:
+            for(int k=0;k<3;k++){
+                float v=(u-.21f*k)/.58f;
+                if(v<0 || v>1)continue;
+                var p=f.start+dir*(.46f+7*v)+up*(.32f-.25f*k);
+                float size=k==2?.69f:.48f;
+                if(draw)MarkEffect(t.trail[k],ember,p,size,size,k==2?"FFDA81":"F55ADF");
+                else Contact(t,f,p,p,size*.4f,k==2);
+            }
+            break;
+        case 45:
+            for(int k=0;k<7;k++){
+                float a=.34f+(k-3)*.134f;
+                var p=f.start+(dir*Mathf.Cos(a)-up*Mathf.Sin(a))*(.45f+u*5.3f);
+                if(draw)MarkEffect(t.trail[k],streak,p,.75f,.42f,k%2==0?"FF98E3":"77EAFF",1,Bearing(p-f.pos));
+                else Contact(t,f,p,p,.18f,true);
+            }
+            break;
+        case 46:
+            for(int k=0;k<9;k++){
+                float v=1.5f*u-k*.06f;
+                if(v<0||v>1)continue;
+                var p=foot+dir*(.61f+v*4.8f)+up*(.28f+.3f*Mathf.Pow(1-v,4));
+                if(draw){
+                    float h=.8f+.38f*Mathf.Sin(27*s.foeTime+k);
+                    MarkEffect(t.trail[k],ember,p,.63f,h,"FF802E",1,dir.x*17);
+                }else Contact(t,f,p,p,.26f);
+            }
+            break;
+        case 47:
+            if(u>=.39f){
+                float v=Progress(u,.39f);
+                for(int k=0;k<2;k++){
+                    var p=foot+dir*((k==0?-1:1)*(.55f+v*6.2f))+up*.14f;
+                    if(draw){
+                        MarkEffect(t.trail[k],ember,p,.9f,.56f,"FF60C5");
+                        MarkEffect(t.trail[2+k],streak,p-dir*(k==0?-1:1)*.6f,1.7f,.29f,"FFA6EC");
+                    }else Contact(t,f,p,p,.25f);
+                }
+            }
+            break;
         case 0:
             if(!draw)Contact(t,f,f.pos,f.pos+dir*.38f,.48f);
             break;

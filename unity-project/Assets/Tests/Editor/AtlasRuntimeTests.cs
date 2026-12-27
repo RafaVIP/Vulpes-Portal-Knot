@@ -131,6 +131,19 @@ public class AtlasRuntimeTests
             var pack=(System.Array)typeof(KnotGame).GetField("pack",Instance).GetValue(game);
             var actor=pack.GetValue(j);
             var body=(SpriteRenderer)actor.GetType().GetField("body").GetValue(actor);
+            if(id==36){
+                typeof(KnotGame).GetMethod("Wound",Instance).Invoke(game,new object[]{f,99f,0});
+                Assert.Zero(f.hp);
+                Assert.AreEqual(2,f.cycle,label);
+                for(int k=0;k<32;k++){
+                    fight.Invoke(game,new object[]{.045f});
+                    draw.Invoke(game,null);
+                    Assert.IsFalse(body.enabled,label);
+                }
+                Assert.AreEqual(3,f.cycle,label);
+                Assert.AreNotEqual(0,f.hitMask,label);
+                continue;
+            }
             for(int k=0;k<95;k++){
                 state.time+=.045f;state.foeTime+=.045f;
                 fight.Invoke(game,new object[]{.045f});
