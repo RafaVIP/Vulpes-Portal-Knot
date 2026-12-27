@@ -90,6 +90,10 @@ public partial class KnotGame
                 f.pos=Vector2.Lerp(f.start,f.target+Across(f)*1.3f,v);
                 if(id==5)f.pos.y=home.y-1.61f*Mathf.Min(1,u*5);
             }
+            if(id is 8 or 10){
+                float slide=id==10?Mathf.Sin(u*Mathf.PI):u;
+                f.pos=f.start+Across(f)*(Lane(t)*slide);
+            }
             Pattern(t,f,u,false);
             if(f.cycle==Strike && f.timer<=0 && !f.reflected)Enter(f,Recover,sheet.rest);
         } else {
@@ -210,6 +214,27 @@ public partial class KnotGame
             if(draw)MarkEffect(t.shot,shock,f.pos,2.32f*r,2.32f*r,"A7EAFF",1-u*.72f);
             else Pulse(f,r,8,true);
             break;}
+        case 8:case 10:
+            if(!draw)Contact(t,f,f.pos,f.pos+dir*.36f,.44f);
+            break;
+        case 9:
+            for(int k=0;k<2;k++){
+                float v=(u-k*.16f)/.84f;
+                if(v<0||v>1)continue;
+                var rock=Vector2.Lerp(f.start,landing+dir*(k==0?-.6f:.6f),v)+up*((k==0?8:5)*v*(1-v)+.22f);
+                if(draw)MarkEffect(t.trail[k],ember,rock,.67f,.62f,"E9945F",1,v*400);
+                else Contact(t,f,rock,rock,.23f,true);
+            }
+            break;
+        case 11:
+            if(u>=.39f){
+                float v=Progress(u,.39f);
+                var q=foot+dir*(1.38f+5*v)+up*.21f;
+                if(draw){
+                    for(int k=0;k<6;k++)MarkEffect(t.trail[k],ember,q-dir*.14f*k,.5f,.86f-.09f*k,"FF973D",1-k*.14f);
+                }else Contact(t,f,q,q-dir*.53f,.26f);
+            }
+            break;
         case 0:
             if(!draw)Contact(t,f,f.pos,f.pos+dir*.38f,.48f);
             break;
