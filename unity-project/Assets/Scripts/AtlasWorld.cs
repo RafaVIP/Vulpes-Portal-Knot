@@ -53,7 +53,7 @@ public partial class KnotGame
         }
         foreach(var light in plan.lights){
             var sr=Shape("Luz "+light.kind,plan.Local(light.x,light.y),1,1,light.color,-2);
-            sr.sprite=light.kind=="astro"?dial:halo;
+            sr.sprite=light.kind=="astro" || light.kind=="ring"?dial:halo;
             lamps.Add(sr);
         }
         transform.position=new Vector3(s.position[0].x,s.position[0].y+1,-10);
@@ -75,8 +75,10 @@ public partial class KnotGame
         for(int j=0;j<lamps.Count;j++) {
             var a=plan.lights[j];var sr=lamps[j];
             float wave=Mathf.Sin(time*2+j*2.39f);
-            if(a.kind=="astro") sr.transform.rotation=Quaternion.Euler(0,0,time*(a.x>plan.w*.5f?-12:12));
-            var c=sr.color;c.a=.21f+.08f*wave;sr.color=c;
+            if(a.kind=="astro" || a.kind=="ring") sr.transform.rotation=Quaternion.Euler(0,0,time*(a.x>plan.w*.5f?-12:12));
+            var c=sr.color;c.a=.21f+.08f*wave;
+            if(a.kind=="pulse") c.a+=.47f*Mathf.Pow(Mathf.Max(0,Mathf.Cos(time*3.4f-a.x*.13f)),12);
+            sr.color=c;
             sr.transform.localScale=Vector3.one*a.size*(2+.23f*wave);
         }
     }

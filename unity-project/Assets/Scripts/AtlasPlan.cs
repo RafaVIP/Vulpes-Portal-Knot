@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class AtlasPlan
 {
     [Serializable] public class Floor {
-        public float x,y,w;
+        public float x,y,w,pulley;
         public string kind;
         public int node;
     }

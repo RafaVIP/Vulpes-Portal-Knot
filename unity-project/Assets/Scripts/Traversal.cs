@@ -24,6 +24,8 @@ public partial class KnotGame
         public SpriteRenderer tile,mark;
         public string kind;
         public float travel;
+        public Transform[] ropes;
+        public Vector2 pulley;
         public bool special;
         public float width;
     }
@@ -120,6 +122,12 @@ public partial class KnotGame
             if(kind==">" || kind=="<"){
                 authored.mark=Shape("Impulso",root.position,.46f,.12f,"E3FFAE",1);
                 authored.mark.transform.SetParent(root,true);
+            }
+            if(kind=="m" && plan.floors[surfaces.Count].pulley>0) {
+                authored.pulley=new Vector2(x,plan.floors[surfaces.Count].pulley-plan.oy);
+                authored.ropes=new Transform[4];
+                for(int i=0;i<4;i++)
+                    authored.ropes[i]=Shape("Tirante",authored.pulley,1,1,i<2?"160F26":"C69665",i<2?-4:-3).transform;
             }
             surfaces.Add(authored);
             return;

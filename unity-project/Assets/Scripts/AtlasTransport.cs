@@ -51,6 +51,15 @@ public partial class KnotGame
                 p+=s.levelId==4?new Vector2(1.24f*Mathf.Sin(a),.22f*(1-Mathf.Cos(a*2))):
                     new Vector2(1.12f*Mathf.Sin(a),.17f*Mathf.Sin(a));
             } else continue;
+            if(f.ropes!=null) {
+                for(int k=0;k<f.ropes.Length;k++) {
+                    var t=f.ropes[k];
+                    Vector2 d=p+Vector2.right*((k%2==0?-1:1)*f.width*.34f)-f.pulley;
+                    t.position=f.pulley+d*.5f;
+                    t.localScale=new Vector3(d.magnitude,k<2?.15f:.06f,1);
+                    t.rotation=Quaternion.Euler(0,0,Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg);
+                }
+            }
             f.delta=p-(Vector2)f.root.position;
             f.root.position=p;
             anchors[j]=p+Vector2.up;

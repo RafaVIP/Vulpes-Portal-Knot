@@ -30,7 +30,7 @@ function layers(source){
  source=source.replace(/^for\(let \[x,y\] of m.spikes\).*|^for\(let j of m.nodes\)\{let \[x,y\]=P\[j\].*|^portal\(ex,.*|^if\(m.bonus\)portal.*|^ let z=b\+\(t-b\)\*\.5;box.*|^return \{m,img:.*/gm,'')
  .replace('art(32,x,z-4.3,8.6);disc(x,z,.3,gold)',"start('mill',x,z,10,10);art(32,x,z-4.3,8.6);disc(x,z,.3,gold);stop()")
  .replace(/  glow\(x,s,3\.1,c\+'45'\)[\s\S]*?fx\(x,s-\.18,c,'lift',1\.3\)/,'')
- .replace('if(L==4){let h=Math.max(y,v)+6;', 'if(L==4){let h=Math.max(y,v)+6;')
+ .replace('for(let f of [-1,1]){line(q+f*w*.34', 'if(L<8)for(let f of [-1,1]){line(q+f*w*.34')
  return source
 }
 const levels=process.argv.slice(2).map(Number)
@@ -62,6 +62,14 @@ render(async({page,name,m,src})=>{
  if(m.id==6)for(let [x,y] of m.domes)q.push([x,y,40,'h'])
  const sorted=[m.P[0],...q.filter(v=>!equal(v,m.P[0])&&!equal(v,m.P.at(-1))),m.P.at(-1)]
  const floors=sorted.map(([x,y,w,kind])=>({x,y,w,kind,node:m.nodes.findIndex(n=>equal(m.P[n],[x,y]))}))
+ // Hang live cars from the same pulley as the painter. The fixed cable stays in the backdrop.
+ if(m.id>=8)for(const car of m.cars){
+   const [x,y]=car[0],[u,v]=car.at(-1)
+   for(const [q,z] of car.slice(1,-1)){
+     const floor=floors.find(f=>f.kind==='m'&&f.x===q&&f.y===z)
+     floor.pulley=y+6+(v-y)*(q-x)/(u-x)
+   }
+ }
  const gates=m.gates.map(([kind,x,y])=>({kind,x,y,h:kind=='F'?5.5:Math.min(...m.caves.filter(([a,b,h])=>a<=x&&x<=b&&y<h).map(c=>c[2]))-y}))
  const lifts=(m.lifts||[]).map(([x,y,end])=>({x,y,end}))
  const spikes=m.spikes.map(([x,y])=>({x,y}))
