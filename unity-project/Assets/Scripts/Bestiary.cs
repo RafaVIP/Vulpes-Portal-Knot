@@ -49,7 +49,7 @@ public partial class KnotGame
     static readonly string[] advice={"Picado · Esquiva y pisa al aterrizar","Carga · Salta los colmillos y ataca por detrás",
         "Bola de fuego · Salta o devuelve el proyectil","Salto glacial · Evita su trayectoria y contraataca","Rayo · Esquiva el destello","Evita su guadaña y salta la onda"};
     static readonly string[] decks={"1001","10101","2021102","012210120","33013023130",
-        "4201420421124","030201324024012","41042301432410124","24301243120431420312312240104","41324032410324120341023221104213"};
+        "4201420421124","030201324024012","4104230143241012432420130","24301243120431420312312240104","41324032410324120341023221104213"};
     public static int EnemyHealth(int level,int type) =>
         type==(int)Species.Doctor?DoctorLife:1+(level-1)/3+(type==(int)Species.Boar || type==(int)Species.Wolf?1:0);
     public static int EnemyDamage(int level) => level>=6?2:1;
