@@ -22,4 +22,13 @@ Este repositorio combina una estructura base YA creada con un videojuego en **Un
 3. Solo **A6** debe generar builds finales de WebGL en `builds/webgl-local/`.
 4. Registra y libera locks en `docs/coord/locks.md` antes de tocar escenas `.unity`, `ProjectSettings/` o `docs/coord/contracts/interfaces.md`.
 5. No inventes requisitos que contradigan `docs/game/`; si falta un detalle crítico, regístralo en `docs/coord/blockers.md`.
+
+## 4. Correcciones de diseño de niveles
+
+Usa la skill [knot-diseno-niveles](.agents/skills/knot-diseno-niveles/SKILL.md) al diseñar o corregir mapas, plataformas, iluminación, decorado y peligros. Conserva el trazado aprobado cuando el cambio solicitado sea de decorado. Adapta la pieza a la geometría y al sentido de la escena.
+
+En cada iteración de arreglos, identifica la causa del problema y busca un criterio de diseño que sirva para otros mapas. Añade ese criterio a la misma skill o mejora la regla existente junto a las relacionadas. Incluye el síntoma, cómo decidir la corrección y una prueba para detectar si el problema reaparece. Distingue los casos particulares de las reglas generales.
+
+Guarda los cambios de la skill en el repositorio y valida su formato con `quick_validate.py` de `skill-creator`. Al entregar, indica qué regla mejoraste y qué verificaste en el plano, en una prueba aislada y durante un recorrido jugado.
+
 EOF

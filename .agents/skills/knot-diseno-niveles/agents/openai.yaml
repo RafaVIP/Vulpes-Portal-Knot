@@ -1,0 +1,4 @@
+interface:
+  display_name: "Diseño de niveles de Knot"
+  short_description: "Revisa recorridos, apoyos y lectura visual en Knot"
+  default_prompt: "Usa $knot-diseno-niveles para revisar este mapa y registrar las correcciones de diseño que se puedan reutilizar."
