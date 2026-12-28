@@ -95,6 +95,12 @@ public partial class KnotGame
             return new Vector2(v.x*uiWidth,(1-v.y)*uiHeight);
         }
         float unit=uiHeight/(2*view.orthographicSize);
+        foreach(var bounds in brazierBounds) {
+            var area=new Rect(Vector2.zero,bounds.size*unit+Vector2.one*6);
+            area.center=Project(bounds.center);
+            if(area.xMax>0 && area.xMin<uiWidth && area.yMax>0 && area.yMin<uiHeight)
+                occupied.Add(area);
+        }
         for(int i=0;i<party;i++) {
             var p=Project(bodies[i].position);
             occupied.Add(new Rect(p.x-.85f*unit,p.y-1.15f*unit,1.7f*unit,1.7f*unit));

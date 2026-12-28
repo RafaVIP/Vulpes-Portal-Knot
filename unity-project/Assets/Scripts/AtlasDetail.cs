@@ -7,6 +7,7 @@ public partial class KnotGame
     Sprite organBowl;
     readonly Sprite[] blades=new Sprite[10], borders=new Sprite[10];
     readonly List<(SpriteRenderer piece,Vector2 start,float born,int index)> rubble=new();
+    readonly List<Rect> brazierBounds=new(10);
     readonly List<SpriteRenderer> coals=new();
 
     void PrepareDetail()
@@ -135,6 +136,11 @@ public partial class KnotGame
             }
             var fire=Shape(dawn?"Llama del alba":eclipse?"Fuego del eclipse":"Llama de fragua",p+Vector2.up*.1f*k,1.05f*k,.97f*k,"FFFFFF",0);
             fire.sharedMaterial=flame;
+            // Keep the bowl and full flame envelope clear, excluding drifting sparks.
+            Vector2 centre=fire.transform.position;
+            float halfWidth=k*(dawn?.75f:.82f);
+            brazierBounds.Add(Rect.MinMaxRect(centre.x-halfWidth,centre.y-1.5f*k,
+                centre.x+halfWidth,centre.y+.5f*k));
             // Per-sprite phase travels with the vertex data, even when batched in WebGL.
             fire.color=new Color(Mathf.Repeat(l.x*.137f+l.y*.219f,1),1,1,1);
             for(int j=0;j<4;j++){

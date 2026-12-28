@@ -21,6 +21,24 @@ public class AtlasTests
         }
     }
 
+    [TestCase(38.57f)]
+    [TestCase(19.28f)]
+    public void EnemyPlatesClearFireAtBothZooms(float pixelsPerMetre)
+    {
+        var fire=new Rect(0,0,3.45f*pixelsPerMetre+6,4.2f*pixelsPerMetre+6);
+        fire.center=new Vector2(480,270);
+        foreach(float x in new[]{fire.xMin,480,fire.xMax}) {
+            var used=new System.Collections.Generic.List<Rect>{fire};
+            foreach(float width in new[]{100f,146f,176f}) {
+                var plate=KnotGame.EnemyPlate(new Vector2(x,fire.center.y+18),width,960,used);
+                Assert.AreEqual(width,plate.width);
+                Assert.Less(plate.yMax,fire.yMin);
+                foreach(var obstacle in used) Assert.IsFalse(plate.Overlaps(obstacle));
+                used.Add(plate);
+            }
+        }
+    }
+
     [Test] public void EnemyNearRadarKeepsNameBesideItsHead()
     {
         var radar=new Rect(840,0,120,160);

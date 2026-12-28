@@ -2,6 +2,10 @@
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.53.3 · Barras de vida y calderos
+
+- El nombre y la vida del Centinela de Sello y de los demás enemigos respetan el espacio de los 21 calderos. La zona reservada sigue el zoom de la cámara y permanece estable mientras cambia la llama.
+
 ### 0.53.2 · Fuego de los calderos
 
 - Los 21 calderos tienen fases independientes. El Alba conserva su fuego violeta, la Cantera tiene llamas rápidas de fragua y el Abismo combina un núcleo oscuro con bordes magenta.

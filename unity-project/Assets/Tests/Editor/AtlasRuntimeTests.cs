@@ -414,13 +414,18 @@ public class AtlasRuntimeTests
             Assert.AreEqual(plan.teeth.Length,System.Array.FindAll(sprites,r=>r.name=="Colmillo" && r.sprite).Length);
             Assert.AreEqual(3*plan.spikes.Length,System.Array.FindAll(sprites,r=>r.name=="Púa" && r.sprite).Length);
             Assert.IsNotNull(typeof(KnotGame).GetField("survey",Instance).GetValue(game));
+            var protectedAreas=(System.Collections.Generic.List<Rect>)typeof(KnotGame)
+                .GetField("brazierBounds",Instance).GetValue(game);
             var phases=new System.Collections.Generic.HashSet<byte>();
             foreach(var sr in sprites) if(sr.sharedMaterial && sr.sharedMaterial.shader.name=="Knot/AtlasDetail" && sr.sharedMaterial.GetFloat("_Mode")>=2){
+                var quad=sr.bounds;
+                Assert.IsTrue(protectedAreas.Exists(area=>area.Contains(quad.min) && area.Contains(quad.max)),sr.name);
                 Assert.AreEqual(n==1?2f:n==3?3f:4f,sr.sharedMaterial.GetFloat("_Mode"));
                 Assert.AreEqual(4,sr.transform.childCount);
                 Assert.IsTrue(phases.Add(((Color32)sr.color).r),"Fuegos sincronizados N"+n);
             }
             Assert.AreEqual(n switch {1=>4,3=>7,10=>10,_=>0},phases.Count);
+            Assert.AreEqual(phases.Count,protectedAreas.Count,"Stale brazier bounds in "+plan.name);
             if(n==1) Assert.AreEqual(4,System.Array.FindAll(sprites,r=>r.name=="Llama del alba").Length);
             if(n==10) Assert.AreEqual(2,System.Array.FindAll(sprites,r=>r.name=="Brasero del órgano" && r.sprite).Length);
             if(n==10) Assert.AreEqual(10,System.Array.FindAll(sprites,r=>r.name=="Fuego del eclipse").Length);

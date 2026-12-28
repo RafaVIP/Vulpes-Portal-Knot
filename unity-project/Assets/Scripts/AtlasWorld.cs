@@ -51,7 +51,7 @@ public partial class KnotGame
         if(survey) Destroy(survey);
         survey=null;
         sprintMouth=null;
-        coals.Clear(); rubble.Clear();
+        brazierBounds.Clear(); coals.Clear(); rubble.Clear();
         liveArt.Clear(); plates.Clear(); lamps.Clear(); wind.Clear(); reflections.Clear(); clockHands.Clear(); plan=null;
     }
     void AtlasLandscape()
