@@ -189,7 +189,7 @@ public partial class KnotGame
             var delta=b.position-f.pos;
             bool stomp=b.linearVelocity.y< -1.5f && delta.y>.2f;
             if(f.cycle!=Stagger && delta.sqrMagnitude<1 && stomp){
-                Wound(f,s.AttackDamage(Hero(i),2),Hero(i));
+                // Stomp bounces the hero off the creature without wounding it.
                 b.linearVelocity=new Vector2(b.linearVelocity.x,9);
                 break;
             }

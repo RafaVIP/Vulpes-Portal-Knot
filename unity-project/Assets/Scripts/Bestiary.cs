@@ -269,8 +269,12 @@ public partial class KnotGame
                     Mathf.Sign(p.x-f.pos.x)==Mathf.Sign(f.target.x-f.pos.x);
                 if(f.cycle!=Stagger && Vector2.Distance(p,f.pos)<.99f &&
                     (stomp || (s.flash[i]>0 && s.arts[Hero(i)].left<=0 && !armored))) {
-                    Wound(f,s.AttackDamage(Hero(i),stomp?2:1),Hero(i));
-                    if(stomp) bodies[i].linearVelocity=new Vector2(bodies[i].linearVelocity.x,9);
+                    if(stomp){
+                        // Stomp bounces the hero off the foe without wounding it.
+                        bodies[i].linearVelocity=new Vector2(bodies[i].linearVelocity.x,9);
+                    } else {
+                        Wound(f,s.AttackDamage(Hero(i),1),Hero(i));
+                    }
                     break;
                 }
                 if(f.cycle!=Strike) {
