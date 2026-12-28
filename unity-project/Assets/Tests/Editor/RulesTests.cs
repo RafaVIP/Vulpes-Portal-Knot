@@ -883,6 +883,12 @@ public class RulesTests
         Assert.AreEqual(3,HeroStats.DashSpeed*HeroStats.DashSeconds,.001f);
     }
 
+    [Test] public void SoloMovementUsesWasdInBothSavedLayouts() {
+        var map=KnotGame.DefaultBindings();
+        Assert.AreEqual(1,KnotGame.SoloMovementGroup(map));
+        for(int k=6;k<10;k++) KnotGame.AssignBinding(map,k,map[k+11]);
+        Assert.AreEqual(0,KnotGame.SoloMovementGroup(map));
+    }
     [Test] public void FallThresholdsAndShieldDirection() {
         Assert.Zero(KnotGame.FallCost(19.9f,0));
         Assert.AreEqual(1,KnotGame.FallCost(20,2));

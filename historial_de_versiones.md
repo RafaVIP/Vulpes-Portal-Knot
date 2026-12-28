@@ -2,6 +2,11 @@
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.53.1 · Perfiles guardados y volumen
+
+- Al cargar un perfil que tenía WASD en el primer grupo, el modo solitario conserva WASD para desplazarse y las flechas para apuntar. La guía de pausa muestra las asignaciones activas.
+- El signo de bajar volumen se dibuja directamente para que aparezca también en WebGL. Los números del teclado numérico respetan las reasignaciones de la fila superior.
+
 ### 0.53.0 · Combate, controles y ascensores de Escarcha
 
 - En solitario, WASD mueve al personaje y las flechas o el ratón apuntan los portales y el hielo. Las teclas 1 a 4 admiten sus equivalentes numéricos. Desde pausa se pueden reasignar controles y ajustar el volumen.

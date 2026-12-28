@@ -116,10 +116,10 @@ public partial class KnotGame
             y+=FreeExplore?23:25;
         }
         Row("ACCIÓN","P"+(local+1)+" · "+heroes[GuideHero(local)],duo?"P2 · "+heroes[GuideHero(1)]:"");
-        Row("Mover",GuideSolo&&!GuidePad?Movement(1):Movement(0),Movement(1));
+        Row("Mover",GuideSolo&&!GuidePad?Movement(soloMovement):Movement(0),Movement(1));
         Row("Saltar",Bind(0,4),Bind(1,4));
         Row(GuideSolo || playing && ChaseVisible?"Cambiar héroe":"Altar",GuideSolo&&!GuidePad?KeyLabel(ChangeHero):Bind(0,5),Bind(1,5));
-        Row("Apuntar",GuidePad?"RS":GuideSolo?Movement(0)+" / Ratón":"Ratón",GuidePad?"RS":"Ratón");
+        Row("Apuntar",GuidePad?"RS":GuideSolo?Movement(1-soloMovement)+" / Ratón":"Ratón",GuidePad?"RS":"Ratón");
         if(GuideHero(local)==0 || duo && GuideHero(1)==0)
             Row(GuideSlots<2?"Portal · N3":"Portal",GuideHero(local)!=0?"—":GuidePad?XboxButton(0,PadPortal):KeyLabel(PortalKey,true)+" / "+KeyLabel(PortalAlt,true),duo && GuideHero(1)==0?(GuidePad?XboxButton(1,PadPortal):KeyLabel(PlayerStride+PortalKey,true)+" / "+KeyLabel(PortalAlt,true)):"—");
         if(FreeExplore) Row("Vuelo",GuidePad?XboxButton(0,PadFlight)+" + "+XboxButton(0,5):KeyLabel(FlyKey));

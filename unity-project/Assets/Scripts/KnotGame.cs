@@ -113,8 +113,8 @@ public partial class KnotGame : MonoBehaviour
             int mask=0;
             for(int j=0;j<6;j++) if(Held(i*PlayerStride+j)) mask|=1<<j;
             Vector2 axis=WalkKeys(i);
-            Vector2 arrows=solo?axis:Vector2.zero;
-            if(solo) axis=WalkKeys(1);
+            Vector2 arrows=solo?WalkKeys(1-soloMovement):Vector2.zero;
+            if(solo) axis=WalkKeys(soloMovement);
             var p=pads[PadIndex(i)];
             if(p.stick.sqrMagnitude>tuning.deadZone*tuning.deadZone) axis=p.stick;
             int player=online && !host?1:i;

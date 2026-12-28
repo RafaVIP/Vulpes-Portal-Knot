@@ -270,7 +270,8 @@ public partial class KnotGame
     {
         int volume=Mathf.RoundToInt(AudioListener.volume*100);
         int change=0;
-        if(Button(new Rect(x,y,29,30),"−")) change=-10;
+        if(Button(new Rect(x,y,29,30),"")) change=-10;
+        Box(new Rect(x+9,y+14,11,2),Cream,1,1);
         if(Button(new Rect(x+31,y,53,30),muted?"Mute":volume+"%")) {
             muted=!muted; music.mute=chime.mute=muted;
         }

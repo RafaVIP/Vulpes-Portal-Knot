@@ -17,6 +17,12 @@ public partial class KnotGame
         (int)Key.M,-1,(int)Key.Tab,(int)Key.V
     };
     int[] bindings=DefaultBindings();
+    int soloMovement=1;
+    // Older profiles can have the two movement groups exchanged. Resolve once,
+    // so editing a single key during a game cannot switch the whole layout.
+    public static int SoloMovementGroup(int[] map) =>
+        map[LeftMove]==(int)Key.A && map[LeftMove+1]==(int)Key.D &&
+        map[LeftMove+2]==(int)Key.W && map[LeftMove+3]==(int)Key.S?0:1;
     int capture=-1;
     string bindingNote="";
     public static int AssignBinding(int[] map,int action,int value)
@@ -35,9 +41,11 @@ public partial class KnotGame
             if(code>=-5 && code!=0 && code!=(int)Key.Escape &&
                 (code<0 || System.Enum.IsDefined(typeof(Key),(Key)code))) AssignBinding(bindings,i,code);
         }
+        soloMovement=Mathf.Clamp(PlayerPrefs.GetInt("desktop.soloMovement",SoloMovementGroup(bindings)),0,1);
     }
     void SaveBindings()
     {
+        PlayerPrefs.SetInt("desktop.soloMovement",soloMovement);
         for(int i=0;i<bindings.Length;i++) PlayerPrefs.SetInt("desktop.key."+i,bindings[i]);
         PlayerPrefs.Save();
     }
@@ -62,7 +70,7 @@ public partial class KnotGame
         if(code==-1 && UiClick) return false;
         if(DesktopButton(code)?.isPressed==true) return true;
         int digit=code-(int)Key.Digit1;
-        if(index%PlayerStride>=4 || digit<0 || digit>3) return false;
+        if(digit<0 || digit>3) return false;
         int pad=(int)Key.Numpad1+digit;
         return System.Array.IndexOf(bindings,pad)<0 && DesktopButton(pad)?.isPressed==true;
     }
@@ -179,7 +187,7 @@ public partial class KnotGame
             TextAt(new Rect(a,y+70,262,25),i==0?"JUGADOR 1":"JUGADOR 2",14,i==0?Mint:Rose,true,true);
             for(int n=0;n<11;n++) {
                 float b=y+97+n*31;
-                TextAt(new Rect(a,b,144,30),GuideSolo && n>=6 && n<=9?(i==0?"Apuntar ":"Mover ")+actionLabels[n]:actionLabels[n],13,Cream);
+                TextAt(new Rect(a,b,144,30),GuideSolo && n>=6 && n<=9?(i==soloMovement?"Mover ":"Apuntar ")+actionLabels[n]:actionLabels[n],13,Cream);
                 Cell(i*PlayerStride+n,a+145,b);
             }
         }
@@ -193,10 +201,10 @@ public partial class KnotGame
         GUI.DrawTexture(new Rect(right,y+236,270,90),keyboardMouse,ScaleMode.ScaleToFit);
         TextAt(new Rect(right,y+324,270,22),"Ratón   1 Izquierdo   2 Derecho   3 Central",12,Cream,true);
         if(Button(new Rect(right,y+352,270,35),"Restablecer controles")) {
-            bindings=DefaultBindings(); SaveBindings(); bindingNote="Controles originales restaurados.";
+            bindings=DefaultBindings(); soloMovement=1; SaveBindings(); bindingNote="Controles originales restaurados.";
         }
         if(Button(new Rect(right,y+396,270,35),"Reaparecer en arcos N3   "+(arches?"Sí":"No"))) arches=!arches;
-        if(GuideSolo) TextAt(new Rect(x+10,y+439,880,22),"En solitario, usa el movimiento de J2 (WASD) y apunta con J1 (flechas) o el ratón.",13,Lilac,true);
+        if(GuideSolo) TextAt(new Rect(x+10,y+439,880,22),"En solitario, usa las teclas de movimiento y apunta con las de dirección o el ratón.",13,Lilac,true);
         TextAt(new Rect(x+10,y+(GuideSolo?458:450),880,36),bindingNote!=""?bindingNote:"Elige una acción y pulsa una tecla o botón del ratón. Los controles ocupados se intercambian.",14,Lilac,true);
     }
 }
