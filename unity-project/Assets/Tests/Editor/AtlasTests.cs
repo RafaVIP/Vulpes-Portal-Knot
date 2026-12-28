@@ -3,6 +3,26 @@ using UnityEngine;
 
 public class AtlasTests
 {
+    [TestCase(100)]
+    [TestCase(146)]
+    [TestCase(176)]
+    public void BellRingerKeepsPlateWhenDuoZoomCrowdsRadar(int width)
+    {
+        var used=new System.Collections.Generic.List<Rect>{
+            new Rect(875.56f,0,150,160), new Rect(587.3f,4.87f,56.75f,67.89f),
+            new Rect(647.05f,4,118,24), new Rect(438.28f,232,119,24)
+        };
+        for(int y=-12;y<=60;y++) {
+            var plate=KnotGame.EnemyPlate(new Vector2(851.46f,y),width,995.56f,used);
+            Assert.AreEqual(width,plate.width);
+            Assert.GreaterOrEqual(plate.yMin,3);
+            Assert.LessOrEqual(plate.yMax,556);
+            Assert.GreaterOrEqual(plate.xMin,4);
+            Assert.LessOrEqual(plate.xMax,991.56f);
+            foreach(var obstacle in used) Assert.IsFalse(plate.Overlaps(obstacle));
+        }
+    }
+
     [TestCase(960,10)]
     [TestCase(960,480)]
     [TestCase(1250,1246)]

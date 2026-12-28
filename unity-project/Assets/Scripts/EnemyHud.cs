@@ -9,7 +9,7 @@ public partial class KnotGame
     GUIStyle creatureLabel;
     readonly GUIContent creatureText=new();
 
-    public static Rect EnemyPlate(Vector2 top,float width,float screenWidth,List<Rect> obstacles)
+    public static Rect EnemyPlate(Vector2 top,float width,float screenWidth,List<Rect> obstacles,float screenHeight=560)
     {
         float x=Mathf.Clamp(top.x-width*.5f,4,screenWidth-4-width);
         var r=new Rect(x,Mathf.Round(top.y)-PlateHeight-4,width,PlateHeight);
@@ -35,7 +35,30 @@ public partial class KnotGame
             foreach(var o in obstacles) if(r.Overlaps(o)) {clear=false;break;}
             if(clear) return r;
         }
-        return default;
+        // A crowded top edge can block both sides on the same row. Search the
+        // nearest free lane below each obstacle, independent of insertion order.
+        Rect best=default;
+        float distance=float.PositiveInfinity;
+        for(int row=-1;row<obstacles.Count;row++) {
+            float y=row<0?4:obstacles[row].yMax+3;
+            if(y<4 || y+PlateHeight>screenHeight-4) continue;
+            for(int side=-1;side<=1;side+=2) {
+                r.position=new Vector2(side<0?top.x-24-width:top.x+24,y);
+                while(r.xMin>=4 && r.xMax<=screenWidth-4) {
+                    bool clear=true;
+                    foreach(var o in obstacles) {
+                        if(!r.Overlaps(o)) continue;
+                        r.x=side<0?o.xMin-width-3:o.xMax+3;
+                        clear=false;
+                    }
+                    if(!clear) continue;
+                    float score=(r.center-top).sqrMagnitude;
+                    if(score<distance) {best=r; distance=score;}
+                    break;
+                }
+            }
+        }
+        return best;
     }
 
     void PaintEnemyPlate(Rect r,string name,float fraction,bool ward=false)
@@ -117,7 +140,7 @@ public partial class KnotGame
             creatureText.text=name;
             float width=Mathf.Max(70,Mathf.Ceil(EnemyStyle().CalcSize(creatureText).x)+14);
             point.y-=Headroom(t,f)*unit;
-            var plate=EnemyPlate(point,width,uiWidth,occupied);
+            var plate=EnemyPlate(point,width,uiWidth,occupied,uiHeight);
             if(plate.width<=0) continue;
             occupied.Add(plate);
             PaintEnemyPlate(plate,name,f.hp/max,f.Warded);

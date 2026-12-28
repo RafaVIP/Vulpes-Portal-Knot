@@ -364,6 +364,7 @@ public class AtlasRuntimeTests
     public IEnumerator VisitChapters()
     {
         yield return new EnterPlayMode();
+        AudioListener.pause=true;
         yield return SceneManager.LoadSceneAsync("00_Boot");
         yield return null;
         yield return null;

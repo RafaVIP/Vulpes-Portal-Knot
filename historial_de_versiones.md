@@ -2,6 +2,10 @@
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.53.4 · Barras de vida al cambiar el zoom
+
+- El Campanero del Nudo y los demás enemigos buscan otra fila libre si el minimapa y otras barras bloquean ambos lados. La prueba de dúo cubre el borde superior con 32 metros de separación vertical.
+
 ### 0.53.3 · Barras de vida y calderos
 
 - El nombre y la vida del Centinela de Sello y de los demás enemigos respetan el espacio de los 21 calderos. La zona reservada sigue el zoom de la cámara y permanece estable mientras cambia la llama.
