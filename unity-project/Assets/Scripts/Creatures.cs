@@ -12,8 +12,8 @@ public partial class KnotGame
         public bool air;
         [NonSerialized] public Sprite[] frames;
         [NonSerialized] public Sprite payload;
-        public float Height => id is 2 or 9 or 11 or 22 or 47 ? 1.86f : 1.46f;
-        public float Lift => id is 6 or 17 or 37 ? .86f:air ? 2.1f : Height*.47f;
+        public float Height => id==9?2.48f:id==2?2.14f:id is 11 or 22 or 47 ? 1.86f : 1.46f;
+        public float Lift => id==21?4.15f:id is 6 or 17 or 37 ? .86f:air ? 2.1f : Height*.47f;
         public float Duration(int cycle) => cycle==Warning?wind:cycle==Strike?strike:rest;
         public int Frame(Foe f)
         {
@@ -32,6 +32,8 @@ public partial class KnotGame
         if(sheets.TryGetValue(id,out var sheet)) return sheet;
         string path="Bestiary/F"+id;
         sheet=JsonUtility.FromJson<CreatureSheet>(Resources.Load<TextAsset>(path+"Info").text);
+        sheet.wind=id==4?.44f:Mathf.Max(.48f,sheet.wind*.72f);
+        sheet.rest*=id==19?.52f:.84f;
         var bytes=Resources.Load<TextAsset>(path);
         var tex=new Texture2D(2,2,TextureFormat.RGBA32,false){filterMode=FilterMode.Bilinear};
         if(!tex.LoadImage(bytes.bytes,true)) throw new InvalidOperationException(path);
@@ -80,6 +82,7 @@ public partial class KnotGame
         };
     }
 
+    const float DrumRange=18;
     static bool Rooted(int id)=>id is 12 or 14 or 15 or 28 or 31 or 38 or 43 or 46;
     float Beat(Threat t)=>s.foeTime*(1.85f+.08f*(t.sheet.id%5))+t.index*2.4f;
 
@@ -106,30 +109,85 @@ public partial class KnotGame
         return Mathf.Clamp(Mathf.Abs(f.target.x-f.start.x)-.65f,0,Mathf.Max(0,available));
     }
 
+    // A pursuer remembers its last landing. Only commit a jump onto a solid neighbour
+    // closer to the runner. Never cross a sealed passage or chase through a ceiling.
+    bool FollowRunner(Threat t,Foe f,Vector2 target,float dt)
+    {
+        if(Rooted(t.sheet.id) || t.sheet.id==21) return false;
+        if(f.leapTo<0 || f.leapTo>plan.floors.Length) f.leapTo=0;
+        if(f.leapTo!=0) {
+            int next=f.leapTo-1;
+            Vector2 end=Base(next)+Vector2.up*t.sheet.Lift;
+            float u=f.leapAge=Mathf.Min(1,f.leapAge+dt*6.5f/Mathf.Max(2,Vector2.Distance(f.takeoff,end)));
+            f.pos=Vector2.Lerp(f.takeoff,end,u)+Vector2.up*(4*u*(1-u)*(t.sheet.air?.45f:1.65f));
+            if(u>=1) {
+                f.perch=f.leapTo; f.leapTo=0; f.timer=.1f;
+                t.index=next; t.offset=0;
+            }
+            return true;
+        }
+        var floor=Base(t.index);
+        var d=target-floor;
+        bool close=Mathf.Abs(d.y-.55f)<2.05f && Mathf.Abs(d.x)<8;
+        if(close) f.pursuit=7;
+        else f.pursuit=Mathf.Max(0,f.pursuit-dt);
+        if(f.pursuit<=0 || s.levelId<6 || f.cycle!=Patrol || f.timer>.15f ||
+            Mathf.Abs(d.x)<surfaces[t.index].width*.5f+.45f && Mathf.Abs(d.y-.55f)<2.5f) return false;
+        float best=d.sqrMagnitude;
+        int choice=-1;
+        for(int j=0;j<plan.floors.Length;j++) {
+            if(j==t.index || !surfaces[j].solid.enabled || surfaces[j].kind=="e") continue;
+            var point=Base(j);
+            var step=point-floor;
+            if(step.y>3.25f || step.y< -5 || Mathf.Abs(step.x)>12 ||
+                Mathf.Abs(step.x)>(surfaces[j].width+surfaces[t.index].width)*.5f+4.5f) continue;
+            float distance=(point-target).sqrMagnitude;
+            if(distance+.1f>=best || BlockedCrossing(f.pos,point+Vector2.up*.6f)) continue;
+            best=distance;choice=j;
+        }
+        if(choice<0) return false;
+        f.leapTo=choice+1; f.takeoff=f.pos; f.leapAge=0;
+        f.attack=target.x<f.pos.x?-1:1;
+        return true;
+    }
+
     void AdvanceCreature(Threat t,Foe f,float dt,ref int active)
     {
         var sheet=t.sheet;
         int id=sheet.id;
+        int index=t.nest;
+        if(f.perch<0 || f.perch>plan.floors.Length) f.perch=0;
+        t.index=f.perch>0?f.perch-1:plan.nests[index];
+        t.offset=f.perch>0?0:plan.NestOffset(index);
         Vector2 home=Perch(t);
         int who=party==2 && (home-s.position[1]).sqrMagnitude<(home-s.position[0]).sqrMagnitude?1:0;
         var target=s.position[who];
         float range=(target-home).magnitude;
-        if(range>16 || flight) {
-            f.pos=home;f.reflected=false;Enter(f,Patrol,.48f);return;
+        if(!flight && FollowRunner(t,f,target,dt)){
+            for(int i=0;i<party;i++) BlockContact(i,f.pos,false);
+            return;
+        }
+        if(flight || range>16 && f.pursuit<=0) {
+            f.pos=home;f.reflected=false;Enter(f,Patrol,.12f);return;
         }
         bool hunt=s.levelId>=6;
         f.timer-=CreatureStep(s.levelId,f,dt,sheet.wind,s.foeTime<f.hasteUntil);
         if(f.cycle==Patrol){
             float height=Mathf.Abs(target.y-Base(t.index).y-.55f);
-            bool near=height<(hunt?(sheet.air?3.1f:2.05f):1.4f);
+            bool near=height<(hunt?(sheet.air?3.1f:2.05f):1.75f);
             bool tracking=near && range<10;
             var goal=hunt?PatrolPoint(t,home,target,tracking):home;
+            if(f.pursuit>0 && tracking && id is not (1 or 4 or 5 or 24 or 42)) {
+                float dx=target.x-home.x;
+                float gap=id is 0 or 8 or 10 or 16 or 22 or 32 or 47?.75f:2.25f;
+                goal.x=home.x+Mathf.Clamp(dx-Mathf.Sign(dx)*gap,-Lane(t),Lane(t));
+            }
             f.pos=Vector2.MoveTowards(f.pos,goal,dt*(hunt?3.6f:5));
             float look=hunt?(tracking?target.x:goal.x)-f.pos.x:target.x-home.x;
             if(!hunt || Mathf.Abs(look)>.06f) f.attack=look<0?-1:1;
             float distance=hunt?Vector2.Distance(target,f.pos):range;
             float sight=hunt?8.1f+.18f*(s.levelId-6):7;
-            if(id!=36 && f.timer<=0 && distance<sight && near && active<1+(s.levelId>=4?1:0)+(s.levelId>=8?1:0)){
+            if(id!=36 && f.timer<=0 && distance<sight && near && active<2+(s.levelId>=4?1:0)+(s.levelId>=8?1:0)){
                 if(hunt)f.attack=target.x<f.pos.x?-1:1;
                 f.start=f.pos;
                 f.target=target;
@@ -149,6 +207,10 @@ public partial class KnotGame
                 if(range<5) Tone(.66f);
             }
         } else if(f.cycle==Warning){
+            if(id==24 || id==18) {
+                f.target=Vector2.MoveTowards(f.target,target,dt*(id==24?12:18));
+                if(id==18 && f.timer<=0) f.target=target;
+            }
             if(id==24)f.pos=Vector2.Lerp(f.start,new Vector2(f.target.x,home.y+.58f),Mathf.SmoothStep(0,1,ActionTime(t,f)));
             if(f.timer<=0) Enter(f,Strike,sheet.strike);
         } else if(f.cycle==Strike){
@@ -168,7 +230,10 @@ public partial class KnotGame
                 f.pos=f.start+Across(f)*(Lane(t)*slide);
             }
             if(id==16)f.pos=f.start+Across(f)*(Lane(t)*u);
-            if(id==24)f.pos=new Vector2(f.target.x,home.y+.58f);
+            if(id==24){
+                if(u<.48f) f.target=Vector2.MoveTowards(f.target,target,dt*8);
+                f.pos=new Vector2(f.target.x,home.y+.58f);
+            }
             if(id==22)f.pos=f.start+Across(f)*(ChargeDistance(t,f)*Mathf.SmoothStep(0,1,Progress(u,0,.51f)));
             if(id==29)f.pos=Vector2.Lerp(f.start,f.target,Mathf.SmoothStep(0,1,u*2.5f));
             if(id==32)f.pos=f.start+Across(f)*(ChargeDistance(t,f)*Mathf.SmoothStep(0,1,u*3))+Vector2.up*(.73f*Mathf.Sin(Mathf.PI*Mathf.Min(1,u*3)));
@@ -177,7 +242,7 @@ public partial class KnotGame
             if(f.cycle==Strike && f.timer<=0 && !f.reflected)Enter(f,Recover,sheet.rest);
         } else {
             f.pos=Vector2.MoveTowards(f.pos,home,dt*6);
-            if(f.timer<=0)Enter(f,Patrol,hunt?.36f+.055f*(t.index%4):1.4f-.08f*s.levelId);
+            if(f.timer<=0)Enter(f,Patrol,id==19?.09f:.18f+.035f*(t.index%4));
         }
         if(id==31 && f.cycle!=Strike){
             if(f.cycle==Patrol)f.hitMask=0;
@@ -245,7 +310,7 @@ public partial class KnotGame
             if(sheet.id==47)zone=f.start-Vector2.up*sheet.Lift;
             MarkEffect(t.aim,shock,zone,sheet.id==43?3.8f:1.5f,.28f,"FFB75B",.55f+.4f*p);
             if(sheet.id==18)for(int k=0;k<2;k++)
-                MarkEffect(t.trail[k],shock,zone+Vector2.right*(k==0?-1.68f:1.68f),1.2f,.23f,"95EFFF");
+                MarkEffect(t.trail[k],shock,zone+Vector2.right*(k==0?-1.12f:1.12f),1.2f,.23f,"95EFFF");
             if(sheet.id==26)MarkEffect(t.trail[0],streak,f.pos+Across(f)*3.7f,7.3f,.07f,"BDFDFF",p);
 
         }
@@ -285,7 +350,12 @@ public partial class KnotGame
             f.hitMask|=1<<i;
             float side=Mathf.Sign(p.x-f.pos.x);
             if(!harmless)Damage(i,side,EnemyDamage(s.levelId));
-            if(force!=0){
+            if(projectile && force==0 && !harmless) force=4.6f;
+            if(t.sheet.id==26) {
+                var pull=(f.pos-p).normalized*12;
+                bodies[i].linearVelocity=s.velocity[i]=pull+Vector2.up*2;
+                dash[i]=Mathf.Clamp((f.pos-p).magnitude/12,.09f,.36f);
+            } else if(force!=0){
                 bodies[i].linearVelocity=s.velocity[i]=new Vector2(side*force,bodies[i].linearVelocity.y);
                 dash[i]=.17f;
             }
@@ -309,14 +379,81 @@ public partial class KnotGame
             dash[i]=.22f;
         }
     }
-    // The trail resamples both arcs, including the instant the seed bounces.
-    static Vector2 SeedAt(Foe f,float u)
+    // These projectiles outlive their launch animation. Their lifetime depends on
+    // collision and map bounds, not the firing creature's next attack.
+    readonly List<SpriteRenderer> shots=new();
+    void LaunchShot(Threat t,Foe f)
     {
-        float v=u<.54f?u/.54f:(u-.54f)/.46f;
-        var start=f.start+Across(f)*.56f;
-        var p=Vector2.Lerp(start,f.target+Across(f)*2.2f,u);
-        p.y=f.target.y-.32f+(u<.54f?(start.y-f.target.y+.32f)*(1-v):0)+5*v*(1-v);
-        return p;
+        int id=t.sheet.id;
+        Vector2 dir=Across(f);
+        var start=f.start+dir*.43f;
+        if(id==27) start.y=f.start.y-t.sheet.Lift+.39f;
+        s.missiles.Add(new GameState.Missile {
+            source=t.nest,kind=id,point=start,
+            speed=id==20?AimLane(f)*14:id==15?dir*6.8f+Vector2.up*6:dir*7.4f
+        });
+    }
+    void MoveShots(float dt)
+    {
+        if(plan==null) return;
+        for(int j=s.missiles.Count-1;j>=0;j--) {
+            var shot=s.missiles[j];
+            var prev=shot.point;
+            if(shot.kind==15) shot.speed.y-=21*dt;
+            var next=prev+shot.speed*dt;
+            bool gone=next.x< -plan.ox || next.x>plan.w-plan.ox || next.y< -plan.oy ||
+                next.y>plan.h-plan.oy || BlockedCrossing(prev,next);
+            if(!gone && shot.kind!=20 && shot.speed.y<=0) {
+                bool barrel=shot.kind==27;
+                float height=barrel?.39f:.22f;
+                var floor=Physics2D.Raycast(new Vector2(next.x,prev.y+.12f),Vector2.down,
+                    height+.12f+(barrel?.24f:prev.y-next.y),1<<Ground);
+                if(floor && floor.point.y<=prev.y+.06f) {
+                    next.y=floor.point.y+height;
+                    if(!barrel) shot.speed.y=6.5f;
+                } else if(barrel) gone=true;
+            }
+            shot.point=next;
+            shot.spin-=shot.speed.x*145*dt;
+            float radius=shot.kind==27?.7f:.56f;
+            if(!gone && OpenLink(0) && OpenLink(1)) {
+                for(int k=0;k<2;k++) if(SegmentDistance(Mouth(k),prev,next)<radius) {
+                    var source=s.foes[shot.source];
+                    if(source.hp>0) {
+                        ReturnShot(source,Mouth(1-k),0);
+                        source.cycle=Strike;
+                    }
+                    gone=true; break;
+                }
+            }
+            for(int i=0;i<party && !gone;i++) {
+                if(IceDashing(i) || SegmentDistance(bodies[i].position,prev,next)>radius) continue;
+                if(s.reflect>0) {
+                    var source=s.foes[shot.source];
+                    if(source.hp>0) { ReturnShot(source,next,Hero(i));source.cycle=Strike; }
+                } else {
+                    float side=Mathf.Sign(shot.speed.x);
+                    Damage(i,side,EnemyDamage(s.levelId));
+                    bodies[i].linearVelocity=s.velocity[i]=new Vector2(side*4.6f,bodies[i].linearVelocity.y);
+                    dash[i]=.15f;
+                }
+                gone=true;
+            }
+            if(gone) s.missiles.RemoveAt(j);
+        }
+    }
+    void DrawShots()
+    {
+        while(shots.Count<s.missiles.Count) shots.Add(Shape("Proyectil",default,1,1,"FFFFFF",6));
+        for(int j=0;j<shots.Count;j++){
+            var sr=shots[j];
+            sr.enabled=j<s.missiles.Count;
+            if(!sr.enabled) continue;
+            var m=s.missiles[j];
+            if(m.kind==27) MarkEffect(sr,pack[m.source].sheet.payload,m.point,1.14f,1.14f,"FFFFFF",1,m.spin);
+            else if(m.kind==20) MarkEffect(sr,streak,m.point,1.38f,.29f,"D3FBFF",1,Bearing(m.speed));
+            else MarkEffect(sr,ember,m.point,.57f,.57f,"D7FF84",1,m.spin);
+        }
     }
     static Vector2 InkLeap(Foe f,float u) =>
         f.start+Vector2.right*(f.emberA.x*u)+Vector2.up*(4*f.emberA.y*u*(1-u));
@@ -324,6 +461,11 @@ public partial class KnotGame
     {
         var delta=end-start;
         MarkEffect(beam,bolts[EnergyFrame],(start+end)*.5f,delta.magnitude,.75f,color,1,Bearing(delta));
+    }
+    static Vector2 AimLane(Foe f)
+    {
+        var delta=f.target-f.start;
+        return new Vector2(Across(f).x*Mathf.Max(.65f,Mathf.Abs(delta.x)),Mathf.Clamp(delta.y,-2,2)).normalized;
     }
     void Pattern(Threat t,Foe f,float u,bool draw)
     {
@@ -336,14 +478,14 @@ public partial class KnotGame
             if(!draw)Contact(t,f,f.pos,f.pos,.45f);
             break;
         case 6: {
-            var end=f.pos+dir*7;
-            if(draw)MarkEffect(t.shot,bolts[EnergyFrame],(f.pos+end)/2,7,.85f,"FFE473");
+            var end=f.pos+AimLane(f)*7;
+            if(draw)MarkEffect(t.shot,bolts[EnergyFrame],(f.pos+end)/2,7,.85f,"FFE473",1,Bearing(end-f.pos));
             else Contact(t,f,f.pos,end,.15f,true);
             break;}
         case 7:{
             float r=6.6f*u;
             if(draw)MarkEffect(t.shot,shock,f.pos,2.32f*r,2.32f*r,"A7EAFF",1-u*.72f);
-            else Pulse(f,r,8,true);
+            else Pulse(f,r,10,true);
             break;}
         case 8:case 10:
             if(!draw)Contact(t,f,f.pos,f.pos+dir*.36f,.44f);
@@ -367,8 +509,8 @@ public partial class KnotGame
             }
             break;
         case 12:case 14:{
-            float extent=id==12?1.36f:3.8f;
-            var tip=f.start+dir*(extent*Mathf.Sin(u*Mathf.PI));
+            float extent=id==12?1.36f:5.6f;
+            var tip=f.start+AimLane(f)*(extent*Mathf.Sin(u*Mathf.PI));
             if(draw){
                 if(id==14)for(int k=0;k<9;k++){
                     var a=Vector2.Lerp(f.start,tip,k/9f)+up*(.19f*Mathf.Sin(k+u*6));
@@ -384,16 +526,11 @@ public partial class KnotGame
                 for(int k=0;k<9;k++)MarkEffect(t.trail[k],ember,f.pos+new Vector2(Mathf.Cos(k*.7f),Mathf.Sin(k*.7f))*r,.67f,.69f,"A6E755",1-u);
             }else if(u<.85f)Contact(t,f,f.pos,f.pos,r);
             break;}
-        case 15:{
-            var point=SeedAt(f,u);
-            if(draw){
-                MarkEffect(t.shot,ember,point,.53f,.53f,"D7FF84");
-                for(int k=0;k<9;k++){
-                    float a=1-k*.11f;
-                    MarkEffect(t.trail[k],ember,SeedAt(f,Mathf.Max(0,u-.014f*(k+1))),a*.37f,a*.37f,"ABFF50",a);
-                }
-            }else Contact(t,f,point,point,.21f,true);
-            break;}
+        case 15:case 20:case 27:
+            if(!draw && (f.hitMask&8)==0 && u>=(id==27?4f/18:0)){
+                LaunchShot(t,f); f.hitMask|=8;
+            }
+            break;
         case 16:
             if(!draw)Contact(t,f,f.pos,f.pos+dir*.37f,.4f);
             break;
@@ -404,7 +541,7 @@ public partial class KnotGame
         case 18:
             for(int k=0;k<3;k++){
                 float v=(u-.18f*k)/.64f;
-                var end=f.target+Vector2.right*(k-1)*1.68f-up*.48f;
+                var end=f.target+Vector2.right*(k==0?0:k==1?-1:1)*1.12f-up*.48f;
                 var p=end+up*(.28f+3.2f*(1-Mathf.Pow(Mathf.Clamp01(v),2)));
                 if(v>1)continue;
                 if(draw){
@@ -414,6 +551,7 @@ public partial class KnotGame
             }
             break;
         case 19:
+            if(!draw && u>=.5f && (f.hitMask&4)==0) f.hitMask=4;
             if(draw)for(int k=0;k<9;k++){
                 float v=(u*1.84f+k*.39f)%1;
                 MarkEffect(t.trail[k],streak,f.pos+dir*(6*v)+up*(.2f*k-1.65f),2,.2f,"89FFFF",.86f,Bearing(dir));
@@ -429,36 +567,24 @@ public partial class KnotGame
             for(int k=0;k<2;k++){
                 float v=(u-k*.16f)/.84f;
                 if(v<0||v>1)continue;
-                var p=foot+dir*(.55f+7.3f*v)+up*(.33f+.47f*k);
+                var p=foot+AimLane(f)*(.55f+7.3f*v)+up*(.33f+.47f*k);
                 if(draw)MarkEffect(t.trail[k],ember,p,.51f,.51f,"FF944B");
                 else Contact(t,f,p,p,.22f,true);
             }
             break;
         case 26:{
             float v=Progress(u,0,.43f)*(1-Progress(u,.46f,.96f));
-            var p=f.start+dir*(.82f+6.4f*v);
+            var p=f.start+AimLane(f)*(.82f+6.4f*v);
             if(draw){
                 MarkEffect(t.aim,streak,(f.start+p)/2,Vector2.Distance(p,f.start),.09f,"FFD38B");
                 MarkEffect(t.shot,t.sheet.payload,p,.77f,.77f,"FFFFFF",1,Bearing(dir));
             }else Contact(t,f,p,p,.21f,true,-9);
             break;}
-        case 27:{
-            if(u<4f/18)return;
-            float travel=Progress(u,4f/18)*6.9f;
-            var p=foot+up*.39f+dir*(.67f+travel);
-            if(draw)MarkEffect(t.shot,t.sheet.payload,p,1.14f,1.14f,"FFFFFF",1,-dir.x*travel*145);
-            else Contact(t,f,p,p,.34f,true);
-            break;}
-        case 20:{
-            var p=f.start+dir*(.62f+7.6f*u);
-            if(draw)MarkEffect(t.shot,streak,p,1.38f,.29f,"D3FBFF",1,Bearing(dir));
-            else Contact(t,f,p,p,.19f,true);
-            break;}
         case 21:{
-            float r=9*((2*u)%1);
-            if(draw)MarkEffect(t.shot,shock,f.pos,2.32f*r,2.32f*r,"FEFFFF",.67f*(1-r/9));
+            float r=DrumRange*((2*u)%1);
+            if(draw)MarkEffect(t.shot,shock,f.pos,2.32f*r,2.32f*r,"FEFFFF",.67f*(1-r/DrumRange));
             else foreach(var ally in s.foes)
-                if(ally!=f && ally.hp>0 && Vector2.Distance(ally.pos,f.pos)<=r)
+                if(ally!=f && ally.hp>0 && Vector2.Distance(ally.pos,f.pos)<=Mathf.Max(r,u>.9f?DrumRange:0))
                     ally.hasteUntil=s.foeTime+3;
             break;}
         case 22:
@@ -469,14 +595,14 @@ public partial class KnotGame
         case 23:{
             float r=6.4f*u;
             if(draw)MarkEffect(t.shot,shock,f.pos,2.32f*r,2.32f*r,"DEFCFF",1-u*.7f);
-            else Pulse(f,r,10,true);
+            else Pulse(f,r,12,true);
             break;}
         case 28:
             for(int k=0;k<3;k++){
                 float v=(u-k*.18f)/.64f;
                 if(v<0||v>1)continue;
                 if(draw)MarkEffect(t.trail[k],shock,f.pos,13*v,13*v,"E6C6FF",1-v*.8f);
-                else Pulse(f,5.6f*v,3,false);
+                else Pulse(f,5.6f*v,6,false);
             }
             break;
         case 29:

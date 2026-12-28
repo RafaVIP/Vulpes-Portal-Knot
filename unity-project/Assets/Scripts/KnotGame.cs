@@ -25,7 +25,7 @@ public partial class KnotGame : MonoBehaviour
         transform.position=new Vector3(0,0,-10);
         Time.fixedDeltaTime=1f/60;
         Physics2D.gravity=Vector2.down*tuning.gravity;
-        InitArt(); RiftArt(); MirrorArt(); InitCombatArt(); LoadMonsters();
+        InitArt(); RiftArt(); MirrorArt(); InitCombatArt();
         CreateLedges();
         InitInterface();
         LoadPoses();
@@ -89,6 +89,7 @@ public partial class KnotGame : MonoBehaviour
         if(Keyboard.current?.escapeKey.wasPressedThisFrame==true || pad.Tap(StartKey) && playing ||
             pad.Tap(East) && (paused || !playing)) {
             if(comparing) comparing=false;
+            else if(controls) controls=false;
             else if(chart) ToggleChart();
             else if(playing && !lost) TogglePause();
             else if(choosing) choosing=false;
@@ -112,7 +113,8 @@ public partial class KnotGame : MonoBehaviour
             int mask=0;
             for(int j=0;j<6;j++) if(Held(i*PlayerStride+j)) mask|=1<<j;
             Vector2 axis=WalkKeys(i);
-            if(solo) axis+=WalkKeys(1);
+            Vector2 arrows=solo?axis:Vector2.zero;
+            if(solo) axis=WalkKeys(1);
             var p=pads[PadIndex(i)];
             if(p.stick.sqrMagnitude>tuning.deadZone*tuning.deadZone) axis=p.stick;
             int player=online && !host?1:i;
@@ -120,12 +122,13 @@ public partial class KnotGame : MonoBehaviour
             if(chasing && solo && Tapped(ChangeHero)) edges[i]|=32;
             bool fox=(chasing?s.chase.team[player].hero:Hero(player))==0;
             if(p.connected && (!online || i==0)) mask|=XboxActions(p.held,layouts[solo || online?0:i],fox);
-            Vector2 aim=axis;
+            Vector2 aim=solo && !usingPad?Vector2.right*facing[i]:axis;
             if(p.look.sqrMagnitude>.05f) aim=p.look;
             if((fox || Hero(player)==2) && mouseAim && !usingPad && p.look==Vector2.zero && Mouse.current!=null && (!online || i==0)) {
                 var pointer=Mouse.current.position.ReadValue();
                 aim=(Vector2)view.ScreenToWorldPoint(pointer)-bodies[player].position;
             }
+            if(arrows!=Vector2.zero && !usingPad) aim=arrows;
             aimInput[i]=aim.sqrMagnitude>.04f?aim.normalized:Vector2.zero;
             if(fox && (Held(i*PlayerStride+PortalKey) || (!online || i==0) && Held(PortalAlt))) mask|=64;
             if(paused) { move[i]=Vector2.zero; edges[i]=0; down[i]=mask; continue; }

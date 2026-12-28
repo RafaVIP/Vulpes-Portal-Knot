@@ -268,8 +268,18 @@ public partial class KnotGame
     }
     void AudioButton(float x,float y)
     {
-        if(Button(new Rect(x,y,110,30),muted?"Activar audio":"Silenciar")) {
+        int volume=Mathf.RoundToInt(AudioListener.volume*100);
+        int change=0;
+        if(Button(new Rect(x,y,29,30),"−")) change=-10;
+        if(Button(new Rect(x+31,y,53,30),muted?"Mute":volume+"%")) {
             muted=!muted; music.mute=chime.mute=muted;
+        }
+        if(Button(new Rect(x+86,y,29,30),"+")) change=10;
+        if(change!=0) {
+            muted=music.mute=chime.mute=false;
+            AudioListener.volume=Mathf.Clamp(volume+change,0,100)*.01f;
+            PlayerPrefs.SetFloat("knot.volume",AudioListener.volume);
+            PlayerPrefs.Save();
         }
     }
     void PickButtons(float x,float y)

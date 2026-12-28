@@ -17,6 +17,12 @@ public partial class KnotGame
         texture.Apply(false,true);
         return Sprite.Create(texture,new Rect(0,0,w,h),Vector2.one*.5f,h,0,SpriteMeshType.FullRect);
     }
+    Sprite Horizon(int index)
+    {
+        if(!horizons[index]) horizons[index]=Illustration(index switch {
+            0=>"Sanctuary",4=>"Ice",9=>"Eclipse",_=>"Sky"+(index+1)});
+        return horizons[index];
+    }
     void InitArt()
     {
         var fox=Resources.Load<Texture2D>("Fox");
@@ -26,10 +32,8 @@ public partial class KnotGame
         tree=Illustration("Tree");
         shrine=Illustration("Shrine");
         island=Illustration("Island");
-        horizons[0]=Illustration("Sanctuary");
-        horizons[4]=Illustration("Ice");
-        horizons[9]=Illustration("Eclipse");
-        for(int n=2;n<=9;n++) if(n!=5) horizons[n-1]=Illustration("Sky"+n);
+        Horizon(0);
+        AudioListener.volume=Mathf.Clamp01(PlayerPrefs.GetFloat("knot.volume",1));
         LoadHudArt();
         crystal=Paint(18,18,(x,y)=>x<2||y<2||x>15||y>15?Color.white:x+y<15?Ink("FFD865"):Ink("EF8148"));
         arch=Effect(256,384,(x,y)=>{
@@ -69,7 +73,7 @@ public partial class KnotGame
     void Ambience()
     {
         if(sky) {
-            if(!playing) sky.sprite=horizons[practice?Mathf.Min(page,10)-1:0];
+            if(!playing) sky.sprite=Horizon(practice?Mathf.Min(page,10)-1:0);
             sky.sharedMaterial=playing && s.arena && !Grove ? (Cathedral?chapel:cranes) : normalSky;
             // Allow exactly the camera drift plus a small overscan margin.
             float height=Mathf.Max(2*view.orthographicSize+1,

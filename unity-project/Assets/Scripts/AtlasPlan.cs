@@ -7,6 +7,7 @@ public sealed class AtlasPlan
 {
     [Serializable] public class Floor {
         public float x,y,w,pulley;
+        [NonSerialized] public float leftLip,rightLip;
         public string kind;
         public int node;
     }
@@ -15,7 +16,7 @@ public sealed class AtlasPlan
         public string file,kind;
     }
     [Serializable] public class Lift { public float x,y,end; }
-    [Serializable] public class Lock { public float x,y,h; public string kind; }
+    [Serializable] public class Lock { public float x,y,h,dx; public string kind; }
     [Serializable] public class Light { public float x,y,size; public string color,kind; }
     public string name;
     public float ox,oy,w,h;
@@ -49,6 +50,21 @@ public sealed class AtlasPlan
                 if(Mathf.Abs(t.x-f.x)<f.w*.5f+.3f && t.y>=f.y && t.y-f.y<1)
                     t.y=f.y-.21f;
             a.teeth[i]=t;
+        }
+        // Widen the take-off side over clear air, keeping the artwork and the
+        // lower route (including its nodes and locks) at their original anchors.
+        void Lip(float x,float y,float left,float right) {
+            var floor=Array.Find(a.floors,f=>f.x==x && f.y==y);
+            if(floor==null) throw new InvalidOperationException("Falta el apoyo de salida "+x+","+y);
+            floor.leftLip=left; floor.rightLip=right;
+            floor.x+=(right-left)*.5f; floor.w+=left+right;
+        }
+        switch(level) {
+            case 3: Lip(36,28,1,0); Lip(36,33.5f,1,0); Lip(36,39,1,0); break;
+            case 7: Lip(65,44,0,1); break;
+            case 8: Lip(58,44,0,1); Lip(58,49.5f,0,1); Lip(58,55,0,1); Lip(66,44,0,1); break;
+            case 9: Lip(86,41,0,1); Lip(68,39,1.5f,1.5f); Lip(146,42,1,1); break;
+            case 10: Lip(101,41,1,0); Lip(123,43,0,1); Lip(131,44,0,1.5f); Lip(140,45,0,1); break;
         }
         a.route=new KnotGame.Island[a.floors.Length-1];
         for(int j=1;j<a.floors.Length;j++){

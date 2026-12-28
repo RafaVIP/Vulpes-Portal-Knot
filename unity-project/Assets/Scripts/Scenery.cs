@@ -24,7 +24,7 @@ public partial class KnotGame
     void Landscape()
     {
         int n=s.levelId;
-        sky.sprite=Cathedral?cathedralSky:horizons[n-1];
+        sky.sprite=Cathedral?cathedralSky:Horizon(n-1);
         if(!dial) dial=Sprite.Create(orbit,new Rect(0,0,512,512),Vector2.one*.5f,512);
         if(!petal) {
             petal=Effect(96,96,(x,y)=>{

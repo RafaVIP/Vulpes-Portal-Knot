@@ -9,6 +9,9 @@ public class Foe
     public float hasteUntil;
     public int cycle, reflectedBy;
     public float timer,impactAt,stunnedUntil;
+    public int perch,leapTo;
+    public float pursuit,leapAge;
+    public Vector2 takeoff;
     public bool Stunned(float now) => now<stunnedUntil-.00001f;
     public Vector2 pos, target, start;
     public bool reflected,doctor,mesifer,memory;
@@ -49,9 +52,11 @@ public partial class KnotGame
     static readonly string[] advice={"Picado · Esquiva y pisa al aterrizar","Carga · Salta los colmillos y ataca por detrás",
         "Bola de fuego · Salta o devuelve el proyectil","Salto glacial · Evita su trayectoria y contraataca","Rayo · Esquiva el destello","Evita su guadaña y salta la onda"};
     static readonly string[] decks={"1001","10101","2021102","012210120","33013023130",
-        "420142042112421012","030201324024012321401","4104230143241012432420130","24301243120431420312312240104","41324032410324120341023221104213"};
+        "420142042112421012","03020132402401232140123","4104230143241012432420130","24301243120431420312312240104","41324032410324120341023221104213"};
     public static int EnemyHealth(int level,int type) =>
         type==(int)Species.Doctor?DoctorLife:1+(level-1)/3+(type==(int)Species.Boar || type==(int)Species.Wolf?1:0);
+    public static int CreatureHealth(int level,int type,int sheet) =>
+        EnemyHealth(level,type)+(sheet==9?2:sheet==2?1:0);
     public static int EnemyDamage(int level) => level>=6?2:1;
     public static float EnemySpeed(int level) => 1f+.05f*(level-1);
     float StrikeDuration(Species kind) => durations[(int)kind]/EnemySpeed(s.levelId);
@@ -66,7 +71,7 @@ public partial class KnotGame
         public Species kind;
         public CreatureSheet sheet;
         public float offset;
-        public int index;
+        public int index,nest;
         public SpriteRenderer body,aim,shot,aura;
         public PoseMesh rig;
         public float charge,thrust,rest,clock;
@@ -92,6 +97,7 @@ public partial class KnotGame
     void SpawnMonsters()
     {
         int count=RoomEnemyCount(s);
+        if(count>0 && (s.arena || plan?.creatures==null) && !enemies[0,0]) LoadMonsters();
         pack=new Threat[count];
         if(count==0) return;
         // New nests are appended. A save from an earlier roster keeps its defeated foes.
@@ -108,6 +114,7 @@ public partial class KnotGame
                 t.sheet=LoadCreature(plan.creatures[j]);
                 t.offset=plan.NestOffset(j);
             }
+            t.nest=j;
             var home=Cathedral?new Vector2(1,.95f):t.kind==Species.Doctor?new Vector2(1.4f,.85f):Perch(t);
             float size=t.kind==Species.Doctor?3.8f:t.kind==Species.Wolf?2f:t.kind==Species.Boar?1.85f:1.65f;
             t.body=Shape(t.sheet!=null?t.sheet.name:Cathedral && j==0?"Messifer":monsters[(int)t.kind],home,size,size,"FFFFFF",t.sheet!=null?4:5);
@@ -116,7 +123,8 @@ public partial class KnotGame
             t.shot=Shape("Fuego",home,.52f,.52f,"FF773D",6);
             for(int k=0;k<t.trail.Length;k++) t.trail[k]=Shape("Estela",home,1,1,"FFFFFF",5);
             if(t.sheet!=null) t.aura=Shape("Bendición del tambor",home,1,1,"FFFFFF",4);
-            if(create) s.foes[j]=new Foe{pos=home,hp=Cathedral?MesiferLife(party):EnemyHealth(s.levelId,(int)t.kind),timer=1+j%4*.37f};
+            if(create) s.foes[j]=new Foe{pos=home,hp=Cathedral?MesiferLife(party):CreatureHealth(s.levelId,(int)t.kind,t.sheet?.id??-1),timer=t.sheet==null?1+j%4*.37f:.12f+j%4*.055f};
+
             if(Cathedral && create) {
                 if(j==0) {
                     s.foes[j].mesifer=true;
@@ -126,6 +134,16 @@ public partial class KnotGame
             if(Grove && create) { s.foes[j].memory=true; s.foes[j].hp=MemoryLife; }
             if(s.arena && !Grove && j==0) RigBoss(t);
             if(t.kind==Species.Doctor && !Grove) s.foes[j].doctor=true;
+        }
+        if(existing==0 && plan!=null && !s.arena) {
+            for(int j=0;j<count;j++) {
+                if(pack[j].sheet?.id!=21) continue;
+                int allies=0;
+                for(int k=0;k<count;k++)
+                    if(pack[k].sheet?.id!=21 && s.foes[k].hp>0 &&
+                       Vector2.Distance(s.foes[j].pos,s.foes[k].pos)<=DrumRange) allies++;
+                if(allies<2) s.foes[j].hp=0;
+            }
         }
     }
     static void Enter(Foe f,int action,float seconds) { f.cycle=action; f.timer=seconds; }
@@ -201,6 +219,7 @@ public partial class KnotGame
     }
     void Fight(float dt)
     {
+        MoveShots(dt);
         int active=0;
         foreach(var f in s.foes) if(f.hp>0 && (f.cycle==Warning || f.cycle==Strike)) active++;
         for(int j=0;j<pack.Length;j++) {
@@ -303,6 +322,7 @@ public partial class KnotGame
     void DrawMonsters()
     {
         if(s.foes==null || s.foes.Length!=pack.Length) return;
+        DrawShots();
         for(int j=0;j<pack.Length;j++) {
             var t=pack[j]; var f=s.foes[j];
             t.body.enabled=f.hp>0 && f.memory;

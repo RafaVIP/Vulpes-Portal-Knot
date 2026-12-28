@@ -2,6 +2,16 @@
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.53.0 · Combate, controles y ascensores de Escarcha
+
+- En solitario, WASD mueve al personaje y las flechas o el ratón apuntan los portales y el hielo. Las teclas 1 a 4 admiten sus equivalentes numéricos. Desde pausa se pueden reasignar controles y ajustar el volumen.
+- El primer ascensor del Valle espera a los pasajeros. El primer nodo está al pie del descenso y el segundo activa el ascensor de regreso al completar la pareja. Los ascensores de salida requieren todos los nodos. Los de acceso siguen disponibles.
+- Las caídas de 20 a menos de 30 m cuestan un corazón, o dos a Panda. Cada 10 m adicionales suman la misma penalización. Hay 17 bordes de despegue ajustados en los niveles 3, 7, 8, 9 y 10.
+- Los enemigos móviles pueden perseguir entre plataformas desde el sexto nivel. Se acortan las esperas, se refuerzan los gólems y los tambores, y se ajustan el granizo, el viento, los arpones, las anclas, los proyectiles y el bloqueo frontal del escudero.
+- El rayo de Vulpes inflige 4 de daño. Panda puede golpear hacia abajo. Cada protagonista reacciona de forma distinta al daño. Se corrigen los retratos y el medio corazón de Panda.
+- Nuevos atajos diagonales en los niveles 6 y 8, barreras de dash en 8 y 9, muros de jade en 8 y 10 y llamas animadas en los cuatro braseros del Alba.
+- El menú difiere la carga de ilustraciones. La publicación precarga WebAssembly y permite reutilizar bloques de datos idénticos entre versiones.
+
 ### 0.52.0 · Revisión visual de los niveles 1 a 9
 
 - Cada sección del paisaje conserva su propia textura al dibujarse junto a las demás.

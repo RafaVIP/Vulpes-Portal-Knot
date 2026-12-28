@@ -21,6 +21,28 @@ public partial class KnotGame
         return -1;
     }
 
+    readonly bool[] falling=new bool[2];
+    readonly Vector2[] previousFeet=new Vector2[2];
+    readonly float[] peak=new float[2];
+    public static int FallCost(float metres,int hero) =>
+        Mathf.Max(0,Mathf.FloorToInt((metres+.001f)/10)-1)*(hero==1?2:1);
+    void TrackFall(int i,Vector2 pos,bool landed,float vy)
+    {
+        // Split the trajectory at warps, gliding, travel and moving supports.
+        if(flight || s.Gliding(i) || (previousFeet[i]-pos).sqrMagnitude>4) falling[i]=false;
+        previousFeet[i]=pos;
+        if(flight || s.Gliding(i)) return;
+        if(!falling[i]) peak[i]=pos.y;
+        peak[i]=Mathf.Max(peak[i],pos.y);
+        if(landed && vy<=.2f) {
+            int damage=FallCost(peak[i]-pos.y+.02f,Hero(i));
+            if(falling[i] && damage>0 && s.TakeHit(Hero(i),damage)) {
+                s.victim=i; s.injury=.42f; hurt[i]=s.time+.75f; Tone(.53f);
+            }
+            falling[i]=false;
+        } else falling[i]=true;
+    }
+
     void Simulate()
     {
         float dt=Time.fixedDeltaTime;
@@ -33,6 +55,7 @@ public partial class KnotGame
         s.time+=dt; Effects(dt);
         s.portalDelay=Rules.TickPortal(s.portalDelay,dt);
         s.portalProtection=Rules.TickPortal(s.portalProtection,dt);
+        if(plan!=null && s.levelId==5 && !s.arena) BoardFrostLift();
         if(!Blizzard) { s.weatherTime+=dt; MoveSurfaces(); }
         if(FreeExplore) Travel();
         AdvanceLinkPose(dt);
@@ -52,6 +75,13 @@ public partial class KnotGame
             var v=rb.linearVelocity;
             var ground=Physics2D.Raycast(pos,Vector2.down,.59f,1<<Ground);
             bool grounded=ground;
+            TrackFall(i,pos,grounded,v.y);
+            if(!grounded && Mathf.Abs(v.y)<.05f && rb.IsTouchingLayers(1<<Ground)) {
+                // A capsule resting on a corner with no support under its centre slides off.
+                var edge=Physics2D.Raycast(pos+Vector2.left*.23f,Vector2.down,.64f,1<<Ground);
+                float outward=edge?1:-1;
+                if(f.move.x*outward>=0) f.move.x=outward*Mathf.Max(.22f,Mathf.Abs(f.move.x));
+            }
             if(s.wingOwner==i && (Hero(i)!=2 || flight || grounded && v.y<=0)) s.wingLeft=0;
             grace[i]=grounded?tuning.grace:grace[i]-dt;
             jump[i]=(f.pressed&16)!=0?tuning.buffer:jump[i]-dt;
@@ -66,6 +96,9 @@ public partial class KnotGame
                 desired+=HeroStats.Coast(ref coast[i],f.move.x,dt);
                 v.x=s.levelId==5 && grounded && !coasting?Mathf.MoveTowards(v.x,desired,(Mathf.Abs(desired)<.1f?4:16)*dt):desired;
             }
+            if(s.levelId==5 && plan!=null && grounded && !IceDashing(i) &&
+               Mathf.Abs(pos.y+plan.oy-36.52f)<.26f && Mathf.Abs(pos.x+plan.ox-106)<3.6f)
+                v.x=f.move.x*tuning.speed*s.SpeedFactor(Hero(i));
             Terrain(i,ref v,pos,ground,f,dt);
             if(grace[i]>0 && jump[i]>0 && v.y<=.2f) {
                 Tone(1.2f); v.y=(Cathedral && Hero(i)==1 && PandaLaunch(pos)?13.6f:tuning.jump*stats.jumpFactor)*s.JumpBonus(Hero(i)); grace[i]=jump[i]=0;
@@ -96,7 +129,7 @@ public partial class KnotGame
             s.velocity[i]=rb.linearVelocity=v;
             if(s.bonus>0 || s.arena) continue;
             for(int m=0;m<Count(Rules.Mask(s.levelId));m++)
-                if(TouchesNode(pos,targets[m])) s.nodes|=1<<m;
+                if(TouchesNode(pos,targets[m]) && (s.levelId!=5 || m!=0 || s.descentStart>=0 || flight)) s.nodes|=1<<m;
         }
         Traverse();
         if(!Blizzard) { Encounter(dt); Spikes(true); }
@@ -133,6 +166,7 @@ public partial class KnotGame
         if(!s.arena && (s.levelId==4 || s.levelId==7) && At(targets[0]) && crouching==party && (s.rewards&(1<<s.levelId))==0) {
             exterior=s.Copy(); var sprint=s.Copy();
             sprint.position=new[]{new Vector2(-1,1),new Vector2(1,1)};
+            sprint.missiles.Clear();
             sprint.velocity=new Vector2[2]; sprint.bonus=s.levelId==4?35:45; sprint.floorId=new int[2]; Build(sprint); return;
         }
         if(!Full || flight || s.phase!=0 || !At(new Vector2(exit,finishHeight+.5f))) return;

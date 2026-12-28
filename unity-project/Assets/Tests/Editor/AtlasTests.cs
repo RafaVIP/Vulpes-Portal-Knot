@@ -324,12 +324,12 @@ public class AtlasTests
                     float launch=plan.floors[i+1].kind=="j"?14:10;
                     for(int j=0;j<layout.Count;j++) {
                         var b=layout[j];
-                        if(a.x==b.x) {
-                            float x=a.x+plan.ox,y=a.y+plan.oy,top=b.y+plan.oy;
-                            if(System.Array.Exists(plan.lifts,l=>l.x==x && l.y==y && l.end==top) ||
-                               System.Array.Exists(plan.gates,g=>g.kind=="F" && g.x==x && g.y==y && g.y+g.h==top))
-                                seen[j]=true;
-                        }
+                        float x=a.x+plan.ox,y=a.y+plan.oy,top=b.y+plan.oy;
+                        bool OnLedges(float from,float to) =>
+                            Mathf.Abs(from-x)<a.w*.5f && Mathf.Abs(to-b.x-plan.ox)<b.w*.5f;
+                        if(System.Array.Exists(plan.lifts,l=>l.y==y && l.end==top && OnLedges(l.x,l.x)) ||
+                           System.Array.Exists(plan.gates,g=>g.kind=="F" && g.y==y && g.y+g.h==top && OnLedges(g.x,g.x+g.dx)))
+                            seen[j]=true;
                         float discriminant=launch*launch-48*(b.y-a.y);
                         if(discriminant<0) continue;
                         float distance=6*(launch+Mathf.Sqrt(discriminant))/24;
@@ -339,6 +339,20 @@ public class AtlasTests
             for(int j=0;j<layout.Count;j++)
                 Assert.True(seen[j],$"N{n} isla {j}");
         }
+    }
+    [Test] public void HighLipsLeaveClearAir() {
+        int edges=0;
+        for(int n=1;n<=10;n++) {
+            var plan=AtlasPlan.Load(n);
+            foreach(var f in plan.floors) for(int side=-1;side<=1;side+=2) {
+                if((side<0?f.leftLip:f.rightLip)<=0)continue;
+                float x=f.x+side*(f.w*.5f+.35f);
+                foreach(var g in plan.floors)
+                    if(g.y<f.y-.5f) Assert.GreaterOrEqual(Mathf.Abs(g.x-x),g.w*.5f,plan.name+" "+x);
+                edges++;
+            }
+        }
+        Assert.AreEqual(17,edges);
     }
     [Test] public void CampaignAtlasHasArtAndSafeLandings()
     {

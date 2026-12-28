@@ -55,7 +55,11 @@ public partial class KnotGame
             float x=center+(j-(max-1)*.5f)*22;
             float fill=s.Hearts(hero)-j;
             Stamp(fill>=1?heart:hudIcons[13],x,y,21,21);
-            if(fill>0 && fill<1) GUI.DrawTextureWithTexCoords(new Rect(x-10.5f,y-10.5f,10.5f,21),heart.texture,new Rect(0,0,.5f,1));
+            if(fill>0 && fill<1) {
+                var r=heart.rect; var tex=heart.texture;
+                GUI.DrawTextureWithTexCoords(new Rect(x-10.5f,y-10.5f,10.5f,21),tex,
+                    new Rect(r.x/tex.width,r.y/tex.height,.5f*r.width/tex.width,r.height/tex.height));
+            }
         }
     }
     float objectiveStart;

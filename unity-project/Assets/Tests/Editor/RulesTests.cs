@@ -335,12 +335,12 @@ public class RulesTests
         Assert.False(KnotGame.RitualHit(f,Vector2.zero,.5f));
     }
 
-    [TestCase(1,.3f,1,0)]
-    [TestCase(-1,.4f,-1,0)]
-    [TestCase(.4f,1,0,1)]
-    [TestCase(.3f,-1,0,-1)]
-    public void PortalShotUsesOnlyCardinalDirections(float x,float y,int dx,int dy) {
-        Assert.AreEqual(new Vector2(dx,dy),KnotGame.PortalAxis(new Vector2(x,y)));
+    [TestCase(1,.3f)]
+    [TestCase(-1,.4f)]
+    [TestCase(.4f,1)]
+    [TestCase(.3f,-1)]
+    public void PortalShotPreservesFreeAim(float x,float y) {
+        Assert.AreEqual(new Vector2(x,y).normalized,KnotGame.PortalAxis(new Vector2(x,y)));
     }
     [Test] public void PortalHandsMatchPoseAndFacing() {
         Assert.Greater(KnotGame.LinkPalm(1,1).x,.5f);
@@ -883,6 +883,16 @@ public class RulesTests
         Assert.AreEqual(3,HeroStats.DashSpeed*HeroStats.DashSeconds,.001f);
     }
 
+    [Test] public void FallThresholdsAndShieldDirection() {
+        Assert.Zero(KnotGame.FallCost(19.9f,0));
+        Assert.AreEqual(1,KnotGame.FallCost(20,2));
+        Assert.AreEqual(2,KnotGame.FallCost(29.9f,1));
+        Assert.AreEqual(4,KnotGame.FallCost(30,1));
+        var knight=new Foe{attack=-1};
+        Assert.True(KnotGame.ShieldBlocks(22,knight,Vector2.left));
+        Assert.False(KnotGame.ShieldBlocks(22,knight,Vector2.right));
+        Assert.False(KnotGame.ShieldBlocks(22,knight,Vector2.up*2));
+    }
     [Test] public void EnemyProgressionAndHeartBudget() {
         int[] hearts={0,0,0,0,1,1,2,2,2,3};
         for(int n=1;n<=10;n++) {

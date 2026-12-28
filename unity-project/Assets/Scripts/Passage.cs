@@ -55,7 +55,19 @@ public partial class KnotGame
             var skin=skins[i];
             skin.color=s.Enraged(Hero(i))?RageTint(s.time):Color.Lerp(Color.white,new Color(1,.08f,.17f),s.victim==i?strike:0);
             if(Hero(i)==1 && s.tonicLeft>0) skin.color=Color.Lerp(skin.color,Ink("72CFFF"),.26f);
-            if(s.transition==0) continue;
+            if(s.transition==0) {
+                if(s.victim==i && strike>0) {
+                    float t=1-strike, kick=Mathf.Sin(t*Mathf.PI)*strike*2;
+                    int hero=Hero(i);
+                    float recoil=hero==1?.10f:hero==2?.19f:.24f;
+                    float side=skin.flipX?1:-1;
+                    var pose=skin.transform;
+                    pose.localPosition+=new Vector3(side*recoil*kick,(hero==1?-.07f:.09f)*kick,0);
+                    pose.localRotation*=Quaternion.Euler(0,0,-side*(hero==1?9:hero==2?24:16)*kick);
+                    pose.localScale=Vector3.Scale(pose.localScale,new Vector3(1+.1f*kick,1-.13f*kick,1));
+                }
+                continue;
+            }
             float progress=Mathf.SmoothStep(0,1,PassageTime/(s.transition<0?.69f:.94f));
             var tr=skin.transform;
             if(s.transition>0) {

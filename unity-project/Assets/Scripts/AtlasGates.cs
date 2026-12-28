@@ -20,6 +20,15 @@ public partial class KnotGame
         var body=bodies[i];
         Vector2 pos=body.position;
         float dt=Time.fixedDeltaTime;
+        if(s.levelId==5) {
+            if((s.nodes&1)==0 && pos.y>30-plan.oy && pos.x>48.25f-plan.ox) {
+                pos.x=48.25f-plan.ox; v.x=Mathf.Min(0,v.x);
+            }
+            if(!Full && pos.y<22-plan.oy && pos.x>110.25f-plan.ox) {
+                pos.x=110.25f-plan.ox; v.x=Mathf.Min(0,v.x);
+            }
+            body.position=s.position[i]=pos;
+        }
         for(int j=0;j<plan.gates.Length;j++){
             var g=plan.gates[j];
             if(g.kind=="F" || Broken(j)) continue;
@@ -59,6 +68,8 @@ public partial class KnotGame
     bool BlockedCrossing(Vector2 from,Vector2 to)
     {
         if(plan==null) return false;
+        if(s.levelId==5 && ((s.nodes&1)==0 && to.y>30-plan.oy && to.x>48.25f-plan.ox ||
+            !Full && to.y<22-plan.oy && to.x>110.25f-plan.ox)) return true;
         for(int j=0;j<plan.gates.Length;j++){
             var g=plan.gates[j];
             if(g.kind=="F" || Broken(j)) continue;

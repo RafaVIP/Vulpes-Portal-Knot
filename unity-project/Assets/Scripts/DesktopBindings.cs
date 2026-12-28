@@ -56,7 +56,16 @@ public partial class KnotGame
             return suppressPortalClick || p.y>Screen.height*.72f && p.x>Screen.width*.78f;
         }
     }
-    bool Held(int index) => !(bindings[index]==-1 && UiClick) && DesktopButton(bindings[index])?.isPressed==true;
+    bool Held(int index)
+    {
+        int code=bindings[index];
+        if(code==-1 && UiClick) return false;
+        if(DesktopButton(code)?.isPressed==true) return true;
+        int digit=code-(int)Key.Digit1;
+        if(index%PlayerStride>=4 || digit<0 || digit>3) return false;
+        int pad=(int)Key.Numpad1+digit;
+        return System.Array.IndexOf(bindings,pad)<0 && DesktopButton(pad)?.isPressed==true;
+    }
     bool Tapped(int index) => !(bindings[index]==-1 && UiClick) && DesktopButton(bindings[index])?.wasPressedThisFrame==true;
     Vector2 WalkKeys(int i)
     {
@@ -170,7 +179,7 @@ public partial class KnotGame
             TextAt(new Rect(a,y+70,262,25),i==0?"JUGADOR 1":"JUGADOR 2",14,i==0?Mint:Rose,true,true);
             for(int n=0;n<11;n++) {
                 float b=y+97+n*31;
-                TextAt(new Rect(a,b,144,30),actionLabels[n],14,Cream);
+                TextAt(new Rect(a,b,144,30),GuideSolo && n>=6 && n<=9?(i==0?"Apuntar ":"Mover ")+actionLabels[n]:actionLabels[n],13,Cream);
                 Cell(i*PlayerStride+n,a+145,b);
             }
         }
@@ -187,7 +196,7 @@ public partial class KnotGame
             bindings=DefaultBindings(); SaveBindings(); bindingNote="Controles originales restaurados.";
         }
         if(Button(new Rect(right,y+396,270,35),"Reaparecer en arcos N3   "+(arches?"Sí":"No"))) arches=!arches;
-        if(singleMode) TextAt(new Rect(x+10,y+439,880,22),"En solitario puedes moverte con los controles de ambos jugadores.",13,Lilac,true);
-        TextAt(new Rect(x+10,y+(singleMode?458:450),880,36),bindingNote!=""?bindingNote:"Elige una acción y pulsa una tecla o botón del ratón. Los controles ocupados se intercambian.",14,Lilac,true);
+        if(GuideSolo) TextAt(new Rect(x+10,y+439,880,22),"En solitario, usa el movimiento de J2 (WASD) y apunta con J1 (flechas) o el ratón.",13,Lilac,true);
+        TextAt(new Rect(x+10,y+(GuideSolo?458:450),880,36),bindingNote!=""?bindingNote:"Elige una acción y pulsa una tecla o botón del ratón. Los controles ocupados se intercambian.",14,Lilac,true);
     }
 }

@@ -5,9 +5,9 @@ public partial class KnotGame
 {
     static readonly string[] tips={
         "Gira y golpea con la cola a todos los enemigos cercanos.",
-        "Apunta en horizontal o vertical. Dos portales a 6 m, sin daño. Recarga de 2 s tras el segundo.",
+        "Apunta en cualquier dirección. Dos portales a 6 m, sin daño. Recarga de 2 s tras el segundo.",
         "Devuelve proyectiles y protege al dúo durante 1,4 s.",
-        "Carga un rayo hasta el borde de la pantalla en la dirección elegida.",
+        "Carga un rayo de 4 de daño hasta el borde de la pantalla.",
         "Desenvaina una espada de bambú y corta hacia delante.",
         "Cada baja carga el tónico. Consume todas las cargas para curar ½ corazón por carga y saltar más alto 3 s.",
         "Atrae a los enemigos cercanos por ambos lados y golpéalos al girar.",
@@ -100,8 +100,7 @@ public partial class KnotGame
         GUI.DrawTexture(new Rect(p.x-61,p.y-61,122,122),orbit);
         Box(new Rect(p.x-36,p.y-36,72,72),tint,1,36);
         Box(new Rect(p.x-34,p.y-34,68,68),InkBlue,1,34);
-        float left=hero==0?.38f:hero==1?.39f:.28f;
-        GUI.DrawTextureWithTexCoords(new Rect(p.x-27,p.y-28,54,51),cast[hero].texture,new Rect(left,.55f,.46f,.45f));
+        Stamp(cast[hero],p.x,p.y,54,54);
         for(int k=0;k<4;k++) {
             Vector2 q=p+compass[k]*60;
             if(k>=Slots) { Jewel(q.x,q.y,8,"9987A9"); continue; }
@@ -149,9 +148,10 @@ public partial class KnotGame
             var g=plan.gates[j];
             if(Broken(j)) continue;
             var p=Point(plan.Local(g.x,g.y));
-            var q=Point(plan.Local(g.x,g.y+g.h));
+            var q=Point(plan.Local(g.x+g.dx,g.y+g.h));
             if((p-center).magnitude>inner-6 || (q-center).magnitude>inner-6) continue;
-            Box(new Rect(p.x-1,q.y,2,p.y-q.y),g.kind=="G"?"66FFAC":g.kind=="D"?"70DCFF":"BE86FF",.87f);
+            if(g.dx!=0) DiagonalRoute(p,q);
+            else Box(new Rect(p.x-1,q.y,2,p.y-q.y),g.kind=="G"?"66FFAC":g.kind=="D"?"70DCFF":"BE86FF",.87f);
             if(g.kind=="F"){ChartPortal(q,7);ChartPortal(p,7);}
         }
         void Dot(Vector2 v,string color,float size) {

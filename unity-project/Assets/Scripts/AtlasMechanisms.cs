@@ -37,6 +37,27 @@ public partial class KnotGame
 
     void ChapterTerrain(int player,ref Vector2 velocity,RaycastHit2D ground,InputFrame frame)
     {
+        // The upper landing and cabin share a height. Ignore only the landing
+        // under a descending rider, never the cabin or the walkable sides.
+        if(s.levelId==5 && velocity.y<=.2f) {
+            var rb=bodies[player];
+            for(int j=plan.floors.Length;j<surfaces.Count;j++) {
+                var lift=surfaces[j];
+                var d=rb.position-(Vector2)lift.root.position;
+                if(Mathf.Abs(d.x)>1.85f || Mathf.Abs(d.y-.51f)>.17f) continue;
+                // The return cabin leaves its riders on the upper walkway.
+                if(ExitLift(lift) && lift.root.position.y>35.75f-plan.oy && lift.delta.y<0) return;
+                if(lift.delta.y<0 && !dropping[player] && lift.root.position.y>35-plan.oy) {
+                    dropping[player]=surfaces[ExitLift(lift)?2:1].solid;
+                    dropTime[player]=s.time+.45f;
+                    Physics2D.IgnoreCollision(rb.GetComponent<Collider2D>(),dropping[player],true);
+                }
+                if(dropping[player] && s.time<dropTime[player] && lift.delta.y<0) {
+                    rb.position+=lift.delta; velocity.y=0;
+                    return;
+                }
+            }
+        }
         if(DropToBalcony(player,frame,ground,ref velocity)) return;
         Vector2 at=bodies[player].position;
         // The centre shaft links the counterweights, loom and crown. Holding jump rides

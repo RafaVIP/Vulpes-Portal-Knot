@@ -89,7 +89,7 @@ public partial class KnotGame
     }
     const string roomChars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     int codeDigit;
-    int MenuId=>reading?10:comparing?9:playing?(chart?1:paused||lost?2:0):choosing?3:controls?4:waiting?5:multiplayer?6:practice?7:8;
+    int MenuId=>reading?10:comparing?9:controls?4:playing?(chart?1:paused||lost?2:0):choosing?3:waiting?5:multiplayer?6:practice?7:8;
     bool Focused(Rect r)=>usingPad && focus<choices.Count && choices[focus]==r;
     bool Accept(Rect r)
     {

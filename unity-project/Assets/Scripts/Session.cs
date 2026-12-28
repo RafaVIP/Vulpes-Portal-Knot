@@ -59,6 +59,12 @@ public readonly struct HeroStats
 [Serializable]
 public class GameState
 {
+    [Serializable] public class Missile {
+        public int source,kind;
+        public Vector2 point,speed;
+        public float spin;
+    }
+    public System.Collections.Generic.List<Missile> missiles=new();
     public LastPursuit chase=new LastPursuit();
 
     public const float RageDuration=5f, NoseRub=.6f, RageCooldown=10f;
@@ -227,6 +233,7 @@ public class GameState
     public int levelId = 1, nodes, phase, hits, rewards, roster, votes;
     public bool arena;
     public bool shield, collected, checkpoint, arches, campaignComplete;
+    public float descentStart=-1,exitLiftStart=-1;
     public float integrity = 100, bonus, time, railTime, freeze;
     public Vector2[] position = { new(-1,1), new(1,1) };
     public Vector2[] velocity = new Vector2[2];
@@ -243,6 +250,7 @@ public class SavePoint
     public SavePoint(GameState state)
     {
         snapshot = state.Copy();
+        snapshot.missiles?.Clear();
         snapshot.tick = 0;
         snapshot.ClearRage();
         snapshot.wingLeft=0;

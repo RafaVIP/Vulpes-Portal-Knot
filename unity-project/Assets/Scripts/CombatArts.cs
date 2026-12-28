@@ -158,6 +158,8 @@ public partial class KnotGame
         return bounds.Contains(from) || bounds.IntersectRay(new Ray(from,path),out float distance) && distance<=path.magnitude;
     }
 
+    public static bool ShieldBlocks(int id,Foe foe,Vector2 origin) =>
+        id==22 && (origin.x-foe.pos.x)*foe.attack>0 && origin.y<foe.pos.y+1.12f;
     void CombatStep(float dt)
     {
         for(int h=0;h<3;h++) {
@@ -184,6 +186,8 @@ public partial class KnotGame
             for(int j=0;j<pack.Length;j++) {
                 var f=s.foes[j];
                 if(f.hp<=0 || f.Warded) continue;
+                int species=pack[j].sheet?.id??-1;
+                if(species==21 && !beam || ShieldBlocks(species,f,a.origin)) continue;
                 if(spin && !f.mesifer && !f.memory && !f.doctor && !Blizzard) {
                     var pulled=FloralPull(f.pos,a.origin,dt);
                     if(pulled.x!=f.pos.x && (a.hit&(1<<j))==0) Enter(f,Stagger,.86f);
@@ -194,10 +198,10 @@ public partial class KnotGame
                 bool hit=beam?reach>0 && Vector2.Dot(delta,a.dir)<=reach &&
                     HitsBody(f,a.origin,a.origin+a.dir*reach,.84f):
                     spin?delta.magnitude<2.38f:delta.magnitude<HeroStats.For(h).reach &&
-                    (h==0 || Vector2.Dot(a.dir,delta)>-.12f);
+                    (h==0 || Vector2.Dot(a.dir,delta)>-.12f || h==1 && delta.y<0 && Mathf.Abs(delta.x)<.83f);
                 if(!hit) continue;
                 a.hit|=1<<j;
-                Wound(f,s.AttackDamage(h,a.special?2:HeroStats.For(h).damage),h);
+                Wound(f,s.AttackDamage(h,beam?4:a.special?2:HeroStats.For(h).damage),h);
             }
         }
         if(s.iceLife<=0 || Blizzard) return;
@@ -207,7 +211,7 @@ public partial class KnotGame
         for(int j=0;j<pack.Length;j++) {
             var f=s.foes[j];
             if(f.hp<=0 || f.Warded || !HitsBody(f,old,s.icePos,.83f)) continue;
-            Wound(f,HeroStats.For(2).damage,2); s.iceLife=0; Tone(.76f); break;
+            if(!ShieldBlocks(pack[j].sheet?.id??-1,f,old)) Wound(f,HeroStats.For(2).damage,2); s.iceLife=0; Tone(.76f); break;
         }
     }
     static int CombatPose(int h,bool special,float age)

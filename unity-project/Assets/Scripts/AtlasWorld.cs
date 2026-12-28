@@ -149,7 +149,7 @@ public partial class KnotGame
                 int index=System.Array.FindIndex(targets,p=>p.x==a.x-plan.ox && Mathf.Abs(p.y+plan.oy+4.78f-a.y)<.1f);
                 if(index>=0 && (s.nodes&(1<<index))!=0) c.a+=.48f;
             }
-            if(a.kind=="ember"){
+            if(a.kind=="ember" || s.levelId==1 && a.color=="BC66FF"){
                 float flicker=Mathf.Sin(6*time+j)+.35f*Mathf.Sin(13*time+2*j);
                 sr.transform.position=plan.Local(a.x+.11f*wave,a.y+.16f*flicker);
                 c.a+=.08f+.09f*flicker;
@@ -173,6 +173,14 @@ public partial class KnotGame
         foreach(var f in plan.floors) {
             Vector2 p=plan.Local(f.x,f.y);
             Rock(p.x,p.y,f.w);
+            void Bracket(float side,float length) {
+                if(length<=0) return;
+                var centre=p+Vector2.right*side*(f.w-length)*.5f;
+                Shape("Cornisa",centre-Vector2.up*.25f,length,.5f,"20182D",0);
+                Shape("Ménsula",centre-Vector2.up*.68f,length*1.25f,.12f,palettes[s.levelId-1],0)
+                    .transform.rotation=Quaternion.Euler(0,0,side*29);
+            }
+            Bracket(-1,f.leftLip); Bracket(1,f.rightLip);
             if(f.node<0) continue;
             int j=f.node;
             targets[j]=p+Vector2.up*1.22f;

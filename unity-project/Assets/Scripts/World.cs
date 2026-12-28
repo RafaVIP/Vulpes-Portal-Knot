@@ -40,11 +40,15 @@ public partial class KnotGame
     void Build(GameState next)
     {
         if(s==null || s.levelId!=next.levelId) objectiveStart=Time.time;
-        s=next; chart=paused=flight=false; destination=null;
+        s=next; chart=paused=flight=false;
+        System.Array.Clear(falling,0,falling.Length);
+        System.Array.Clear(dropping,0,dropping.Length); destination=null;
         // A held menu confirmation must be released before it can cast.
         down[0]=down[1]=127; move[0]=move[1]=Vector2.zero;
         Time.timeScale=1;
         rail=shield=null;
+        s.missiles??=new();
+        shots.Clear();
         ClearAtlas();
         if(world) { world.SetActive(false); Destroy(world); }
         if(!square) square=Sprite.Create(Texture2D.whiteTexture,new Rect(0,0,Texture2D.whiteTexture.width,Texture2D.whiteTexture.height),Vector2.one*.5f,Texture2D.whiteTexture.width);
@@ -75,7 +79,7 @@ public partial class KnotGame
             rb.freezeRotation=true;
             rb.bodyType=online && !host ? RigidbodyType2D.Kinematic : RigidbodyType2D.Dynamic;
             rb.linearVelocity=s.velocity[i];
-            root.AddComponent<CapsuleCollider2D>().size=new Vector2(.74f,1);
+            root.AddComponent<CapsuleCollider2D>().size=new Vector2(.55f,1);
             aura[i]=Shape("Pulso",default,3,3,i==0?"FFC271":"7EECFF",3);
             aura[i].sprite=halo;
             shells[i]=Shape("Cúpula espejo",default,3,3,"FFFFFF",7);
@@ -91,6 +95,11 @@ public partial class KnotGame
     bool Together(float x) => At(new Vector2(x,.6f));
     string Hint()
     {
+        if(plan!=null && s.levelId==5 && !flight && !Full) {
+            if((s.nodes&1)==0 && Mathf.Abs(s.position[0].x+plan.ox-44)<8)
+                return solo?"Sube al ascensor para bajar al valle":"Reuníos en el centro del ascensor para bajar";
+            if(Mathf.Abs(s.position[0].x+plan.ox-106)<8) return "El ascensor de salida necesita los dos nodos";
+        }
         if(AtRelay()) return "Intro / G · Votad para cambiar de pareja junto al mecanismo";
         if(Grove) return Full?"Cruza el santuario":"La Madremonte · Esquiva sus hojas";
         if(Cathedral) return Full?"Cruza el portal para sellar el cráter":MesiferHint(s.foes[0]);

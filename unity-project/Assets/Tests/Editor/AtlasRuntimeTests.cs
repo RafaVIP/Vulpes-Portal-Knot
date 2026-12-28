@@ -9,6 +9,70 @@ public class AtlasRuntimeTests
     const System.Reflection.BindingFlags Instance=System.Reflection.BindingFlags.NonPublic |
         System.Reflection.BindingFlags.Instance;
 
+    static void RideFrost(KnotGame game,GameState state,AtlasPlan plan,Rigidbody2D p,Rigidbody2D partner)
+    {
+        var mode=Physics2D.simulationMode;
+        Physics2D.simulationMode=SimulationMode2D.Script;
+        var foes=state.foes;
+        state.foes=state.Copy().foes;
+        foreach(var f in state.foes) f.hp=0;
+        try {
+            void Step(int frames) {
+                for(int j=0;j<frames;j++) {
+                    Physics2D.SyncTransforms();
+                    game.SendMessage("FixedUpdate");
+                    Physics2D.Simulate(Time.fixedDeltaTime);
+                }
+            }
+            void Board(float x,float y) {
+                p.position=plan.Local(x-.38f,y+.52f);
+                partner.position=plan.Local(x+.38f,y+.52f);
+                p.linearVelocity=partner.linearVelocity=Vector2.zero;
+            }
+            Board(44,36); Step(390);
+            Assert.AreEqual(15.52f,p.position.y+plan.oy,.22f,"Descenso");
+            Assert.AreEqual(1,state.nodes);
+            Assert.AreEqual(0,state.wounds[0]);
+            Board(106,9); Step(490);
+            Assert.AreEqual(3,state.nodes);
+            Assert.AreEqual(36.52f,partner.position.y+plan.oy,.22f,"Subida");
+            Assert.AreEqual(0,state.wounds[1]);
+            var input=(Vector2[])typeof(KnotGame).GetField("move",Instance).GetValue(game);
+            input[0]=input[1]=Vector2.right; Step(48);
+            input[0]=input[1]=Vector2.zero;
+            Assert.Greater(p.position.x+plan.ox,108);
+            Assert.AreEqual(36.52f,p.position.y+plan.oy,.15f,"Salir de la cabina sin saltar");
+        } finally {
+            state.foes=foes;
+            Physics2D.simulationMode=mode;
+        }
+    }
+    static void CheckPursuit(KnotGame game,GameState original,AtlasPlan plan,Rigidbody2D p,Rigidbody2D partner)
+    {
+        var state=original.Copy();
+        var field=typeof(KnotGame).GetField("s",Instance);
+        var fight=typeof(KnotGame).GetMethod("Fight",Instance);
+        field.SetValue(game,state);
+        try {
+            var foe=state.foes[0];
+            for(int i=1;i<state.foes.Length;i++)state.foes[i].hp=0;
+            foe.timer=.14f;
+            void Approach(float x,float y,int frames) {
+                p.position=partner.position=state.position[0]=state.position[1]=plan.Local(x,y);
+                for(int k=0;k<frames;k++)fight.Invoke(game,new object[]{.02f});
+            }
+            Approach(52,8.53f,1);
+            Approach(43,9.53f,90);
+            Assert.AreEqual(33,foe.perch,"Cambio de plataforma del bombardero");
+            var shot=new GameState.Missile{source=3,kind=27,point=plan.Local(49,8.39f),speed=Vector2.right*7};
+            state.missiles.Add(shot);
+            var step=typeof(KnotGame).GetMethod("MoveShots",Instance);
+            for(int k=0;k<51;k++)step.Invoke(game,new object[]{.02f});
+            Assert.IsTrue(state.missiles.Contains(shot),"El barril debe superar 6,9 m");
+            for(int k=0;k<10;k++)step.Invoke(game,new object[]{.02f});
+            Assert.IsFalse(state.missiles.Contains(shot),"Fin del suelo");
+        } finally {field.SetValue(game,original);}
+    }
     static void CrossLocks(KnotGame game,GameState state,AtlasPlan plan,Rigidbody2D p,Rigidbody2D partner)
     {
         var shoot=typeof(KnotGame).GetMethod("Shoot",Instance);
@@ -24,9 +88,12 @@ public class AtlasRuntimeTests
                 state.portalDelay=0;
                 p.position=partner.position=landing;
                 shoot.Invoke(game,new object[]{0,Vector2.down});
-                shoot.Invoke(game,new object[]{0,Vector2.up});
+                var path=new Vector2(g.dx,g.h).normalized;
+                state.castSide=g.dx<0?-1:1;
+                shoot.Invoke(game,new object[]{0,path});
                 game.SendMessage("Traverse");
                 Assert.AreEqual(landing.y+g.h,p.position.y,.15f,label);
+                if(g.dx!=0) Assert.AreEqual(landing.x+g.dx,p.position.x,1.3f,label);
                 Assert.AreEqual(p.position.y,partner.position.y,.15f,label);
                 continue;
             }
@@ -313,6 +380,10 @@ public class AtlasRuntimeTests
             var state=(GameState)typeof(KnotGame).GetField("s",Instance).GetValue(game);
             Review(game,plan,n);
             var partner=GameObject.Find("P2").GetComponent<Rigidbody2D>();
+            if(n==6) CheckPursuit(game,state,plan,p,partner);
+            for(int j=0;j<plan.creatures.Length;j++)
+                if(plan.creatures[j]==21) Assert.Greater(state.foes[j].hp,0,"Tambor sin aliados "+j);
+            if(n==5) RideFrost(game,state,plan,p,partner);
             foreach(var floor in plan.floors){
                 if(floor.node<0) continue;
                 var landing=plan.Local(floor.x,floor.y+.55f);
@@ -327,7 +398,7 @@ public class AtlasRuntimeTests
             var mouths=new System.Collections.Generic.HashSet<Vector2>();
             foreach(var g in plan.gates) if(g.kind=="F"){
                 mouths.Add(plan.Local(g.x,g.y));
-                mouths.Add(plan.Local(g.x,g.y+g.h));
+                mouths.Add(plan.Local(g.x+g.dx,g.y+g.h));
             }
             var finish=plan.floors[plan.floors.Length-1];
             mouths.Remove(plan.Local(finish.x,finish.y));
@@ -336,6 +407,7 @@ public class AtlasRuntimeTests
             Assert.AreEqual(plan.teeth.Length,System.Array.FindAll(sprites,r=>r.name=="Colmillo" && r.sprite).Length);
             Assert.AreEqual(3*plan.spikes.Length,System.Array.FindAll(sprites,r=>r.name=="Púa" && r.sprite).Length);
             Assert.IsNotNull(typeof(KnotGame).GetField("survey",Instance).GetValue(game));
+            if(n==1) Assert.AreEqual(4,System.Array.FindAll(sprites,r=>r.name=="Llama del alba").Length);
             if(n==10) Assert.AreEqual(10,System.Array.FindAll(sprites,r=>r.name=="Fuego del eclipse").Length);
             if(n==3) Assert.AreEqual(plan.lights.Length,System.Array.FindAll(sprites,r=>r.name=="Llama de fragua").Length);
             CrossLocks(game,state,plan,p,partner);

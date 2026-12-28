@@ -107,7 +107,7 @@ public partial class KnotGame
             string name=f.memory?"Madremonte":f.mesifer?"Messifer":f.doctor?"Médico de la Peste":
                 t.sheet?.name??monsters[(int)t.kind];
             int max=f.memory?MemoryLife:f.mesifer?MesiferLife(party):f.doctor?DoctorLife:
-                Cathedral?SummonLife(s.foes[0].wave):EnemyHealth(s.levelId,(int)t.kind);
+                Cathedral?SummonLife(s.foes[0].wave):CreatureHealth(s.levelId,(int)t.kind,t.sheet?.id??-1);
             creatureText.text=name;
             float width=Mathf.Max(70,Mathf.Ceil(EnemyStyle().CalcSize(creatureText).x)+14);
             point.y-=Headroom(t,f)*unit;

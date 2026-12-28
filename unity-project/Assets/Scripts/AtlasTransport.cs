@@ -9,8 +9,42 @@ public partial class KnotGame
         float ride=travel/3.6f;
         return travel*Mathf.Clamp01((Mathf.PingPong(clock,ride+wait)-wait*.5f)/ride);
     }
+    readonly SpriteRenderer[] frostLocks=new SpriteRenderer[2];
+    bool ExitLift(Surface f) => s.levelId switch {
+        4=>f.origin==Vector2.zero, 5=>f.origin.x>70,
+        6=>f.origin==Vector2.zero, 7=>f.travel==31, 8=>f.travel==6,
+        9=>f.origin.x==0 && f.origin.y==26, 10=>f.travel==21, _=>false
+    };
+    public static float FrostReturnClock(float time)
+    {
+        // Add a full walking interval at the top without slowing either trip.
+        const float half=27f/3.6f+1.25f;
+        float phase=Mathf.Repeat(time,2*half+2);
+        return phase-Mathf.Clamp(phase-half,0,2);
+    }
+    void BoardFrostLift()
+    {
+        if(s.descentStart>=0 || flight) return;
+        var top=plan.Local(44,36.5f);
+        for(int i=0;i<party;i++) {
+            var d=bodies[i].position-top;
+            if(Mathf.Abs(d.x)>1.65f || Mathf.Abs(d.y)>.24f) return;
+        }
+        s.descentStart=s.railTime;
+    }
     void InstallLifts()
     {
+        if(s.levelId==5) {
+            for(int k=0;k<2;k++) {
+                var centre=k==0?plan.Local(49,40):plan.Local(111,13);
+                frostLocks[k]=Shape("Sello de escarcha",centre,.85f,8,"87EAFF",2);
+                for(int j=-3;j<=3;j++){
+                    var seal=Shape("Runa de hielo",centre+Vector2.up*j,.48f,.48f,"254B83",3);
+                    seal.transform.rotation=Quaternion.Euler(0,0,45);
+                    seal.transform.SetParent(frostLocks[k].transform,true);
+                }
+            }
+        }
         foreach(var l in plan.lifts) {
             Vector2 p=plan.Local(l.x,l.y);
             Rock(p.x,p.y,3.9f,true);
@@ -34,6 +68,11 @@ public partial class KnotGame
     }
     void MoveAtlas()
     {
+        if(s.levelId==5) {
+            frostLocks[0].gameObject.SetActive((s.nodes&1)==0);
+            frostLocks[1].gameObject.SetActive(!Full);
+        }
+        if(Full && s.exitLiftStart<0) s.exitLiftStart=s.railTime;
         for(int j=0;j<surfaces.Count;j++){
             var f=surfaces[j];
             Vector2 p=f.origin;
@@ -50,8 +89,15 @@ public partial class KnotGame
                 // Start above the entrance, with the lower cabin below the landing.
                 // Give both players time to choose a branch before the first pickup.
                 if(f.origin==Vector2.zero) time+=f.travel/3.6f+1.25f;
-                bool crown=s.levelId==9 && p.x==0 && p.y==26;
-                if(!crown || Full) p.y+=LiftOffset(f.travel,time);
+                if(ExitLift(f)) time=Full?Mathf.Max(0,s.railTime-s.exitLiftStart):0;
+                if(s.levelId==5 && ExitLift(f)) time=FrostReturnClock(time);
+                if(s.levelId==5 && !ExitLift(f))
+                    time=f.travel/3.6f+1.25f+(s.descentStart<0?0:s.railTime-s.descentStart);
+                float raised=LiftOffset(f.travel,time);
+                // Clear the one-way contact from below before handing riders to the landing.
+                if(s.levelId==5 && ExitLift(f))
+                    raised+=.14f*Mathf.SmoothStep(0,1,Mathf.InverseLerp(f.travel-.6f,f.travel,raised));
+                p.y+=raised;
             }
             else if(f.kind=="m"){
                 float a=time*1.12f+j*.94f;

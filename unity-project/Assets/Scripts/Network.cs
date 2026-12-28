@@ -131,6 +131,10 @@ public partial class KnotGame : IPlayerInputSource, IGameStateReceiver
                     frame.roster<0 || frame.roster>5 || frame.phase<0 || frame.phase>6 || frame.levelId<1 || frame.levelId>10 ||
                     frame.arena && !Rules.HasArena(frame.levelId) || (frame.foes?.Length??0)!=RoomEnemyCount(frame) || frame.foes!=null && System.Array.Exists(frame.foes,f=>f==null) ||
                     frame.nodes<0 || frame.nodes>Rules.Mask(frame.levelId)) return;
+                if(frame.missiles==null || frame.missiles.Count>256 ||
+                   frame.missiles.Exists(m=>m==null || m.source<0 || m.source>=frame.foes.Length ||
+                       frame.arena || frame.bonus>0 || m.kind is not (15 or 20 or 27) ||
+                       AtlasPlan.Load(frame.levelId).creatures[m.source]!=m.kind)) return;
                 if(frame.wounds?.Length!=3 || frame.chase?.team?.Length!=2 ||
                     frame.chase.fall?.Length!=32 || frame.chase.hunt?.Length!=LastPursuit.Foes.Length ||
                     frame.chase.alert?.Length!=LastPursuit.Foes.Length || frame.chase.facingRight?.Length!=LastPursuit.Foes.Length ||

@@ -57,6 +57,13 @@ public partial class KnotGame
             }
         }
     }
+    void DiagonalRoute(Vector2 a,Vector2 b)
+    {
+        var old=GUI.matrix;
+        RotateHud(Bearing(b-a),a);
+        Box(new Rect(a.x,a.y-1,Vector2.Distance(a,b),2),"BE86FF",.87f);
+        GUI.matrix=old;
+    }
     void ChartPortal(Vector2 p,float size){
         Box(new Rect(p.x-size*.4f,p.y-size,size*.8f,size),"E2BAFF",1,size*.4f);
         Box(new Rect(p.x-size*.4f+1,p.y-size+1,size*.8f-2,size-2),"271438",1,size*.35f);
@@ -106,8 +113,9 @@ public partial class KnotGame
             for(int j=0;j<plan.gates.Length;j++){
                 var g=plan.gates[j];
                 if(Broken(j)) continue;
-                Vector2 a=Plot(plan.Local(g.x,g.y+g.h)),b=Plot(plan.Local(g.x,g.y));
-                Box(new Rect(a.x-1.5f,a.y,3,b.y-a.y),g.kind=="G"?"67F392":g.kind=="D"?"5EDFFF":"BF87FF",.86f);
+                Vector2 a=Plot(plan.Local(g.x+g.dx,g.y+g.h)),b=Plot(plan.Local(g.x,g.y));
+                if(g.dx!=0) DiagonalRoute(a,b);
+                else Box(new Rect(a.x-1.5f,a.y,3,b.y-a.y),g.kind=="G"?"67F392":g.kind=="D"?"5EDFFF":"BF87FF",.86f);
                 if(g.kind=="F"){ChartPortal(a,10);ChartPortal(b,10);}
             }
         }

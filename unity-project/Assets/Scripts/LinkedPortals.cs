@@ -11,8 +11,8 @@ public partial class KnotGame
     static readonly Vector2[] glovePixel={new(210,137),new(292,111),new(222,32),new(254,280)};
     const float LinkPixels=FoxCell/FoxScale;
     public static Vector2 PortalAxis(Vector2 aim) =>
-        Mathf.Abs(aim.y)>Mathf.Abs(aim.x)?Vector2.up*Mathf.Sign(aim.y):Vector2.right*Mathf.Sign(aim.x);
-    static int LinkFrame(Vector2 axis) => axis.y>0?2:axis.y<0?3:1;
+        aim.sqrMagnitude>.0001f?aim.normalized:Vector2.right;
+    static int LinkFrame(Vector2 axis) => Mathf.Abs(axis.x)>=Mathf.Abs(axis.y)?1:axis.y>0?2:3;
     public static Vector2 LinkPalm(int frame,float side) =>
         Vector2.down*.51f+Vector2.Scale(glovePixel[frame]-bootPixel[frame],new Vector2(side,-1))/LinkPixels;
     static string LinkInk(int slot) => slot==0?"65FFFF":"FFB565";
@@ -23,7 +23,7 @@ public partial class KnotGame
     {
         s.castOwner=i;
         s.castAxis=PortalAxis(s.sight);
-        s.castSide=s.castAxis.x!=0?s.castAxis.x:(left[i]?-1:1);
+        s.castSide=s.castAxis.x!=0?Mathf.Sign(s.castAxis.x):(left[i]?-1:1);
         s.castSlot=s.nextLink;
         s.linkPoseLeft=LinkDuration;
         s.rayLife=0;
@@ -165,7 +165,7 @@ public partial class KnotGame
         if(pointer.enabled) {
             Vector2 p=bodies[fox].position;
             Vector2 dir=PortalAxis(s.sight);
-            float side=dir.x!=0?dir.x:(left[fox]?-1:1);
+            float side=dir.x!=0?Mathf.Sign(dir.x):(left[fox]?-1:1);
             Vector2 palm=p+LinkPalm(LinkFrame(dir),side);
             int id=Trace(palm,dir,out var target);
             pointer.transform.position=palm+dir*(.42f+.04f*Mathf.Sin(s.time*7));

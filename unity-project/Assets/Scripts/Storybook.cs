@@ -88,7 +88,7 @@ public partial class KnotGame
         const string ink="45253B";
         TextAt(new Rect(x+72,y+80,244,29),"EL LIBRO DE LOS NUDOS",15,"874C28",true,true);
         var image=new Rect(x+75,y+125,238,132);
-        GUI.DrawTexture(image,horizons[index].texture,ScaleMode.ScaleAndCrop);
+        GUI.DrawTexture(image,Horizon(index).texture,ScaleMode.ScaleAndCrop);
         TextAt(new Rect(x+64,y+264,260,48),titles[index],16,ink,true,true);
         TextAt(new Rect(x+380,y+77,262,36),practice?"Página explorada":"Página recuperada",22,ink,true,true);
         TextAt(new Rect(x+383,y+117,256,26),$"CAPÍTULO  {s.levelId:00}  /  10",14,"874C28",true,true);
@@ -120,7 +120,7 @@ public partial class KnotGame
         TextAt(new Rect(x+508,y+93,352,36),chapterNames[chapter],23,ink,true,true);
         var art=new Rect(x+533,y+144,302,139);
         Box(new Rect(art.x-4,art.y-4,310,147),brown);
-        GUI.DrawTexture(art,horizons[chapter].texture,ScaleMode.ScaleAndCrop);
+        GUI.DrawTexture(art,Horizon(chapter).texture,ScaleMode.ScaleAndCrop);
         if(!restored) {
             Box(art,"321531",ready?.36f:.77f);
             for(int j=0;j<8;j++) {

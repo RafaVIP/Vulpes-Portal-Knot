@@ -29,6 +29,9 @@ if (( $(wc -c < "$data") > 90*1024*1024 )); then
   parts=("$data".part*)
   cat "${parts[@]}" | cmp - "$data"
   rm "$data"
+  # Keep a stable cache key per unchanged chunk, independently of the code build.
+  hashes=$(sha256sum "${parts[@]}" | cut -c1-16 | paste -sd, -)
+  sed -i "/<head>/a\    <link rel=\"preload\" href=\"Build/webgl-local.wasm?v=$rev\" as=\"fetch\" crossorigin>" "$site/index.html"
   grep -Fq 'script.onload = () => {' "$site/index.html"
   grep -Fq 'createUnityInstance(canvas, config,' "$site/index.html"
   cat > "$site/parts.js" <<'JS'
@@ -36,13 +39,15 @@ if (( $(wc -c < "$data") > 90*1024*1024 )); then
         const bar = value => progressBarFull.style.width = value + "%";
         let done = 0;
         try {
-          const chunks = await Promise.all(Array.from({length: PART_COUNT}, async (_, i) => {
+          const versions = "PART_HASHES".split(",");
+          const chunks = await Promise.all(versions.map(async (hash, i) => {
             const url = new URL(config.dataUrl, document.baseURI);
             url.pathname += ".part" + String(i).padStart(3, "0");
-            const response = await fetch(url);
+            url.searchParams.set("v", hash);
+            const response = await fetch(url, {cache:"force-cache"});
             if (!response.ok) throw new Error("HTTP " + response.status);
             const chunk = await response.blob();
-            bar(65 * ++done / PART_COUNT);
+            bar(65 * ++done / versions.length);
             return chunk;
           }));
           config.dataUrl = URL.createObjectURL(new Blob(chunks, {type:"application/octet-stream"}));
@@ -51,7 +56,7 @@ if (( $(wc -c < "$data") > 90*1024*1024 )); then
           return;
         }
 JS
-  sed -i "s/PART_COUNT/${#parts[@]}/g" "$site/parts.js"
+  sed -i "s/PART_HASHES/$hashes/g" "$site/parts.js"
   sed -i -e 's/script.onload = () => {/script.onload = async () => {/' \
     -e "/const progressBarFull =/r $site/parts.js" \
     -e 's/100 \* progress/(65 + 35 * progress)/' \

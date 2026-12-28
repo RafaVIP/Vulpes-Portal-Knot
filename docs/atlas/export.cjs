@@ -82,6 +82,11 @@ render(async({page,name,m,src})=>{
    }
  }
  const gates=m.gates.map(([kind,x,y])=>({kind,x,y,h:kind=='F'?5.5:Math.min(...m.caves.filter(([a,b,h])=>a<=x&&x<=b&&y<h).map(c=>c[2]))-y}))
+ // Authored gameplay-only gates and diagonal relays share the live map's anchors.
+ if(m.id===5){
+   floors.find(f=>f.node===0).node=-1
+   floors.find(f=>f.x===44&&f.y===15).node=0
+ }
  const lifts=(m.lifts||[]).map(([x,y,end])=>({x,y,end}))
  const spikes=m.spikes.map(([x,y])=>({x,y}))
  const lights=fx.map(([x,y,color,kind,size])=>({x,y,color:color.slice(1),kind,size}))
@@ -89,6 +94,15 @@ render(async({page,name,m,src})=>{
   lights.push({x,y:y+.68*h,kind:'glow',color:id==1?'BC66FF':id==96?'68EAFF':'FF9027',size:1.5})
  // Keep authored encounters when repainting, even if the floor array was reordered.
  const previous=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../../unity-project/Assets/Resources/Atlas',name,'plan.json'),'utf8'))
+ for(const gate of previous.gates) {
+   if(!gate.dx && !((m.id===8 && [146,94].includes(gate.x)) ||
+      (m.id===9 && gate.x===86) || (m.id===10 && gate.x===112 && gate.kind==='G')))continue
+   if(!gates.some(g=>g.kind===gate.kind&&g.x===gate.x&&g.y===gate.y))gates.push(gate)
+   if(gate.kind==='G'&&!parts.some(p=>p.kind==='G'&&p.x===gate.x)){
+     const template=parts.find(p=>p.kind==='G')
+     parts.push({...template,x:gate.x,y:gate.y+gate.h/2,h:gate.h+.5})
+   }
+ }
  const {creatures,nestOffsets}=previous
  const nests=previous.nests.map(index=>{
    const old=previous.floors[index]

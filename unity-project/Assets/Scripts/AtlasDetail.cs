@@ -77,9 +77,25 @@ public partial class KnotGame
         }
         var mouths=new HashSet<Vector2>();
         foreach(var g in plan.gates){
+            if(g.kind=="D" && (s.levelId==8 && g.x==94 || s.levelId==9 && g.x==86)) {
+                var p=plan.Local(g.x,g.y);
+                for(int j=0;j<8;j++) {
+                    var ice=Shape("Barrera de escarcha",p+Vector2.up*(.41f+j*.81f),1.85f,.87f,"72DAFF",1);
+                    ice.sprite=prism;
+                }
+                for(int j=-1;j<=1;j++)
+                    Shape("Paso de dash",p+Vector2.up*(.56f+j*.19f),1.43f,.068f,"E5FFFF",2);
+            }
             if(g.kind!="F") continue;
+            if(g.dx!=0) {
+                Vector2 step=new Vector2(g.dx,g.h);
+                for(int j=1;j<=4;j++) {
+                    var mark=Shape("Senda diagonal",plan.Local(g.x,g.y+1)+step*j/5,.16f,.16f,"D9ADFF",1);
+                    mark.transform.rotation=Quaternion.Euler(0,0,45);
+                }
+            }
             mouths.Add(plan.Local(g.x,g.y));
-            mouths.Add(plan.Local(g.x,g.y+g.h));
+            mouths.Add(plan.Local(g.x+g.dx,g.y+g.h));
         }
         var sanctuary=new Vector2(exit,finishHeight);
         foreach(var p in mouths){
@@ -88,20 +104,24 @@ public partial class KnotGame
             var sr=Shape("Umbral de relevo",p+Vector2.up*1.03f,1.49f,2.07f,"C176FF",1);
             sr.sharedMaterial=current;
         }
-        bool violet=s.levelId==10;
+        bool dawn=s.levelId==1;
+        bool violet=dawn || s.levelId==10;
         if(!violet && s.levelId!=3) return;
         foreach(var l in plan.lights){
-            if(violet && l.color!="f57aff" && l.color!="ff6fc3") continue;
+            if(violet && !dawn && l.color!="f57aff" && l.color!="ff6fc3") continue;
             Vector2 p=plan.Local(l.x,l.y);
             float k=1;
             if(!violet) foreach(var f in plan.floors)
                 if(Mathf.Abs(f.x-l.x)<=f.w*.5f && l.y>f.y && l.y-f.y<1.6f)
                     k=(l.y-f.y)/1.36f;
-            if(violet){
+            if(dawn) {
+                k=1.12f;
+                p.y-=.03f;
+            } else if(violet){
                 k=2.1f;
                 p.y+=l.color=="ff6fc3"?.20f:-.08f;
             }
-            var fire=Shape(violet?"Fuego del eclipse":"Llama de fragua",p+Vector2.up*.1f*k,1.05f*k,.97f*k,violet?"C869FF":"FFFFFF",0);
+            var fire=Shape(dawn?"Llama del alba":violet?"Fuego del eclipse":"Llama de fragua",p+Vector2.up*.1f*k,1.05f*k,.97f*k,violet?"C869FF":"FFFFFF",0);
             fire.sharedMaterial=flame;
             for(int j=0;j<4;j++){
                 var spark=Shape("Pavesa",p,.064f,.105f,violet?"FFB1FF":"FFDB68",1);
