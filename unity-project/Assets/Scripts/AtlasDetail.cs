@@ -4,6 +4,7 @@ using UnityEngine;
 public partial class KnotGame
 {
     Material relief, current, flame;
+    Sprite organBowl;
     readonly Sprite[] blades=new Sprite[10], borders=new Sprite[10];
     readonly List<(SpriteRenderer piece,Vector2 start,float born,int index)> rubble=new();
     readonly List<SpriteRenderer> coals=new();
@@ -104,33 +105,53 @@ public partial class KnotGame
             var sr=Shape("Umbral de relevo",p+Vector2.up*1.03f,1.49f,2.07f,"C176FF",1);
             sr.sharedMaterial=current;
         }
-        bool dawn=s.levelId==1;
-        bool violet=dawn || s.levelId==10;
-        if(!violet && s.levelId!=3) return;
+        if(s.levelId is not (1 or 3 or 10)) return;
+        bool dawn=s.levelId==1, eclipse=s.levelId==10;
+        flame.SetFloat("_Mode",dawn?2:eclipse?4:3);
         foreach(var l in plan.lights){
-            if(violet && !dawn && l.color!="f57aff" && l.color!="ff6fc3") continue;
+            if(!IsBrazier(s.levelId,l)) continue;
             Vector2 p=plan.Local(l.x,l.y);
-            float k=1;
-            if(!violet) foreach(var f in plan.floors)
-                if(Mathf.Abs(f.x-l.x)<=f.w*.5f && l.y>f.y && l.y-f.y<1.6f)
-                    k=(l.y-f.y)/1.36f;
-            if(dawn) {
-                k=1.12f;
-                p.y-=.03f;
-            } else if(violet){
-                k=2.1f;
-                p.y+=l.color=="ff6fc3"?.20f:-.08f;
+            float k=eclipse?2.1f:dawn?1.12f:1;
+            if(eclipse) p.y+=l.color=="ff6fc3"?.20f:-.08f;
+            else {
+                // The atlas places the light at 68% of the prop's original height.
+                foreach(var f in plan.floors)
+                    if(Mathf.Abs(f.x-l.x)<=f.w*.5f && l.y>f.y && l.y-f.y<1.6f)
+                        k=(l.y-f.y)/(dawn?.972f:1.36f);
+                if(dawn) p.y-=.03f;
             }
-            var fire=Shape(dawn?"Llama del alba":violet?"Fuego del eclipse":"Llama de fragua",p+Vector2.up*.1f*k,1.05f*k,.97f*k,violet?"C869FF":"FFFFFF",0);
+            // Organ pipes baked into N10 cover the two bowls beside the lower gate.
+            if(eclipse && l.y<11 && l.color=="f57aff"){
+                // Match the 51% base crop in docs/atlas/paint.js.
+                if(!organBowl){
+                    var art=DecorationSprite(25);
+                    var rect=art.rect;
+                    float pixels=rect.height;
+                    rect.height=Mathf.Round(pixels*.51f);
+                    organBowl=Sprite.Create(art.texture,rect,new Vector2(.5f,0),pixels,0,SpriteMeshType.FullRect);
+                }
+                var bowl=Shape("Brasero del órgano",plan.Local(l.x,l.y-2.16f),3,3,"FFFFFF",-1);
+                bowl.sprite=organBowl;
+            }
+            var fire=Shape(dawn?"Llama del alba":eclipse?"Fuego del eclipse":"Llama de fragua",p+Vector2.up*.1f*k,1.05f*k,.97f*k,"FFFFFF",0);
             fire.sharedMaterial=flame;
+            // Per-sprite phase travels with the vertex data, even when batched in WebGL.
+            fire.color=new Color(Mathf.Repeat(l.x*.137f+l.y*.219f,1),1,1,1);
             for(int j=0;j<4;j++){
-                var spark=Shape("Pavesa",p,.064f,.105f,violet?"FFB1FF":"FFDB68",1);
+                var spark=Shape("Pavesa",p,.064f,.105f,dawn?"FFB1FF":eclipse?"FF80CC":"FFDB68",1);
                 spark.sprite=ember;
                 spark.transform.SetParent(fire.transform,true);
                 coals.Add(spark);
             }
         }
     }
+
+    static bool IsBrazier(int level,AtlasPlan.Light light)=>level switch {
+        1=>light.color=="BC66FF",
+        3=>light.color=="FF9027",
+        10=>light.color is "f57aff" or "ff6fc3",
+        _=>false
+    };
 
     void Shatter(Vector2 centre,float height,float time)
     {
@@ -142,14 +163,21 @@ public partial class KnotGame
             rubble.Add((shard,p,time,j));
         }
     }
-    void AnimateDetail(float time)
+    void AnimateFire(float time)
     {
+        if(coals.Count==0) return;
+        flame.SetFloat("_Clock",time);
+        float speed=s.levelId==3?1.42f:s.levelId==10?.78f:1;
         for(int j=0;j<coals.Count;j++){
-            float u=Mathf.Repeat(time*(.71f+.08f*(j%4))+j*.618f,1);
+            float u=Mathf.Repeat(time*speed*(.71f+.08f*(j%4))+j*.618f,1);
             var sr=coals[j];
             sr.transform.localPosition=new Vector2(.19f*Mathf.Sin(j*17+u*6),u*.89f);
-            var c=sr.color;c.a=1-u*u;sr.color=c;
+            var c=sr.color;c.a=Mathf.SmoothStep(0,1,u*6)*(1-u*u);sr.color=c;
         }
+    }
+    void AnimateDetail(float time)
+    {
+        AnimateFire(Time.time);
         for(int j=rubble.Count-1;j>=0;j--){
             var r=rubble[j];
             float t=time-r.born;

@@ -149,7 +149,7 @@ public partial class KnotGame
                 int index=System.Array.FindIndex(targets,p=>p.x==a.x-plan.ox && Mathf.Abs(p.y+plan.oy+4.78f-a.y)<.1f);
                 if(index>=0 && (s.nodes&(1<<index))!=0) c.a+=.48f;
             }
-            if(a.kind=="ember" || s.levelId==1 && a.color=="BC66FF"){
+            if(a.kind=="ember" || IsBrazier(s.levelId,a)){
                 float flicker=Mathf.Sin(6*time+j)+.35f*Mathf.Sin(13*time+2*j);
                 sr.transform.position=plan.Local(a.x+.11f*wave,a.y+.16f*flicker);
                 c.a+=.08f+.09f*flicker;

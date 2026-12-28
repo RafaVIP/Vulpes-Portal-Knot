@@ -56,7 +56,6 @@ public partial class KnotGame
     void Swirl()
     {
         current.SetFloat("_Clock",s.weatherTime);
-        flame.SetFloat("_Clock",s.weatherTime);
         foreach(var r in rifts) {
             r.core.enabled=r.frame.enabled;
             r.core.transform.localRotation=Quaternion.Euler(0,0,-114*s.weatherTime);

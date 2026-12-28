@@ -52,24 +52,27 @@ Shader "Knot/AtlasDetail" {
      col+=float3(.83,.87,1)*(thread*r+rim+beads);
      return float4(col,(1-smoothstep(.964,1,r))*i.color.a);
     }
-    // Three independently curling tongues feed the ember spray.
-    bool violet=i.color.g<.8;
-    t+=violet?1.7:0;
+    // Local flow: drifting dawn, turbulent forge, inward curling eclipse.
+    bool forge=_Mode>2.5 && _Mode<3.5;
+    bool eclipse=_Mode>3.5;
+    t=t*(forge?1.38:eclipse?.79:1)+6.283*i.color.r;
     float y=uv.y;
-    float x=p.x+.19*y*sin(10*y-6*t)+.12*y*sin(16*y-9*t);
+    float drift=.18*sin(10*y-6*t)+.11*sin(16*y-9*t);
+    float x=p.x+y*(drift+(forge?.09*sin(23*y-13*t):eclipse?.22*sin(7*y-4*t):0));
     float heat=0;
     for(int j=-1;j<=1;j++) {
-     float h=.82-.26*abs(j)+.09*sin(t*7+j*2)+.06*sin(13*t+j);
-     float d=abs(x-j*.36+.1*sin(t*5+j+9*y))+.41*y/h;
+     float h=.78-.23*abs(j)+.10*sin(t*7+j*2)+.06*sin(11*t+j);
+     if(eclipse) h+=.16*abs(j)-.08;
+     float axis=j*.36*(eclipse?1-.64*y:1)+.105*sin(t*5+j-9*y);
+     float d=abs(x-axis)+.42*y/h;
      heat=max(heat,saturate((.46-d)*3.1)*smoothstep(0,.13,y));
     }
-    float3 fire=lerp(float3(1,.15,.02),float3(1,.86,.18),smoothstep(.1,.65,heat));
-    fire=lerp(fire,float3(1,1,.87),smoothstep(.58,.93,heat));
-    if(violet){
-     fire=lerp(float3(.31,.02,.57),float3(.92,.27,1),smoothstep(.05,.68,heat));
-     fire=lerp(fire,float3(1,.91,1),smoothstep(.58,.96,heat));
-    }
-    return float4(fire,smoothstep(0,.26,heat));
+    float3 edge=forge?float3(.96,.065,.012):eclipse?float3(.17,.01,.36):float3(.31,.02,.57);
+    float3 body=forge?float3(1,.68,.06):eclipse?float3(.89,.09,.72):float3(.92,.27,1);
+    float3 fire=lerp(edge,body,smoothstep(.06,.64,heat));
+    fire=lerp(fire,forge?float3(1,1,.79):float3(1,.91,1),smoothstep(.58,.96,heat));
+    if(eclipse) fire=lerp(fire,float3(.19,.015,.33),smoothstep(.68,.99,heat)*.87);
+    return float4(fire,smoothstep(0,.26,heat)*(1-smoothstep(.92,1,y)));
    }
    ENDCG
   }

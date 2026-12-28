@@ -2,6 +2,11 @@
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.53.2 · Fuego de los calderos
+
+- Los 21 calderos tienen fases independientes. El Alba conserva su fuego violeta, la Cantera tiene llamas rápidas de fragua y el Abismo combina un núcleo oscuro con bordes magenta.
+- Los dos calderos junto al muro inferior del Abismo se ven delante de los tubos del órgano. La revisión gráfica compara tres instantes por caldero.
+
 ### 0.53.1 · Perfiles guardados y volumen
 
 - Al cargar un perfil que tenía WASD en el primer grupo, el modo solitario conserva WASD para desplazarse y las flechas para apuntar. La guía de pausa muestra las asignaciones activas.

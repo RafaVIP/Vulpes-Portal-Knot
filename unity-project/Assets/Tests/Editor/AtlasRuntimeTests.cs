@@ -138,16 +138,23 @@ public class AtlasRuntimeTests
         try{
             cam.targetTexture=target;
             cam.orthographicSize=7;
-            int index=0;
-            void Shot(float x,float y){
+            int index=0,fireIndex=0;
+            void Shot(float x,float y,float fireTime=-1){
                 var centre=plan.Local(Mathf.Clamp(x,12.44f,plan.w-12.44f),Mathf.Clamp(y+1.8f,7,plan.h-7));
                 cam.transform.position=new Vector3(centre.x,centre.y,-10);
                 update.Invoke(game,new object[]{1.3f});
+                if(fireTime>=0) typeof(KnotGame).GetMethod("AnimateFire",Instance).Invoke(game,new object[]{fireTime});
                 cam.Render();
                 RenderTexture.active=target;
                 image.ReadPixels(new Rect(0,0,1920,1080),0,0);
                 image.Apply();
-                System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir,$"N{chapter:00}-{index++:00}.jpg"),image.EncodeToJPG(96));
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir,fireTime>=0?$"Fire{chapter:00}-{fireIndex++:00}.jpg":$"N{chapter:00}-{index++:00}.jpg"),image.EncodeToJPG(96));
+            }
+            foreach(var light in plan.lights){
+                if(light.color is not ("BC66FF" or "FF9027" or "f57aff" or "ff6fc3")) continue;
+                for(int step=0;step<3;step++){
+                    Shot(light.x,light.y,step*.23f);
+                }
             }
             Shot(plan.ox,plan.oy);
             foreach(var f in plan.floors) if(f.node>=0) Shot(f.x,f.y);
@@ -407,7 +414,15 @@ public class AtlasRuntimeTests
             Assert.AreEqual(plan.teeth.Length,System.Array.FindAll(sprites,r=>r.name=="Colmillo" && r.sprite).Length);
             Assert.AreEqual(3*plan.spikes.Length,System.Array.FindAll(sprites,r=>r.name=="Púa" && r.sprite).Length);
             Assert.IsNotNull(typeof(KnotGame).GetField("survey",Instance).GetValue(game));
+            var phases=new System.Collections.Generic.HashSet<byte>();
+            foreach(var sr in sprites) if(sr.sharedMaterial && sr.sharedMaterial.shader.name=="Knot/AtlasDetail" && sr.sharedMaterial.GetFloat("_Mode")>=2){
+                Assert.AreEqual(n==1?2f:n==3?3f:4f,sr.sharedMaterial.GetFloat("_Mode"));
+                Assert.AreEqual(4,sr.transform.childCount);
+                Assert.IsTrue(phases.Add(((Color32)sr.color).r),"Fuegos sincronizados N"+n);
+            }
+            Assert.AreEqual(n switch {1=>4,3=>7,10=>10,_=>0},phases.Count);
             if(n==1) Assert.AreEqual(4,System.Array.FindAll(sprites,r=>r.name=="Llama del alba").Length);
+            if(n==10) Assert.AreEqual(2,System.Array.FindAll(sprites,r=>r.name=="Brasero del órgano" && r.sprite).Length);
             if(n==10) Assert.AreEqual(10,System.Array.FindAll(sprites,r=>r.name=="Fuego del eclipse").Length);
             if(n==3) Assert.AreEqual(plan.lights.Length,System.Array.FindAll(sprites,r=>r.name=="Llama de fragua").Length);
             CrossLocks(game,state,plan,p,partner);
