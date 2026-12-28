@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en-us">
   <head>
-    <meta name="knot-build" content="3b01ab7171ab2bab">
+    <meta name="knot-build" content="01e60ee44564159f">
+    <link rel="preload" href="Build/webgl-local.wasm?v=01e60ee44564159f" as="fetch" crossorigin>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Unity Web Player | Vulpes Portal Knot</title>
@@ -58,12 +59,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/webgl-local.loader.js?v=3b01ab7171ab2bab";
+      var loaderUrl = buildUrl + "/webgl-local.loader.js?v=01e60ee44564159f";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/webgl-local.data?v=3b01ab7171ab2bab",
-        frameworkUrl: buildUrl + "/webgl-local.framework.js?v=3b01ab7171ab2bab",
-        codeUrl: buildUrl + "/webgl-local.wasm?v=3b01ab7171ab2bab",
+        dataUrl: buildUrl + "/webgl-local.data?v=01e60ee44564159f",
+        frameworkUrl: buildUrl + "/webgl-local.framework.js?v=01e60ee44564159f",
+        codeUrl: buildUrl + "/webgl-local.wasm?v=01e60ee44564159f",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
@@ -130,13 +131,15 @@
         const bar = value => progressBarFull.style.width = value + "%";
         let done = 0;
         try {
-          const chunks = await Promise.all(Array.from({length: 6}, async (_, i) => {
+          const versions = "2bc9b9b75d2ddcaf,81d00ee183d8c52b,da99c2e2def5270e,46890261515b3533,eb42fed5ef587576,52ebb93ecd191e61".split(",");
+          const chunks = await Promise.all(versions.map(async (hash, i) => {
             const url = new URL(config.dataUrl, document.baseURI);
             url.pathname += ".part" + String(i).padStart(3, "0");
-            const response = await fetch(url);
+            url.searchParams.set("v", hash);
+            const response = await fetch(url, {cache:"force-cache"});
             if (!response.ok) throw new Error("HTTP " + response.status);
             const chunk = await response.blob();
-            bar(65 * ++done / 6);
+            bar(65 * ++done / versions.length);
             return chunk;
           }));
           config.dataUrl = URL.createObjectURL(new Blob(chunks, {type:"application/octet-stream"}));
