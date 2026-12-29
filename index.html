@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en-us">
   <head>
-    <meta name="knot-build" content="367e2812a85c6075">
-    <link rel="preload" href="Build/webgl-local.wasm?v=367e2812a85c6075" as="fetch" crossorigin>
+    <meta name="knot-build" content="31d223d1997bcc0e">
+    <link rel="preload" href="Build/webgl-local.wasm?v=31d223d1997bcc0e" as="fetch" crossorigin>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Unity Web Player | Vulpes Portal Knot</title>
@@ -59,12 +59,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/webgl-local.loader.js?v=367e2812a85c6075";
+      var loaderUrl = buildUrl + "/webgl-local.loader.js?v=31d223d1997bcc0e";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/webgl-local.data?v=367e2812a85c6075",
-        frameworkUrl: buildUrl + "/webgl-local.framework.js?v=367e2812a85c6075",
-        codeUrl: buildUrl + "/webgl-local.wasm?v=367e2812a85c6075",
+        dataUrl: buildUrl + "/webgl-local.data?v=31d223d1997bcc0e",
+        frameworkUrl: buildUrl + "/webgl-local.framework.js?v=31d223d1997bcc0e",
+        codeUrl: buildUrl + "/webgl-local.wasm?v=31d223d1997bcc0e",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
@@ -131,7 +131,7 @@
         const bar = value => progressBarFull.style.width = value + "%";
         let done = 0;
         try {
-          const versions = "e755496692e5664f,81d00ee183d8c52b,da99c2e2def5270e,60847589b9328f46,90e235ce24a98dd3,c8e28bfafedb8b4a".split(",");
+          const versions = "c5af50849df1f0cd,81d00ee183d8c52b,da99c2e2def5270e,60847589b9328f46,90e235ce24a98dd3,4f6d34326b4b4612".split(",");
           const chunks = await Promise.all(versions.map(async (hash, i) => {
             const url = new URL(config.dataUrl, document.baseURI);
             url.pathname += ".part" + String(i).padStart(3, "0");
