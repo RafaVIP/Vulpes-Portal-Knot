@@ -2,6 +2,11 @@
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.55.2 · Visibilidad de los ataques de los jefes
+
+- La barra del Médico de la Peste deja espacio a la onda y a las descargas ascendentes. El aviso de veneno aparece en el lugar del nombre de la arena.
+- La barra y los avisos de Messifer se sitúan debajo del altar. Se eliminan las etiquetas duplicadas de ambos jefes en sus arenas, en solitario y en dúo.
+
 ### 0.55.1 · Picado de Madremonte
 
 - En la segunda fase, la barra de Madremonte y el aviso de raíces quedan bajo la plataforma. Se oculta la etiqueta duplicada de la jefa y se mantienen las de sus guardianes en solitario y en dúo.

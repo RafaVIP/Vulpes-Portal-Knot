@@ -91,21 +91,54 @@ public partial class KnotGame
     public static Rect GroveRootNotice(float width,float height) =>
         new Rect(width*.5f-122,height-71,244,26);
 
-    void DoctorBar(float mid,float health)
+    // A low plague ring crosses the bottom of the screen. A high ring or a rising
+    // volley needs the top clear. Pick once from the origin and aim, not each projectile.
+    public static Rect ArenaBossPanel(Foe boss,float width,float height)
     {
+        bool rising=boss.attack==PlagueVolley && (boss.cycle==Warning || boss.cycle==Strike)
+            && boss.target.y>boss.pos.y+.65f;
+        bool above=boss.doctor && boss.pos.y<2.85f && !rising;
+        return new Rect(width*.5f-122,above?8:height-(boss.doctor?54:82),244,42);
+    }
+    public static Rect ArenaBossHint(float width,float height) =>
+        new Rect(width*.5f-122,height-37,244,29);
+
+    void CompactBossBar(Foe boss,float health)
+    {
+        var panel=ArenaBossPanel(boss,uiWidth,uiHeight);
+        float mid=panel.center.x,y=panel.y;
+        string name=boss.doctor?"Médico de la Peste":boss.Warded?"Messifer   ·   Aura invulnerable":
+            boss.wave==3?"Messifer   ·   Último aliento":health<=.5f?"Messifer   ·   El sello roto":"Messifer   ·   La noche del ruido";
+        Box(panel,InkBlue,.94f,14);
+        TextAt(new Rect(mid-118,y+1,236,23),name,15,Gold,true,true);
+        Box(new Rect(mid-98,y+26,196,8),"443449",1,4);
+        Box(new Rect(mid-98,y+26,196*health,8),boss.doctor?"9FD947":"E23654",1,4);
+        Box(new Rect(mid-96,y+27,192*health,2),boss.doctor?"DEFF95":"FFBA60",.85f,1);
+        for(int side=-1;side<=1;side+=2) Jewel(mid+side*108,y+30,5,Gold);
+        if(boss.doctor) return;
+        string alert=FloorAlert();
+        if(alert.Length==0) alert=MesiferHint(boss);
+        var notice=ArenaBossHint(uiWidth,uiHeight);
+        Box(notice,InkBlue,.91f,10);
+        TextAt(notice,alert,12,Cream,true,true);
+    }
+
+    void BossBar(float mid,float health)
+    {
+        if(s.arena && !Grove) { CompactBossBar(s.foes[0],health); return; }
         Rect panel=GroveFlightPhase?GroveFlightBar(uiWidth,uiHeight):
             new Rect(mid-193,solo && !flight?14:72,386,52);
         float y=panel.y;
         Box(panel,InkBlue,.93f,16);
-        TextAt(new Rect(mid-160,y+3,320,26),Cathedral?(s.foes[0].Warded?"Messifer   ·   Aura invulnerable":s.foes[0].wave==3?"Messifer   ·   Último aliento":health<=.5f?"Messifer   ·   El sello roto":"Messifer   ·   La noche del ruido"):Grove?(s.foes[0].Warded?"Madremonte   ·   Derrota a sus guardianes":s.foes[0].wave>0?"Madremonte   ·   Furia del bosque":"Madremonte   ·   El olvido"):"Médico de la Peste",18,Gold,true,true);
+        TextAt(new Rect(mid-160,y+3,320,26),Grove?(s.foes[0].Warded?"Madremonte   ·   Derrota a sus guardianes":s.foes[0].wave>0?"Madremonte   ·   Furia del bosque":"Madremonte   ·   El olvido"):"Médico de la Peste",18,Gold,true,true);
         Box(new Rect(mid-163,y+31,326,10),"443449",1,5);
-        Box(new Rect(mid-163,y+31,326*health,10),Cathedral?"E23654":"9FD947",1,5);
-        Box(new Rect(mid-161,y+32,322*health,3),Cathedral?"FFBA60":"DEFF95",.85f,2);
-        string alert=FloorAlert();
-        if(Cathedral || alert.Length>0) {
+        Box(new Rect(mid-163,y+31,326*health,10),"9FD947",1,5);
+        Box(new Rect(mid-161,y+32,322*health,3),"DEFF95",.85f,2);
+        string alert=Grove?FloorAlert():"";
+        if(alert.Length>0) {
             var notice=GroveFlightPhase?GroveRootNotice(uiWidth,uiHeight):new Rect(mid-166,y+54,332,26);
             Box(notice,InkBlue,.85f,10);
-            TextAt(notice,alert.Length>0?alert:MesiferHint(s.foes[0]),14,Cream,true,true);
+            TextAt(notice,alert,14,Cream,true,true);
         }
         for(int side=-1;side<=1;side+=2) {
             Jewel(mid+side*174,y+36,8,Gold);
@@ -119,7 +152,8 @@ public partial class KnotGame
         int total=s.arena?0:Count(Rules.Mask(s.levelId));
         float width=169+total*11;
         Box(new Rect(14,14,width,28),InkBlue,.57f,14);
-        TextAt(new Rect(24,14,146,28),Cathedral?"Monserrate":Grove?"El olvido":s.arena?"Cuarentena":titles[s.levelId-1],12,Cream,true,true);
+        bool poison=s.arena && s.levelId==3 && FloorAlert().Length>0;
+        TextAt(new Rect(24,14,146,28),poison?"¡Veneno! Busca altura":Cathedral?"Monserrate":Grove?"El olvido":s.arena?"Cuarentena":titles[s.levelId-1],12,poison?Gold:Cream,true,true);
         for(int i=0;i<total;i++) {
             float x=176+i*11;
             Jewel(x,28,6,Gold);
@@ -127,7 +161,7 @@ public partial class KnotGame
         }
         Face(21+width,13,30,s.levelId);
         float doctor=Grove?(float)s.foes[0].hp/MemoryLife:Cathedral?(float)s.foes[0].hp/MesiferLife(party):DoctorHealth(s,party);
-        if(doctor>0 && !paused && !lost && !chart) DoctorBar(mid,doctor);
+        if(doctor>0 && !paused && !lost && !chart) BossBar(mid,doctor);
         else if(!paused && !lost && !chart && s.transition==0 && s.bonus<=0 && Full) {
             string action=flight?"Desactiva el vuelo para entrar":solo?"Acércate para activar":"Acercaos juntos para activar";
             var banner=new Rect(mid-181,flight?68:17,362,38);
@@ -138,8 +172,9 @@ public partial class KnotGame
         if(solo && !paused && s.phase>0 && !s.campaignComplete) TextAt(new Rect(mid-240,16,480,34),DeviceHint(),15,Gold,true);
         if(solo) {
             if(flight) {
-                Box(new Rect(mid-75,16,150,32),InkBlue,.9f,14);
-                TextAt(new Rect(mid-75,16,150,32),"VUELO LIBRE",13,Gold,true);
+                var label=new Rect(s.arena && s.levelId==3?14:mid-75,s.arena && s.levelId==3?50:16,150,32);
+                Box(label,InkBlue,.9f,14);
+                TextAt(label,"VUELO LIBRE",13,Gold,true);
             }
         }
         if(online) TextAt(new Rect(uiWidth-238,20,120,34),code,15,Gold,true);

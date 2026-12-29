@@ -7,6 +7,45 @@ public class AtlasTests
     [TestCase(1920,1080)]
     [TestCase(1024,768)]
     [TestCase(2560,1080)]
+    public void ArenaBarsClearAttacksAndBothPlayers(float w,float h)
+    {
+        float scale=Mathf.Min(w/960,h/560);
+        w/=scale; h/=scale;
+        var doctor=new Foe{doctor=true,attack=KnotGame.PlagueWave};
+        float zoom=Mathf.Max(7.15f,11.3f*h/w);
+        foreach(float y in new[]{.85f,2.57f,2.84f,2.85f,4.5f}) {
+            doctor.pos=Vector2.up*y;
+            var bar=KnotGame.ArenaBossPanel(doctor,w,h);
+            float centre=h*(.5f+(2.65f-y)/(2*zoom));
+            float radius=h*5.55f/(2*zoom);
+            Assert.True(bar.yMax<centre-radius || bar.yMin>centre+radius);
+        }
+        doctor.pos=Vector2.up;
+        doctor.attack=KnotGame.PlagueVolley;
+        doctor.target=Vector2.up*4;
+        doctor.cycle=1;
+        var volley=KnotGame.ArenaBossPanel(doctor,w,h);
+        doctor.cycle=2;
+        Assert.AreEqual(volley,KnotGame.ArenaBossPanel(doctor,w,h));
+        Assert.Greater(volley.y,h*.8f);
+        var boss=KnotGame.ArenaBossPanel(new Foe{mesifer=true},w,h);
+        var hint=KnotGame.ArenaBossHint(w,h);
+        Assert.Greater(boss.yMin,h*(.5f+5.1f/(2*Mathf.Max(8.2f,11.3f*h/w))));
+        Assert.Greater(hint.yMin,boss.yMax);
+        foreach(var r in new[]{boss,hint,volley}) {
+            Assert.LessOrEqual(r.yMax,h);
+            for(int i=0;i<2;i++) {
+                var row=KnotGame.PandaResources(i,w,h,true);
+                Assert.False(r.Overlaps(row));
+                Assert.False(r.Overlaps(new Rect(row.x,h-66,row.width,27)));
+            }
+        }
+    }
+
+    [TestCase(960,560)]
+    [TestCase(1920,1080)]
+    [TestCase(1024,768)]
+    [TestCase(2560,1080)]
     public void GroveHudClearsDiveAndBothPlayers(float w,float h)
     {
         float scale=Mathf.Min(w/960,h/560);

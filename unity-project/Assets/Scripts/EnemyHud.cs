@@ -109,7 +109,10 @@ public partial class KnotGame
         occupied.Clear();
         occupied.Add(new Rect(0,0,260,plan!=null && !Full && Time.time-objectiveStart<5?80:46));
         occupied.Add(new Rect(uiWidth-(plan!=null?120:148),0,150,plan!=null?160:190));
-        if(GroveFlightPhase) {
+        if(s.arena && !Grove && !Full) {
+            occupied.Add(ArenaBossPanel(s.foes[0],uiWidth,uiHeight));
+            if(Cathedral) occupied.Add(ArenaBossHint(uiWidth,uiHeight));
+        } else if(GroveFlightPhase) {
             occupied.Add(GroveFlightBar(uiWidth,uiHeight));
             occupied.Add(GroveRootNotice(uiWidth,uiHeight));
         } else if(s.arena || Full) occupied.Add(new Rect(uiWidth/2-196,0,392,s.arena?(solo && !flight?98:156):flight?109:58));
@@ -121,6 +124,12 @@ public partial class KnotGame
             return new Vector2(v.x*uiWidth,(1-v.y)*uiHeight);
         }
         float unit=uiHeight/(2*view.orthographicSize);
+        if(Cathedral && s.foes[0].Warded) {
+            // Keep summoned creatures' labels off the flying boss and both wings.
+            var body=new Rect(0,0,6*unit,5*unit);
+            body.center=Project(s.foes[0].pos+Vector2.up*1.5f);
+            occupied.Add(body);
+        }
         foreach(var bounds in brazierBounds) {
             var area=new Rect(Vector2.zero,bounds.size*unit+Vector2.one*6);
             area.center=Project(bounds.center);
@@ -133,7 +142,7 @@ public partial class KnotGame
         }
         for(int i=0;i<pack.Length;i++) {
             var t=pack[i]; var f=s.foes[i];
-            if(f.hp<=0 || f.memory && GroveFlightPhase) continue;
+            if(f.hp<=0 || f.memory && GroveFlightPhase || s.arena && (f.doctor || f.mesifer)) continue;
             var point=Project(f.pos);
             if(point.x<0 || point.x>uiWidth || point.y<0 || point.y>uiHeight) continue;
             string name=f.memory?"Madremonte":f.mesifer?"Messifer":f.doctor?"Médico de la Peste":
