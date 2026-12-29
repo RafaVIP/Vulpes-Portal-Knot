@@ -68,12 +68,9 @@ public partial class KnotGame
         }
     }
 
-    void PlaceCathedral()
+    void LoadFissure()
     {
-        lastInvocation=0;
-        InitChapel();
-        if(!cathedralSky) {
-            cathedralSky=Illustration("Catedral");
+        if(!fissure) {
             fissure=Effect(128,384,(x,y)=>{
                 float h=y/384f;
                 float d=Mathf.Abs(x-64+12*Mathf.Sin(y*.06f)+6*Mathf.Cos(y*.14f));
@@ -83,6 +80,13 @@ public partial class KnotGame
                 return c;
             });
         }
+    }
+    void PlaceCathedral()
+    {
+        lastInvocation=0;
+        InitChapel();
+        if(!cathedralSky) cathedralSky=Illustration("Catedral");
+        LoadFissure();
         exit=8.8f;
         finishHeight=0;
         Rock(0,0,BridgeWidth);

@@ -3,6 +3,23 @@ using UnityEngine;
 
 public class AtlasTests
 {
+    [TestCase(0)]
+    [TestCase(8)]
+    [TestCase(16)]
+    [TestCase(18)]
+    public void GuideKeepsNonExplodingAttackersVisible(int id)
+    {
+        var atlas=new Texture2D(2,2);
+        try {
+            Assert.IsTrue(atlas.LoadImage(Resources.Load<TextAsset>("Bestiary/F"+id).bytes));
+            for(int i=0;i<40;i++){
+                int frame=KnotGame.GuideFrame(id,i);
+                var pixels=atlas.GetPixels(frame%8*160,(4-frame/8)*160,160,160);
+                Assert.IsTrue(System.Array.Exists(pixels,c=>c.a>.5f),"Empty frame "+i);
+            }
+        }finally{Object.DestroyImmediate(atlas);}
+    }
+
     [TestCase(100)]
     [TestCase(146)]
     [TestCase(176)]

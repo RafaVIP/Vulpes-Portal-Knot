@@ -2,6 +2,12 @@
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.54.2 · Ataques del bestiario en pantalla completa
+
+- Corregidos los fotogramas vacíos del Novicio, Taladro, Carámbano y Molde de Granizo. Las ondas y los disparos en cruz caben en la vista previa.
+- El visor muestra la cadena del Incensario, las cargas y los saltos con su ritmo de combate. El Corsario suelta un solo barril y los enemigos de la persecución miran hacia el ataque.
+- Messifer usa su guadaña y las grietas de azufre del combate. Se ajustaron los efectos del Médico de la Peste y la trayectoria de las hojas de Madremonte.
+
 ### 0.54.1 · Animaciones del bestiario
 
 - Las articulaciones de los jefes y los proyectiles giran dentro de la ficha. Las ondas se recortan al llegar al límite del visor y los enemigos pequeños se muestran más grandes.

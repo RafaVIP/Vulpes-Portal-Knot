@@ -112,7 +112,11 @@ public partial class KnotGame
         specimen.sheet=id<48?LoadCreature(id):null;
         if(id==48 || id==50)LoadRigArt(id==50);
         if(id==49)LoadMotherArt();
-        if(id==50)LoadFlightArt();
+        if(id==50){
+            LoadFlightArt();
+            LoadFissure();
+            if(!sickle)sickle=ForgeScythe();
+        }
         if(id>=50 && !enemies[0,0])LoadMonsters();
     }
     void GuideKeys(){
@@ -213,6 +217,13 @@ public partial class KnotGame
 
     void GuideEffect(Sprite image,Vector2 pos,float w,float h,string tint,float alpha=1,float angle=0)
     {
+        // Fit the complete area of effect without shrinking the caster.
+        int id=specimen.sheet.id;
+        if(image==shock && id is 7 or 21 or 23 or 28 or 35){
+            float radius=id switch {7=>6.6f,21=>DrumRange,23=>6.4f,28=>5.6f,_=>5.8f};
+            w=h=w*180/(2.32f*radius*guideScale);
+        }
+        if(id==37)pos=example.pos+(pos-example.pos)*.49f;
         Vector2 at=GuidePoint(pos);
         Color old=GUI.color,c=Ink(tint);
         c.a=alpha;GUI.color=c;
@@ -260,6 +271,12 @@ public partial class KnotGame
             guideStrike=durations[id==51?(int)Species.Bat:(int)Species.Wolf]/EnemySpeed(10);
         }
     }
+    // Some atlases include empty vanishing frames. Only exploding creatures disappear.
+    public static int GuideFrame(int id,int frame){
+        if(id is 0 or 8 or 16 && frame>=33 && frame<=37)return frame<36?32:38;
+        if(id==18 && frame>=5 && frame<=36)return frame<30?4:37;
+        return frame;
+    }
     void DrawSpecimen(int id){
         GuideTiming(id,out float rest);
         if(Event.current.type!=EventType.Repaint)return;
@@ -267,7 +284,8 @@ public partial class KnotGame
         float clock=Mathf.Repeat(age,total);
         int phase=clock<guideWind?Warning:clock<guideWind+guideStrike?Strike:Recover;
         float u=phase==Warning?clock/guideWind:phase==Strike?(clock-guideWind)/guideStrike:(clock-guideWind-guideStrike)/rest;
-        float charge=phase==Warning?u:0,hit=phase==Strike?Mathf.Sin(Mathf.PI*u):0;
+        float charge=phase==Warning?Mathf.SmoothStep(0,1,u):phase==Strike?1-Mathf.SmoothStep(0,1,u*4):0;
+        float hit=phase==Strike?Mathf.Sin(Mathf.PI*u):0;
         float travel=phase==Warning?0:phase==Strike?u:1-Mathf.SmoothStep(0,1,u);
         bool radial=id is 7 or 13 or 21 or 23 or 28 or 31 or 35 or 36 or 37 or 38 or 41 or 47;
         float center=radial || id==48 && technique==0 || id==50 && technique!=2 && technique!=4?301:176;
@@ -283,33 +301,53 @@ public partial class KnotGame
             var a=specimen.sheet;
             var f=example;
             f.attack=1;f.cycle=phase;f.timer=a.Duration(phase)*(1-u);
-            guideScale=id is 37 or 28 or 7 or 23 or 35?30:id is 2 or 9 or 21 or 24?36:43;
+            guideScale=id is 37 or 28 or 7 or 23 or 35 or 45?30:id is 2 or 9 or 21 or 24 or 41?36:43;
             guideOrigin=new Vector2(center,182);
             f.start=new Vector2(0,a.Lift);
             f.target=new Vector2(4.7f,.55f);
             f.pos=f.start;
             f.emberA=new Vector2(4.7f,1.5f);
+            float advance=phase!=Strike?travel:id switch {
+                22=>Mathf.SmoothStep(0,1,u/.51f),29=>Mathf.SmoothStep(0,1,u/.4f),
+                32=>Mathf.SmoothStep(0,1,u*3),0 or 4 or 5=>Mathf.SmoothStep(0,1,u),_=>u
+            };
             if(id is 0 or 8 or 16 or 22 or 29 or 32 or 42 or 4 or 5)
-                f.pos=Vector2.Lerp(f.start,new Vector2(4.7f,id is 4 or 5 or 29?.62f:a.Lift),travel);
-            if(id is 32 or 42)f.pos.y+=hit*1.5f;
+                f.pos=Vector2.Lerp(f.start,new Vector2(4.7f,id is 4 or 5 or 29?.62f:a.Lift),advance);
+            if(phase==Strike){
+                if(id==5)f.pos.y=Mathf.Lerp(a.Lift,.62f,Mathf.SmoothStep(0,1,u*5));
+                if(id==32)f.pos.y+=.73f*Mathf.Sin(Mathf.PI*Mathf.Min(1,u*3));
+                if(id==42)f.pos=InkLeap(f,u);
+            }
             if(id==10)f.pos.x=5*hit;
             if(id==24)f.pos.x=4.7f*(phase==Warning?charge:phase==Strike?1:travel);
             if(id==31)f.pos.y=2.8f;
             if(id==21)f.pos.y=2.6f;
+            if(id is 7 or 23 or 28 or 35 or 37)f.pos.y=86/guideScale;
+            if(id==45)f.start.y=f.pos.y=4.3f;
+            if(id==1)for(int k=0;k<9;k++)
+                GuideEffect(shock,f.pos+new Vector2(-.21f,.58f+.093f*k),k%2==0?.1f:.06f,.16f,"D5A464");
             Vector2 at=GuidePoint(f.pos);
             float size=2.05f*a.Height*guideScale;
-            float zoom=a.air || id is 21 or 31?1.1f:1.34f;
-            Stamp(a.frames[a.Frame(f)],at.x,at.y-size*(.0625f+.29f*(zoom-1)),size*zoom,size*zoom,0,id!=7);
+            float zoom=id==45?1.48f:a.air || id is 21 or 31?1.1f:1.34f;
+            if(id==18){
+                zoom+=.05f*charge+.055f*Mathf.Sin(u*6*Mathf.PI)*hit;
+                var tint=GUI.color;
+                GUI.color=new Color(.38f,.87f,1,.74f*(charge+hit));
+                Stamp(halo,at.x,at.y,166,142);
+                GUI.color=tint;
+            }
+            Stamp(a.frames[GuideFrame(id,a.Frame(f))],at.x,at.y-size*(.0625f+.25f*(zoom-1)),size*zoom,size*zoom,0,id!=7);
             if(phase==Strike || id==31)Pattern(specimen,f,u,true,true);
-            if(phase==Strike && id is 15 or 20 or 27){
+            if(phase==Strike && id is 15 or 20 or 27 && (id!=27 || u>=4f/18)){
                 float v=id==27?Progress(u,4f/18):u;
-                float y=id==15?.3f+1.5f*Mathf.Abs(Mathf.Sin(2*Mathf.PI*v)):id==27?.55f:.8f;
-                GuideEffect(id==27?a.payload:id==20?streak:ember,new Vector2(v*8,y),
+                float y=id==15?.24f+1.5f*Mathf.Abs(Mathf.Sin(Mathf.PI*(.27f+1.73f*v))):id==27?.39f:.8f;
+                GuideEffect(id==27?a.payload:id==20?streak:ember,new Vector2((id==27?1.05f:.75f)+v*8,y),
                     id==27?1.14f:id==20?1.38f:.57f,id==27?1.14f:id==20?.29f:.57f,
                     id==15?"D7FF84":"FFFFFF",1,id==27?-v*680:0);
             }
         }else GuideBoss(id,center,phase,u,charge,hit,travel);
-        TextAt(new Rect(16,191,180,24),phase==Warning?"Preparación":phase==Strike?"Ataque":"Recuperación",12,phase==Strike?Gold:Lilac);
+        string caption=id==31?"Péndulo":phase==Warning?"Preparación":phase==Strike?"Ataque":id is 13 or 36?"Reaparición":"Recuperación";
+        TextAt(new Rect(16,191,180,24),caption,12,phase==Strike?Gold:Lilac);
         Box(new Rect(149,202,436,3),"3A3051",1,2);
         Box(new Rect(149,202,436*clock/total,3),Gold,1,2);
     }
@@ -319,7 +357,7 @@ public partial class KnotGame
         int pose=phase==Warning?1:active?2:3;
         float drift=2*Mathf.Sin(Time.unscaledTime*3);
         if(id==54){
-            Stamp(enemies[2,pose],x,69+drift,115,115);
+            Stamp(enemies[2,pose],x,69+drift,115,115,0,true);
             if(active){
                 var point=LastPursuit.Orb(0,LastPursuit.AimTime+guideStrike*u);
                 Stamp(fireball[frame],x+370*u,181-.61f*point.y,74,32,u<.21f?45:0);
@@ -327,42 +365,59 @@ public partial class KnotGame
             return;
         }
         if(id==53 || id==51 && technique==1){
-            Stamp(enemies[id==53?1:0,pose],x+244*travel,126+drift,142,142,charge*10);
+            Stamp(enemies[id==53?1:0,pose],x+244*travel,126+drift-6*hit,142,142,charge*10,true);
             return;
         }
         if(id>=51){
-            Stamp(enemies[id==51?0:3,pose],x+244*travel,107+(id==51?50*(travel-.5f):-49*hit),146,146,hit*14,true);
+            Stamp(enemies[id==51?0:3,pose],x+244*travel,107+(id==51?50*(travel-.5f):-36*hit),146,146,hit*14,true);
             return;
         }
         if(id==49){
             var sp=mother[pose];
             Stamp(sp,x+(technique==1?230*travel:0),105+drift,150*sp.rect.width/sp.rect.height,150,charge*4-hit*7,true);
-            if(active && technique==0)for(int i=0;i<2;i++)
-                Stamp(razorLeaf,x+345*u,96+i*48+22*Mathf.Sin(u*7+i),53,53,24*Mathf.Cos(u*9+i));
+            if(active && technique==0){
+                example.start=Vector2.zero;example.target=Vector2.right*10;
+                for(int i=0;i<2;i++){
+                    var leaf=LeafPath(example,u,i);
+                    Stamp(razorLeaf,x+34.5f*leaf.x,180-40*leaf.y,48,48,24*Mathf.Cos(u*9+i));
+                }
+            }
             return;
         }
         bool demon=id==50;
-        if(technique==2)x+=165*travel;
+        if(demon && technique==2)x+=214*travel;
         if(demon && technique==4)x+=236*travel;
         float foot=183+drift-(demon && technique==4?18*hit:0);
         GuideRig(demon,x,foot,charge,hit);
         if(!active)return;
         if(!demon){
-            if(technique==0)GuideCrop(acidWave[frame],new Vector2(x,112),370*u,370*u);
-            if(technique==1)for(int j=-1;j<=1;j++)Stamp(venom[frame],x+40+320*u,114+70*j*u,84,34,j*13);
-            if(technique==2)Stamp(hostileArt[5,frame],x+67,114,132,132,135*u,true);
+            if(technique==0)Stamp(acidWave[frame],x,96,185*u,185*u,105*u);
+            if(technique==1)for(int j=-1;j<=1;j++)Stamp(venom[frame],x+40+320*u,96+66*j*u,84,34,j*13);
+            if(technique==2)Stamp(hostileArt[5,frame],x+67,108,132,132,Mathf.Lerp(-50,50,u),true);
         }else switch(technique){
             case Toll:case Convergence:
-                for(int side=-1;side<=1;side+=2)Stamp(fireball[frame],x+side*245*(technique==Toll?u:1-u),160,90,39,0,side<0);
+                for(int side=-1;side<=1;side+=2)Stamp(fireball[frame],x+side*245*(technique==Toll?u:1-u),160,90,39,0,technique==Toll?side<0:side>0);
                 break;
             case Sulfur:
-                for(int j=-1;j<=1;j++)Stamp(fireball[frame],x+j*152,180-60*hit,150*hit,64,-90);
+                float h=144*Mathf.Clamp01(Mathf.Min(u*12,(1-u)*6));
+                for(int j=-1;j<=1;j++)Stamp(fissure,x+j*152,182-h*.5f,56,h);
                 break;
-            case Swoop:Stamp(hostileArt[0,frame],x+66,110,144,144,u*250,true);break;
-            case 4:for(int j=0;j<3;j++)Stamp(fireball[frame],x+50+j*43,88+86*u,69,29,42);break;
+            case Swoop:
+                Stamp(hostileArt[0,frame],x,110,137,137,720*u,true);
+                Stamp(sickle,x,110,155,155,720*u);
+                break;
+            case 4:
+                example.start=Vector2.zero;
+                example.emberA=new Vector2(3,0);example.emberB=new Vector2(7,0);
+                for(int j=0;j<2;j++){
+                    var point=ChaseBolt(example,j,u);
+                    Stamp(fireball[frame],176+40*point.x,149-38*point.y,69,29,j==0?34:16);
+                }
+                break;
             case 5:
                 Stamp(shock,x,114,300*hit,146*hit);
-                for(int j=0;j<2;j++)Stamp(enemies[j*3,0],x+(j==0?-1:1)*(54+113*u),124,103*u,103*u,0,j==0);
+                float size=103*Mathf.SmoothStep(0,1,u*2);
+                for(int j=0;j<2;j++)Stamp(enemies[j*3,0],x+(j==0?-1:1)*(54+113*u),124,size,size,0,j==0);
                 break;
         }
     }
