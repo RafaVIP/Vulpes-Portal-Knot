@@ -179,10 +179,13 @@ public partial class KnotGame
         Box(new Rect(x+485,y+17,119,25),"433259",1,13);
         TextAt(new Rect(x+485,y+17,119,25),tag,11,Gold,true);
         TextAt(new Rect(x+25,y+49,580,41),id==51 && chase?"En la persecución final vuela bajo y carga al verte. Salta o intercepta la carga con un corte.":notes[id],14,Lilac);
-        GUI.BeginGroup(new Rect(x+12,y+98,603,224));
+        // Keep the panel offset in the same matrix as every joint and projectile.
+        // A GUI group applies its own offset before rotations, moving their pivots.
+        var screen=GUI.matrix;
+        GUI.matrix=screen*Matrix4x4.Translate(new Vector3(x+12,y+98,0));
         Box(new Rect(0,0,603,224),"0D0C23",1,12);
         DrawSpecimen(id);
-        GUI.EndGroup();
+        GUI.matrix=screen;
         int count=id<48?1:techniques[id-48].Length;
         if(count>1){
             if(Button(new Rect(x+23,y+332,40,33),"<"))ChangeTechnique(-1);
@@ -213,8 +216,20 @@ public partial class KnotGame
         Vector2 at=GuidePoint(pos);
         Color old=GUI.color,c=Ink(tint);
         c.a=alpha;GUI.color=c;
-        Stamp(image,at.x,at.y,w*guideScale,h*guideScale,-angle);
+        if(angle==0)GuideCrop(image,at,w*guideScale,h*guideScale);
+        else Stamp(image,at.x,at.y,w*guideScale,h*guideScale,-angle);
         GUI.color=old;
+    }
+    static void GuideCrop(Sprite image,Vector2 at,float width,float height){
+        if(width<=0 || height<=0)return;
+        float left=at.x-width*.5f,top=at.y-height*.5f;
+        Rect dst=Rect.MinMaxRect(Mathf.Max(0,left),Mathf.Max(0,top),Mathf.Min(603,left+width),Mathf.Min(191,top+height));
+        if(dst.width<=0 || dst.height<=0)return;
+        var r=image.rect;var t=image.texture;
+        var uv=new Rect((r.x+(dst.x-left)*r.width/width)/t.width,
+            (r.yMax-(dst.yMax-top)*r.height/height)/t.height,
+            dst.width*r.width/width/t.width,dst.height*r.height/height/t.height);
+        GUI.DrawTextureWithTexCoords(dst,t,uv);
     }
     void GuideTiming(int id,out float rest){
         rest=.94f;
@@ -258,7 +273,7 @@ public partial class KnotGame
         float center=radial || id==48 && technique==0 || id==50 && technique!=2 && technique!=4?301:176;
         var old=GUI.color;
         GUI.color=new Color(.71f,.52f,1,.34f);
-        Stamp(halo,center,110,380,285);
+        GuideCrop(halo,new Vector2(center,110),380,285);
         GUI.color=new Color(1,1,1,.29f);
         GUI.DrawTexture(new Rect(center-107,3,214,214),orbit);
         GUI.color=old;
@@ -273,6 +288,7 @@ public partial class KnotGame
             f.start=new Vector2(0,a.Lift);
             f.target=new Vector2(4.7f,.55f);
             f.pos=f.start;
+            f.emberA=new Vector2(4.7f,1.5f);
             if(id is 0 or 8 or 16 or 22 or 29 or 32 or 42 or 4 or 5)
                 f.pos=Vector2.Lerp(f.start,new Vector2(4.7f,id is 4 or 5 or 29?.62f:a.Lift),travel);
             if(id is 32 or 42)f.pos.y+=hit*1.5f;
@@ -282,7 +298,8 @@ public partial class KnotGame
             if(id==21)f.pos.y=2.6f;
             Vector2 at=GuidePoint(f.pos);
             float size=2.05f*a.Height*guideScale;
-            Stamp(a.frames[a.Frame(f)],at.x,at.y-size*.0625f,size,size,0,id!=7);
+            float zoom=a.air || id is 21 or 31?1.1f:1.34f;
+            Stamp(a.frames[a.Frame(f)],at.x,at.y-size*(.0625f+.29f*(zoom-1)),size*zoom,size*zoom,0,id!=7);
             if(phase==Strike || id==31)Pattern(specimen,f,u,true,true);
             if(phase==Strike && id is 15 or 20 or 27){
                 float v=id==27?Progress(u,4f/18):u;
@@ -331,7 +348,7 @@ public partial class KnotGame
         GuideRig(demon,x,foot,charge,hit);
         if(!active)return;
         if(!demon){
-            if(technique==0)Stamp(acidWave[frame],x,112,370*u,370*u);
+            if(technique==0)GuideCrop(acidWave[frame],new Vector2(x,112),370*u,370*u);
             if(technique==1)for(int j=-1;j<=1;j++)Stamp(venom[frame],x+40+320*u,114+70*j*u,84,34,j*13);
             if(technique==2)Stamp(hostileArt[5,frame],x+67,114,132,132,135*u,true);
         }else switch(technique){

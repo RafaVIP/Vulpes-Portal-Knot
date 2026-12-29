@@ -2,6 +2,10 @@
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.54.1 · Animaciones del bestiario
+
+- Las articulaciones de los jefes y los proyectiles giran dentro de la ficha. Las ondas se recortan al llegar al límite del visor y los enemigos pequeños se muestran más grandes.
+
 ### 0.54.0 · Bestiario animado
 
 - El menú de inicio reúne 55 enemigos en el Bestiario. Las fichas muestran una descripción, la vida, el daño del ataque y los tiempos de preparación y ejecución sin bonificaciones. La vida se expresa como intervalo cuando varía dentro del mismo nivel.
