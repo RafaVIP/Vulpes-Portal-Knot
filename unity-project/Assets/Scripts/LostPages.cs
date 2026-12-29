@@ -3,15 +3,15 @@ using UnityEngine;
 public partial class KnotGame
 {
     bool Grove => s.arena && s.levelId==7;
-    int MemoryLife => solo?16:26;
+    static int MotherLife(bool single) => single?16:26;
+    int MemoryLife => MotherLife(solo);
     readonly Sprite[] mother=new Sprite[4];
     readonly SpriteRenderer[] bonds=new SpriteRenderer[36];
     SpriteRenderer reaper,slashRing;
     Sprite sickle,razorLeaf;
 
-    void PlaceGrove()
+    void LoadMotherArt()
     {
-        exit=8.45f; finishHeight=0;
         if(!mother[0]) {
             var jade=Ink("08816F"); var edge=Ink("ADFFCB"); var vein=Ink("FFF2AC");
             razorLeaf=Effect(256,256,(x,y)=>{
@@ -30,6 +30,11 @@ public partial class KnotGame
                 new Rect(0,0,663,601),new Rect(664,0,590,573)};
             for(int i=0;i<4;i++) mother[i]=Sprite.Create(atlas,cells[i],Vector2.one*.5f,cells[i].height,0,SpriteMeshType.FullRect);
         }
+    }
+    void PlaceGrove()
+    {
+        exit=8.45f; finishHeight=0;
+        LoadMotherArt();
         Rock(0,0,BridgeWidth);
         surfaces[0].tile.color=Ink("8BE5B5");
         for(int side=-1;side<=1;side+=2) {

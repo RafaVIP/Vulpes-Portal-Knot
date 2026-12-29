@@ -109,7 +109,7 @@ public partial class KnotGame
         }
     }
 
-    void SetFlightArt()
+    void LoadFlightArt()
     {
         if(!flightArt[0]) {
             var tex=Resources.Load<Texture2D>("MesiferFlight");
@@ -123,6 +123,10 @@ public partial class KnotGame
             hairSilk=new Material(Resources.Load<Shader>("BossSilk"));
             hairSilk.SetFloat("_Hair",1);
         }
+    }
+    void SetFlightArt()
+    {
+        LoadFlightArt();
         MakeBoots();
         wingPhase=airLift=neckAngle=bank=0;
         lastBossX=s.foes[0].pos.x;

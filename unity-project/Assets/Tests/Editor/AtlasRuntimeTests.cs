@@ -360,6 +360,38 @@ public class AtlasRuntimeTests
         Assert.AreEqual(48,entries.Count);
     }
 
+    static IEnumerator VisitFieldGuide(KnotGame game)
+    {
+        var type=typeof(KnotGame);
+        var roster=new System.Collections.Generic.HashSet<int>();
+        var id=type.GetProperty("GuideId",Instance);
+        var groups=(string[][])type.GetField("techniques",System.Reflection.BindingFlags.Static |
+            System.Reflection.BindingFlags.NonPublic).GetValue(null);
+        game.SendMessage("OpenGuide");
+        for(int section=1;section<=11;section++){
+            var entries=(System.Collections.Generic.List<int>)type.GetField("guideIds",Instance).GetValue(game);
+            if(section<11)CollectionAssert.AreEquivalent(new System.Collections.Generic.HashSet<int>(AtlasPlan.Load(section).creatures),entries);
+            for(int row=0;row<entries.Count;row++){
+                game.SendMessage("SelectGuide",row);
+                int index=(int)id.GetValue(game);
+                roster.Add(index);
+                Assert.IsNotEmpty((string)type.GetMethod("GuideLife",Instance).Invoke(game,new object[]{index}));
+                for(int j=0;j<(index<48?1:groups[index-48].Length);j++){
+                    if(j>0)game.SendMessage("ChangeTechnique",1);
+                    type.GetMethod("GuideTiming",Instance).Invoke(game,new object[]{index,0f});
+                    float wind=(float)type.GetField("guideWind",Instance).GetValue(game);
+                    float strike=(float)type.GetField("guideStrike",Instance).GetValue(game);
+                    Assert.Greater(strike,0);
+                    type.GetField("guideStart",Instance).SetValue(game,Time.unscaledTime-wind-strike*.55f);
+                    yield return null;
+                }
+            }
+            game.SendMessage("GuideLevel",1);
+        }
+        Assert.AreEqual(55,roster.Count);
+        game.SendMessage("CloseGuide");
+    }
+
     [UnityTest]
     public IEnumerator VisitChapters()
     {
@@ -370,6 +402,7 @@ public class AtlasRuntimeTests
         yield return null;
         var game=Object.FindAnyObjectByType<KnotGame>();
         Assert.IsNotNull(game);
+        yield return VisitFieldGuide(game);
         for(int n=1;n<=10;n++){
             var plan=AtlasPlan.Load(n);
             Assert.IsNotNull(plan);

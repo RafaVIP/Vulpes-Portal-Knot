@@ -218,6 +218,7 @@ public partial class KnotGame
     void Menu()
     {
         if(reading) { DrawBook(); return; }
+        if(fieldGuide) { DrawFieldGuide(); return; }
         if(comparing) { CompareHeroes(); return; }
         if(controls) { ControlOptions(); return; }
         GUI.DrawTexture(new Rect(0,0,uiWidth*.75f,uiHeight),veil);
@@ -265,6 +266,7 @@ public partial class KnotGame
         }
         AudioButton(20,uiHeight-45);
         if(!waiting && Button(new Rect(140,uiHeight-45,143,30),"Estadísticas")) comparing=true;
+        if(MenuId==8 && Button(new Rect(294,uiHeight-45,119,30),"Bestiario")) OpenGuide();
     }
     void AudioButton(float x,float y)
     {

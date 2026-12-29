@@ -88,7 +88,8 @@ public partial class KnotGame : MonoBehaviour
         var pad=Controller;
         if(Keyboard.current?.escapeKey.wasPressedThisFrame==true || pad.Tap(StartKey) && playing ||
             pad.Tap(East) && (paused || !playing)) {
-            if(comparing) comparing=false;
+            if(fieldGuide) CloseGuide();
+            else if(comparing) comparing=false;
             else if(controls) controls=false;
             else if(chart) ToggleChart();
             else if(playing && !lost) TogglePause();
@@ -100,6 +101,7 @@ public partial class KnotGame : MonoBehaviour
             if(kb.rightArrowKey.wasPressedThisFrame) SetMode(true);
             if(kb.enterKey.wasPressedThisFrame) { LaunchCampaign(); return; }
         }
+        if(fieldGuide) GuideKeys();
         Navigate();
         if(!playing) return;
         if(wasPaused && !paused) {

@@ -457,21 +457,31 @@ public partial class KnotGame
     }
     static Vector2 InkLeap(Foe f,float u) =>
         f.start+Vector2.right*(f.emberA.x*u)+Vector2.up*(4*f.emberA.y*u*(1-u));
-    void BeamSegment(SpriteRenderer beam,Vector2 start,Vector2 end,string color)
-    {
-        var delta=end-start;
-        MarkEffect(beam,bolts[EnergyFrame],(start+end)*.5f,delta.magnitude,.75f,color,1,Bearing(delta));
-    }
     static Vector2 AimLane(Foe f)
     {
         var delta=f.target-f.start;
         return new Vector2(Across(f).x*Mathf.Max(.65f,Mathf.Abs(delta.x)),Mathf.Clamp(delta.y,-2,2)).normalized;
     }
-    void Pattern(Threat t,Foe f,float u,bool draw)
+    void Pattern(Threat t,Foe f,float u,bool draw,bool preview=false)
     {
+        float clock=preview?Time.unscaledTime:s.foeTime;
+        int energyFrame=(int)(clock*18)&3;
+        float lane=preview?5:Lane(t);
+        // Reuse the actual attack geometry in the guide without spawning a level.
+        void MarkEffect(SpriteRenderer sr,Sprite image,Vector2 pos,float w,float h,string tint,float alpha=1,float angle=0)
+        {
+            if(preview) GuideEffect(image,pos,w,h,tint,alpha,angle);
+            else KnotGame.MarkEffect(sr,image,pos,w,h,tint,alpha,angle);
+        }
+        void BeamSegment(SpriteRenderer beam,Vector2 start,Vector2 end,string color)
+        {
+            var delta=end-start;
+            MarkEffect(beam,bolts[energyFrame],(start+end)*.5f,delta.magnitude,.75f,color,1,Bearing(delta));
+        }
+
         int id=t.sheet.id;
         Vector2 dir=Across(f),up=Vector2.up,foot=f.start-up*t.sheet.Lift;
-        float reach=Mathf.Clamp(Mathf.Abs(f.target.x-f.start.x),.55f,Lane(t));
+        float reach=Mathf.Clamp(Mathf.Abs(f.target.x-f.start.x),.55f,lane);
         Vector2 landing=foot+dir*reach;
         switch(id){
         case 4:case 5:
@@ -479,7 +489,7 @@ public partial class KnotGame
             break;
         case 6: {
             var end=f.pos+AimLane(f)*7;
-            if(draw)MarkEffect(t.shot,bolts[EnergyFrame],(f.pos+end)/2,7,.85f,"FFE473",1,Bearing(end-f.pos));
+            if(draw)MarkEffect(t.shot,bolts[energyFrame],(f.pos+end)/2,7,.85f,"FFE473",1,Bearing(end-f.pos));
             else Contact(t,f,f.pos,end,.15f,true);
             break;}
         case 7:{
@@ -615,13 +625,13 @@ public partial class KnotGame
             var end=foot+dir*4.6f+up*.8f;
             if(draw){
                 var d=end-f.pos;
-                MarkEffect(t.aim,bolts[EnergyFrame],(end+f.pos)*.5f,d.magnitude,1,"F2ACFF",1,Bearing(d));
+                MarkEffect(t.aim,bolts[energyFrame],(end+f.pos)*.5f,d.magnitude,1,"F2ACFF",1,Bearing(d));
                 MarkEffect(t.shot,ember,end,.51f,1.1f,"FFDA93");
             }else Contact(t,f,f.pos,end,.16f,true);
             break;}
         case 31:
             for(int k=0;k<2;k++){
-                float angle=(k==0?1:-.82f)*Mathf.Cos(s.foeTime*3.7f);
+                float angle=(k==0?1:-.82f)*Mathf.Cos(clock*3.7f);
                 var anchor=f.pos+up*.32f+Vector2.right*(k==0?.32f:-.32f);
                 var end=anchor+new Vector2(Mathf.Sin(angle),-Mathf.Cos(angle))*1.96f;
                 if(draw){
@@ -768,7 +778,7 @@ public partial class KnotGame
                 if(v<0||v>1)continue;
                 var p=foot+dir*(.61f+v*4.8f)+up*(.28f+.3f*Mathf.Pow(1-v,4));
                 if(draw){
-                    float h=.8f+.38f*Mathf.Sin(27*s.foeTime+k);
+                    float h=.8f+.38f*Mathf.Sin(27*clock+k);
                     MarkEffect(t.trail[k],ember,p,.63f,h,"FF802E",1,dir.x*17);
                 }else Contact(t,f,p,p,.26f);
             }
@@ -798,7 +808,7 @@ public partial class KnotGame
                 if(draw)MarkEffect(t.shot,ember,orb,.58f,.58f,poison?"AFFF4B":"FFBF62");
                 else Contact(t,f,orb,orb,.21f,true);
             }else{
-                float v=Progress(u,fall),r=poison?Mathf.Lerp(.12f,Mathf.Min(1.6f,Lane(t)),v):1.3f*Mathf.Sqrt(v);
+                float v=Progress(u,fall),r=poison?Mathf.Lerp(.12f,Mathf.Min(1.6f,lane),v):1.3f*Mathf.Sqrt(v);
                 if(draw){
                     MarkEffect(t.shot,ember,landing,2.6f*r,poison?.46f:2*r,poison?"93FF40":"FF6B24",poison?1:1-v);
                     MarkEffect(t.aim,shock,landing,2.2f*r,poison?.23f:r,"FFF690");

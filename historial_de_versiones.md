@@ -2,6 +2,12 @@
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.54.0 · Bestiario animado
+
+- El menú de inicio reúne 55 enemigos en el Bestiario. Las fichas muestran una descripción, la vida, el daño del ataque y los tiempos de preparación y ejecución sin bonificaciones. La vida se expresa como intervalo cuando varía dentro del mismo nivel.
+- Las animaciones se repiten automáticamente. En las fichas con varias técnicas se puede cambiar de ataque con los botones junto al nombre o con la barra espaciadora.
+- Usa las flechas horizontales para cambiar de nivel y las verticales para elegir enemigo. Con mando, LB y RB cambian de sección. La sección «Jefes y desenlace» incluye las invocaciones y la persecución final.
+
 ### 0.53.4 · Barras de vida al cambiar el zoom
 
 - El Campanero del Nudo y los demás enemigos buscan otra fila libre si el minimapa y otras barras bloquean ambos lados. La prueba de dúo cubre el borde superior con 32 metros de separación vertical.

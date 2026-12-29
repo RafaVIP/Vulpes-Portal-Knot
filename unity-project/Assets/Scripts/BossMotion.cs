@@ -11,10 +11,9 @@ public partial class KnotGame
     float lift,reach,bend,turn,guard,wrist,elbow;
     int rigSide;
 
-    void RigBoss(Threat t)
+    void LoadRigArt(bool m)
     {
-        int id=Cathedral?1:0;
-        bool m=Cathedral;
+        int id=m?1:0;
         if(!cloth) cloth=new Material(Resources.Load<Shader>("BossSilk"));
         if(!rigArt[id,0]) {
             var tex=Resources.Load<Texture2D>(m?"DemonRig":"PlagueRig");
@@ -25,6 +24,13 @@ public partial class KnotGame
             rigArt[id,2]=m?Piece(927,442,180,420,1048,485):Piece(832,474,201,384,974,510);
             rigArt[id,3]=m?Piece(800,868,445,365,834,914):Piece(674,892,567,300,984,981);
         }
+    }
+
+    void RigBoss(Threat t)
+    {
+        bool m=Cathedral;
+        int id=m?1:0;
+        LoadRigArt(m);
         rigRoot=t.body.transform;
         t.body.enabled=false;
         lift=reach=bend=guard=wrist=elbow=0; turn=rigSide=1;
