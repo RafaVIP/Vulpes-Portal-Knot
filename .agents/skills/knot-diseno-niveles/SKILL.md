@@ -62,6 +62,8 @@ En este repositorio, comparar las láminas y los planos de `docs/atlas/` con los
 
 ## Revisar en pantalla completa con el HUD activo
 
+- **Recogibles que parecen portales.** Si queda una boca aislada sobre un nodo, identificar el objeto que la dibuja antes de mover o borrar el paso. Comparar su icono con el del HUD y revisar los demás mapas que usan el mismo objeto. En Terrazas y el Abismo era un escudo. Comprobar su posición en el plano, su imagen en una prueba aislada y su desaparición al recogerlo durante el recorrido.
+
 - Comprobar la versión servida y la local por separado. Capturar la llegada sin tocar los controles y el primer salto con el aviso inicial todavía visible. Un ascensor que parte bajo los pies puede imponer una ruta antes de elegir. Ajustar su fase de salida y comprobar que regresa a recoger a los jugadores.
 - Reservar la línea de visión entre el personaje y la próxima plataforma o portal. Si un aviso temporal ocupa ese eje, agruparlo con el título del nivel. Revisar el nombre más largo, el progreso y los controles con la interfaz visible. Comparar las capturas en movimiento y en reposo.
 - **Identificación en combate.** Si una barra se confunde con un borde de plataforma o queda sobre un arma, medir la altura máxima de la animación, incluidos cadenas, efectos y aturdimiento. Reservar ese espacio sobre el enemigo y proyectar el nombre y, debajo, la vida en unidades de interfaz. Mantener el tamaño de lectura cuando la cámara se aleja. Comprobar dos enemigos juntos, un nombre largo al borde del radar, vida parcial y desaparición al morir. En la Cantera, el martillo levantado marca el límite superior del ataque.

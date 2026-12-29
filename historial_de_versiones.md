@@ -2,6 +2,10 @@
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.54.3 · Escudos en el mapa
+
+- En Terrazas de Relevo y El Nudo del Abismo el escudo sobre el primer nodo muestra el mismo icono que en el HUD. Conserva su posición y su efecto.
+
 ### 0.54.2 · Ataques del bestiario en pantalla completa
 
 - Corregidos los fotogramas vacíos del Novicio, Taladro, Carámbano y Molde de Granizo. Las ondas y los disparos en cruz caben en la vista previa.

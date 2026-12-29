@@ -413,6 +413,12 @@ public class AtlasRuntimeTests
             Assert.IsTrue(SceneManager.GetSceneByName("N"+n.ToString("00")).isLoaded);
             var p=GameObject.Find("P1").GetComponent<Rigidbody2D>();
             Assert.IsTrue(p.simulated);
+            if(n==2 || n==10) {
+                var pickup=GameObject.Find("Escudo").GetComponent<SpriteRenderer>();
+                var icons=(Sprite[])typeof(KnotGame).GetField("hudIcons",Instance).GetValue(game);
+                Assert.IsNotNull(pickup.sprite);
+                Assert.AreSame(icons[14],pickup.sprite,"El escudo debe coincidir con el HUD en N"+n);
+            }
             Assert.IsNotNull(Physics2D.Raycast(Vector2.up,Vector2.down,1.1f,1<<8).collider);
             Assert.IsTrue(GameObject.Find("Salida").activeInHierarchy);
             Assert.IsTrue(GameObject.Find("Nodo").activeInHierarchy);
@@ -433,6 +439,15 @@ public class AtlasRuntimeTests
                 game.SendMessage("FixedUpdate");
                 Assert.Zero(state.transition,plan.name+" al llegar a "+landing+" pos "+state.position[0]);
                 Assert.AreNotEqual(0,state.nodes&(1<<floor.node),plan.name);
+                if(floor.node==0 && (n==2 || n==10)) {
+                    var pickup=GameObject.Find("Escudo").GetComponent<SpriteRenderer>();
+                    Assert.IsTrue(pickup.enabled);
+                    p.position=pickup.transform.position;
+                    game.SendMessage("FixedUpdate");
+                    game.SendMessage("DrawEncounter");
+                    Assert.IsTrue(state.shield && state.collected,plan.name);
+                    Assert.IsFalse(pickup.enabled);
+                }
             }
             Assert.AreEqual(Rules.Mask(n),state.nodes);
             Assert.IsTrue(Rules.ExitOpen(state));

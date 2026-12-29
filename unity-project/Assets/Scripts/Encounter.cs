@@ -20,8 +20,8 @@ public partial class KnotGame
             rail.gameObject.AddComponent<Rigidbody2D>().bodyType=RigidbodyType2D.Kinematic;
         }
         if(s.levelId==2 || s.levelId==10) {
-            shield=Shape("Escudo",targets[0]+Vector2.up,.8f,.8f,"74FFFF",3);
-            shield.sprite=arch;
+            shield=Shape("Escudo",targets[0]+Vector2.up,.8f,.8f,"FFFFFF",3);
+            shield.sprite=hudIcons[14];
         }
     }
     void DrawEncounter()
