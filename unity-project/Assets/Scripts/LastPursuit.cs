@@ -142,6 +142,13 @@ public class LastPursuit
         if(ground<0 || old<ground || p.y>ground) return;
         p.ground=true;p.y=ground;p.vy=0;
     }
+    // Both runners must reach the book, including the landing after the final jump.
+    public float Progress(int count) {
+        var a=team[0];
+        float distance=count==1?a.x:Mathf.Min(a.x,team[1].x);
+        if(a.done && (count==1 || team[1].done)) return 1;
+        return Mathf.Clamp(distance/Altar,0,.9999f);
+    }
     public void Advance(float dt) {
         age+=dt; clock+=dt; Attack(dt); Shoot(dt);
         fire+=dt*Mathf.Lerp(126,178,Mathf.Clamp01((fire+380)/Altar));

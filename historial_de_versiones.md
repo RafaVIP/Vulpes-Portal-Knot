@@ -2,6 +2,12 @@
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.55.3 · La última página
+
+- La escena que abre la persecución muestra el nombre de Messifer con doble ese.
+- En dúo, las etiquetas P1 y P2 se separan al correr juntos y el progreso sigue al último corredor. El diálogo y el mensaje de victoria se dirigen a ambos jugadores.
+- El indicador muestra el 100 % al llegar al libro, cuando todos los jugadores han aterrizado en el altar.
+
 ### 0.55.2 · Visibilidad de los ataques de los jefes
 
 - La barra del Médico de la Peste deja espacio a la onda y a las descargas ascendentes. El aviso de veneno aparece en el lugar del nombre de la arena.

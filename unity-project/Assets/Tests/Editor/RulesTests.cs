@@ -143,51 +143,92 @@ public class RulesTests
         Assert.True(c.Bridge(0));
     }
 
-    [TestCase(0)]
-    [TestCase(1)]
-    [TestCase(2)]
-    public void ReachBookUsingRealMovement(int hero) {
-        var c=new LastPursuit();c.StartRun(hero,0);
-        var p=c.team[0];
-        for(int n=0;n<6000 && !p.done;n++){
+    [TestCase(0,0)]
+    [TestCase(24,-12)]
+    [TestCase(-16,64)]
+    [TestCase(80,0)]
+    public void RunnerLabelsStaySeparate(float dx,float dy) {
+        var a=new Vector2(510,310);
+        var b=a+new Vector2(dx,dy);
+        var one=KnotGame.RunnerLabel(a,b,0);
+        var two=KnotGame.RunnerLabel(a,b,1);
+        Assert.False(one.Overlaps(two));
+        Assert.Less(one.yMax,a.y-40);
+        Assert.Less(two.yMax,b.y-40);
+    }
+
+    [Test]
+    public void ProgressWaitsForBothLandings() {
+        var c=new LastPursuit(); c.StartRun(1,0);
+        c.team[0].x=LastPursuit.Altar;
+        Assert.Less(c.Progress(1),1);
+        c.team[0].done=true;
+        c.team[1].x=LastPursuit.Altar/2;
+        Assert.AreEqual(1,c.Progress(1));
+        Assert.AreEqual(.5f,c.Progress(2));
+        c.team[1].x=LastPursuit.Altar+1;
+        Assert.Less(c.Progress(2),1);
+        c.team[1].done=true;
+        Assert.AreEqual(1,c.Progress(2));
+    }
+
+    static InputFrame RunToBook(LastPursuit c,int i) {
+        // Let the second runner close part of the starting gap before the first ram.
+        if(c.players==2 && i==0 && c.clock<.105f) return default;
+        var p=c.team[i];
+        var f=new InputFrame{move=Vector2.right};
+        for(int j=0;j<LastPursuit.Gates.Length;j++){
+            float d=LastPursuit.Gates[j]-p.x;
+            if(d<0 || d>210 || (c.broken&(1<<j))!=0) continue;
+            int h=LastPursuit.Keys[j];
+            if(h!=p.hero) f.pressed=32;
+            else if(d<((h==0)?110:(h==1)?80:35)) f.pressed=h==1?1:2;
+        }
+        for(int j=0;j<LastPursuit.Pits.Length;j++) {
+            float d=LastPursuit.Pits[j]-p.x;
+            if(d>0 && d<65) f.pressed|=16;
+            if(p.ground && p.y>0 && d<0 && d> -800) {
+                for(int k=0;k<LastPursuit.Heights[j].Length;k++)
+                    if(p.x>=LastPursuit.Landing(j,k)+8 && p.x<=LastPursuit.Landing(j,k)+75) f.pressed|=16;
+            }
+        }
+        foreach(int x in LastPursuit.Casters)
+            if(x-p.x>205 && x-p.x<235) f.pressed|=16;
+        for(int j=0;j<LastPursuit.Rams.Length;j++) {
+            float d=LastPursuit.Rams[j]-p.x;
+            if(d>54 && d<62 && (LastPursuit.RamTip(j,c.clock+.05f)<65 || LastPursuit.RamTip(j,c.clock+.22f)<65 ||
+                LastPursuit.RamTip(j,c.clock+.42f)<60)) f.move=Vector2.zero;
+        }
+        foreach(int x in LastPursuit.Spikes) if(x-p.x>0 && x-p.x<100) f.pressed|=16;
+        foreach(int x in LastPursuit.Saws) if(x-p.x>0 && x-p.x<100) f.pressed|=16;
+        for(int j=0;j<LastPursuit.Foes.Length;j++)
+            if(c.Monster(j)-p.x>0 && c.Monster(j)-p.x<124) f.pressed|=16;
+        for(int j=0;j<LastPursuit.Bolts.Length;j++){
+            float d=LastPursuit.Bolts[j]-p.x;
+            float phase=LastPursuit.Drop(j,c.clock);
+            if(d>48 && d<60 && phase>1.05f && phase<1.94f) f.move=Vector2.zero;
+        }
+        return f;
+    }
+
+    [TestCase(0,1)]
+    [TestCase(1,1)]
+    [TestCase(2,1)]
+    [TestCase(1,2)]
+    public void ReachBookUsingRealMovement(int hero,int players) {
+        var c=new LastPursuit{players=players};c.StartRun(hero,0);
+        for(int n=0;n<6000 && c.Progress(players)<1;n++){
             const float dt=1f/60;
             c.Advance(dt);
-            var f=new InputFrame{move=Vector2.right};
-            for(int j=0;j<LastPursuit.Gates.Length;j++){
-                float d=LastPursuit.Gates[j]-p.x;
-                if(d<0 || d>210 || (c.broken&(1<<j))!=0) continue;
-                int h=LastPursuit.Keys[j];
-                if(h!=p.hero) f.pressed=32;
-                else if(d<((h==0)?110:(h==1)?80:35)) f.pressed=h==1?1:2;
+            for(int i=0;i<players;i++){
+                var p=c.team[i];
+                var f=RunToBook(c,i);
+                Assert.True(c.Step(i,f,dt),$"P{i+1} at {p.x}, {p.y} frame {n}");
             }
-            for(int j=0;j<LastPursuit.Pits.Length;j++) {
-                float d=LastPursuit.Pits[j]-p.x;
-                if(d>0 && d<65) f.pressed|=16;
-                if(p.ground && p.y>0 && d<0 && d> -800) {
-                    for(int k=0;k<LastPursuit.Heights[j].Length;k++)
-                        if(p.x>=LastPursuit.Landing(j,k)+8 && p.x<=LastPursuit.Landing(j,k)+75) f.pressed|=16;
-                }
-            }
-            foreach(int x in LastPursuit.Casters)
-                if(x-p.x>205 && x-p.x<235) f.pressed|=16;
-            for(int j=0;j<LastPursuit.Rams.Length;j++) {
-                float d=LastPursuit.Rams[j]-p.x;
-                if(d>54 && d<62 && (LastPursuit.RamTip(j,c.clock+.05f)<65 || LastPursuit.RamTip(j,c.clock+.22f)<65 ||
-                    LastPursuit.RamTip(j,c.clock+.42f)<60)) f.move=Vector2.zero;
-            }
-            foreach(int x in LastPursuit.Spikes) if(x-p.x>0 && x-p.x<100) f.pressed|=16;
-            foreach(int x in LastPursuit.Saws) if(x-p.x>0 && x-p.x<100) f.pressed|=16;
-            for(int j=0;j<LastPursuit.Foes.Length;j++)
-                if(c.Monster(j)-p.x>0 && c.Monster(j)-p.x<124) f.pressed|=16;
-            for(int j=0;j<LastPursuit.Bolts.Length;j++){
-                float d=LastPursuit.Bolts[j]-p.x;
-                float phase=LastPursuit.Drop(j,c.clock);
-                if(d>48 && d<60 && phase>1.05f && phase<1.94f) f.move=Vector2.zero;
-            }
-            Assert.True(c.Step(0,f,dt),"Death at "+p.x+" y "+p.y);
-            c.fire=Mathf.Max(c.fire,p.x-457);
+            float a=c.team[0].x,b=players==1?a:c.team[1].x;
+            c.fire=Mathf.Max(c.fire,Mathf.Min(Mathf.Max(a,b)-457,Mathf.Min(a,b)-180));
         }
-        Assert.True(p.done,"Blocked at "+p.x);
+        Assert.AreEqual(1,c.Progress(players));
     }
     [Test]
     public void OnlyOneReadySkillPerPlayer()

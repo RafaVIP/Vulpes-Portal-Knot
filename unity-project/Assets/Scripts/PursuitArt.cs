@@ -153,7 +153,7 @@ public partial class KnotGame
                 float a=j*2.4f,r=burst*(230+j%6*36);
                 Jewel(x+r*Mathf.Cos(a),210+r*Mathf.Sin(a)+128*burst*burst,11*(1-burst),j%2==0?Gold:Cream);
             }
-            TextAt(new Rect(0,445,960,54),"¡Recuperaste el Libro de los Nudos!",25,Gold,true,true);
+            TextAt(new Rect(0,445,960,54),solo?"¡Recuperaste el Libro de los Nudos!":"¡Recuperasteis el Libro de los Nudos!",25,Gold,true,true);
         }
         Box(new Rect(0,0,960,560),"10091D",Mathf.Clamp01((t-3.1f)*2));
     }
@@ -173,8 +173,8 @@ public partial class KnotGame
             Stamp(poses[Hero(i),6],x,py,92*(1-pull),92*(1-pull),pull*480);
         }
         Box(new Rect(0,470,960,90),"10091F",.91f);
-        TextAt(new Rect(0,473,960,28),"M E S I F E R",14,Rose,true);
-        TextAt(new Rect(0,500,960,38),"¿Pensaste que me habías derrotado?",25,Cream,true,true);
+        TextAt(new Rect(0,473,960,28),"M E S S I F E R",14,Rose,true);
+        TextAt(new Rect(0,500,960,38),solo?"¿Pensaste que me habías derrotado?":"¿Pensasteis que me habíais derrotado?",25,Cream,true,true);
         Box(new Rect(0,0,960,560),"090419",Mathf.Clamp01((t-4.1f)*1.5f));
     }
     void ChaseView() {
@@ -345,11 +345,16 @@ public partial class KnotGame
         if(end<1050){
             if(!codex) codex=Resources.Load<Texture2D>("Book");
             for(int k=0;k<4;k++) Box(new Rect(end-64+9*k,floor-15*(k+1),128-18*k,14),"BA7C43",1,3);
-            if(c.stage==Taken) { RaiseBook(c,end); return; }
+            if(c.stage==Taken) {
+                RaiseBook(c,end);
+                if(c.age<1.05f) ChaseGuide(c);
+                return;
+            }
             float y=floor-108+7*Mathf.Sin(t*4);
             Ember(end,y,250,"FFF077");
             GUI.DrawTexture(new Rect(end-58,y-33,116,66),codex);
         }
+        Vector2 first=default,second=default;
         for(int i=0;i<party;i++){
             var p=c.team[i];
             float x=p.x-left,y=floor-p.y-34;
@@ -371,7 +376,15 @@ public partial class KnotGame
             if(p.dash>0) Stamp(slideFrames[2],x,y+12,92,60);
             else if(p.slash>0) Stamp(strikes[1,(int)(t*14)%4],x+19,y-10,132,101);
             else Stamp(poses[p.hero,frame],x,y,81,81,p.warp*1000);
-            if(!solo) TextAt(new Rect(x-25,y-67,50,24),"P"+(i+1),14,Cream,true);
+            if(i==0) first=new Vector2(x,y);
+            else second=new Vector2(x,y);
+        }
+        if(!solo) {
+            for(int i=0;i<2;i++) {
+                var tag=RunnerLabel(first,second,i);
+                Box(tag,"10091E",.88f,9);
+                TextAt(tag,i==0?"P1":"P2",14,i==0?Gold:Cream,true,true);
+            }
         }
         Firewall(t);
         ChaseGuide(c);
@@ -380,8 +393,19 @@ public partial class KnotGame
             TextAt(new Rect(0,239,960,80),"La página vuelve a empezar",25,Gold,true,true);
         }
     }
+    // Use the rendered positions, including the transit between portal mouths.
+    public static Rect RunnerLabel(Vector2 first,Vector2 second,int index) {
+        var point=index==0?first:second;
+        if(Mathf.Abs(first.x-second.x)<44 && Mathf.Abs(first.y-second.y)<104) {
+            bool left=index==0?first.x<=second.x:first.x>second.x;
+            float mid=Mathf.Clamp((first.x+second.x)*.5f,42,918);
+            point.x=mid+(left?-22:22);
+            point.y=Mathf.Min(first.y,second.y);
+        }
+        return new Rect(Mathf.Clamp(point.x-19,2,920),Mathf.Max(72,point.y-73),38,23);
+    }
     void ChaseGuide(LastPursuit c) {
-        float progress=Mathf.Clamp01(c.team[0].x/Altar);
+        float progress=c.Progress(party);
         Box(new Rect(150,16,660,53),"10091E",.91f,18);
         TextAt(new Rect(156,18,648,29),"III     /     LA ÚLTIMA PÁGINA                                      "+Mathf.FloorToInt(progress*100)+" %",15,Gold,true,true);
         Box(new Rect(182,51,596,4),"52324C");
