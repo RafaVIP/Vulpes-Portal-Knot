@@ -153,12 +153,17 @@ public partial class KnotGame
 
     void AdvanceCreature(Threat t,Foe f,float dt,ref int active)
     {
+        int index=t.nest;
+        if(Grove) {
+            t.sheet=LoadCreature(f.seedKind);
+            t.offset=f.takeoff.x;
+        } else {
+            if(f.perch<0 || f.perch>plan.floors.Length) f.perch=0;
+            t.index=f.perch>0?f.perch-1:plan.nests[index];
+            t.offset=f.perch>0?0:plan.NestOffset(index);
+        }
         var sheet=t.sheet;
         int id=sheet.id;
-        int index=t.nest;
-        if(f.perch<0 || f.perch>plan.floors.Length) f.perch=0;
-        t.index=f.perch>0?f.perch-1:plan.nests[index];
-        t.offset=f.perch>0?0:plan.NestOffset(index);
         Vector2 home=Perch(t);
         int who=party==2 && (home-s.position[1]).sqrMagnitude<(home-s.position[0]).sqrMagnitude?1:0;
         var target=s.position[who];
@@ -395,13 +400,13 @@ public partial class KnotGame
     }
     void MoveShots(float dt)
     {
-        if(plan==null) return;
+        if(plan==null && !Grove) return;
         for(int j=s.missiles.Count-1;j>=0;j--) {
             var shot=s.missiles[j];
             var prev=shot.point;
             if(shot.kind==15) shot.speed.y-=21*dt;
             var next=prev+shot.speed*dt;
-            bool gone=next.x< -plan.ox || next.x>plan.w-plan.ox || next.y< -plan.oy ||
+            bool gone=Grove?Mathf.Abs(next.x)>10.4f || next.y< -1:next.x< -plan.ox || next.x>plan.w-plan.ox || next.y< -plan.oy ||
                 next.y>plan.h-plan.oy || BlockedCrossing(prev,next);
             if(!gone && shot.kind!=20 && shot.speed.y<=0) {
                 bool barrel=shot.kind==27;

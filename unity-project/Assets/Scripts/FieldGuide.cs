@@ -55,7 +55,7 @@ public partial class KnotGame
         "El fuego avanza por el suelo en una barrida. Salta el frente de llamas.",
         "Lanza dos puntas en sentidos opuestos. Cambia de altura para evitar ambas.",
         "Atraviesa plataformas para perseguirte. Alterna la guadaña con una onda expansiva y una descarga de veneno.",
-        "Protege el bosque con hojas y embestidas. Sus golpes retrasan tu última habilidad.",
+        "A media vida invoca dos guardianes. Derrótalos para romper el vínculo y esquiva su picado.",
         "Invoca guardianes para proteger su sello. Rompe el escudo y persíguelo entre plataformas durante el vuelo.",
         "Messifer la invoca para defender el sello. Desciende en línea recta hacia el jugador más cercano.",
         "Guarda el sello de Messifer. Da un salto en arco hacia su presa y deja una abertura al aterrizar.",
@@ -65,7 +65,7 @@ public partial class KnotGame
     static readonly string[] guests={"Médico de la Peste","Madremonte","Messifer","Ala umbría","Lobo de hielo","Jabalí volcánico","Farol errante"};
     static readonly string[][] techniques={
         new[]{"Onda de peste","Triple descarga","Guadañazo"},
-        new[]{"Hojas cortantes","Embestida"},
+        new[]{"Hojas cortantes","Embestida","Lanza de espino","Picado diagonal","Pacto de raíces"},
         new[]{"Estruendo","Azufre","Guadaña","Campanas","Fuego en vuelo","Invocación"},
         new[]{"Picado","Carga en la persecución"},new[]{"Salto glacial"},new[]{"Carga frontal"},new[]{"Bola de fuego"}
     };
@@ -151,6 +151,7 @@ public partial class KnotGame
     }
     static int GuideDamage(int level,int id,int move)=>id switch {
         7 or 19 or 21 or 23 or 35 or 38=>0,
+        49=>move==3?2:move==4?0:1,
         50=>move==2?2:move==5?0:1,
         >=48=>1,_=>EnemyDamage(level)
     };
@@ -257,7 +258,7 @@ public partial class KnotGame
             guideWind=(technique==2?.4f:.65f)/1.14f;
             guideStrike=DoctorDuration(technique+1)/1.14f;
         }else if(id==49){
-            guideWind=1.14f/1.16f;guideStrike=1.45f/1.16f;rest=1.6f/1.16f;
+            guideWind=technique==4?0:1.14f/1.16f;guideStrike=technique==4?1.25f/1.16f:MotherDuration(technique)/1.16f;rest=1.6f/1.16f;
         }else if(id==50){
             float rate=technique==3?1.51f:1.17f;
             guideWind=(technique==3?1.03f:technique>=4?0:1.42f)/rate;
@@ -288,7 +289,7 @@ public partial class KnotGame
         float hit=phase==Strike?Mathf.Sin(Mathf.PI*u):0;
         float travel=phase==Warning?0:phase==Strike?u:1-Mathf.SmoothStep(0,1,u);
         bool radial=id is 7 or 13 or 21 or 23 or 28 or 31 or 35 or 36 or 37 or 38 or 41 or 47;
-        float center=radial || id==48 && technique==0 || id==50 && technique!=2 && technique!=4?301:176;
+        float center=radial || id==49 && technique==4 || id==48 && technique==0 || id==50 && technique!=2 && technique!=4?301:176;
         var old=GUI.color;
         GUI.color=new Color(.71f,.52f,1,.34f);
         GuideCrop(halo,new Vector2(center,110),380,285);
@@ -374,12 +375,27 @@ public partial class KnotGame
         }
         if(id==49){
             var sp=mother[pose];
-            Stamp(sp,x+(technique==1?230*travel:0),105+drift,150*sp.rect.width/sp.rect.height,150,charge*4-hit*7,true);
+            bool dive=technique==3;
+            float slide=dive && active?u*(.45f+.55f*u):travel;
+            float cx=x+(technique==1 || dive?230*slide:0);
+            float cy=105+drift-(dive?48*(phase==Warning?charge:active?1-slide:0):0);
+            float size=dive?108:150;
+            Stamp(sp,cx,cy,size*sp.rect.width/sp.rect.height,size,charge*4+hit*(dive?26:7),true);
+            if((dive || technique==2) && phase!=Recover) {
+                float tilt=(dive?34:0)-(phase==Warning?(1-u)*54:0);
+                Stamp(lance,cx+27+(active && !dive?80*Reach(u):0),cy+14,155,26,tilt);
+            }
+            if(technique==4 && active) {
+                Stamp(shock,cx,cy,170,170);
+                for(int j=0;j<2;j++)
+                    Stamp(LoadCreature(j==0?12:14).frames[Mathf.Min(11,(int)(12*u))],
+                        cx+(j==0?-172:172),146,94,94,0,j==0);
+            }
             if(active && technique==0){
                 example.start=Vector2.zero;example.target=Vector2.right*10;
-                for(int i=0;i<2;i++){
+                for(int i=0;i<3;i++){
                     var leaf=LeafPath(example,u,i);
-                    Stamp(razorLeaf,x+34.5f*leaf.x,180-40*leaf.y,48,48,24*Mathf.Cos(u*9+i));
+                    Stamp(razorLeaf,x+34.5f*leaf.x,180-37*leaf.y,48,48,24*Mathf.Cos(u*9+i));
                 }
             }
             return;

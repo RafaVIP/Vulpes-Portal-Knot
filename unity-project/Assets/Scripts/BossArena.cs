@@ -47,7 +47,7 @@ public partial class KnotGame
     void DrawGate()
     {
         var stage=GateStage(s);
-        bool open=stage==ExitStage.Crossing || stage==ExitStage.Boss;
+        bool open=!Fracturing && (stage==ExitStage.Crossing || stage==ExitStage.Boss);
         bool alarm=stage==ExitStage.Boss;
         bool ready=stage==ExitStage.Ready;
         float breath=.5f+.5f*Mathf.Sin(s.weatherTime*4);

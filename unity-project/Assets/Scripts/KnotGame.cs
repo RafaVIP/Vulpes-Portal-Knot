@@ -89,6 +89,7 @@ public partial class KnotGame : MonoBehaviour
         if(Keyboard.current?.escapeKey.wasPressedThisFrame==true || pad.Tap(StartKey) && playing ||
             pad.Tap(East) && (paused || !playing)) {
             if(fieldGuide) CloseGuide();
+            else if(apothecary) apothecary=false;
             else if(comparing) comparing=false;
             else if(controls) controls=false;
             else if(chart) ToggleChart();

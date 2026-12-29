@@ -372,12 +372,58 @@ public class RulesTests
         Assert.AreEqual(KnotGame.ExitStage.Boss,KnotGame.GateStage(state));
     }
     [Test]
+    public void SealedElixirsDoNotChangeTheCampaign()
+    {
+        var s=new GameState{levelId=7};
+        for(int i=0;i<3;i++) Assert.AreEqual(GameState.MaxHearts(i),s.Hearts(i));
+        Assert.AreEqual(1,s.AttackRate);
+        s.elixirs=GameState.Elixir.Vitality|GameState.Elixir.Motion|GameState.Elixir.Rhythm;
+        var saved=SavePoint.Read(JsonUtility.ToJson(new SavePoint(Rules.ArenaStart(s))));
+        Assert.NotNull(saved);
+        s=saved.snapshot;
+        for(int i=0;i<3;i++) {
+            Assert.AreEqual(GameState.MaxHearts(i)+1,s.Hearts(i));
+            Assert.AreEqual(1.1f*HeroStats.For(i).speedFactor,s.SpeedFactor(i),.0001f);
+        }
+        Assert.AreEqual(1.1f,s.AttackRate);
+    }
+    [TestCase(16)]
+    [TestCase(26)]
+    public void GroveGuardiansSealEveryHitUntilBothFall(int life)
+    {
+        var s=Rules.ArenaStart(new GameState{levelId=7});
+        var boss=new Foe{memory=true,hp=life,sealLife=life/2};
+        s.foes=new[]{boss,new Foe(),new Foe()};
+        s.DamageFoe(boss,life/2-1,0);
+        Assert.False(boss.Warded);
+        s.DamageFoe(boss,1,0);
+        var seen=new System.Collections.Generic.HashSet<int>();
+        for(int wave=0;wave<3;wave++) {
+            Assert.AreEqual(life/2,boss.hp);
+            Assert.AreNotEqual(s.foes[1].seedKind,s.foes[2].seedKind);
+            for(int j=1;j<=2;j++){
+                seen.Add(s.foes[j].seedKind);
+                Assert.True(boss.Warded);
+                Assert.False(s.DamageFoe(boss,100,0));
+                Assert.True(s.DamageFoe(s.foes[j],100,0));
+            }
+            Assert.False(boss.Warded);
+            if(wave<2)s.CallGuardians();
+        }
+        CollectionAssert.AreEquivalent(new[]{12,14,15},seen);
+        s.DamageFoe(boss,1,2);
+        boss.Regenerate(100);
+        Assert.AreEqual(life/2,boss.hp);
+        Assert.True(s.DamageFoe(boss,100,0));
+        Assert.True(Rules.ExitOpen(s));
+    }
+    [Test]
     public void PagesOpenInOrderAndMemoryGuardsSeven() {
         Assert.True(KnotGame.ChapterOpen(0,0));
         Assert.False(KnotGame.ChapterOpen(1,0));
         Assert.True(KnotGame.ChapterOpen(1,1));
         var s=Rules.ArenaStart(new GameState{levelId=7});
-        s.foes=new[]{new Foe{memory=true,hp=1}};
+        s.foes=new[]{new Foe{memory=true,hp=1},new Foe(),new Foe()};
         Assert.False(Rules.ExitOpen(s));
         s.DamageFoe(s.foes[0],1,0);
         Assert.True(Rules.ExitOpen(s));

@@ -41,7 +41,7 @@ public partial class KnotGame
 
     void DrawHearts(int player)
     {
-        int hero=Hero(player), max=GameState.MaxHearts(hero);
+        int hero=Hero(player), max=s.HeartCapacity(hero);
         float half=max*11+(s.shield?11:0);
         float center=player==0?HealthInset+half:uiWidth-HealthInset-half;
         float y=uiHeight-(hero==1?53:38);
@@ -88,7 +88,7 @@ public partial class KnotGame
     {
         float y=solo && !flight?14:72;
         Box(new Rect(mid-193,y,386,52),InkBlue,.93f,16);
-        TextAt(new Rect(mid-160,y+3,320,26),Cathedral?(s.foes[0].Warded?"Messifer   ·   Aura invulnerable":s.foes[0].wave==3?"Messifer   ·   Último aliento":health<=.5f?"Messifer   ·   El sello roto":"Messifer   ·   La noche del ruido"):Grove?"Madremonte   ·   El olvido":"Médico de la Peste",18,Gold,true,true);
+        TextAt(new Rect(mid-160,y+3,320,26),Cathedral?(s.foes[0].Warded?"Messifer   ·   Aura invulnerable":s.foes[0].wave==3?"Messifer   ·   Último aliento":health<=.5f?"Messifer   ·   El sello roto":"Messifer   ·   La noche del ruido"):Grove?(s.foes[0].Warded?"Madremonte   ·   Derrota a sus guardianes":s.foes[0].wave>0?"Madremonte   ·   Furia del bosque":"Madremonte   ·   El olvido"):"Médico de la Peste",18,Gold,true,true);
         Box(new Rect(mid-163,y+31,326,10),"443449",1,5);
         Box(new Rect(mid-163,y+31,326*health,10),Cathedral?"E23654":"9FD947",1,5);
         Box(new Rect(mid-161,y+32,322*health,3),Cathedral?"FFBA60":"DEFF95",.85f,2);
@@ -123,7 +123,7 @@ public partial class KnotGame
             var banner=new Rect(mid-181,flight?68:17,362,38);
             Box(banner,InkBlue,.94f,16);
             Jewel(mid-163,banner.center.y,6,Gold);
-            TextAt(banner,"Portal listo   ·   "+action,15,Gold,true,true);
+            TextAt(banner,Fracturing?"Cayó un pilar. La realidad se fractura…":"Portal listo   ·   "+action,15,Gold,true,true);
         } else if(!s.arena) ObjectiveNotice(mid);
         if(solo && !paused && s.phase>0 && !s.campaignComplete) TextAt(new Rect(mid-240,16,480,34),DeviceHint(),15,Gold,true);
         if(solo) {

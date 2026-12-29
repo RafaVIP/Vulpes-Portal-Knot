@@ -41,6 +41,8 @@ Al cerrar cada iteración, revisar el cambio con el usuario o con evidencia obse
 
 ## Revisar el plano antes de construirlo
 
+- **Arenas que cambian al caer un jefe.** Si solo se ven algunos adornos sobre negro, revisar qué capas ilumina cada luz 2D y si la arena hereda objetos de otra zona. En el bosque de Madremonte se aislaron los árboles y el cielo de las luces de la mina. Identificar en el plano los apoyos y la salida que deben conservarse. Probar la transición con la cámara fija al inicio, a mitad y al final. Recorrer el combate con ambos jugadores y comprobar que los invocados nacen en suelo libre, que se leen los vínculos y que la salida espera al cambio de escenario.
+
 - Medir la base de cada peligro contra el intervalo de soporte a ambos lados. Comprobar extremos, ancho real y recorrido relativo, también en apoyos móviles. Un centro dentro de la losa aún puede dejar púas fuera del borde. Si el peligro es aéreo, darle una trayectoria y un aviso visibles. En el primer boceto del Observatorio se desplazaron las púas a un tramo fijo.
 - Buscar saltos posibles entre tramos alejados en el orden previsto pero próximos en el espacio. Separar un atajo deliberado de una conexión que evita la lección, deja un nodo sin retorno o separa al dúo. En la propuesta del Pozo se desplazó el ascenso de rebote al lado opuesto del descenso. Probar después el caso con movilidad máxima en juego.
 - Identificar en el plano qué huecos requieren impulso, sincronización o gravedad especial. Distinguir una estimación geométrica de una prueba física. Verificar también el momento de salida, la fase del apoyo móvil y el espacio de frenado con el personaje más lento.

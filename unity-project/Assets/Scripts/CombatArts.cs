@@ -166,10 +166,11 @@ public partial class KnotGame
             var a=s.arts[h];
             if(a.left<=0) continue;
             float age=(a.special?specialTime[h]:Swing)-a.left;
-            a.left=Mathf.Max(0,a.left-dt);
+            float step=a.special?dt:dt*s.AttackRate;
+            a.left=Mathf.Max(0,a.left-step);
             if(a.left<.0001f) a.left=0;
             if(h==2) {
-                if(!a.special && age<.19f && age+dt>=.19f) {
+                if(!a.special && age<.19f && age+step>=.19f) {
                     s.icePos=bodies[a.owner].position+Vector2.up*.24f;
                     s.iceDir=a.dir; s.iceLife=HeroStats.IceLifetime; Tone(1.58f);
                 }

@@ -19,7 +19,8 @@ public class Foe
     public int perchIndex;
     public float perchDamage;
     public Vector2 emberA,emberB;
-    public bool Warded => mesifer && (wave==1 || wave==2);
+    public int seedKind;
+    public bool Warded => memory && wave==2 || mesifer && (wave==1 || wave==2);
     public int attack,hitMask;
     public float recoveryCap;
     public float doctorPressure;
@@ -93,7 +94,7 @@ public partial class KnotGame
         float lift=t.kind switch {Species.Bat=>2.45f,Species.Lantern=>1.85f,Species.Jelly=>2.8f,_=>.63f};
         return (Vector2)surfaces[t.index].root.position+Vector2.up*lift;
     }
-    public static int RoomEnemyCount(GameState state) => state.bonus>0?0:state.arena?(state.levelId==10?3:1):EnemyCount(state.levelId);
+    public static int RoomEnemyCount(GameState state) => state.bonus>0?0:state.arena?(state.levelId is 7 or 10?3:1):EnemyCount(state.levelId);
     void SpawnMonsters()
     {
         int count=RoomEnemyCount(s);
@@ -103,13 +104,18 @@ public partial class KnotGame
         // New nests are appended. A save from an earlier roster keeps its defeated foes.
         int existing=s.foes?.Length??0;
         if(existing!=count) {
-            if(s.arena || existing>count) existing=0;
+            if(s.arena && !(Grove && existing==1) || existing>count) existing=0;
             if(existing==0) s.foes=new Foe[count];
             else Array.Resize(ref s.foes,count);
         }
         for(int j=0;j<count;j++) {
             bool create=j>=existing;
             var t=pack[j]=new Threat{kind=Cathedral?(j==0?Species.Messifer:j==1?Species.Bat:Species.Wolf):s.arena?Species.Doctor:(Species)EnemyType(s.levelId,j),index=s.arena?0:Nest(s.levelId,j)};
+            if(Grove && j>0) {
+                t.kind=Species.Bat;
+                t.sheet=LoadCreature(!create && s.foes[j].seedKind is 12 or 14 or 15?s.foes[j].seedKind:12);
+                t.offset=create?0:s.foes[j].takeoff.x;
+            }
             if(!s.arena && plan?.creatures!=null){
                 t.sheet=LoadCreature(plan.creatures[j]);
                 t.offset=plan.NestOffset(j);
@@ -131,7 +137,14 @@ public partial class KnotGame
                     s.foes[j].sealLife=MesiferLife(party)/3;
                 } else s.foes[j]=new Foe();
             }
-            if(Grove && create) { s.foes[j].memory=true; s.foes[j].hp=MemoryLife; }
+            if(Grove) {
+                if(j==0) {
+                    var boss=s.foes[0];
+                    boss.memory=true;
+                    boss.sealLife=MemoryLife/2;
+                    if(create) boss.hp=MemoryLife;
+                } else if(create) s.foes[j]=new Foe();
+            }
             if(s.arena && !Grove && j==0) RigBoss(t);
             if(t.kind==Species.Doctor && !Grove) s.foes[j].doctor=true;
         }
@@ -328,6 +341,7 @@ public partial class KnotGame
             t.body.enabled=f.hp>0 && f.memory;
             if(t.rig!=null && f.hp<=0) t.rig.actor.enabled=false;
             t.aim.enabled=t.shot.enabled=false;
+            if(Grove && j>0 && f.seedKind is 12 or 14 or 15) t.sheet=LoadCreature(f.seedKind);
             if(t.sheet!=null) { DrawCreature(t,f); continue; }
             if(f.memory) { DrawMemory(t,f); continue; }
             if(f.mesifer) { DrawMesifer(t,f); continue; }

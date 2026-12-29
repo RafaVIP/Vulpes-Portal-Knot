@@ -392,6 +392,78 @@ public class AtlasRuntimeTests
         game.SendMessage("CloseGuide");
     }
 
+    static void ExerciseGrove(KnotGame game)
+    {
+        var type=typeof(KnotGame);
+        var s=(GameState)type.GetField("s",Instance).GetValue(game);
+        var boss=s.foes[0];
+        var cam=game.GetComponent<Camera>();
+        string dir=System.Environment.GetEnvironmentVariable("KNOT_REVIEW");
+        void Shot(string name) {
+            game.SendMessage("LateUpdate");
+            if(string.IsNullOrEmpty(dir))return;
+            var previous=RenderTexture.active;
+            var rt=RenderTexture.GetTemporary(1280,720,24);
+            var image=new Texture2D(1280,720,TextureFormat.RGB24,false);
+            try {
+                cam.targetTexture=rt;
+                cam.Render();
+                RenderTexture.active=rt;
+                image.ReadPixels(new Rect(0,0,1280,720),0,0);
+                image.Apply();
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir,"Grove"+name+".jpg"),image.EncodeToJPG(92));
+            } finally {
+                cam.targetTexture=null; RenderTexture.active=previous;
+                RenderTexture.ReleaseTemporary(rt); Object.Destroy(image);
+            }
+        }
+        void Step(float dt) {
+            s.time+=dt;s.weatherTime+=dt;s.foeTime+=dt;
+            game.SendMessage("Fight",dt);
+        }
+        Assert.AreEqual(3,s.foes.Length);
+        boss.timer=0;
+        Step(.02f);Step(1);Step(.6f);
+        Assert.AreEqual(0,boss.attack);
+        Assert.AreEqual(2,boss.cycle);
+        Shot("Leaves");
+        boss.cycle=0;boss.timer=0;boss.invocation=2;
+        Step(.02f);Step(1);Step(.3f);
+        Assert.AreEqual(2,boss.attack);
+        Shot("Lance");
+        Assert.True(GameObject.Find("Lanza de espino").GetComponent<SpriteRenderer>().enabled);
+        s.DamageFoe(boss,100,0);
+        Assert.True(boss.Warded);
+        foreach(var plant in s.foes) if(plant.seedKind!=0)
+            foreach(var player in s.position) Assert.Greater(Vector2.Distance(player,plant.pos),1);
+        Shot("Ward");
+        for(int i=1;i<=2;i++)s.DamageFoe(s.foes[i],100,0);
+        s.position[0]=s.position[1]=new Vector2(-3,.6f);
+        s.time+=10;
+        System.Array.Clear(s.wounds,0,3);
+        Step(1.2f);Step(1);
+        Assert.AreEqual(3,boss.attack);
+        Assert.Greater(boss.pos.y,5);
+        Step(.4f);
+        Shot("Dive");
+        Step(.35f);
+        Assert.AreEqual(2,s.wounds[Rules.Hero(s.roster,0)]);
+        Assert.AreEqual(.85f,boss.pos.y,.001f);
+        s.CallGuardians();
+        for(int j=0;j<80;j++)Step(.02f);
+        Shot("Seeds");
+        Assert.True(s.foes[2].seedKind==15);
+        Assert.IsNotEmpty(s.missiles);
+        for(int i=1;i<=2;i++)s.DamageFoe(s.foes[i],100,0);
+        s.DamageFoe(boss,100,0);
+        Assert.IsEmpty(s.missiles);
+        s.weatherTime+=1.6f;Shot("Fracture");
+        var sky=GameObject.Find("Fractura").GetComponent<SpriteRenderer>();
+        Assert.AreEqual(.5f,sky.color.a,.01f);
+        s.weatherTime+=1.7f;Shot("After");
+        Assert.AreEqual(1,sky.color.a);
+    }
+
     [UnityTest]
     public IEnumerator VisitChapters()
     {
@@ -487,6 +559,10 @@ public class AtlasRuntimeTests
             Assert.AreEqual(-1,state.transition,"Púas de "+plan.name);
             Assert.IsFalse(p.simulated);
         }
+        game.SendMessage("Play",Rules.ArenaStart(new GameState{levelId=7}));
+        yield return null;
+        yield return null;
+        ExerciseGrove(game);
         game.SendMessage("Lobby");
         Object.Destroy(game.gameObject);
         yield return new ExitPlayMode();

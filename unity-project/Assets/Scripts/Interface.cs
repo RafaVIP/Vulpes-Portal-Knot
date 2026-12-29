@@ -176,7 +176,66 @@ public partial class KnotGame
         }
         Guide(x,foot+155);
     }
-    bool comparing;
+    bool comparing,apothecary;
+    readonly Sprite[] phials=new Sprite[3];
+    static readonly string[] elixirNames={"Savia del Alba","Viento cautivo","Pulso de la Forja"};
+    static readonly string[] elixirTints={"FF779A","65EFD5","FFBE64"};
+    static readonly string[] elixirGifts={"+1 corazón máximo","+10 % de movimiento","+10 % de velocidad de ataque"};
+    static readonly string[] elixirTales={
+        "La Primera Raíz dio su sangre a las semillas. Cada gota guarda un latido que aún no ha nacido.",
+        "El Ave del Vacío abrió las alas antes de que hubiera aire. Su aliento aún busca una salida del cristal.",
+        "El Herrero de Estrellas templó el tiempo en su yunque. Dos golpes juntos hacen vibrar este frasco."
+    };
+    Sprite Brew(int id)
+    {
+        Color glow=Ink(elixirTints[id]),gold=Ink("FFD18C"),glass=Ink("DBE7FF");
+        return Effect(256,256,(x,y)=>{
+            float u=(x-128)/128f,v=(y-144)/128f,a=Mathf.Abs(u);
+            if(a<.14f && y<35 && y>7) return Color.Lerp(gold,Ink("77402E"),a*5);
+            if(a<.235f && (y>=30 && y<=43 || y>=57 && y<=66))
+                return y%13<3?Color.white:Color.Lerp(gold,Ink("A66031"),a*3);
+            float d=id switch {
+                0=>Mathf.Sqrt(u*u+v*v),
+                1=>Mathf.Abs(u)*1.15f+Mathf.Abs(v)*.82f,
+                _=>Mathf.Max(a*1.1f-v*.42f,Mathf.Abs(v))
+            };
+            if(y>=43 && y<144 && a<.174f)d=Mathf.Min(d,.42f+a);
+            if(d>.61f) return Color.clear;
+            if(d>.55f) return Color.Lerp(glass,gold,Mathf.Abs(u+v));
+            if((u+.27f)*(u+.27f)+(v+.23f)*(v+.23f)<.002f || a<.04f && v>.29f && v<.37f) return Color.white;
+            if(Mathf.Abs(u)+Mathf.Abs(v-.12f)*.67f<.135f)
+                return a+Mathf.Abs(v-.12f)*.67f<.076f?Color.white:gold;
+            float liquid=v+.115f+Mathf.Sin(11*u)*.028f;
+            if(liquid<0) return new Color(.39f,.53f,.8f,.48f);
+            if(liquid<.028f) return Color.white;
+            return Color.Lerp(glow,Ink("231540"),Mathf.Clamp01(d*1.35f+u*.38f));
+        });
+    }
+    void DrawElixirs()
+    {
+        float mid=uiWidth/2,top=(uiHeight-536)/2;
+        Box(new Rect(0,0,uiWidth,uiHeight),InkBlue,.96f);
+        TextAt(new Rect(mid-320,top,640,46),"Elixires primordiales",32,Gold,true,true);
+        TextAt(new Rect(mid-420,top+54,840,24),"Entre los pergaminos del refugio de Messifer sobrevivieron tres recetas de los seres primigenios.",15,Cream,true);
+        TextAt(new Rect(mid-420,top+80,840,24),"La última lleva una advertencia escrita antes de su despertar. «Si cae un pilar, hasta el tiempo sangrará».",14,Lilac,true);
+        for(int i=0;i<3;i++) {
+            float x=mid+(i-1)*281,y=top+126;
+            string tint=elixirTints[i];
+            Box(new Rect(x-133,y,266,337),"292144",.96f,18);
+            if(!phials[i]) phials[i]=Brew(i);
+            float bob=3*Mathf.Sin(Time.unscaledTime*1.8f+i*2);
+            GUI.color=Ink(tint)*new Color(1,1,1,.34f);
+            Stamp(halo,x,y+70,154,154);
+            GUI.color=Color.white;
+            Stamp(phials[i],x,y+72+bob,123,123);
+            TextAt(new Rect(x-130,y+135,260,31),elixirNames[i],22,Cream,true,true);
+            TextAt(new Rect(x-130,y+171,260,23),elixirGifts[i],15,tint,true);
+            TextAt(new Rect(x-113,y+204,226,80),elixirTales[i],14,Lilac,true);
+            Jewel(x,y+294,4,Gold);
+            TextAt(new Rect(x-125,y+303,250,24),"SELLO CERRADO",12,Gold,true);
+        }
+        if(Button(new Rect(mid-94,top+484,188,39),"Volver",true)) apothecary=false;
+    }
     void StatLine(float x,float y,string label,string value,float amount,float maximum,string tint)
     {
         TextAt(new Rect(x,y,126,20),label,13,Cream);
@@ -219,6 +278,7 @@ public partial class KnotGame
     {
         if(reading) { DrawBook(); return; }
         if(fieldGuide) { DrawFieldGuide(); return; }
+        if(apothecary) { DrawElixirs(); return; }
         if(comparing) { CompareHeroes(); return; }
         if(controls) { ControlOptions(); return; }
         GUI.DrawTexture(new Rect(0,0,uiWidth*.75f,uiHeight),veil);
@@ -267,6 +327,7 @@ public partial class KnotGame
         AudioButton(20,uiHeight-45);
         if(!waiting && Button(new Rect(140,uiHeight-45,143,30),"Estadísticas")) comparing=true;
         if(MenuId==8 && Button(new Rect(294,uiHeight-45,119,30),"Bestiario")) OpenGuide();
+        if(MenuId==8 && Button(new Rect(424,uiHeight-45,108,30),"Elixires")) apothecary=true;
     }
     void AudioButton(float x,float y)
     {

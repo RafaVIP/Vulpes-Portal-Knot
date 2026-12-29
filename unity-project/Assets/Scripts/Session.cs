@@ -104,6 +104,17 @@ public class GameState
     {
         if(foe.hp<=0 || amount<=0 || foe.Warded) return false;
         foe.StartRecovery(time);
+        if(foe.memory && foe.wave==0 && foe.sealLife>0 && foe.hp-amount<=foe.sealLife) {
+            foe.hp=foe.recoveryCap=foe.sealLife;
+            foe.wave=1;
+            foe.invocation=0;
+            foe.stunnedUntil=0;
+            foe.timer=0;
+            foe.cycle=0;
+            foe.pos.y=.85f;
+            CallGuardians();
+            return true;
+        }
         if(foe.mesifer && foe.wave==0 && foe.sealLife>0 && foe.hp-amount<=foe.sealLife) {
             foe.hp=foe.sealLife;
             foe.recoveryCap=foe.sealLife;
@@ -116,6 +127,13 @@ public class GameState
             return true;
         }
         foe.hp=Mathf.Max(0,foe.hp-amount);
+        if(foe.memory && foe.wave!=0) foe.recoveryCap=foe.sealLife;
+        if(foe.memory && foe.hp==0) {
+            foe.collapseAt=weatherTime;
+            missiles.Clear();
+        }
+        if(foe.seedKind!=0 && foe.hp==0 && foes[1].hp<=0 && foes[2].hp<=0)
+            foes[0].wave=1;
         if(foe.doctor) foe.doctorPressure+=amount;
         if(foe.hp==0 && attacker==1) {
             tonicCharges++;
@@ -128,7 +146,7 @@ public class GameState
         return true;
     }
     public bool Enraged(int hero) => hero==1 && rageLeft>0 && !WindingUp;
-    public float SpeedFactor(int hero) => HeroStats.For(hero).speedFactor*(Enraged(hero)?1.5f:1);
+    public float SpeedFactor(int hero) => HeroStats.For(hero).speedFactor*(Enraged(hero)?1.5f:1)*((elixirs&Elixir.Motion)!=0?1.1f:1);
     public float AttackDamage(int hero,int amount) => Enraged(hero)?amount+.5f:amount;
     public void TickRage(float dt)
     {
@@ -150,9 +168,13 @@ public class GameState
         if(rageLeft<.0001f) { rageLeft=0; rubyGuards=0; rageDelay=RageCooldown; }
     }
     // Indexed by hero, independent of roster order and player slot.
+    [Flags] public enum Elixir { Vitality=1, Motion=2, Rhythm=4 }
+    public Elixir elixirs;
+    public int HeartCapacity(int hero) => MaxHearts(hero)+((elixirs&Elixir.Vitality)!=0?1:0);
+    public float AttackRate => (elixirs&Elixir.Rhythm)!=0?1.1f:1;
     public int[] wounds=new int[3];
     public static int MaxHearts(int hero) => HeroStats.For(hero).hearts;
-    public float Hearts(int hero) => MaxHearts(hero)-wounds[hero]+(hero==1 && halfHealed?.5f:0);
+    public float Hearts(int hero) => HeartCapacity(hero)-wounds[hero]+(hero==1 && halfHealed?.5f:0);
     public bool TakeHit(int hero,int damage=1)
     {
         if(Enraged(hero) && rubyGuards>0) { rubyGuards--; return false; }
@@ -160,7 +182,7 @@ public class GameState
         if(shield) { shield=false; return false; }
         if(Hearts(hero)<=0) return false;
         if(hero==1 && damage>=Hearts(hero)) halfHealed=false;
-        wounds[hero]=Mathf.Min(MaxHearts(hero),wounds[hero]+damage);
+        wounds[hero]=Mathf.Min(HeartCapacity(hero),wounds[hero]+damage);
         return true;
     }
     public float[] flash=new float[2];
@@ -212,10 +234,36 @@ public class GameState
             foes[j]=new Foe{pos=pos,start=pos,target=Vector2.zero,hp=KnotGame.SummonLife(foes[0].wave),timer=.8f+j*.28f};
         }
     }
+    public void CallGuardians()
+    {
+        var boss=foes[0];
+        if(!boss.memory || boss.wave!=1 || boss.hp<=0) return;
+        boss.wave=2;
+        boss.attack=4;
+        boss.start=boss.target=boss.pos;
+        boss.cycle=0;
+        boss.timer=1.25f;
+        boss.invocation=0;
+        for(int i=1;i<=2;i++) {
+            int kind=((boss.perchIndex+i-1)%3) switch {0=>12,1=>14,_=>15};
+            // Root each plant on its half of the bridge, clear of both players.
+            Vector2 bed=default;
+            float best=-1;
+            for(int j=0;j<3;j++) {
+                var candidate=new Vector2((i==1?-1:1)*(2+j*2.8f),1.46f*.47f);
+                float room=Mathf.Min(Vector2.Distance(candidate,position[0]),Vector2.Distance(candidate,position[1]));
+                float score=Mathf.Min(room,2.5f)+(.5f-Mathf.Abs(j-1))*.2f;
+                if(score>best) { best=score; bed=candidate; }
+            }
+            foes[i]=new Foe{seedKind=kind,hp=KnotGame.CreatureHealth(7,0,kind),
+                pos=bed,takeoff=bed,timer=.7f+i*.28f};
+        }
+        boss.perchIndex++;
+    }
     public void AdvanceWave()
     {
         var boss=foes[0];
-        if(!boss.Warded || foes[1].hp>0 || foes[2].hp>0) return;
+        if(!boss.mesifer || !boss.Warded || foes[1].hp>0 || foes[2].hp>0) return;
         if(++boss.wave==2) RaiseWave();
         else KnotGame.BreakSeal(boss);
     }
@@ -313,7 +361,7 @@ public static class Rules
         : state.bonus>0 || state.nodes==Mask(state.levelId);
     public static GameState ArenaStart(GameState route) => new GameState {
         arena=true,levelId=route.levelId,nodes=Mask(route.levelId),roster=route.roster,
-        arches=route.arches,rewards=route.rewards,shield=route.shield,
+        arches=route.arches,rewards=route.rewards,elixirs=route.elixirs,shield=route.shield,
         jadeGuards=route.jadeGuards,jadeHalves=route.jadeHalves,tonicCharges=route.tonicCharges,
         rageDelay=route.rageLeft>0?GameState.RageCooldown:route.rageDelay,
         position=new[]{new Vector2(-6,.6f),new Vector2(-4.5f,.6f)}

@@ -63,6 +63,9 @@ public partial class KnotGame
             landmarks.Clear(); ornaments.Clear();
             AtlasLandscape(); return;
         }
+        // The guardian has her own trees and light. Mine props would mask the forest
+        // and their isolated 2D light leaves the other sorting layers unlit.
+        if(Grove) { landmarks.Clear(); ornaments.Clear(); return; }
         PlaceLandmarks();
         PlaceDecorations();
         if(s.bonus>0 || Cathedral) return;

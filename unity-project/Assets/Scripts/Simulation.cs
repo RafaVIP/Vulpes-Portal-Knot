@@ -114,7 +114,7 @@ public partial class KnotGame
             int slot=NextSkill(s,i,hero,f.pressed,grounded || flight,IceDashing(i),Slots);
             if(slot>=0) {
                 if(!(hero==0 && slot==1 || hero==1 && slot==3))
-                    s.cooldown[i*4+slot]=HeroStats.SkillCooldown(hero,slot,tuning.cooldown[slot]);
+                    s.cooldown[i*4+slot]=HeroStats.SkillCooldown(hero,slot,tuning.cooldown[slot])/(slot==0?s.AttackRate:1);
                 Activate(i,slot,f,ref v);
             }
             if(s.Gliding(i)) {
@@ -169,7 +169,7 @@ public partial class KnotGame
             sprint.missiles.Clear();
             sprint.velocity=new Vector2[2]; sprint.bonus=s.levelId==4?35:45; sprint.floorId=new int[2]; Build(sprint); return;
         }
-        if(!Full || flight || s.phase!=0 || !At(new Vector2(exit,finishHeight+.5f))) return;
+        if(!Full || Fracturing || flight || s.phase!=0 || !At(new Vector2(exit,finishHeight+.5f))) return;
         if(!s.arena && Rules.HasArena(s.levelId)) { BeginTransition(EnterArena); return; }
         if(Cathedral) { BeginTransition(3); s.chase.stage=LastPursuit.Intro; return; }
         BeginTransition(1);

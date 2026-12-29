@@ -39,7 +39,7 @@ public partial class KnotGame
             Tone(1.55f);
             return;
         } else {
-            next=new GameState{levelId=s.levelId%10+1,roster=s.roster,arches=s.arches,rewards=s.rewards,shield=s.shield};
+            next=new GameState{levelId=s.levelId%10+1,roster=s.roster,arches=s.arches,rewards=s.rewards,elixirs=s.elixirs,shield=s.shield};
             if(practice) page=next.levelId;
             safe=new SavePoint(next);
         }

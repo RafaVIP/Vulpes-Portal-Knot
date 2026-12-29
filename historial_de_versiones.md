@@ -2,6 +2,12 @@
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.55.0 · La caída del pilar
+
+- Madremonte conserva su embestida, lanza tres hojas y ataca con una lanza. A media vida añade un picado diagonal de dos corazones e invoca dos guardianes. Ambos deben caer para romper su protección.
+- El bosque adopta el cielo y la paleta de Fractura en Movimiento al caer la guardiana. El bestiario permite ver las cinco acciones.
+- El menú muestra tres elixires sellados y los fragmentos hallados en el refugio de Messifer. Los efectos de vida, movimiento y cadencia quedan preparados sin objetivos de desbloqueo ni niveles secretos nuevos.
+
 ### 0.54.3 · Escudos en el mapa
 
 - En Terrazas de Relevo y El Nudo del Abismo el escudo sobre el primer nodo muestra el mismo icono que en el HUD. Conserva su posición y su efecto.

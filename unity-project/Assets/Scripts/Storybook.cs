@@ -72,7 +72,7 @@ public partial class KnotGame
         "Las palabras rescatadas trazan unas huellas sobre la nieve.",
         "Bajo el hielo, los tres amigos se reflejan en un mismo espejo.",
         "El espejo devuelve dos nombres. El bosque se ha quedado con el tercero.",
-        "La Madremonte devuelve el nombre perdido. El lomo del libro cruje.",
+        "Madremonte devuelve el nombre perdido. Al caer el pilar del bosque, la realidad se agrieta.",
         "La costura resiste. Un hilo dorado conduce al santuario.",
         "Las campanas de Monserrate repican desde el interior del libro.",
         "La última página vuelve a su sitio. El cerro guarda silencio."};
