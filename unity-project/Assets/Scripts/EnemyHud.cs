@@ -109,7 +109,10 @@ public partial class KnotGame
         occupied.Clear();
         occupied.Add(new Rect(0,0,260,plan!=null && !Full && Time.time-objectiveStart<5?80:46));
         occupied.Add(new Rect(uiWidth-(plan!=null?120:148),0,150,plan!=null?160:190));
-        if(s.arena || Full) occupied.Add(new Rect(uiWidth/2-196,0,392,s.arena?(solo && !flight?98:156):flight?109:58));
+        if(GroveFlightPhase) {
+            occupied.Add(GroveFlightBar(uiWidth,uiHeight));
+            occupied.Add(GroveRootNotice(uiWidth,uiHeight));
+        } else if(s.arena || Full) occupied.Add(new Rect(uiWidth/2-196,0,392,s.arena?(solo && !flight?98:156):flight?109:58));
         if(flight) occupied.Add(new Rect(uiWidth/2-78,0,156,51));
         occupied.Add(new Rect(0,uiHeight-190,190,190));
         if(!solo) occupied.Add(new Rect(uiWidth-190,uiHeight-190,190,190));
@@ -130,7 +133,7 @@ public partial class KnotGame
         }
         for(int i=0;i<pack.Length;i++) {
             var t=pack[i]; var f=s.foes[i];
-            if(f.hp<=0) continue;
+            if(f.hp<=0 || f.memory && GroveFlightPhase) continue;
             var point=Project(f.pos);
             if(point.x<0 || point.x>uiWidth || point.y<0 || point.y>uiHeight) continue;
             string name=f.memory?"Madremonte":f.mesifer?"Messifer":f.doctor?"Médico de la Peste":

@@ -84,18 +84,28 @@ public partial class KnotGame
         TextAt(new Rect(mid-185,y+29,370,23),"Toca los rombos para que el portal brille en dorado.",13,Cream,true);
         GUI.color=original;
     }
+    // Keep the whole flight path clear, including the wind-up and recovery.
+    bool GroveFlightPhase => Grove && s.foes[0].wave>0 && s.foes[0].hp>0;
+    public static Rect GroveFlightBar(float width,float height) =>
+        new Rect(width*.5f-193,height-128,386,52);
+    public static Rect GroveRootNotice(float width,float height) =>
+        new Rect(width*.5f-122,height-71,244,26);
+
     void DoctorBar(float mid,float health)
     {
-        float y=solo && !flight?14:72;
-        Box(new Rect(mid-193,y,386,52),InkBlue,.93f,16);
+        Rect panel=GroveFlightPhase?GroveFlightBar(uiWidth,uiHeight):
+            new Rect(mid-193,solo && !flight?14:72,386,52);
+        float y=panel.y;
+        Box(panel,InkBlue,.93f,16);
         TextAt(new Rect(mid-160,y+3,320,26),Cathedral?(s.foes[0].Warded?"Messifer   ·   Aura invulnerable":s.foes[0].wave==3?"Messifer   ·   Último aliento":health<=.5f?"Messifer   ·   El sello roto":"Messifer   ·   La noche del ruido"):Grove?(s.foes[0].Warded?"Madremonte   ·   Derrota a sus guardianes":s.foes[0].wave>0?"Madremonte   ·   Furia del bosque":"Madremonte   ·   El olvido"):"Médico de la Peste",18,Gold,true,true);
         Box(new Rect(mid-163,y+31,326,10),"443449",1,5);
         Box(new Rect(mid-163,y+31,326*health,10),Cathedral?"E23654":"9FD947",1,5);
         Box(new Rect(mid-161,y+32,322*health,3),Cathedral?"FFBA60":"DEFF95",.85f,2);
         string alert=FloorAlert();
         if(Cathedral || alert.Length>0) {
-            Box(new Rect(mid-166,y+54,332,26),InkBlue,.85f,10);
-            TextAt(new Rect(mid-166,y+54,332,26),alert.Length>0?alert:MesiferHint(s.foes[0]),14,Cream,true,true);
+            var notice=GroveFlightPhase?GroveRootNotice(uiWidth,uiHeight):new Rect(mid-166,y+54,332,26);
+            Box(notice,InkBlue,.85f,10);
+            TextAt(notice,alert.Length>0?alert:MesiferHint(s.foes[0]),14,Cream,true,true);
         }
         for(int side=-1;side<=1;side+=2) {
             Jewel(mid+side*174,y+36,8,Gold);

@@ -3,6 +3,32 @@ using UnityEngine;
 
 public class AtlasTests
 {
+    [TestCase(960,560)]
+    [TestCase(1920,1080)]
+    [TestCase(1024,768)]
+    [TestCase(2560,1080)]
+    public void GroveHudClearsDiveAndBothPlayers(float w,float h)
+    {
+        float scale=Mathf.Min(w/960,h/560);
+        w/=scale; h/=scale;
+        var panel=KnotGame.GroveFlightBar(w,h);
+        var alert=KnotGame.GroveRootNotice(w,h);
+        float zoom=Mathf.Max(7.15f,11.3f*h/w);
+        // Reserve the dive down through the deck, including the tip of the spear.
+        float bottom=h*(.5f+(2.65f+1)/ (2*zoom));
+        Assert.Greater(panel.yMin,bottom);
+        Assert.Greater(alert.yMin,panel.yMax);
+        Assert.Less(alert.yMax,h);
+        for(int player=0;player<2;player++) {
+            var resources=KnotGame.PandaResources(player,w,h,true);
+            var hearts=new Rect(resources.x,h-66,resources.width,27);
+            foreach(var r in new[]{panel,alert}) {
+                Assert.False(r.Overlaps(hearts));
+                Assert.False(r.Overlaps(resources));
+            }
+        }
+    }
+
     [TestCase(0)]
     [TestCase(8)]
     [TestCase(16)]
