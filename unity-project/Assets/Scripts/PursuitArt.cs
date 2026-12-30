@@ -5,6 +5,7 @@ public partial class KnotGame
 {
     Sprite inferno;
     Sprite naveThorn;
+    bool firstOnLeft;
     void Thorn(float x,float y,float angle) {
         if(!naveThorn) naveThorn=Effect(32,48,(u,v)=>{
             float d=Mathf.Abs(u-15.5f);
@@ -365,19 +366,30 @@ public partial class KnotGame
                     Stamp(arch,p.x-left,floor-55,82,120);
                     GUI.color=Color.white;
                 }
-                x=Mathf.Lerp(x,p.origin-left,p.warp/.29f);Ember(x,y,148,"F877FC");
+                x=Mathf.Lerp(x,p.origin-left,p.warp/.29f);
             }
             if(x>910 && !solo) {
                 x=903;
                 TextAt(new Rect(800,99+i*32,145,30),"P"+(i+1)+"  ·  Adelante",14,Gold,true);
             }
-            if(p.change>0) Ember(x,y,170,WeaveColor(p.hero));
-            int frame=!p.ground?6:1+(int)(t*11)%5;
-            if(p.dash>0) Stamp(slideFrames[2],x,y+12,92,60);
-            else if(p.slash>0) Stamp(strikes[1,(int)(t*14)%4],x+19,y-10,132,101);
-            else Stamp(poses[p.hero,frame],x,y,81,81,p.warp*1000);
             if(i==0) first=new Vector2(x,y);
             else second=new Vector2(x,y);
+        }
+        float scale=1;
+        if(!solo) {
+            if(Mathf.Abs(first.x-second.x)>8) firstOnLeft=first.x<second.x;
+            scale=SpaceRunners(ref first,ref second,c.team[0],c.team[1],firstOnLeft);
+        }
+        for(int i=0;i<party;i++){
+            var p=c.team[i];
+            var point=i==0?first:second;
+            float x=point.x,y=point.y+34*(1-scale);
+            if(p.warp>0) Ember(x,y,148*scale,"F877FC");
+            if(p.change>0) Ember(x,y,170*scale,WeaveColor(p.hero));
+            int frame=!p.ground?6:1+(int)(t*11)%5;
+            if(p.dash>0) Stamp(slideFrames[2],x,y+12*scale,92*scale,60*scale);
+            else if(p.slash>0) Stamp(strikes[1,(int)(t*14)%4],x+19*scale,y-10*scale,132*scale,101*scale);
+            else Stamp(poses[p.hero,frame],x,y,81*scale,81*scale,p.warp*1000);
         }
         if(!solo) {
             for(int i=0;i<2;i++) {
@@ -392,6 +404,21 @@ public partial class KnotGame
             Box(new Rect(0,0,960,560),"120822",Mathf.Clamp01(c.age*1.7f));
             TextAt(new Rect(0,239,960,80),"La página vuelve a empezar",25,Gold,true,true);
         }
+    }
+    // Only the presentation moves. Leave the collision points and portal destinations intact.
+    public static float SpaceRunners(ref Vector2 a,ref Vector2 b,Runner p,Runner q,bool firstLeft) {
+        if(p.hero!=q.hero) return 1;
+        float dx=Mathf.Abs(a.x-b.x),dy=Mathf.Abs(a.y-b.y);
+        float span=p.slash>0 || q.slash>0?134:p.dash>0 || q.dash>0?94:84;
+        float proximity=1-Mathf.SmoothStep(0,1,Mathf.Max(dx/span,dy/90));
+        float scale=1-.16f*proximity;
+        float gap=span*scale*(1-Mathf.SmoothStep(0,1,(dy-54)/36));
+        if(dx>=gap) return scale;
+        float half=gap*.5f;
+        float mid=Mathf.Clamp((a.x+b.x)*.5f,half+46,914-half);
+        a.x=mid+(firstLeft?-half:half);
+        b.x=mid+(firstLeft?half:-half);
+        return scale;
     }
     // Use the rendered positions, including the transit between portal mouths.
     public static Rect RunnerLabel(Vector2 first,Vector2 second,int index) {

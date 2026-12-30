@@ -157,6 +157,37 @@ public class RulesTests
         Assert.Less(two.yMax,b.y-40);
     }
 
+    [TestCase(0,0,0,81)]
+    [TestCase(1,4,12,81)]
+    [TestCase(2,-12,0,92)]
+    [TestCase(1,0,0,132)]
+    public void MatchingRunnersKeepSeparateSprites(int hero,float dx,float dy,float width) {
+        var c=new LastPursuit(); c.StartRun(hero,hero);
+        var p=c.team[0];var q=c.team[1];
+        if(width==92) p.dash=q.dash=.25f;
+        if(width==132) p.slash=q.slash=.18f;
+        Vector2 a=new(500,370),b=new(500+dx,370+dy);
+        float scale=KnotGame.SpaceRunners(ref a,ref b,p,q,dx>=0);
+        Assert.GreaterOrEqual(Mathf.Abs(a.x-b.x),width*scale);
+        Assert.AreEqual(dx>=0,a.x<b.x);
+        Assert.AreEqual(370,a.y);
+        Assert.AreEqual(370+dy,b.y);
+        Assert.False(KnotGame.RunnerLabel(a,b,0).Overlaps(KnotGame.RunnerLabel(a,b,1)));
+        Assert.Zero(p.x);
+        Assert.AreEqual(-50,q.x);
+    }
+
+    [TestCase(0,1,0,0)]
+    [TestCase(2,2,180,0)]
+    [TestCase(1,1,0,120)]
+    public void IndependentRunnersKeepTheirPosition(int h,int k,float dx,float dy) {
+        var c=new LastPursuit();c.StartRun(h,k);
+        Vector2 a=new(500,310),b=new(500+dx,310+dy);
+        Assert.AreEqual(1,KnotGame.SpaceRunners(ref a,ref b,c.team[0],c.team[1],true));
+        Assert.AreEqual(new Vector2(500,310),a);
+        Assert.AreEqual(new Vector2(500+dx,310+dy),b);
+    }
+
     [Test]
     public void ProgressWaitsForBothLandings() {
         var c=new LastPursuit(); c.StartRun(1,0);

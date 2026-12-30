@@ -2,6 +2,10 @@
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.55.4 · Corredores en dúo
+
+- Cuando ambos jugadores usan el mismo héroe en la persecución final, sus figuras y etiquetas se separan en pantalla al acercarse. Los saltos, las colisiones y el avance conservan las posiciones reales.
+
 ### 0.55.3 · La última página
 
 - La escena que abre la persecución muestra el nombre de Messifer con doble ese.
