@@ -407,7 +407,6 @@ public partial class KnotGame
     }
     // Only the presentation moves. Leave the collision points and portal destinations intact.
     public static float SpaceRunners(ref Vector2 a,ref Vector2 b,Runner p,Runner q,bool firstLeft) {
-        if(p.hero!=q.hero) return 1;
         float dx=Mathf.Abs(a.x-b.x),dy=Mathf.Abs(a.y-b.y);
         float span=p.slash>0 || q.slash>0?134:p.dash>0 || q.dash>0?94:84;
         float proximity=1-Mathf.SmoothStep(0,1,Mathf.Max(dx/span,dy/90));

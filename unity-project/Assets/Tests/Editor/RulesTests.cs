@@ -177,7 +177,26 @@ public class RulesTests
         Assert.AreEqual(-50,q.x);
     }
 
-    [TestCase(0,1,0,0)]
+    [TestCase(0,1)]
+    [TestCase(0,2)]
+    [TestCase(1,0)]
+    [TestCase(1,2)]
+    [TestCase(2,0)]
+    [TestCase(2,1)]
+    public void StaggeredHeroChangesKeepBothRunnersVisible(int from,int to) {
+        var c=new LastPursuit(); c.StartRun(from,from);
+        var p=c.team[0];var q=c.team[1];
+        foreach(var runner in new[]{p,q}) {
+            runner.hero=to;
+            runner.change=.22f;
+            Vector2 a=new(500,310),b=a;
+            float scale=KnotGame.SpaceRunners(ref a,ref b,p,q,false);
+            Assert.GreaterOrEqual(a.x-b.x,81*scale);
+            Assert.False(KnotGame.RunnerLabel(a,b,0).Overlaps(KnotGame.RunnerLabel(a,b,1)));
+        }
+    }
+
+    [TestCase(0,1,180,0)]
     [TestCase(2,2,180,0)]
     [TestCase(1,1,0,120)]
     public void IndependentRunnersKeepTheirPosition(int h,int k,float dx,float dy) {

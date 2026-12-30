@@ -2,6 +2,10 @@
 
 Cada entrada corresponde a un push a `main`. La numeración es interna y comienza con la primera compilación local verificada en Windows. Los enlaces identifican los cambios del juego incluidos en cada entrega.
 
+### 0.55.5 · Cambios de héroe en la persecución
+
+- En La última página, ambos corredores mantienen la separación visual cuando eligen héroes distintos o cambian de personaje en momentos diferentes.
+
 ### 0.55.4 · Corredores en dúo
 
 - Cuando ambos jugadores usan el mismo héroe en la persecución final, sus figuras y etiquetas se separan en pantalla al acercarse. Los saltos, las colisiones y el avance conservan las posiciones reales.
